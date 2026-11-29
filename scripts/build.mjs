@@ -1526,12 +1526,12 @@ ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.tit
   mobs: r.mobs.flatMap((m) => [m.ko, m.en]), href: href(langPath(lang, `/tools/training/?lv=${r.level.min}#route-${r.id}`)) })))}
 ${jsonScript('home-classes', TR_CLASSES.map((c) => ({ slug: c.slug, job: c.job, title: lang === 'ko' ? `${c.ko} 사냥터` : `${c.en} training routes`, n: classRoutes(c).length,
   href: href(langPath(lang, classFinder(c))), keywords: `${c.ko} ${c.en} ${jobNames.ko[c.job]} ${jobNames.en[c.job]}` })))}
+${gameNews(lang)}
+${updatesSection(lang)}
 ${body[0]}
 ${AD_MID}
 <section class="wrap my-char" id="my-char" data-finder="${esc(href(langPath(lang, '/tools/training/')))}" data-hub="${esc(href(`/assets/char-hub.json?v=${moduleVersion}-${BUILD_DATE}`))}" data-skills="${esc(href(langPath(lang, '/skills/')))}" data-skill-icons="${esc(href('/assets/skills/'))}" data-avatars="${esc(href('/assets/char/'))}" data-equip="${esc(href(langPath(lang, '/equipment/')))}" data-quests="${esc(href(langPath(lang, '/quests/')))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" hidden></section>
 ${marketStories(lang)}
-${gameNews(lang)}
-${updatesSection(lang)}
 ${body.slice(1).join('\n')}
 <section class="wrap faq">
 <h2>${t.faqHeading}</h2>
