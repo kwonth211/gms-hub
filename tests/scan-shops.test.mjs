@@ -34,13 +34,14 @@ test('an upload notes each shop once; the list shows scanned shops with their it
   assert.equal(shops[0].face, null);
 });
 
-test('a shop scanned more than a day ago, or with everything sold, is not listed; old rows are pruned after a week', async () => {
+// Owner 2026-11-29: a recognised shop is listed even when everything read lately is sold.
+test('a shop scanned more than a day ago is not listed, a sold-out one is; old rows are pruned after a week', async () => {
   const e = environment();
   add(e, 'Early', 2040801, 1600000);
   add(e, 'AllSold', 2040801, 1600000, { sold: 1 });
   await noteScanShops(e, [{ seller: 'Early', channel: 3, room: 7 }, { seller: 'AllSold', channel: 3, room: 7 }]);
   e.sqlite.exec("UPDATE scan_shops SET at = datetime('now', '-25 hours') WHERE seller = 'Early'");
-  assert.deepEqual((await scanShops(e)).shops, []);
+  assert.deepEqual((await scanShops(e)).shops.map((s) => [s.seller, s.items.every((i) => i[3])]), [['AllSold', true]]);
   e.sqlite.exec("UPDATE scan_shops SET at = datetime('now', '-8 days') WHERE seller = 'Early'");
   await pruneScanShops(e);
   assert.deepEqual(e.sqlite.prepare('SELECT seller FROM scan_shops').all().map((r) => r.seller), ['AllSold']);

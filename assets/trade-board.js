@@ -235,22 +235,23 @@ function drawShops() {
   box.removeAttribute('aria-busy');
   $('tb-shops').hidden = !shops.length;
   if (!shops.length) return;
-  $('tb-shops-n').textContent = tr(`열린 상점 ${nf.format(shops.length)}곳`, `${nf.format(shops.length)} open`);
+  $('tb-shops-n').textContent = tr(`상점 ${nf.format(shops.length)}곳`, `${nf.format(shops.length)} shops`);
   const list = shopsAll ? shops : shops.slice(0, SHOW_SHOPS);
   box.innerHTML = list.map((s) => {
-    const items = onSale(s), more = items.length - 3;
+    // A sold-out shop still shows (owner 2026-11-29): its sold goods on the sign, and "다 팔림" instead of a count.
+    const open = onSale(s), items = open.length ? open : s.items, more = items.length - 3;
     const first = byId.get(items[0]?.[0])?.name || '';
     // The sign shows the shop's own title when Shop Scan read it, as in game; otherwise what it sells.
     const title = s.title || (items.length > 1 ? tr(`${first} 외 ${nf.format(items.length - 1)}개`, `${first} +${nf.format(items.length - 1)} more`) : first);
     // Built like the game's hired-merchant booth: thatched roof, the sign board with the shop's goods, the bar with a coin,
     // the owner between two posts behind the counter, and the black name tag under it.
-    return `<button type="button" class="trd-shop ${wood(s)}" data-shop="${shops.indexOf(s)}" aria-label="${esc(tr(`${s.seller}의 상점, ${items.length}개 판매 중`, `${s.seller}'s shop, ${items.length} on sale`))}">
+    return `<button type="button" class="trd-shop ${wood(s)}" data-shop="${shops.indexOf(s)}" aria-label="${esc(open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0], 18)).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face(s, 96)}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name">${esc(s.seller)}</span>
 <span class="trd-shop-where">${esc(where(s))}${s.face?.level ? ` · Lv.${s.face.level}` : ''}</span>
-<span class="trd-shop-foot">${tr(`${nf.format(items.length)}개 판매 중`, `${nf.format(items.length)} on sale`)} · ${tr(`${ago(s.at)} 확인`, `seen ${ago(s.at)}`)}</span></button>`;
+<span class="trd-shop-foot">${open.length ? tr(`${nf.format(open.length)}개 판매 중`, `${nf.format(open.length)} on sale`) : tr('다 팔림', 'Sold out')} · ${tr(`${ago(s.at)} 확인`, `seen ${ago(s.at)}`)}</span></button>`;
   }).join('');
   const rest = shops.length - SHOW_SHOPS;
   $('tb-shops-more').hidden = rest <= 0;

@@ -19,19 +19,19 @@ if (box) {
   const trade = box.dataset.trade;
   let shops = [], shown = 0, names = new Map();
   const booth = (s) => {
-    const items = s.items.filter((i) => !i[3]), more = items.length - 3;
+    const open = s.items.filter((i) => !i[3]), items = open.length ? open : s.items, more = items.length - 3;
     const first = names.get(items[0]?.[0]) || '';
     const title = s.title || (!first ? tr(`${items.length}개 판매`, `${items.length} for sale`) : items.length > 1 ? tr(`${first} 외 ${items.length - 1}개`, `${first} +${items.length - 1} more`) : first);
     const face = s.face?.photo
       ? `<img class="trd-shop-face" src="${esc(s.face.photo)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer">`
       : `<img class="trd-shop-face dflt" src="${FACE}" alt="" width="96" height="96">`;
-    return `<a class="trd-shop ${wood(s)}" href="${trade}?shop=${encodeURIComponent(s.seller)}" data-mks aria-label="${esc(tr(`${s.seller}의 상점, ${items.length}개 판매 중`, `${s.seller}'s shop, ${items.length} on sale`))}">
+    return `<a class="trd-shop ${wood(s)}" href="${trade}?shop=${encodeURIComponent(s.seller)}" data-mks aria-label="${esc(open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0])).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name" translate="no">${esc(s.seller)}</span>
 <span class="trd-shop-where">CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}</span>
-<span class="trd-shop-foot">${tr(`${items.length}개`, `${items.length} items`)} · ${ago(s.at)}</span></a>`;
+<span class="trd-shop-foot">${open.length ? tr(`${open.length}개`, `${open.length} items`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span></a>`;
   };
   // How many booths fit in one row of the grid right now (matches the CSS minmax width).
   const perRow = () => { const grid = box.querySelector('.mks-grid'); const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0; return Math.max(2, cols || Math.floor(((grid?.clientWidth || 360) + 8) / 132)); };
@@ -44,9 +44,9 @@ if (box) {
   };
   const load = async () => {
     const d = await fetch(`${box.dataset.api}/market/scan-shops`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    shops = (d?.shops || []).filter((s) => s.items.some((i) => !i[3])).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    shops = (d?.shops || []).filter((s) => s.items.length).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     if (!shops.length) return;
-    box.innerHTML = `<div class="mks-head"><h2>${tr('지금 열린 상점', 'Open shops now')} <small>${tr(`${nf.format(shops.length)}곳 · 상점 스캔으로 올라온 상점`, `${nf.format(shops.length)} · from Shop Scan`)}</small></h2><a href="${trade}#tb-shops" data-mks-all>${tr('팝니다·삽니다에서 보기', 'Open the trade board')}</a></div><div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>`;
+    box.innerHTML = `<div class="mks-head"><h2>${tr('상점 스캔으로 올라온 상점', 'Shops from Shop Scan')} <small>${tr(`${nf.format(shops.length)}곳 · 최근 24시간`, `${nf.format(shops.length)} · last 24 hours`)}</small></h2><a href="${trade}#tb-shops" data-mks-all>${tr('팝니다·삽니다에서 보기', 'Open the trade board')}</a></div><div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>`;
     box.hidden = false;
     shown = perRow();
     draw();
