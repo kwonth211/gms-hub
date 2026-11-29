@@ -9,3 +9,13 @@ export function contribution(row, client, lang) {
     party: row.party, minutes: Math.floor(row.durationMs / 60000), perHour: Math.round(row.gained * 3600000 / row.durationMs),
     netPerHour: s ? Math.round(s.perHour) : null, elapsed: true, lang };
 }
+
+// Only the still-selected completed run receives missing conditions. Known historical conditions stay fixed.
+export function fillRunConditions(row, person) {
+  if (!row) return false;
+  let changed = false;
+  for (const key of ['level', 'job', 'party']) {
+    if (row[key] == null && person[key] != null) { row[key] = person[key]; changed = true; }
+  }
+  return changed;
+}

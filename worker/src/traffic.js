@@ -360,7 +360,7 @@ export async function peopleReport(env, day, now = Date.now()) {
 // How runs of the screen-reading tools end (EXP tracker, shop scan): POST /tool-report from the site, one point per run.
 // Only the outcome, sizes and browser are kept, never the picture, the numbers read or an address.
 const TOOL_SET = 'gms_hub_tools';
-const TOOL_OK = { exp: ['ok', 'no_bar', 'read_fail', 'black', 'share_error'], scan: ['first_rows', 'black_frame', 'no_shop', 'unsure_rows', 'read_error', 'video_play', 'upload_fail', 'no_location', 'no_channel', 'no_room'] };
+const TOOL_OK = { exp_sync: ['ok', 'network', 'timeout', 'http_4xx', 'http_5xx', 'rate_limit', 'bad_response'], exp: ['ok', 'no_bar', 'read_fail', 'black', 'share_error'], scan: ['first_rows', 'black_frame', 'no_shop', 'unsure_rows', 'read_error', 'video_play', 'upload_fail', 'no_location', 'no_channel', 'no_room'] };
 const osOf = (ua) => (/Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS/.test(ua) ? 'Mac' : /Linux|X11/.test(ua) ? 'Linux' : '?');
 const browserOf = (ua) => (/Whale/.test(ua) ? 'Whale' : /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '?');
 export async function handleToolReport(req, env) {

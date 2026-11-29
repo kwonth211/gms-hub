@@ -2449,6 +2449,8 @@ html:has(.mg-ticker) { --tk-h: 32px; }
 @media (max-width: 760px) { .mt-grid, .mt-grid.compact { grid-template-columns: minmax(0, 1fr); } }
 /* EXP tracker. */
 .exp-page { display: grid; gap: 14px; padding-bottom: 24px; }
+.exp-page, .exp-control, .exp-board, .exp-log { grid-template-columns: minmax(0, 1fr); }
+.exp-page > *, .exp-control > *, .exp-board > * { min-width: 0; }
 .exp-control { display: grid; gap: 12px; }
 .exp-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .exp-start { font-size: 1.05rem; padding: 12px 22px; }
@@ -2498,7 +2500,8 @@ body.exp-running .exp-stop { display: inline-flex; }
 .exp-chart .line { fill: none; stroke: var(--accent-fill); stroke-width: 2.5; stroke-linejoin: round; }
 .exp-options { display: grid; gap: 10px; }
 .exp-check { display: inline-flex; gap: 8px; align-items: center; font-size: 0.88rem; }
-.exp-mob-label { display: grid; gap: 4px; font-size: 0.88rem; font-weight: 700; max-width: 360px; }
+.exp-mob-label { display: grid; gap: 4px; font-size: 0.88rem; font-weight: 700; max-width: 360px; width: 100%; min-width: 0; }
+.exp-mob-label input, .exp-mob-label select { width: 100%; min-width: 0; max-width: 100%; }
 .exp-mob-label input { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); }
 .exp-mob-label small { font-weight: 500; }
 .exp-mob-out { margin: 0; font-weight: 700; color: var(--accent); }

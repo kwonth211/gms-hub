@@ -8,8 +8,8 @@ import { xlsx } from './xlsx.js';
 import { jobNames } from './training-evidence.js';
 import { loadChar, saveChar } from './my-char.js';
 import { createHuntLedger } from './hunt-ledger-ui.js';
-import { fingerprint } from './account-sync.js';
-import { contribution } from './hunt-contribution.js';
+import { createHuntOutbox } from './hunt-outbox.js';
+import { contribution, fillRunConditions } from './hunt-contribution.js';
 import { savedSettlement } from './hunt-ledger.js';
 
 const D = JSON.parse(document.getElementById('exp-data').textContent);
@@ -126,6 +126,10 @@ function saveMe() {
   try { localStorage.setItem(ME_KEY, JSON.stringify({ ...m, pickLevel: $('exp-lv').value, pickJob: $('exp-job').value, auto })); } catch {}
   if (m.level && m.job) saveChar({ lv: m.level, job: m.job });
   showMe();
+  if (!stream && !demoOn) {
+    const row = log.find(r => r.id === session.samples[0]?.t);
+    if (fillRunConditions(row, m)) { saveLog(); queueContribution(row); renderLog(); }
+  }
   huntLedger?.refresh();
 }
 const families2 = { fighter: 'warrior', page: 'warrior', spear: 'warrior', hunter: 'archer', crossbow: 'archer', fire: 'mage', ice: 'mage', cleric: 'mage', assassin: 'thief', bandit: 'thief' };
@@ -322,7 +326,7 @@ function renderLog() {
   const rows = demoOn ? demoLog() : log;
   const when = (ms) => new Date(ms).toLocaleString(D.lang, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   body.innerHTML = rows.map((x) => { const ledger = savedSettlement(x); return `<tr data-id="${x.id}"><td>${when(x.at)}</td><td>${dur(x.mins * 60000)}</td><td><b>${big(x.perHour)}</b></td><td>${x.pctPerHour != null ? `${x.pctPerHour}%` : '—'}</td><td>${big(x.gained)}</td><td>${x.mob ? escHtml(x.mob.name) : '—'}</td><td>${ledger ? `<b>${big(ledger.net)}</b><small class="hl-log-rate">${big(ledger.perHour)}${ko ? '/시간' : '/h'}</small>` : '—'}${x.durationMs > 0 && !demoOn ? `<button type="button" class="btn ghost small-btn" data-settle="${x.id}">${ko ? '정산' : 'Settle'}</button>` : ''}</td>
-<td><input class="exp-log-spot" value="${escHtml(x.spot || '')}" maxlength="60" aria-label="${ko ? '사냥터 메모' : 'Spot note'}"${demoOn ? ' disabled' : ''}></td><td><div class="exp-log-acts">${x.route && x.durationMs >= 600000 ? `<span class="exp-shared">${x.autoShared ? (ko ? '통계 반영 ✓' : 'Stats sent ✓') : (ko ? '자동 집계' : 'Automatic stats')}</span>` : ''}<button type="button" class="btn ghost small-btn exp-log-del"${demoOn ? ' disabled' : ''}>${escHtml(t.log.del)}</button></div></td></tr>`; }).join('');
+<td><input class="exp-log-spot" value="${escHtml(x.spot || '')}" maxlength="60" aria-label="${ko ? '사냥터 메모' : 'Spot note'}"${demoOn ? ' disabled' : ''}></td><td><div class="exp-log-acts">${x.route && x.durationMs >= 600000 ? `<span class="exp-shared">${x.autoShared && !x.autoPending ? (ko ? '통계 반영 ✓' : 'Stats sent ✓') : (ko ? '자동 집계' : 'Automatic stats')}</span>` : ''}<button type="button" class="btn ghost small-btn exp-log-del"${demoOn ? ' disabled' : ''}>${escHtml(t.log.del)}</button></div></td></tr>`; }).join('');
   $('exp-log-empty').hidden = rows.length > 0;
   $('exp-log-clear').hidden = demoOn || !rows.length;
   huntLedger?.refresh();
@@ -526,8 +530,9 @@ function me() {
   const lv = Number($('exp-lv').value) || auto.level, party = Number($('exp-party').value) || 1;
   return { level: Number.isInteger(lv) && lv >= 1 && lv <= 200 ? lv : null, job: $('exp-job').value || auto.job || null, party };
 }
+let memoryClient;
 function clientId() {
-  try { let id = localStorage.getItem(CLIENT_KEY); if (!id) { id = crypto.randomUUID(); localStorage.setItem(CLIENT_KEY, id); } return id; } catch { return 'no-storage-0000'; }
+  try { let id = localStorage.getItem(CLIENT_KEY); if (!id) { id = crypto.randomUUID(); localStorage.setItem(CLIENT_KEY, id); } return id; } catch { return memoryClient ||= crypto.randomUUID(); }
 }
 {
   $('exp-job').insertAdjacentHTML('beforeend', Object.keys(jobNames.ko).map((k) => `<option value="${k}">${escHtml(ko ? jobNames.ko[k] : jobNames.en[k])}</option>`).join(''));
@@ -542,26 +547,14 @@ function clientId() {
   for (const id of ['exp-lv', 'exp-job', 'exp-party']) $(id).addEventListener('change', saveMe);
   if (auto.level || auto.job || $('exp-lv').value || $('exp-job').value) showMe();
 }
-const contributionTimers = new Map();
-function queueContribution(row) {
-  if (demoOn || !row) return;
-  row.autoPending = true; saveLog();
-  clearTimeout(contributionTimers.get(row.id));
-  contributionTimers.set(row.id, setTimeout(async () => {
-    contributionTimers.delete(row.id);
-    const latest = log.find(r => r.id === row.id);
-    const body = contribution(latest, clientId(), D.lang);
-    if (!body) return;
-    const signature = JSON.stringify(body), digest = fingerprint(signature);
-    if (latest.autoShared === digest) { latest.autoPending = false; saveLog(); return; }
-    try {
-      const r = await fetch(`${API}/exp-runs`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(globalThis.gmsAuth?.() || {}) }, body: signature });
-      if (!r.ok) throw Error();
-      const current = log.find(r => r.id === row.id);
-      if (current && JSON.stringify(contribution(current, clientId(), D.lang)) === signature) { current.autoShared = digest; current.autoPending = false; saveLog(); renderLog(); }
-    } catch { /* Keep the local run; retry on the next edit or visit. */ }
-  }, 1200));
-}
+const contributionOutbox = createHuntOutbox({
+  find: id => log.find(r => r.id === id), payload: row => contribution(row, clientId(), D.lang),
+  persist: saveLog, redraw: renderLog, enabled: () => !demoOn, online: () => navigator.onLine !== false,
+  send: (body, signal) => fetch(`${API}/exp-runs`, { method: 'POST', signal,
+    headers: { 'Content-Type': 'application/json', ...(globalThis.gmsAuth?.() || {}) }, body }),
+  report: (outcome, data) => toolReport('exp_sync', outcome, data)
+});
+function queueContribution(row) { contributionOutbox.queue(row); }
 fetch(`${API}/exp-runs/summary`).then((r) => (r.ok ? r.json() : null)).then((d) => { community = d; render(); }).catch(() => {});
 
 // A route change closes the previous run first; a new link never relabels recorded EXP.
@@ -634,10 +627,11 @@ huntLedger = createHuntLedger({ ko, session: () => session, currentRow: currentH
   demo: () => demoOn, running: () => !!stream, persistSession: save, redrawLog: renderLog,
   onSaved: queueContribution, itemsUrl: D.itemsUrl, api: API,
   persistRows: next => { const previous = log; log = next.slice(0, 100); if (saveLog()) return true; log = previous; return false; } });
-addEventListener('storage', e => { if (e.key === LOG_KEY || e.key === null) { log = loadLog(); renderLog(); } });
-addEventListener('gms-account-sync', () => { log = loadLog(); renderLog(); });
+addEventListener('storage', e => { if (e.key === LOG_KEY || e.key === null) { log = loadLog(); renderLog(); retryContributions(); } });
+addEventListener('gms-account-sync', () => { log = loadLog(); renderLog(); retryContributions(); });
 render();
 renderLog();
 
-for (const row of log) if (row.autoPending) queueContribution(row);
-addEventListener('online', () => { for (const row of log) if (row.autoPending) queueContribution(row); });
+function retryContributions() { for (const row of log) if (row.autoPending) queueContribution(row); }
+retryContributions();
+addEventListener('online', retryContributions);

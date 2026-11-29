@@ -23,7 +23,17 @@ export async function addExpRun(req, env) {
   const run = typeof b.run === 'string' && /^[a-z0-9:-]{6,80}$/i.test(b.run) ? b.run : null;
   const client = typeof b.client === 'string' && /^[a-z0-9-]{8,64}$/i.test(b.client) ? b.client : null;
   if (!level || !party || !minutes || !perHour || !job || !run || !client || (!mob && !route)) return { status: 400, body: { error: 'bad run' } };
-  const voter = await hash(`${env.VOTE_SALT}:exp:${req.headers.get('CF-Connecting-IP') || ''}:${client}`);
+  // A network change must not turn one browser into two contributors.
+  const voter = await hash(`${env.VOTE_SALT}:exp-client:${client}`);
+  const legacy = await hash(`${env.VOTE_SALT}:exp:${req.headers.get('CF-Connecting-IP') || ''}:${client}`);
+  const old = await env.DB.prepare('SELECT id FROM exp_runs WHERE voter = ? LIMIT 1').bind(legacy).first();
+  if (old?.id) {
+    // Migrate legacy rows when the browser returns on its original network. Never infer ownership from run time.
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM exp_runs WHERE voter = ? AND run IN (SELECT run FROM exp_runs WHERE voter = ?)').bind(legacy, voter),
+      env.DB.prepare('UPDATE exp_runs SET voter = ? WHERE voter = ?').bind(voter, legacy)
+    ]);
+  }
   const today = await env.DB.prepare("SELECT COUNT(*) AS n FROM exp_runs WHERE voter = ? AND created_at >= datetime('now', '-1 day')").bind(voter).first();
   const existing = await env.DB.prepare('SELECT id FROM exp_runs WHERE voter = ? AND run = ?').bind(voter, run).first();
   if (!existing?.id && (today?.n || 0) >= DAILY_CAP) return { status: 429, body: { error: 'too many' } };

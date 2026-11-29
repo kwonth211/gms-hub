@@ -50,7 +50,13 @@ export function createHuntLedger({ ko, session, currentRow, person, rows, demo, 
     let kept = true;
     if (selected === null) { session().huntDraft = read(); session().huntDraftDirty = true; kept = persistSession(); }
     refresh();
-    if (selected !== null) { const row = target(); const next = rows().map(r => r.id === row?.id ? { ...r, huntDraft: read(), settlement: null } : r); kept = persistRows(next); }
+    if (selected !== null) {
+      const row = target();
+      const next = rows().map(r => r.id === row?.id ? { ...r, huntDraft: read(), settlement: null } : r);
+      kept = persistRows(next);
+      // Queue the cleared value here too: an unfinished edit must remove the previously shared net rate.
+      if (kept !== false) { onSaved(next.find(r => r.id === row?.id)); redrawLog(); }
+    }
     if (kept === false) $('status').textContent = L('브라우저 저장 공간이 부족해 입력값을 보관하지 못했어요.', 'Browser storage is full; inputs were not kept.');
   }
   $('form').addEventListener('input', changed);

@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "hunt-sync-recovery",
+   "version": "0.7.101",
+   "level": "patch",
+   "date": "2026-11-29",
+   "path": "/tools/exp/",
+   "ko": "사냥 기록 자동 전송 보완",
+   "en": "More reliable automatic hunt records",
+   "desc": {
+    "ko": "전송에 실패한 기록은 자동으로 다시 보내요. 측정 뒤 고른 레벨·직업을 기록에 채우고, 정산을 고치면 사냥터 집계에도 반영해요. 모바일에서 사냥터 선택 칸이 화면 밖으로 나가던 문제도 고쳤어요.",
+    "en": "Failed transfers retry automatically. Missing level and class are filled when selected after a run, and settlement edits update training stats. The spot selector now fits narrow phone screens."
+   }
+  },
+  {
    "id": "training-measure-link-label",
    "version": "0.7.100",
    "level": "patch",
