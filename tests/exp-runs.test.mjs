@@ -48,3 +48,10 @@ test('invalid settlement values and unknown route IDs are refused', async () => 
   assert.equal((await addExpRun(req({ ...base, route:'invented-place' }), envWith([]))).status,400);
   assert.equal((await addExpRun(req({ ...base, netPerHour:-10000 }), envWith([]))).status,200);
 });
+
+test('the worker route list matches data/training.json', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { ROUTE_IDS } = await import('../worker/src/training-routes.js');
+  const data = JSON.parse(readFileSync(new URL('../data/training.json', import.meta.url), 'utf8'));
+  assert.deepEqual(ROUTE_IDS, data.routes.map((r) => r.id));
+});

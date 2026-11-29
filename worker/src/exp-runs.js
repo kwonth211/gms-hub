@@ -1,5 +1,5 @@
-import training from '../../data/training.json' with { type: 'json' };
-const ROUTES = new Set(training.routes.map(r => r.id));
+import { ROUTE_IDS } from './training-routes.js';
+const ROUTES = new Set(ROUTE_IDS);
 // Automatic anonymous tracker runs. Repeated submissions update one run; public rates require three players.
 const JOBS = new Set(['warrior', 'fighter', 'page', 'spear', 'archer', 'hunter', 'crossbow', 'mage', 'fire', 'ice', 'cleric', 'thief', 'assassin', 'bandit', 'beginner']);
 const MIN_VOTERS = 3;
