@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "plus-dashboard-preview",
+   "version": "0.7.105",
+   "level": "minor",
+   "date": "2026-11-30",
+   "path": "/plus/",
+   "ko": "저렴한 매물을 모은 Plus 대시보드",
+   "en": "A new dashboard for lower-priced listings",
+   "desc": {
+    "ko": "같은 아이템과 옵션의 호가보다 20% 이상 저렴한 매물을 모아요. 월 2,900원 구독 화면을 열었고 결제는 가맹점 연결 후 시작해요. 알림 종도 골드 아이콘으로 바꿨어요.",
+    "en": "Find listings at least 20% below matching asking prices. Explore the ₩2,900 monthly plan; payments open after merchant setup. The alerts bell now has a sculpted gold finish."
+   }
+  },
+  {
    "id": "alert-create-modal",
    "version": "0.7.104",
    "level": "patch",

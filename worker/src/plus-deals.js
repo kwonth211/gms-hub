@@ -1,0 +1,39 @@
+// A discount is relative to current asking prices, never claimed as a completed-sale value.
+const stamp = n => new Date(n).toISOString().slice(0,19).replace('T',' ');
+const median = xs => {const a=[...xs].sort((a,b)=>a-b),m=a.length>>1; return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+const stable = v => v && typeof v==='object' ? JSON.stringify(Object.fromEntries(Object.keys(v).sort().map(k=>[k,typeof v[k]==='object'?stable(v[k]):v[k]]))) : String(v);
+function group(r) {
+  if(r.item>=2000000 && r.item<5000000) return String(r.item); // Stackable items share a unit price.
+  let o; try{o=JSON.parse(r.opts);}catch{return null;}
+  // Missing equipment stats or upgrade state cannot establish equivalent equipment.
+  if(!o?.stats || !Object.keys(o.stats).length || !Number.isInteger(o.slots) || !Number.isInteger(o.used))return null;
+  return `${r.item}:${stable(o)}`;
+}
+export function findDeals(rows, now=Date.now()) {
+  const cutoff=stamp(now-864e5), fresh=stamp(now-2*36e5), end=stamp(now), groups=new Map();
+  for(const r of rows){
+    if(!Number.isSafeInteger(r.price)||r.price<1||r.price>1e10||r.sold||r.seen<cutoff||r.seen>end||(r.gone_at&&r.gone_at>=r.seen))continue;
+    const key=group(r);if(!key)continue;
+    (groups.get(key)||groups.set(key,[]).get(key)).push(r);
+  }
+  const deals=[];
+  for(const rs of groups.values())for(const r of rs){
+    if(r.seen<fresh)continue;
+    // One price per competing seller; a single shop cannot inflate the reference.
+    const shops=new Map();
+    for(const other of rs)if(other.seller!==r.seller)shops.set(other.seller,Math.min(shops.get(other.seller)??Infinity,other.price));
+    if(shops.size<5)continue;
+    const reference=median([...shops.values()]), discount=Math.floor((1-r.price/reference)*100);
+    if(discount<20)continue;
+    deals.push({id:r.id,item:r.item,price:r.price,reference,discount,saving:reference-r.price,sellers:shops.size,seller:r.seller,channel:r.channel,room:r.room,seen:r.seen,opts:r.item<2000000?JSON.parse(r.opts):null});
+  }
+  return deals.sort((a,b)=>b.discount-a.discount||b.saving-a.saving).slice(0,60);
+}
+export async function loadDeals(env,now=Date.now()){
+  const cached=await env.DB.prepare("SELECT json,at FROM snapshots WHERE key='plus-deals-v1'").first();
+  if(cached && now-Number(cached.at)<5*60e3)return JSON.parse(cached.json);
+  const {results}=await env.DB.prepare('SELECT id,item,price,sold,seller,channel,room,last_seen AS seen,opts,gone_at FROM listings WHERE last_seen>=? AND last_seen<=? AND sold=0 ORDER BY last_seen DESC LIMIT 20000').bind(stamp(now-864e5),stamp(now)).all();
+  const deals=findDeals(results,now), data={at:now,deals,count:deals.length,items:new Set(deals.map(r=>r.item)).size,maxDiscount:deals[0]?.discount??null};
+  await env.DB.prepare("INSERT OR REPLACE INTO snapshots(key,json,at) VALUES('plus-deals-v1',?,?)").bind(JSON.stringify(data),String(now)).run();
+  return data;
+}

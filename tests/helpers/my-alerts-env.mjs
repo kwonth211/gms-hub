@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 export function alertsEnv() {
   const sqlite = new DatabaseSync(':memory:');
-  for (const name of ['0011_discord_alerts.sql', '0016_discord_price_alerts.sql', '0025_accounts.sql']) sqlite.exec(fs.readFileSync(new URL(`../../worker/migrations/${name}`, import.meta.url), 'utf8'));
+  for (const name of ['0011_discord_alerts.sql', '0016_discord_price_alerts.sql', '0025_accounts.sql', '0036_plus_billing.sql']) sqlite.exec(fs.readFileSync(new URL(`../../worker/migrations/${name}`, import.meta.url), 'utf8'));
   const DB = { prepare(sql, args = []) { return {
     bind: (...v) => DB.prepare(sql, v), all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
     first: async () => sqlite.prepare(sql).get(...args) ?? null,

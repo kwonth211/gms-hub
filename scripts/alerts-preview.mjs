@@ -4,11 +4,13 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { plusEnv, seedDeals } from '../tests/helpers/plus-env.mjs';
+import { handlePlus } from '../worker/src/plus-billing.js';
 import { alertsEnv, seedAlerts, alertName } from '../tests/helpers/my-alerts-env.mjs';
 import { signSession, handleAccountAlerts, handleAccount } from '../worker/src/account.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist');
 const config=JSON.parse(fs.readFileSync(new URL('../site.config.json',import.meta.url)));
-const env=alertsEnv(); seedAlerts(env);
+const env=plusEnv(); seedDeals(env); seedAlerts(env);
 // This fixture env has no Discord bot token, so creation never calls Discord.
 const items=new Map(JSON.parse(fs.readFileSync(path.join(root,'assets/items.json'))).map(([id,ko,en])=>[id,{ko,en}]));
 const nameOf=(id,lang)=>items.get(id)?.[lang==='ko'?'ko':'en'] || alertName(id,lang);
@@ -18,6 +20,16 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'t
 const server=http.createServer(async(req,res)=>{
   try {
     const u=new URL(req.url,host);
+    if(u.pathname==='/__test/plus-member') {
+      env.sqlite.prepare("INSERT OR REPLACE INTO plus_orders(id,user_id,method,amount,currency,status,created,expires,period_start,period_end,consent,test) VALUES('local-plus','123456789','tosspay',2900,'KRW','paid',?,?,?,?, 'local QA',0)").run(Date.now(),Date.now()+864e5,Date.now()-1000,Date.now()+864e5);
+      const token=await signSession(env.DISCORD_CLIENT_SECRET,{id:'123456789',name:'Local QA'});
+      res.writeHead(302,{Location:`/${u.searchParams.get('lang')==='en'?'en':'ko'}/plus/#gmslogin=${token}`});res.end();return;
+    }
+    if(u.pathname.startsWith('/billing/')||u.pathname==='/plus/dashboard'){
+      let body='';for await(const chunk of req)body+=chunk;
+      const r=await handlePlus(new Request(host+req.url,{method:req.method,headers:req.headers,...(body?{body}:{})}),env,{},nameOf);
+      res.writeHead(r.status,Object.fromEntries(r.headers));res.end(await r.text());return;
+    }
     if(u.pathname==='/__test/') {res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<h1>Local alert QA — fixture accounts only</h1><p><a href="/__test/login?lang=ko">Korean alerts</a></p><p><a href="/__test/login?lang=en">English alerts</a></p><p><a href="/__test/login?lang=ko&empty=1">Empty account</a></p><p><a href="/__test/login?lang=ko&expired=1">Expired session</a></p><p><a href="/__test/failure">Fail next alert request</a></p><p><a href="/__test/logout">Logged out</a></p>');return;}
     if(u.pathname==='/__test/login') {
       const token=await signSession(env.DISCORD_CLIENT_SECRET,{id:u.searchParams.has('empty')?'987654321':'123456789',name:'Local QA'},u.searchParams.has('expired')?Date.now()-181*864e5:Date.now());
