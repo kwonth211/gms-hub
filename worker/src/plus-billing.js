@@ -80,8 +80,8 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
    await recordPayment(env,o,payment);return out({ok:true},headers);
   }
   const session=await readSession(env.DISCORD_CLIENT_SECRET,(req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''));
-  // Sandbox checkout is private to explicitly listed Discord accounts, never all visitors.
-  const privateTest=env.BILLING_BACKEND==='direct'&&env.BILLING_MODE==='test';
+  // Sandbox and an optional live launch check are private to listed Discord accounts.
+  const privateTest=env.BILLING_BACKEND==='direct'&&(env.BILLING_MODE==='test'||env.BILLING_LAUNCH_CHECK==='on');
   const testAllowed=!privateTest||!!session&&String(env.BILLING_TEST_USERS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(session.u);
   const checkoutEnv=testAllowed?env:{...env,BILLING_MODE:'off'};
   const access=await entitlement(env,session?.u,now);

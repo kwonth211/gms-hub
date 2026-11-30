@@ -47,6 +47,24 @@ test('sandbox checkout is available only to listed accounts and stays closed by 
   assert.equal(status.mode,'off');assert(status.methods.every(m=>!m.enabled));assert.equal(calls,0);
  }finally{e.sqlite.close();}
 });
+test('live launch check hides checkout from other accounts without making live orders sandbox orders',async()=>{
+ const {e,t}=await setup();e.BILLING_LAUNCH_CHECK='on';let calls=0;
+ e.PAYMENT_FETCH=async()=>{calls++;return new Response('state=1&mul_no=301&payurl=https%3A%2F%2Fpayapp.kr%2Fcheckout');};
+ try{
+  const other=await signSession(e.DISCORD_CLIENT_SECRET,{id:'987654321'});
+  for(const token of ['',other]){
+   const status=await(await handlePlus(req('/billing/status',token),e,{})).json();
+   assert.equal(status.mode,'off');assert(status.methods.every(m=>!m.enabled));
+   assert.notEqual((await handlePlus(req('/billing/order',token,{method:'tosspay',phone:'01012345678',consent:'month-pass-v1'}),e,{})).status,200);
+  }
+  assert.equal(calls,0);
+  const o=await order(e,t);assert.equal(e.sqlite.prepare('SELECT test FROM plus_orders WHERE id=?').get(o.id).test,0);
+  assert.equal((await notify(e,o)).status,200);assert((await entitlement(e,user)).active);
+  e.BILLING_LAUNCH_CHECK='off';
+  const publicStatus=await(await handlePlus(req('/billing/status',other),e,{})).json();
+  assert.equal(publicStatus.mode,'live');assert(publicStatus.methods.find(m=>m.id==='tosspay').enabled);
+ }finally{e.sqlite.close();}
+});
 test('PayApp fixes price, suppresses SMS, keeps phone and secrets out of storage and browser, reuses a checkout',async()=>{
  const {e,t}=await setup();let calls=0;
  try{e.PAYMENT_FETCH=async(url,init)=>{calls++;assert.equal(url,'https://api.payapp.kr/oapi/v2');const b=new URLSearchParams(init.body);assert.equal(b.get('price'),'2900');assert.equal(b.get('smsuse'),'n');assert.equal(b.get('openpaytype'),'tosspay');assert.equal(b.get('hash'),await paymentHash('merchant'+b.get('requestdate')+'private-request'));return new Response('state=1&mul_no=100&payurl=https%3A%2F%2Fpayapp.kr%2Fcheckout100');};

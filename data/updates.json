@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "plus-domestic-payment",
+   "version": "0.7.111",
+   "level": "minor",
+   "date": "2026-11-30",
+   "path": "/subscribe/",
+   "ko": "원하는 결제 수단으로 Plus 이용하기",
+   "en": "Choose how to pay for Plus",
+   "desc": {
+    "ko": "토스페이·카카오페이로 Plus 한 달 이용권을 2,900원에 결제하세요. 해외 계정은 PayPal로 US$2.00에 결제하세요. 자동갱신 없이 알림 30개와 급매 대시보드를 이용해요.",
+    "en": "Get a month of Plus for ₩2,900 with Toss Pay or Kakao Pay. Accounts outside Korea can pay US$2.00 with PayPal. Use 30 alerts and the deal dashboard without automatic renewal."
+   }
+  },
+  {
    "id": "plus-light-comparison",
    "version": "0.7.110",
    "level": "patch",
