@@ -3,6 +3,7 @@ import {alertsEnv} from './my-alerts-env.mjs';
 export function plusEnv(){
  const env=alertsEnv();env.sqlite.exec(fs.readFileSync(new URL('../../worker/migrations/0036_plus_billing.sql',import.meta.url),'utf8'));
  env.sqlite.exec(fs.readFileSync(new URL('../../worker/migrations/0037_direct_payments.sql',import.meta.url),'utf8'));
+ env.sqlite.exec(fs.readFileSync(new URL('../../worker/migrations/0038_plus_metrics.sql',import.meta.url),'utf8'));
  env.sqlite.exec('CREATE TABLE snapshots(key TEXT PRIMARY KEY,json TEXT,at TEXT); CREATE TABLE listings(id INTEGER PRIMARY KEY,item INTEGER,price INTEGER,sold INTEGER,seller TEXT,channel INTEGER,room INTEGER,last_seen TEXT,opts TEXT,gone_at TEXT);');
  return env;
 }

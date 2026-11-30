@@ -1,3 +1,4 @@
+import {alertLimit} from './plus-access.js';
 // GMS Hub Bot slash commands, served as a Discord "interactions endpoint" (POST /discord/interactions), so no bot process
 // has to stay online. Discord signs every request (Ed25519, DISCORD_PUBLIC_KEY in wrangler.toml). Commands answer from the
 // site's own data: assets/bot.json (item search index, monsters, training routes; written by scripts/build.mjs) and the
@@ -5,7 +6,7 @@
 // site. /alert and /feedback act through the bot token (discord-alerts.js). Commands are registered by
 // scripts/discord-commands.mjs.
 import { searchEntries, indexEntry } from '../../assets/search-index.js';
-import { addAlert, listAlerts, removeAlert, sendDm, relayFeedback, parseAmount, priceLabel, MAX_ALERTS } from './discord-alerts.js';
+import { addAlert, listAlerts, removeAlert, sendDm, relayFeedback, parseAmount, priceLabel } from './discord-alerts.js';
 import { postFreeMega } from './free-mega.js';
 import { freeMegaToDiscord } from './discord.js';
 
@@ -255,9 +256,9 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
   if (name === 'alert') {
     if (!env?.DISCORD_BOT_TOKEN || !user.id) return hidden(tr('알림 기능을 준비하고 있어요.', 'Alerts are not available yet.'));
     if (sub?.name === 'list') {
-      const rows = await listAlerts(env, user.id);
+      const rows = await listAlerts(env, user.id), limit = await alertLimit(env,user.id);
       const WHEN = { sell: tr('누가 팔 때', 'selling'), buy: tr('누가 살 때', 'buying'), any: tr('둘 다', 'both') };
-      return hidden(rows.length ? `${tr('내 알림', 'Your alerts')} (${rows.length}/${MAX_ALERTS})\n${rows.map((r) => `- ${d.itemById.has(r.item) ? label(d.itemById.get(r.item)) : r.item} · ${WHEN[r.intent]}${r.price != null ? ` · ${priceLabel(r.price, r.intent, ko)}` : ''}`).join('\n')}`
+      return hidden(rows.length ? `${tr('내 알림', 'Your alerts')} (${rows.length}/${limit})\n${rows.map((r) => `- ${d.itemById.has(r.item) ? label(d.itemById.get(r.item)) : r.item} · ${WHEN[r.intent]}${r.price != null ? ` · ${priceLabel(r.price, r.intent, ko)}` : ''}`).join('\n')}`
         : tr('설정한 알림이 없어요. `/알림 추가`로 아이템을 넣어 보세요.', 'No alerts yet. Add one with `/alert add`.'));
     }
     const item = pick(d, 'price', opt.item?.value);
@@ -268,7 +269,7 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
     // A price on its own means "tell me when someone sells it this cheap".
     const intent = ['sell', 'buy'].includes(opt.when?.value) ? opt.when.value : price != null ? 'sell' : 'any';
     const r = await addAlert(env, user.id, item.id, intent, lang, price);
-    if (r.full) return hidden(tr(`알림은 ${MAX_ALERTS}개까지예요. \`/알림 삭제\`로 하나를 지워 주세요.`, `You can watch up to ${MAX_ALERTS} items. Remove one with \`/alert remove\`.`));
+    if (r.full) return hidden(tr(`알림은 ${r.limit}개까지예요. \`/알림 삭제\`로 하나를 지워 주세요.`, `You can watch up to ${r.limit} items. Remove one with \`/alert remove\`.`));
     const cond = price != null ? priceLabel(price, intent, ko) : '';
     const now = price != null && prices ? (await prices(item.id).catch(() => ({})))?.[item.id] : null;
     const nowLine = now?.median ? tr(`\n지금 시세: ${money(now.median)}${now.low ? ` (최저 ${money(now.low)})` : ''}`, `\nPrice now: ${money(now.median)}${now.low ? ` (lowest ${money(now.low)})` : ''}`) : '';

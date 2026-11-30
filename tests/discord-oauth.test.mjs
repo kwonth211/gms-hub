@@ -7,9 +7,9 @@ import { oauthStart, oauthCallback, signState, readState } from '../worker/src/d
 
 function env(extra = {}) {
   const sqlite = new DatabaseSync(':memory:');
-  for (const f of ['0011_discord_alerts.sql', '0016_discord_price_alerts.sql']) sqlite.exec(fs.readFileSync(new URL(`../worker/migrations/${f}`, import.meta.url), 'utf8'));
+  for (const f of ['0011_discord_alerts.sql', '0016_discord_price_alerts.sql', '0036_plus_billing.sql']) sqlite.exec(fs.readFileSync(new URL(`../worker/migrations/${f}`, import.meta.url), 'utf8'));
   const DB = { prepare(sql, args = []) {
-    return { bind: (...v) => DB.prepare(sql, v), all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+    return { bind: (...v) => DB.prepare(sql, v), all: async () => ({ results: sqlite.prepare(sql).all(...args) }), first: async () => sqlite.prepare(sql).get(...args) ?? null,
       run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }) };
   } };
   return { DB, sqlite, DISCORD_BOT_TOKEN: 'bot', DISCORD_CLIENT_SECRET: 'sec', DISCORD_APP_ID: '55', DISCORD_GUILD_ID: '77', ...extra };

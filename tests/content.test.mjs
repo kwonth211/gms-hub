@@ -463,12 +463,13 @@ test('Korean RSS lists the hand-written Korean pages, no item or monster pages',
   assert.ok(!/&(?!amp;|lt;|gt;)/.test(rss));
 });
 
-test('both built pages keep alerts free and ad-free with a separate Plus link',()=>{
+test('both built pages keep free alerts and no ads, with a Free/Plus comparison and separate checkout',()=>{
   for(const lang of ['ko','en']) {
     const html=fs.readFileSync(new URL(`../dist/${lang}/alerts/index.html`,import.meta.url),'utf8');
     assert.match(html,/data-my-alerts/);assert.match(html,/assets\/my-alerts\.js/);assert.match(html,/name="robots" content="noindex/);
     assert.match(html,new RegExp(`data-alerts-href="/${lang}/alerts/"`));
-    assert(!/adsbygoogle|class="adfit-slot|data-plus-pay|PayPal|US\$2/.test(html));
+    assert(!/adsbygoogle|class="adfit-slot|data-plus-pay/.test(html));
     assert.match(html,new RegExp(`href="/${lang}/plus/"`));
+    assert.match(html,/plus-compare-title/);assert.match(html,/30/);assert.match(html,/10/);
   }
 });

@@ -1589,7 +1589,7 @@ async function setAlertHere(form, id, price) {
   const r = await fetch(`${D.api}/account/alerts`, { method: "POST", headers: { Authorization: `Bearer ${acctToken()}`, "Content-Type": "application/json" }, body: JSON.stringify({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en" }) }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
   if (r?.status === 401) { location.href = `${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: location.pathname + location.search })}`; return; }
-  if (!r?.ok) { if (st) st.innerHTML = d.error === "full" ? tr("디스코드 알림은 10개까지예요. 다른 아이템 알림을 하나 해제해 주세요.", "You can have up to 10 alerts. Turn one off first.") : tr("알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not turn the alert on. Please try again."); return; }
+  if (!r?.ok) { if (st) st.innerHTML = d.error === "full" ? tr(`알림 ${Number(d.limit)||10}개를 모두 사용 중이에요. 내 알림에서 이용 현황과 Plus 혜택을 확인하세요.`, `All ${Number(d.limit)||10} alerts are in use. Open My alerts to manage your allowance or see Plus benefits.`) : tr("알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not turn the alert on. Please try again."); return; }
   myAlerts = Promise.resolve(d.alerts || null);
   window.track?.("price_alert_result", { item_id: id, channel: "discord", result: d.dm ? "ok" : "nodm", logged_in: true });
   openAlert(id, d.dm ? tr("✅ 알림을 켰어요. 디스코드 DM을 확인해 보세요.", "✅ Alert on. Check your Discord DMs.") : tr("알림은 저장했지만 DM을 보내지 못했어요. 디스코드 설정 > 개인정보 보호에서 서버 멤버의 DM을 허용하면 그때부터 받아요.", "Saved, but the DM did not go through. Allow direct messages from server members in Discord's privacy settings."));
@@ -1624,7 +1624,7 @@ function discordResult(id) {
   const msg = {
     ok: tr("✅ 알림을 켰어요. 디스코드 DM을 확인해 보세요. GMS Hub 디스코드에도 들어와 있어요.", "✅ Alert on. Check your Discord DMs; you are also in the GMS Hub Discord now."),
     nodm: tr("알림은 저장했지만 DM을 보내지 못했어요. 디스코드 설정 > 개인정보 보호에서 서버 멤버의 DM을 허용하면 그때부터 받아요.", "Saved, but the DM did not go through. Allow direct messages from server members in Discord's privacy settings to receive alerts."),
-    full: tr("디스코드 알림은 10개까지예요. 디스코드에서 /알림 삭제로 하나를 지워 주세요.", "You can have up to 10 Discord alerts. Remove one with /alert remove in Discord."),
+    full: tr("알림 한도를 모두 사용 중이에요. 내 알림에서 알림을 해제하거나 Plus 혜택을 확인하세요.", "Your alert allowance is full. Open My alerts to remove an alert or see Plus benefits."),
     cancel: tr("디스코드 승인을 취소했어요.", "You cancelled on Discord."),
     off: tr("디스코드 로그인 알림을 준비하고 있어요. 지금은 디스코드에서 <code>/알림 추가</code>로 받을 수 있어요.", "Discord login alerts are almost ready. For now use <code>/alert add</code> in Discord."),
   }[v] || tr("알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not turn the alert on. Please try again.");
