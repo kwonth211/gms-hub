@@ -461,3 +461,12 @@ test('Korean RSS lists the hand-written Korean pages, no item or monster pages',
   assert.ok(links.some((l) => l.endsWith('/ko/tools/market/')));
   assert.ok(!/&(?!amp;|lt;|gt;)/.test(rss));
 });
+
+test('both built pages expose the manager without ads or subscription prompts',()=>{
+  for(const lang of ['ko','en']) {
+    const html=fs.readFileSync(new URL(`../dist/${lang}/alerts/index.html`,import.meta.url),'utf8');
+    assert.match(html,/data-my-alerts/);assert.match(html,/assets\/my-alerts\.js/);assert.match(html,/name="robots" content="noindex/);
+    assert.match(html,new RegExp(`data-alerts-href="/${lang}/alerts/"`));
+    assert(!/adsbygoogle|class="adfit-slot|Plus|PayPal|US\$2/.test(html));
+  }
+});

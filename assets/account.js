@@ -145,6 +145,7 @@ globalThis.gmsLoginNudge = nudge;
 // ---- header button and panel ----
 const box = document.querySelector('[data-acct]');
 let msg = '';
+let renderedToken;
 function render() {
   if (!box || !L) return;
   const s = session();
@@ -158,10 +159,14 @@ function render() {
   pop.innerHTML = (msg ? `<p class="acct-msg">${esc(msg)}</p>` : '') + (u
     ? `<div class="acct-me"><img class="acct-avatar big" src="${avatarUrl(u)}" alt="" width="40" height="40"><div><b>${esc(u.name || '')}</b><small>${state.busy ? T.syncing : state.error ? T.offline : state.at ? `${T.saved(state.count)} · ${T.synced}` : T.saved(state.count)}</small></div></div>
        <p class="acct-note">${T.on}</p>
-       <div class="acct-actions"><button type="button" class="btn" data-acct-out>${T.out}</button><button type="button" class="acct-link" data-acct-wipe>${T.wipe}</button></div>`
+       <div class="acct-actions"><a class="btn ghost" href="${esc(box.dataset.alertsHref)}">${{ ko: '내 알림', en: 'My alerts', ja: 'マイ通知', zh: '我的通知' }[lang] || 'My alerts'}</a><button type="button" class="btn" data-acct-out>${T.out}</button><button type="button" class="acct-link" data-acct-wipe>${T.wipe}</button></div>`
     : `<p class="acct-title"><b>${T.title}</b></p><p class="acct-note">${T.pitch}</p>
        <a class="btn acct-go" href="${loginHref()}" data-acct-login>${box.dataset.icon || ''} ${T.loginLong}</a>
        <p class="acct-small">${T.free} ${T.join}</p>`);
+  if (renderedToken !== (s?.token || '')) {
+    renderedToken = s?.token || '';
+    window.dispatchEvent(new Event('gms-account-change'));
+  }
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const loginHref = () => `${api}/discord/oauth/start?${new URLSearchParams({ intent: 'login', lang, ret: location.pathname + location.search })}`;
@@ -198,7 +203,7 @@ if (box && L) {
   }
   try { if (!msg && sessionStorage.getItem('gms-acct-msg')) { msg = sessionStorage.getItem('gms-acct-msg'); sessionStorage.removeItem('gms-acct-msg'); } } catch (e) {}
   render();
-  if (msg && box) box.classList.add('open');
+  if (msg && box && document.body.dataset.page !== 'myAlerts') box.classList.add('open');
   // Not twice in a row after the reload that follows a first login.
   let justReloaded = false;
   try { justReloaded = Date.now() - Number(sessionStorage.getItem('gms-sync-reload') || 0) < 15000; } catch (e) {}
