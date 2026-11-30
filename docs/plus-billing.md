@@ -1,53 +1,72 @@
 # GMS Hub Plus 운영
 
-가격: 국내 월 2,900원 / PayPal 한 달 이용권 US$2.00. 무료 알림 10개는 그대로 유지한다.
+국내 월 2,900원 / PayPal 한 달 이용권 US$2.00. 무료 알림 10개 유지.
 
-- `/ko/plus/`, `/en/plus/`: 공개 집계와 구독자 매물 목록. 잠금 화면은 예시 도형이다. 상세 데이터를 숨기는 CSS가 접근 제어를 대신하지 않는다.
-- `/ko/subscribe/`, `/en/subscribe/`: 결제, 결제 결과 확인, 내역, 자동갱신 해지.
-- 카드: 토스페이먼츠 자동결제. 토스페이·카카오페이: 자체창 한 달 이용권. PayPal: 토스 USD 주문서형 한 달 이용권. 모두 동일 Discord 계정에 귀속된다.
-- 실결제 계약과 키가 없으면 결제 방법이 `준비 중`으로 보이며 서버도 주문 생성을 거절한다.
+`/ko/plus/`, `/en/plus/`는 공개 집계와 구독자 매물 목록이다. 비회원 응답에는 매물 상세를 보내지 않는다. `/ko/subscribe/`, `/en/subscribe/`에서 결제, 내역, 자동갱신 해지를 제공한다.
 
-## 배포 순서
+잠긴 매물 목록과 할인율 차트에는 코드에 고정된 예시만 사용한다. 실제 데이터는 CSS blur, 숨긴 DOM, 프런트엔드 구독 플래그로 보호하지 않는다. `/plus/dashboard`는 서명된 로그인과 DB의 유효한 실결제 이용기간을 확인한 뒤에만 `deals`와 `chart`를 반환한다. 비회원 응답은 공개 필드만 골라 만들고, 모든 응답은 `private, no-store`다. 로그아웃·계정 변경 시 목록과 차트 DOM을 즉시 비운다.
 
-1. `0036_plus_billing.sql`을 D1에 적용한다. 기존 테이블을 삭제하지 않는다.
-2. Worker, Pages 순서로 배포한다. `BILLING_MODE`는 처음에 `off`다.
-3. 토스 전자결제 신청에서 일반결제, 자동결제, PayPal 해외결제 계약/심사 상태를 확인한다. PayPal에는 별도 USD MID가 필요하다.
-4. 키는 Wrangler secret 입력으로 저장한다. 소스, URL, 채팅, 로그에 비밀키를 적지 않는다.
+## 현재 상태
+
+- `BILLING_BACKEND=direct`, `BILLING_MODE=off`, 모든 결제 수단 off. 키가 없거나 스위치가 꺼져 있으면 서버가 주문을 거절한다.
+- 국내는 PayApp(카드 정기결제 / 토스페이·카카오페이 한 달 이용권), 해외는 PayPal Orders 직접 연동이다. 기존 Toss 모듈은 비활성 호환 경로다. Toss 가입비를 결제하지 않는다.
+- 로컬 HTTP 대역 테스트는 실제 가맹점 승인·결제 테스트를 대신하지 않는다. PayApp 전자계약 서명은 사용자 완료 보고를 받았으며 서류 접수·심사 완료는 별도 확인이 필요하다.
+- PayApp 키는 관리자에 발급돼 있으나 Worker에 설치하지 않았다. PayPal Sandbox 키 4개는 Worker secrets에 저장했고 결제 웹훅 5종을 등록했다. 실제 Sandbox 결제·수신 검증은 진행 중이다.
+
+## 배포 및 키
+
+1. D1에 `0036_plus_billing.sql`, `0037_direct_payments.sql`을 순서대로 적용한다.
+2. Worker, Pages 순서로 배포한다. 초기 결제 모드는 off를 유지한다.
+3. 비밀키는 Cloudflare Worker secrets에만 저장한다. 소스, URL, 채팅, 로그에 출력하지 않는다. 브라우저에는 주문번호와 검증한 결제사 HTTPS 주소만 전달한다.
 
 | 환경변수 | 용도 |
 | --- | --- |
-| TOSS_CLIENT_KEY / TOSS_SECRET_KEY | KRW 일반결제 **API 개별 연동** 키 |
-| TOSS_BILLING_CLIENT_KEY / TOSS_BILLING_SECRET_KEY | KRW 자동결제 계약 MID의 **API 개별 연동** 키 |
-| TOSS_USD_CLIENT_KEY / TOSS_USD_SECRET_KEY | PayPal USD MID **주문서형·결제창형** 키 |
-| TOSS_PAYPAL_VARIANT | PayPal 주문서형 variantKey (기본 PAYPAL) |
+| PAYAPP_USER_ID | 판매자 아이디 |
+| PAYAPP_LINK_KEY / PAYAPP_LINK_VALUE | 연동 KEY / 연동 VALUE |
+| PAYAPP_REQUEST_KEY | 결제 KEY: API 및 통보 해시 |
+| PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET | PayPal REST 앱 자격정보 |
+| PAYPAL_MERCHANT_ID | 결제 받을 상점의 PayPal merchant ID |
+| PAYPAL_WEBHOOK_ID | 해당 REST 앱에 등록한 webhook ID |
+| PAYPAL_ENV | sandbox / live (BILLING_MODE와 일치해야 함) |
 | BILLING_MODE | off / test / live |
-| BILLING_CARD, BILLING_TOSSPAY, BILLING_KAKAOPAY, BILLING_PAYPAL | 계약·검증을 마친 수단만 on |
+| BILLING_TEST_USERS | Sandbox 결제를 허용할 Discord 계정 ID 목록(쉼표 구분). 비어 있으면 모두 차단 |
+| BILLING_CARD / BILLING_TOSSPAY / BILLING_KAKAOPAY / BILLING_PAYPAL | 검증한 수단만 on |
 
-테스트 모드에는 test_ 키만, 운영 모드에는 live_ 키만 허용한다. 테스트 결제는 운영 Plus 권한을 부여하지 않는다. 테스트 환경에서 구독자 화면은 `scripts/alerts-preview.mjs`의 로컬 회원 fixture로 확인한다.
+PayApp에는 공개 테스트 환경이 문서화돼 있지 않아 test 모드에서 국내 결제를 차단한다. PayPal Sandbox는 test 모드에서만 허용하며 테스트 결제는 실제 Plus 권한을 주지 않는다.
 
-## 결제 안전장치와 운영
+direct test 모드에서는 `BILLING_TEST_USERS`에 포함된 로그인 계정만 결제 수단과 테스트 안내를 받는다. 다른 계정과 비로그인 방문자는 off 상태를 받으며, 서버가 주문 생성·확인 요청도 거절한다. 이 목록은 운영 설정으로만 보관한다.
 
-- 서버에서 금액·통화·주문·사용자를 확인한다. 브라우저의 결제 성공 URL은 결제 증명이 아니다.
-- 한 계정에 열린 주문 하나. 결제 승인 및 카드 청구는 같은 주문 ID와 멱등키를 재사용한다.
-- 카드 재청구 전 주문 조회로 이전 결과부터 확인한다. 자동갱신은 기존 15분 cron에 연결돼 있고 월 말일은 다음 달 말일로 맞춘다.
-- 청구 실패는 하루 뒤 같은 주문으로 재시도한다. 7일 뒤 자동갱신을 중단한다. 실패로 기간을 늘리지 않는다.
-- 자동갱신 해지는 다음 청구를 끄고 결제한 기간은 남긴다. 계정 메뉴의 저장된 설정 지우기는 환경설정만 지우므로 구독에 영향을 주지 않는다. 이미 처리 중인 청구가 있으면 완료 후 다시 해지한다.
-- 결제 내역은 개인 화면에만 제공한다. billing_key, customer_key는 내역/API 공개 응답에 포함하지 않는다. DB 및 Worker 비밀 접근은 관리자에게만 허용한다.
-- 웹훅 주소: `https://gms-hub-votes.kwonth211.workers.dev/billing/webhook`. 토스 PAYMENT_STATUS_CHANGED 이벤트를 등록한다. 웹훅 본문을 믿지 않고 토스 결제 조회로 다시 확인한다. 취소/부분취소 시 해당 주문 권한을 회수한다.
-- 환불은 가맹점 관리자에서 처리하고 웹훅 수신을 확인한다. 무응답/5xx 결제는 새 주문으로 임의 재결제하지 말고 토스 내역과 주문 ID를 대조한다.
+## 결제 확인과 중복 처리
 
-## 출시 확인
+- 금액·통화·회원·주문은 서버가 정한다. PayApp에 필요한 휴대폰 번호는 결제 요청에만 전달하고 DB에 저장하지 않는다. 요청 SMS는 보내지 않는다.
+- 한 계정당 열린 주문 하나. PayApp 요청 생성은 한 번만 시도한다. 네트워크 응답을 잃으면 자동 재요청하지 않는다. 관리자에서 원 주문번호(var1)를 대조하고 provider_id/checkout_url을 복구하거나 미결제 요청을 취소한 뒤 로컬 상태를 정리해야 한다. 결과가 불명확한 주문을 삭제하고 새로 청구하면 안 된다.
+- PayPal은 주문 ID를 멱등키로 사용하며 서버에서 주문 조회 → 승인 확인 → capture → capture 조회 순서로 확인한다. 상점 ID와 USD 2.00을 검사한다.
+- PayApp 통보는 판매자 ID, 두 연동 비밀값, 결제 KEY 기반 SHA-256, 주문별 nonce, 결제번호, 수단, 금액을 검사한다. 중복 통보가 기간을 늘리지 않으며 환불이 먼저 도착해도 이후 결제 통보가 권한을 되살리지 않는다.
+- 결제 성공 URL로 돌아오는 것만으로 이용권을 주지 않는다. 통보가 늦으면 결제 상태 재확인 버튼을 제공한다.
+- 미결제 주문 닫기는 PayApp `cancelmode=ready` 또는 정기등록 해지를 사용한다. 이미 결제한 주문을 자동 환불하지 않는다.
 
-- 실제 상점 테스트 키로 카드 등록·첫 결제·월 갱신·해지, 토스페이·카카오페이 승인/실패, PayPal Sandbox 승인/실패를 각각 실행한다.
-- 운영 전에는 환불/중복 웹훅, 결제 중 브라우저 종료, 만료, 다른 계정 접근도 확인한다.
-- 실제 가맹점 계약·키·환불정책·사업자 표기·약관 검토 완료 전 `live`로 바꾸지 않는다. 공개 예제 키로 실제 상점 검증을 대신하지 않는다.
+## 웹훅
+
+- PayApp: `https://gms-hub-votes.kwonth211.workers.dev/billing/payapp/webhook` (주문별 feedbackurl 및 failurl에 전달). 정상 처리에만 `SUCCESS`를 응답한다.
+- PayPal: `https://gms-hub-votes.kwonth211.workers.dev/billing/paypal/webhook`. `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`, `PAYMENT.CAPTURE.DENIED`를 앱에 등록한다. PayPal 서명 검증 API와 결제 조회가 모두 성공해야 상태가 바뀐다.
+- 웹훅 원문/인증 헤더/휴대폰 번호는 로그로 남기지 않는다. 환불은 결제사 관리자에서 처리하고 해당 주문의 권한 회수를 확인한다.
+- 자동갱신 해지는 PayApp의 정기결제 해지 성공 후 로컬 renew를 끈다. 결제한 기간은 남긴다. Worker cron은 direct 모드에서 추가 청구하지 않는다.
+
+## 실결제 오픈 전 남은 확인
+
+- 사업자 서류·업종 심사, 최종 수수료/보증보험 여부, 서비스 약관과 사업자 표시를 확정한다.
+- PayApp 원결제·중복통보·전체/부분환불·브라우저 종료·해지 통보를 실제 상점에서 확인한다. 실제 결제는 사용자가 결제사 화면에서 직접 승인한다.
+- 카드 정기결제는 `rebillCycleMonth`가 요청 생성일의 한국 날짜로 고정된다(29~31일은 말일 코드 90). **결제창을 다음 날 승인했을 때 첫 갱신일과 한 달 이용기간이 맞는지 확인하고 조정하기 전 BILLING_CARD를 켜지 않는다.** 현재 기간 계산은 승인일 기준이다. 첫 결제·월말·두 번째 결제·해지 후 재통보까지 실제 공급자 동작을 확인해야 한다.
+- PayPal Sandbox에서 승인·취소·capture 재시도·환불 웹훅을 끝낸 뒤 live 앱 키로 전환한다. Sandbox 성공을 운영 결제 성공으로 보고하지 않는다.
+- 계정 변경, 다른 계정 주문 확인 거부, 만료, 미결제 주문 닫기를 확인한다.
+- 환불: 7일 이내 전액, 이후 남은 기간 일할 환불. 환불한 이용권은 종료. 실제 청구는 위 항목을 완료한 수단만 연다.
+
+## 로컬 확인
+
+`node --test tests/direct-payments.test.mjs tests/plus.test.mjs`는 API 응답 대역을 사용한다. 실제 결제사 통신은 없다. `node scripts/alerts-preview.mjs`는 메모리 DB의 회원 화면을 제공한다. 어떤 로컬 fixture도 배포에 포함하지 않는다.
 
 ## 매물 계산
 
-최근 24시간의 판매 호가를 사용한다. 다른 판매자별 최저값 하나씩을 고르고 최소 5명의 중앙값에서 20% 이상 낮은 매물을 찾는다. 매물은 최근 2시간 안에 확인돼야 하며 판매/소멸 기록이 있으면 뺀다. 장비는 능력치와 강화 상태가 모두 같아야 하고 정보가 없으면 제외한다. 한 번에 최근 20,000개를 읽고 최대 60개를 보여 주며 5분간 캐시한다. 집계는 이 표시 범위 기준이다.
+최근 24시간 판매 호가 중 다른 판매자별 최저값 하나씩을 고르고, 최소 5명의 중앙값보다 20% 이상 낮은 매물을 찾는다. 최근 2시간 안에 확인된 매물만 쓰고 판매·소멸 기록은 뺀다. 장비는 능력치와 강화 상태가 같아야 하며 정보가 없으면 제외한다. 최근 20,000개를 읽고 최대 60개를 보여 주며 5분 캐시한다.
 
-공식 문서:
-- https://docs.tosspayments.com/guides/v2/billing/integration
-- https://docs.tosspayments.com/sdk/v2/js/payment-direct
-- https://docs.tosspayments.com/guides/v2/payment-widget/integration-paypal
-- https://docs.tosspayments.com/reference
+공식 문서: [PayApp API](https://docs.payapp.kr/dev_center01.html), [PayApp 구비서류](https://www.payapp.kr/homepage/guide/guide3.html), [PayPal Orders](https://developer.paypal.com/api/orders/v2/), [PayPal Webhooks](https://developer.paypal.com/api/webhooks/v1/).

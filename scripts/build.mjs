@@ -254,7 +254,7 @@ const T = {
     privacyTitle: '개인정보처리방침 | GMS Hub',
     privacyDesc: 'GMS Hub의 개인정보처리방침과 쿠키 사용 안내.',
     privacyH1: '개인정보처리방침',
-    privacyBody: `<p>GMS Hub는 회원가입 없이 모든 기능을 쓸 수 있고, 이름이나 이메일 같은 개인정보를 직접 수집하지 않아요. 원하는 사람만 디스코드로 로그인할 수 있어요(아래 '디스코드 로그인'). 아래는 사이트를 이용할 때 처리되는 정보와 그 목적이에요.</p>
+    privacyBody: `<p>GMS Hub의 공개 시세와 계산 도구는 로그인 없이 이용해요. 내 알림 관리와 Plus 이용권에는 디스코드 로그인이 필요해요(아래 '디스코드 로그인'). 아래는 사이트를 이용할 때 처리되는 정보와 그 목적이에요.</p>
 <h2>쿠키와 광고</h2>
 <p>이 사이트는 Google AdSense 광고를 게재할 수 있어요. Google을 비롯한 제3자 광고 업체는 쿠키를 사용해 사용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여줘요. Google은 광고 쿠키로 사용자에게 맞춤 광고를 제공해요.</p>
 <p>맞춤 광고는 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google 광고 설정</a>에서 끌 수 있고, 다른 광고 업체의 맞춤 광고는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>에서 끌 수 있어요. 맞춤 광고를 꺼도 일반 광고는 보일 수 있어요. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google이 파트너 사이트의 정보를 사용하는 방식</a>을 참고하세요.</p>
@@ -274,6 +274,9 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <p>언어 선택, 즐겨찾기, 추천한 사이트 목록은 사용자의 브라우저(localStorage)에만 저장되고 로그인하지 않으면 서버로 전송되지 않아요. 브라우저의 사이트 데이터를 지우면 함께 지워져요.</p>
 <h2>디스코드 로그인</h2>
 <p>로그인은 선택이에요. 디스코드로 로그인하면 디스코드가 알려 주는 사용자 ID, 표시 이름, 프로필 사진 주소를 Cloudflare에 저장하고, 이 브라우저에 저장된 사이트 설정(내 캐릭터와 사진, 계산기 설정, 퀘스트 체크, 관심 아이템, 화면 설정 등)의 사본을 계정에 함께 저장해 다른 기기에서 불러올 수 있게 해요. 로그인할 때 GMS Hub 디스코드 서버에 함께 가입돼요. 로그인한 채로 팝니다·삽니다 글을 올리고 'DM으로 받기'를 켜 두면 그 글에 디스코드 사용자 ID를 함께 저장하고, 누가 거래 신청을 누를 때 신청한 사람이 적은 게임 닉네임을 디스코드 DM으로 보내요. 이 ID는 다른 사람에게 보이지 않고 글을 지우면 같이 지워져요. 이메일이나 디스코드 비밀번호는 받지 않아요. 로그인 창의 '계정에 저장된 내 설정 지우기'로 언제든 계정의 사본을 지울 수 있고, 계정 정보 삭제도 아래 연락처로 요청할 수 있어요.</p>
+<h2>Plus 결제</h2>
+<p>Plus는 디스코드 계정에 연결돼요. 주문번호, 결제수단, 금액·통화, 결제·환불 상태, 이용 기간과 자동갱신 설정을 Cloudflare에 저장해 이용권을 관리해요. 내 설정을 지워도 결제 기록과 자동갱신은 남으며, 갱신은 구독 페이지에서 따로 해지해요.</p>
+<p>국내 결제는 페이앱(유디아이디), PayPal 결제는 PayPal에서 처리해요. 국내 결제에 입력한 휴대폰 번호는 결제 요청 때 페이앱으로 전달하고 GMS Hub에는 저장하지 않아요. 결제사에는 상품명·주문번호·결제금액을 전달해요. 카드번호와 결제 비밀번호는 결제사 화면에서 입력하며 GMS Hub가 받거나 저장하지 않아요.</p>
 <h2>문의 창</h2>
 <p>오른쪽 아래 버섯 문의 창으로 보낸 글은 운영자에게 전달돼요. 보던 페이지 주소, 브라우저와 운영체제 종류, 화면 크기, 언어가 함께 가요. 로그인한 사람의 글과 답변은 디스코드 사용자 ID와 함께 Cloudflare에 저장하고, '계정에 저장된 내 설정 지우기'를 누르면 같이 지워져요. 비회원의 글은 운영자의 비공개 디스코드 채널로만 가고 보낸 사람의 기록으로 저장하지 않아요. 도배를 막으려고 IP 주소를 되돌릴 수 없는 해시로 바꿔 잠시 세지만 저장하지 않아요.</p>
 <h2>어린이</h2>
@@ -282,7 +285,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <p>이 방침이 바뀌면 이 페이지에 바로 반영하고 시행일을 고쳐 적어요.</p>
 <h2>문의</h2>
 <p>이메일 <a href="mailto:contact@gms-hub.com">contact@gms-hub.com</a> 또는 <a href="{issues}" target="_blank" rel="noopener">GitHub 이슈</a>로 연락해 주세요.</p>
-<p class="muted">시행일: 2026-10-30</p>`,
+<p class="muted">시행일: 2026-11-30</p>`,
     termsTitle: '이용약관 | GMS Hub',
     termsDesc: 'GMS Hub 이용약관: 서비스 성격, 외부 링크, 정보의 정확성, 권리와 책임.',
     termsH1: '이용약관',
@@ -302,11 +305,14 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <h2>7. 자동 수집·무단 사용 금지</h2>
 <p>사이트의 시세·매물·확성기 데이터와 글, 표, 계산 도구를 프로그램으로 자동 수집(크롤링·스크래핑)하거나, 허락 없이 복제·재배포하거나 다른 서비스에 가져다 쓰는 것을 금지해요. 사이트 화면을 거치지 않고 데이터 서버에 직접 요청하는 것도 여기에 들어가요. 이런 접속은 예고 없이 차단할 수 있어요.</p>
 <p>검색엔진이 검색 결과에 보여 주려고 페이지를 읽는 것은 괜찮아요. 데이터를 쓰고 싶다면 먼저 아래 이메일로 문의해 주세요.</p>
+<h2>Plus 이용권</h2>
+<p>Plus는 로그인한 디스코드 계정에서 쓰는 유료 대시보드예요. 국내 가격은 월 2,900원, PayPal 한 달 이용권은 US$2.00예요. 결제 화면에서 이용 기간과 자동갱신 여부를 확인하고 동의한 뒤 결제해요. 카드 자동갱신은 다음 결제 전에 구독 페이지에서 해지할 수 있고, 해지 후에도 결제한 기간은 남아요. 토스페이·카카오페이·PayPal 이용권은 자동갱신되지 않아요.</p>
+<p>결제 후 7일 이내 환불 요청은 전액 환불하고, 이후에는 남은 이용 기간을 일할 계산해 환불해요. 환불한 이용권은 종료돼요. 결제·환불 문의는 contact@gms-hub.com으로 보내 주세요. 무료 알림 10개는 Plus 없이도 이용해요.</p>
 <h2>8. 약관 변경</h2>
 <p>약관이 바뀌면 이 페이지에 반영하고 시행일을 고쳐 적어요.</p>
 <h2>9. 문의</h2>
 <p>이메일 <a href="mailto:contact@gms-hub.com">contact@gms-hub.com</a> 또는 <a href="{issues}" target="_blank" rel="noopener">GitHub 이슈</a></p>
-<p class="muted">시행일: 2026-11-18</p>`,
+<p class="muted">시행일: 2026-11-30</p>`,
     terms: '이용약관',
     contact: '문의',
     footerDisclaimer: 'GMS Hub는 비공식 팬 사이트이며 넥슨과 관련이 없습니다. MapleStory는 NEXON Korea Corporation의 상표입니다.',
@@ -483,7 +489,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     privacyTitle: 'Privacy Policy | GMS Hub',
     privacyDesc: 'Privacy policy and cookie notice for GMS Hub.',
     privacyH1: 'Privacy Policy',
-    privacyBody: `<p>Everything on GMS Hub works without an account, and the site does not directly collect personal information such as names or email addresses. Logging in with Discord is optional (see "Discord login" below). Below is what is processed when you use the site, and why.</p>
+    privacyBody: `<p>Public prices and calculators work without an account. Managing your alerts and using a Plus pass require Discord login (see "Discord login" below). Below is what is processed when you use the site, and why.</p>
 <h2>Cookies and advertising</h2>
 <p>This site may show Google AdSense ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other websites. Google's use of advertising cookies enables it and its partners to serve ads based on those visits.</p>
 <p>You can opt out of personalized advertising in <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Ads Settings</a>, and out of other vendors' personalized ads at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">aboutads.info</a>. You may still see non-personalized ads. See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from sites that use its services</a>.</p>
@@ -503,6 +509,9 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <p>Your language choice, favorites and the list of sites you recommended are stored only in your browser (localStorage) and are not sent to a server unless you log in. Clearing site data in your browser removes them.</p>
 <h2>Discord login</h2>
 <p>Logging in is optional. When you log in with Discord, the user ID, display name and avatar address that Discord shares are stored on Cloudflare, together with a copy of the site settings kept in this browser (your character and its picture, calculator settings, quest checklists, wishlist, display settings and so on) so you can load them on another device. Logging in also adds you to the GMS Hub Discord server. When you post a buy or sell line while logged in with "Get trade requests as a Discord DM" ticked, your Discord user ID is stored with that post, and the game name typed by anyone who asks to trade is sent to you as a Discord DM. Nobody else sees the ID, and it is deleted with the post. We never receive your email or Discord password. You can delete the copy on your account at any time with "Delete my settings from the account" in the login panel, or ask us to delete your account information at the contact below.</p>
+<h2>Plus payments</h2>
+<p>Plus belongs to your Discord account. We store order IDs, payment methods, amounts, currencies, payment and refund status, access periods and renewal settings on Cloudflare to manage your pass. Deleting saved settings does not erase payment records or cancel renewal. Cancel renewal separately on the membership page.</p>
+<p>PayApp (UDID) processes domestic payments; PayPal processes PayPal payments. Your Korean mobile number is forwarded to PayApp with the payment request and is not stored by GMS Hub. The processor receives the product name, order ID and amount. Enter card details and payment passwords on the processor's screen; GMS Hub does not receive or store them.</p>
 <h2>Help window</h2>
 <p>What you send from the mushroom at the bottom right goes to the site owner, with the page address, your browser and operating system type, screen size and language. If you are logged in, your messages and the answers are stored on Cloudflare with your Discord user ID and are removed together with your saved settings. Without a login the message only goes to the owner's private Discord channel and is not stored as your record. To prevent flooding, your IP address is turned into an irreversible hash and counted for a short time, not stored.</p>
 <h2>Children</h2>
@@ -511,7 +520,7 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <p>If this policy changes, we update this page and the effective date below.</p>
 <h2>Contact</h2>
 <p>Email <a href="mailto:contact@gms-hub.com">contact@gms-hub.com</a> or open a <a href="{issues}" target="_blank" rel="noopener">GitHub issue</a>.</p>
-<p class="muted">Effective: 2026-10-30</p>`,
+<p class="muted">Effective: 2026-11-30</p>`,
     termsTitle: 'Terms of Use | GMS Hub',
     termsDesc: 'GMS Hub terms of use: what the site is, external links, accuracy, rights and responsibilities.',
     termsH1: 'Terms of Use',
@@ -531,11 +540,14 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <h2>7. No automated collection or unauthorised reuse</h2>
 <p>Do not collect the site's price, listing and megaphone data, text, tables or calculators with automated tools (crawling, scraping), and do not copy, redistribute or reuse them in another service without permission. Requesting the data server directly, without going through the site's pages, is included. Such access may be blocked without notice.</p>
 <p>Search engines reading pages to show them in search results are welcome. If you would like to use the data, email us first at the address below.</p>
+<h2>Plus membership</h2>
+<p>Plus is a paid dashboard attached to your signed-in Discord account. Domestic access costs ₩2,900 per month; a PayPal one-month pass costs US$2.00. Review and agree to the access period and renewal terms before paying. Cancel card renewal on the membership page before the next charge; your paid period remains available. Toss Pay, Kakao Pay and PayPal passes do not renew automatically.</p>
+<p>Request a refund within seven days for a full refund. After seven days, we refund the unused period on a daily prorated basis. Refunding ends the corresponding pass. Email contact@gms-hub.com for payment and refund help. The ten free alerts remain available without Plus.</p>
 <h2>8. Changes</h2>
 <p>If these terms change, we update this page and the effective date below.</p>
 <h2>9. Contact</h2>
 <p>Email <a href="mailto:contact@gms-hub.com">contact@gms-hub.com</a> or open a <a href="{issues}" target="_blank" rel="noopener">GitHub issue</a></p>
-<p class="muted">Effective: 2026-11-18</p>`,
+<p class="muted">Effective: 2026-11-30</p>`,
     terms: 'Terms',
     contact: 'Contact',
     footerDisclaimer: 'GMS Hub is an unofficial fan site and is not affiliated with NEXON. MapleStory is a trademark of NEXON Korea Corporation.',

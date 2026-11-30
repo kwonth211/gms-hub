@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {plusEnv,seedDeals} from './helpers/plus-env.mjs';
 import {signSession} from '../worker/src/account.js';
 import {handlePlus,entitlement,recordPayment,billingMethods,nextMonth,renewPlus} from '../worker/src/plus-billing.js';
-import {findDeals} from '../worker/src/plus-deals.js';
+import {findDeals,dealDistribution} from '../worker/src/plus-deals.js';
 const user='123456789',other='987654321';
 const request=(path,token='',body)=>new Request('https://local.invalid'+path,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${token}`},...(body?{body:JSON.stringify(body)}:{})});
 const order=(env,id='order-1',method='tosspay',test=0)=>{const now=Date.now();env.sqlite.prepare('INSERT INTO plus_orders(id,user_id,method,amount,currency,created,expires,consent,test) VALUES(?,?,?,?,?,?,?,?,?)').run(id,user,method,2900,'KRW',now,now+3600000,'month-pass-v1',test);return env.sqlite.prepare('SELECT * FROM plus_orders WHERE id=?').get(id);};
@@ -16,6 +16,37 @@ test('Plus keeps subscriber listings off anonymous and expired responses, ignore
   const otherToken=await signSession(e.DISCORD_CLIENT_SECRET,{id:other});assert.equal((await (await handlePlus(request('/plus/dashboard',otherToken),e,{})).json()).deals,undefined);
   e.sqlite.prepare('UPDATE plus_orders SET period_end=?').run(Date.now()-1);assert.equal((await entitlement(e,user)).active,false);
  }finally{e.sqlite.close();}
+});
+test('private chart and listings never leak through forged browser claims, cached data or ended access',async()=>{
+ const {e,t}=await setup();
+ try{
+  const o=order(e);await recordPayment(e,o,payment(o));
+  const paid=await (await handlePlus(request('/plus/dashboard',t),e,{})).json();
+  assert(paid.chart.total>0);assert.equal(paid.chart.buckets.reduce((n,b)=>n+b.count,0),paid.deals.length);
+  // Warmed premium cache and future private fields cannot bleed into the public response.
+  const cache=e.sqlite.prepare("SELECT json FROM snapshots WHERE key='plus-deals-v1'").get();
+  e.sqlite.prepare("UPDATE snapshots SET json=? WHERE key='plus-deals-v1'").run(JSON.stringify({...JSON.parse(cache.json),privateChart:'private-marker',seller:'private-seller'}));
+  const foreign=await signSession(e.DISCORD_CLIENT_SECRET,{id:other});
+  const expired=await signSession(e.DISCORD_CLIENT_SECRET,{id:user},Date.now()-181*864e5);
+  const forged=t.split('.')[0]+'.invalid-signature';
+  for(const token of ['',foreign,expired,forged]){
+   const r=await handlePlus(request('/plus/dashboard?active=true&subscriber=1&user_id='+user+'&chart=1',token),e,{});
+   const body=await r.json();assert.equal(body.locked,true);assert.equal(body.access.active,false);
+   assert.deepEqual(Object.keys(body).sort(),['access','at','count','items','locked','maxDiscount']);
+   assert(!JSON.stringify(body).includes('Demo seller'));assert(!JSON.stringify(body).includes('private-'));
+   assert.match(r.headers.get('cache-control'),/private, no-store/);assert.match(r.headers.get('vary'),/Authorization/);
+  }
+  for(const change of ["period_end=0","period_end=9999999999999,status='refunded'","status='paid',test=1"]){
+   e.sqlite.exec('UPDATE plus_orders SET '+change);
+   const body=await (await handlePlus(request('/plus/dashboard',t),e,{})).json();
+   assert.equal(body.deals,undefined);assert.equal(body.chart,undefined);assert.equal(body.locked,true);
+  }
+ }finally{e.sqlite.close();}
+});
+test('discount chart uses the exact visible deal set and includes bucket boundaries',()=>{
+ const chart=dealDistribution([20,29,30,39,40,49,50,80].map(discount=>({discount})));
+ assert.deepEqual(chart.buckets.map(b=>b.count),[2,2,2,2]);assert.equal(chart.total,8);assert.equal(chart.medianDiscount,40);
+ assert.equal(dealDistribution([]).medianDiscount,null);assert.equal(dealDistribution([]).total,0);
 });
 test('payment verification checks amount, currency, order, paid state; repeats do not extend and refunds revoke',async()=>{
  const {e}=await setup();try{const o=order(e),p=payment(o);

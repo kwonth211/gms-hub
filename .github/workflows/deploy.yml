@@ -34,6 +34,8 @@ jobs:
         working-directory: scripts/scan-tools
       - name: Verify screen readers and hunt settlements
         run: node --test tests/exp-reader.test.mjs tests/exp-runs.test.mjs tests/stat-reader.test.mjs tests/hunt-ledger.test.mjs tests/hunt-sync.test.mjs tests/scanner-session.test.mjs tests/tool-diagnostics.test.mjs
+      - name: Verify payments and sandbox access restrictions
+        run: node --test tests/plus.test.mjs tests/direct-payments.test.mjs tests/voice.test.mjs
       - run: npm ci --ignore-scripts
         working-directory: scripts/market-batch
       - run: npm test
