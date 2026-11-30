@@ -32,11 +32,18 @@ export async function notifyTradeRequest(env, send, name) {
   return sendDm(env, channel, tradeRequestMessage({ ...send, name }));
 }
 
-export async function addAlert(env, userId, item, intent, locale, price = null) {
+export async function addAlert(env, userId, item, intent, locale, price = null, { createOnly = false } = {}) {
   const have = await env.DB.prepare('SELECT item FROM discord_alerts WHERE user_id = ?').bind(userId).all();
+  if (createOnly && have.results.some((r) => r.item === item)) return { exists: true };
   if (!have.results.some((r) => r.item === item) && have.results.length >= MAX_ALERTS) return { full: true };
   const channel = await dmChannel(env, userId);
-  await env.DB.prepare('INSERT OR REPLACE INTO discord_alerts (user_id, item, intent, locale, dm_channel, price) VALUES (?, ?, ?, ?, ?, ?)').bind(userId, item, intent, locale, channel, price).run();
+  const saved = createOnly
+    ? await env.DB.prepare('INSERT OR IGNORE INTO discord_alerts (user_id, item, intent, locale, dm_channel, price) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM discord_alerts WHERE user_id = ?) < ?').bind(userId, item, intent, locale, channel, price, userId, MAX_ALERTS).run()
+    : await env.DB.prepare('INSERT OR REPLACE INTO discord_alerts (user_id, item, intent, locale, dm_channel, price) VALUES (?, ?, ?, ?, ?, ?)').bind(userId, item, intent, locale, channel, price).run();
+  if (createOnly && !saved.meta.changes) {
+    const exists = await env.DB.prepare('SELECT item FROM discord_alerts WHERE user_id = ? AND item = ?').bind(userId, item).first();
+    return exists ? { exists: true } : { full: true };
+  }
   return { channel };
 }
 export const listAlerts = async (env, userId) => (await env.DB.prepare('SELECT item, intent, price FROM discord_alerts WHERE user_id = ? ORDER BY created_at').bind(userId).all()).results;

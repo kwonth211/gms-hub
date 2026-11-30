@@ -1,3 +1,4 @@
+import { setupAlertCreate } from './alert-create.js';
 import { parseAlertPrice, escapeAlertHtml as esc, alertIcon as icon } from './my-alerts-model.js';
 
 const root = document.querySelector('[data-my-alerts]');
@@ -26,7 +27,7 @@ if (root) {
     count.textContent = tr(`${alerts.length}개 아이템을 지켜보고 있어요.`, `Watching ${alerts.length} ${alerts.length === 1 ? 'item' : 'items'}.`);
     updateAllowance();
     if (!alerts.length) {
-      body.innerHTML = `<div class="alerts-empty"><div class="alerts-empty-icon">${icon('bell')}</div><h2>${tr('첫 알림을 등록해 보세요', 'Start your watchlist')}</h2><p>${tr('찾고 있는 아이템과 원하는 가격을 정하세요.<br>새 매물이 들어오면 디스코드로 알려 드려요.', 'Choose an item and your target price.<br>We’ll send a Discord DM when a matching listing arrives.')}</p><a class="alerts-button alerts-primary" href="${esc(market)}">${icon('plus')}${tr('아이템 찾기', 'Find an item')}</a></div>`;
+      body.innerHTML = `<div class="alerts-empty"><div class="alerts-empty-icon">${icon('bell')}</div><h2>${tr('첫 알림을 등록해 보세요', 'Start your watchlist')}</h2><p>${tr('찾고 있는 아이템과 원하는 가격을 정하세요.<br>새 매물이 들어오면 디스코드로 알려 드려요.', 'Choose an item and your target price.<br>We’ll send a Discord DM when a matching listing arrives.')}</p><button type="button" class="alerts-button alerts-primary" data-alert-create>${icon('plus')}${tr('새 알림 추가', 'Add an alert')}</button></div>`;
       return;
     }
     body.innerHTML = alerts.map((a) => `<article class="alert-card" data-alert-item="${a.item}" aria-labelledby="alert-title-${a.item}">
@@ -47,7 +48,7 @@ if (root) {
     });
     if (current !== token()) throw Error('changed');
     if (response.status === 401) { signedOut(true); throw Error('login'); }
-    if (!response.ok) throw Error(response.status === 404 ? 'missing' : 'network');
+    if (!response.ok) { const error = await response.json().catch(() => ({})); throw Error(response.status === 409 ? error.error : response.status === 404 ? 'missing' : 'network'); }
     return response.json();
   }
   async function load() {
@@ -103,5 +104,13 @@ if (root) {
   const accountChanged = () => { if (token() !== loadedToken) { generation++; busy = false; body.innerHTML = ''; updateAllowance(false); load(); } };
   window.addEventListener('storage', (e) => { if (e.key === 'gms-account' || e.key === null) accountChanged(); });
   window.addEventListener('gms-account-change', accountChanged);
+  setupAlertCreate({root, token, request, getAlerts:()=>alerts, onCreated:(data, item)=>{
+    const drafts=[...body.querySelectorAll('[data-alert-edit]')].map(f=>[f.dataset.alertEdit,f.elements.price.value,!f.hidden]);
+    alerts=data.alerts; limit=data.limit || 10; render();
+    for (const [id,value,open] of drafts) { const input=body.querySelector(`#alert-price-${id}`); if(input){input.value=value;input.form.hidden=!open;body.querySelector(`[data-toggle-edit="${id}"]`).setAttribute('aria-expanded',String(open));} }
+    status.textContent=data.dm ? tr('알림을 등록했어요. 디스코드 DM을 확인하세요.', 'Alert created. Check your Discord DMs.') : tr('알림을 등록했어요. DM을 받으려면 디스코드 수신 설정을 확인하세요.', 'Alert saved. Check your Discord settings to receive DMs.');
+    body.querySelector(`[data-toggle-edit="${item}"]`)?.focus();
+    globalThis.track?.('my_alert_create',{item_id:item});
+  }});
   load();
 }
