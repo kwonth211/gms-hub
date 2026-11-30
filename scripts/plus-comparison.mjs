@@ -1,7 +1,7 @@
 export function plusComparison(lang,{compact=false}={}){
  const t=(a,b)=>lang==='ko'?a:b;
  const rows=[
-  [t('등록할 수 있는 아이템','Items you can watch'),t('10개','10 items'),t('30개 · 3배 더','30 items · 3× more')],
+  [t('등록할 수 있는 아이템','Items you can watch'),t('10개','10 items'),t('무제한','Unlimited')],
   [t('디스코드 가격 알림','Discord price alerts'),t('포함','Included'),t('포함','Included')],
   [t('시세 검색 · 옵션 확인','Price search & item options'),t('포함','Included'),t('포함','Included')],
   [t('시세보다 20% 이상 싼 매물 모음','Listings at least 20% below reference'),t('예시 미리보기','Illustrative preview'),t('실제 매물 · 최대 60개','Live listings · up to 60')],
