@@ -80,3 +80,14 @@ test('client analytics deduplicates reloads, keeps its first source and excludes
  const off=run(true);off.gmsPlus.event('checkout');assert.equal(off.gmsPlus.id(),null);assert.equal(sent.length,2);
  assert.deepEqual(Object.keys(sent[0]).sort(),['event','id','lang','source']);
 });
+
+test('the owner dashboard shows zero counts before the first Plus visitor',async()=>{
+ const {default:vm}=await import('node:vm');const {default:fs}=await import('node:fs');
+ const source=fs.readFileSync(new URL('../assets/traffic-dash.js',import.meta.url),'utf8');
+ const ctx={Intl};vm.createContext(ctx);
+ vm.runInContext(source.slice(source.indexOf('const esc ='),source.indexOf('const sum ='))+source.slice(source.indexOf('function plusPanel('),source.indexOf('function render()')),ctx);
+ const e=plusEnv();try{
+  const day=new Date(Date.now()+9*3600000).toISOString().slice(0,10),plus=await plusMetrics(e,day);
+  const html=ctx.plusPanel({plus});assert(!html.includes('NaN'));assert(!html.includes('undefined'));assert.match(html,/클릭 0 \/ 노출 0 세션/);assert.match(html,/아직 기록이 없어요/);
+ }finally{e.sqlite.close();}
+});
