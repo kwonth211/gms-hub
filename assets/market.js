@@ -1528,6 +1528,13 @@ async function openAlert(id, msg = "") {
   const box = $("mb-alert");
   if (!box) return;
   box.hidden = false;
+  if (!box.nextElementSibling?.matches('.mb-alert-manage')) {
+    const link = document.createElement('a');
+    link.className = 'mb-alert-manage';
+    link.href = document.querySelector('[data-acct]')?.dataset.alertsHref || `/${D.lang === 'ko' ? 'ko' : 'en'}/alerts/`;
+    link.textContent = tr('내 알림 관리', 'Manage my alerts');
+    box.after(link);
+  }
   if (acctToken() && document.body.dataset.discordUrl) {
     const list = await loadMyAlerts();
     const a = list?.find((x) => x.item === id && x.price);

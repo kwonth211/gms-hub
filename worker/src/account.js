@@ -6,10 +6,10 @@
 //   GET  /account/data      (Authorization: Bearer)     → { user, data: { key: { v, t } } }
 //   POST /account/data      { set: { key: { v, t } } }  → newer values win per key (t = when the browser changed it)
 //   DELETE /account/data                                → removes everything stored for this account
-//   GET/POST/DELETE /account/alerts                     → the same Discord price alerts as /alert, without leaving the page
+//   GET/POST/PATCH/DELETE /account/alerts                     → the same Discord price alerts as /alert, without leaving the page
 // The session is a signed token (no session table): Discord id, name and avatar, valid for 180 days.
 import { sameSecret } from './secure.js';
-import { addAlert, sendDm, priceLabel, listAlerts, removeAlert } from './discord-alerts.js';
+import { addAlert, sendDm, priceLabel, listAlerts, removeAlert, MAX_ALERTS } from './discord-alerts.js';
 
 const enc = new TextEncoder();
 const SESSION_DAYS = 180;
@@ -111,24 +111,41 @@ export async function handleAccount(req, env, cors) {
 
 // Price alerts for a logged-in visitor: the item panel lists, sets and removes them in place (no Discord round trip).
 export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
-  const headers = { ...cors, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS' };
+  const headers = { ...cors, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS' };
   if (req.method === 'OPTIONS') return new Response(null, { headers });
   const s = await readSession(env.DISCORD_CLIENT_SECRET, (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''));
   if (!s) return reply({ error: 'login' }, headers, 401);
-  if (req.method === 'GET') return reply({ alerts: await listAlerts(env, s.u) }, headers);
+  const lang = new URL(req.url).searchParams.get('lang') === 'ko' ? 'ko' : 'en';
+  const managedAlerts = async () => {
+    const { results } = await env.DB.prepare('SELECT item, intent, price, sent_at, (dm_channel IS NOT NULL) AS dm_ready FROM discord_alerts WHERE user_id = ? ORDER BY created_at, item').bind(s.u).all();
+    return results.map((a) => ({ ...a, dm_ready: Boolean(a.dm_ready), name: nameOf(a.item, lang) || `#${a.item}` }));
+  };
+  if (req.method === 'GET') return reply({ alerts: await managedAlerts(), limit: MAX_ALERTS }, headers);
   if (req.method === 'DELETE') {
     const item = Number(new URL(req.url).searchParams.get('item'));
     return reply({ ok: Number.isInteger(item) && await removeAlert(env, s.u, item) }, headers);
+  }
+  // Editing an existing alert never recreates it or changes its buy/sell/any intent or DM channel.
+  // No confirmation DM on edits: the page reports success. The next matching ingestion sends the alert.
+  if (req.method === 'PATCH') {
+    let b;
+    try { b = await req.json(); } catch { return reply({ error: 'bad json' }, headers, 400); }
+    if (!Number.isSafeInteger(b?.item) || b.item < 1 || !Object.hasOwn(b, 'price') ||
+      (b.price !== null && (!Number.isSafeInteger(b.price) || b.price < 1 || b.price > 1e10))) return reply({ error: 'bad' }, headers, 400);
+    const previous = await env.DB.prepare('SELECT price FROM discord_alerts WHERE user_id = ? AND item = ?').bind(s.u, b.item).first();
+    if (!previous) return reply({ error: 'missing' }, headers, 404);
+    if (previous.price !== b.price) await env.DB.prepare('UPDATE discord_alerts SET price = ?, sent_price = NULL WHERE user_id = ? AND item = ?').bind(b.price, s.u, b.item).run();
+    return reply({ ok: true, alerts: await managedAlerts(), limit: MAX_ALERTS }, headers);
   }
   if (req.method !== 'POST') return reply({ error: 'method' }, headers, 405);
   let b;
   try { b = await req.json(); } catch { return reply({ error: 'bad json' }, headers, 400); }
   const item = Number(b?.item), price = Math.round(Number(b?.price)), intent = b?.intent === 'buy' ? 'buy' : 'sell';
-  const lang = b?.lang === 'ko' ? 'ko' : 'en';
+  const alertLang = b?.lang === 'ko' ? 'ko' : 'en';
   if (!Number.isInteger(item) || !(await knownItem(item)) || !(price >= 1 && price <= 1e10)) return reply({ error: 'bad' }, headers, 400);
-  const r = await addAlert(env, s.u, item, intent, lang, price);
+  const r = await addAlert(env, s.u, item, intent, alertLang, price);
   if (r.full) return reply({ error: 'full' }, headers, 409);
-  const ko = lang === 'ko', name = nameOf(item, lang) || `#${item}`, cond = priceLabel(price, intent, ko);
+  const ko = alertLang === 'ko', name = nameOf(item, alertLang) || `#${item}`, cond = priceLabel(price, intent, ko);
   const dm = Boolean(r.channel) && await sendDm(env, r.channel, ko
     ? `🔔 **${name}** ${cond} 알림을 켰어요. 그 가격 이하 상점 매물이나 확성기가 뜨면 여기로 알려 드려요.\n끄기는 사이트의 아이템 화면이나 \`/알림 삭제\`예요.`
     : `🔔 Watching **${name}** at ${cond}. When a shop or megaphone sells it at that price, you get a message here.\nStop it from the item on the site or with \`/alert remove\`.`);
