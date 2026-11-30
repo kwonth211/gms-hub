@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "market-bounded-count",
+   "version": "0.7.113",
+   "level": "patch",
+   "date": "2026-12-01",
+   "path": "/tools/market/",
+   "ko": "많은 매물도 빠르게 넘겨보기",
+   "en": "Browse large listing results with less counting",
+   "desc": {
+    "ko": "매물이 많으면 전체 건수를 끝까지 세지 않고 먼저 목록을 보여 줘요. 1만 건을 넘으면 ‘1만 건 이상’으로 표시하고 다음 페이지도 계속 열 수 있어요. 채널·방을 골랐을 때 건수가 잘못 나오던 문제도 고쳤어요.",
+    "en": "Large searches show a lower-bound count instead of counting every listing. Results over 10,000 show “at least 10,000”, and you can keep opening the next page. Counts now follow the selected channel and room."
+   }
+  },
+  {
    "id": "plus-unlimited-alerts",
    "version": "0.7.112",
    "level": "minor",

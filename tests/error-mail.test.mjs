@@ -31,3 +31,11 @@ test('an error already seen in the hour before is not mailed again outside the h
 test('nothing is sent without a recipient', async () => {
   assert.deepEqual(await mailNewErrors({ EMAIL: { send: async () => assert.fail() } }, RUN), { skipped: 'no ALERT_TO or EMAIL' });
 });
+
+test('a heavy query is labelled as database reads, not an HTTP status', async () => {
+  const sent = [];
+  await withRows([{ t: sec(10, 5), kind: 'heavy', path: 'SELECT COUNT(*) AS n FROM listings', status: '812502', msg: 'read 812502 rows in one statement', n: 1 }], () => mailNewErrors(env(sent), RUN));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].text, /DB 대량 읽기.*812,502행 읽음/);
+  assert.doesNotMatch(sent[0].text, /- API SELECT/);
+});

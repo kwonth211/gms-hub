@@ -230,9 +230,15 @@ function noResults(term) {
     track("market_no_results", { search_term: term.slice(0, 40), view, category, lang: D.lang });
   }, 1200);
 }
+function listingTotal(data, matching = false) {
+  if (matching) return data.totalExact === false ? tr(`조건에 맞는 매물 ${nf.format(data.total)}건 이상`, `At least ${nf.format(data.total)} matching listings`) : tr(`조건에 맞는 매물 ${data.total}건`, `${data.total} matching listings`);
+  return data.totalExact === false ? tr(`${nf.format(data.total)}건 이상`, `At least ${nf.format(data.total)} records`) : tr(`${nf.format(data.total)}건`, `${nf.format(data.total)} records`);
+}
 function pager(data, scope) {
-  if (data.pages <= 1) return "";
-  return `<button class="btn ghost small-btn" type="button" data-page="${data.page - 1}" data-scope="${scope}" ${data.page <= 1 ? "disabled" : ""}>${tr("이전", "Previous")}</button><span>${data.page} / ${data.pages}</span><button class="btn ghost small-btn" type="button" data-page="${data.page + 1}" data-scope="${scope}" ${data.page >= data.pages ? "disabled" : ""}>${tr("다음", "Next")}</button>`;
+  const more = data.hasMore ?? data.page < data.pages;
+  if (data.page <= 1 && !more) return "";
+  const label = data.totalExact === false ? tr(`${data.page}페이지`, `Page ${data.page}`) : `${data.page} / ${data.pages}`;
+  return `<button class="btn ghost small-btn" type="button" data-page="${data.page - 1}" data-scope="${scope}" ${data.page <= 1 ? "disabled" : ""}>${tr("이전", "Previous")}</button><span>${label}</span><button class="btn ghost small-btn" type="button" data-page="${data.page + 1}" data-scope="${scope}" ${!more ? "disabled" : ""}>${tr("다음", "Next")}</button>`;
 }
 // Channel and Free Market room as chips. Each channel keeps its own hue (spread round the colour wheel) so the same
 // channel is easy to spot down a list.
@@ -628,7 +634,7 @@ async function renderRecords() {
     $("mb-count").textContent = [
       scopeLabel(),
       sfList ? tr(`${sfList} 옵션 매물만`, `${sfList} listings only`) : "",
-      tr(`${nf.format(data.total)}건`, `${nf.format(data.total)} records`),
+      listingTotal(data),
       data.total ? tr(`${first}–${last}건 표시`, `showing ${first}–${last}`) : "",
       ko ? `${ago(data.asOf)} 기준` : `${tx("as of")} ${ago(data.asOf)}`,
     ].filter(Boolean).join(" · ");
@@ -956,7 +962,7 @@ async function loadDetailRows() {
       return loadDetailRows();
     }
     detailFetchedAt = Date.now();
-    $("md-count").innerHTML = `<span>${tr(`조건에 맞는 매물 ${data.total}건`, `${data.total} matching listings`)}</span><span class="mb-fetched" id="md-at">${fetchedLabel(detailFetchedAt)}</span><button type="button" class="mb-reload" data-refresh-detail>${RELOAD_ICON}${tr("새로고침", "Refresh")}</button>`;
+    $("md-count").innerHTML = `<span>${listingTotal(data, true)}</span><span class="mb-fetched" id="md-at">${fetchedLabel(detailFetchedAt)}</span><button type="button" class="mb-reload" data-refresh-detail>${RELOAD_ICON}${tr("새로고침", "Refresh")}</button>`;
     $("md-rows").innerHTML = exact && !data.rows.length
       ? `<p class="market-empty">${tr("같은 옵션으로 확인된 매물이 없어요. 다른 옵션도 보려면 위의 옵션 필터를 해제해 주세요.", "No listings with these observed options. Clear the option filter above to see other options.")}</p>`
       : offerCards(data.rows);

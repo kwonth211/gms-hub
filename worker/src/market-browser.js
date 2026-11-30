@@ -2,6 +2,7 @@ import { parseOptions } from "./item-options.js";
 import { parseOptionFilter, optionFilterEntries } from '../../assets/option-filter.js';
 // Browsable market data. Asking listings, retained observations and anonymous price reports are distinct datasets.
 const DAY = 86400000;
+const COUNT_LIMIT = 10000;
 const stamp = (n) => new Date(n).toISOString().slice(0, 19).replace("T", " ");
 const median = (xs) => {
   if (!xs.length) return null;
@@ -304,26 +305,27 @@ export async function browseListings(env, p) {
         : sort === "high"
           ? "price DESC, last_seen DESC, id DESC"
           : "first_seen DESC, id DESC";
-  // The total is only for the pager, and counting scans the whole window (5-15k index rows a call: the biggest read on
-  // the account once the market page got busy). Counts for plain views (no seller, price or since filter) are kept
-  // for ten minutes in the snapshots table; filtered views count live, their windows are small.
-  const plain = !p.has("since") && !p.get("seller") && !p.has("min") && !p.has("max") && !p.has("item") && !p.has("stat") && !p.has('opts');
-  const countKey = `listings-count:${state}:${days}`;
+  // A total for navigation must not walk every listing in a 30-day window. Count only the first
+  // 10,001 matches; larger results expose a lower bound and one extra row keeps Next working.
+  // Cache only genuinely unfiltered views: ids/channel/room must not share a global count.
+  const plain = !['since', 'seller', 'min', 'max', 'item', 'ids', 'channel', 'room', 'stat', 'opts'].some(key => p.has(key));
+  const countKey = `listings-count-v2:${state}:${days}`;
+  const countSql = () => `SELECT COUNT(*) AS n FROM (SELECT 1 FROM listings WHERE ${sqlWhere} LIMIT ${COUNT_LIMIT + 1})`;
   let count = null;
   if (plain) {
     const row = await env.DB.prepare("SELECT json, at FROM snapshots WHERE key = ?").bind(countKey).first().catch(() => null);
     if (row && now - Date.parse(row.at.replace(" ", "T") + "Z") < 10 * 60000) count = JSON.parse(row.json);
   }
   if (!count) {
-    count = await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE " + sqlWhere).bind(...args).first();
+    count = await env.DB.prepare(countSql()).bind(...args).first();
     if (!count.n && sellerAt >= 0 && p.get("exact") === "1") {
       where[sellerAt] = "seller = ? COLLATE NOCASE";
       sqlWhere = where.join(" AND ");
-      count = await env.DB.prepare("SELECT COUNT(*) AS n FROM listings WHERE " + sqlWhere).bind(...args).first();
+      count = await env.DB.prepare(countSql()).bind(...args).first();
     }
     if (plain) await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES (?,?,datetime('now'))").bind(countKey, JSON.stringify({ n: count.n })).run().catch(() => {});
   }
-  const rows = await all(
+  const fetched = await all(
     env,
     "SELECT id,item,price,qty,sold,seller,channel,room,first_seen AS firstSeen,last_seen AS seen,opts,gone_n AS goneN,gone_at AS goneAt FROM listings " +
       // Newest first walks the first_seen index from the top and stops after one page; with an item filter the item index is cheaper.
@@ -333,8 +335,14 @@ export async function browseListings(env, p) {
       " ORDER BY " +
       order +
       " LIMIT ? OFFSET ?",
-    [...args, limit, (page - 1) * limit],
+    [...args, limit + 1, (page - 1) * limit],
   );
+  const hasMore = fetched.length > limit, rows = fetched.slice(0, limit), offset = (page - 1) * limit;
+  const minimum = rows.length ? offset + rows.length + Number(hasMore) : 0;
+  let total = Math.max(Math.min(count.n, COUNT_LIMIT), minimum);
+  let totalExact = count.n <= COUNT_LIMIT && total === count.n;
+  // Reaching the end gives an exact total even after the bounded count or a stale cache.
+  if (!hasMore && (rows.length || page === 1)) { total = offset + rows.length; totalExact = true; }
   return {
     asOf: new Date(now).toISOString(),
     // Equipment options (item-options.js) as an object, only on rows that have them.
@@ -343,10 +351,12 @@ export async function browseListings(env, p) {
       const out = opts ? { ...r, opts: parseOptions(opts) } : r;
       return goneN && goneAt && goneAt >= r.seen ? { ...out, goneN, goneAt } : out;
     }),
-    total: count.n,
+    total,
+    totalExact,
+    hasMore,
     page,
     limit,
-    pages: Math.ceil(count.n / limit),
+    pages: Math.ceil(total / limit),
     state,
     days,
   };

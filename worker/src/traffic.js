@@ -457,7 +457,7 @@ export async function mailNewErrors(env, scheduled = Date.now()) {
   if (!env.ALERT_TO || !env.EMAIL) return { skipped: 'no ALERT_TO or EMAIL' };
   const end = Math.floor((scheduled - 5 * 60000) / 900000) * 900000, start = end - 900000, prevFrom = start - HOUR;
   const rows = await aeSql(env, `SELECT toUInt32(timestamp) AS t, blob1 AS kind, blob2 AS path, blob3 AS status, blob5 AS msg, _sample_interval AS n FROM ${ERR_SET} WHERE timestamp >= toDateTime(${Math.floor(prevFrom / 1000)}) AND timestamp < toDateTime(${Math.floor(end / 1000)}) ORDER BY t DESC LIMIT 2000`);
-  const bad = (r) => r.kind === 'cron' || Number(r.status) >= 500;
+  const bad = (r) => r.kind === 'cron' || r.kind === 'heavy' || (r.kind === 'api' && Number(r.status) >= 500);
   const now = new Map(), before = new Set();
   for (const r of rows) {
     if (!bad(r)) continue;
@@ -472,7 +472,7 @@ export async function mailNewErrors(env, scheduled = Date.now()) {
   const send = [...fresh, ...(hourly ? ongoing : [])];
   if (!send.length) return { sent: 0 };
   const hm = (ms) => new Date(ms + KST).toISOString().slice(11, 16);
-  const line = (g) => `- ${g.kind === 'cron' ? '자동 작업' : 'API'} ${g.path} · ${g.kind === 'cron' ? '실패' : g.status} · ${g.n}번 · 마지막 ${hm(g.last)}\n  ${g.msg || '(오류 내용 없음)'}`;
+  const line = (g) => `- ${g.kind === 'heavy' ? 'DB 대량 읽기' : g.kind === 'cron' ? '자동 작업' : 'API'} ${g.path} · ${g.kind === 'heavy' ? `${Number(g.status).toLocaleString('en-US')}행 읽음` : g.kind === 'cron' ? '실패' : g.status} · ${g.n}번 · 마지막 ${hm(g.last)}\n  ${g.msg || '(오류 내용 없음)'}`;
   const text = [`GMS Hub 오류 알림 (${hm(start)}~${hm(end)} KST)`, '',
     ...(fresh.length ? ['새로 난 오류:', ...fresh.map(line), ''] : []),
     ...(hourly && ongoing.length ? ['계속 나고 있는 오류 (한 시간에 한 번만 알려요):', ...ongoing.map(line), ''] : []),

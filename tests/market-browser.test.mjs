@@ -397,3 +397,39 @@ test('observed equipment values filter matching listings and totals before pagin
     await assert.rejects(() => browseListings(e, p(query)), /bad/);
   }
 });
+
+test('large listing totals stop counting early and keep pages beyond the count limit reachable', async () => {
+  const e = env();
+  e.sqlite.exec(`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<10025)
+    INSERT INTO listings(item,price,sold,seller,channel,room,reporter,last_seen)
+    SELECT 2040801,x,0,'Seller',1,1,'test',datetime('now') FROM n`);
+  const queries = [], prepare = e.DB.prepare;
+  e.DB.prepare = (sql, args = []) => { queries.push(sql); return prepare(sql, args); };
+  const first = await browseListings(e, p({ state: 'all', limit: 50 }));
+  assert.equal(first.total, 10000);
+  assert.equal(first.totalExact, false);
+  assert.equal(first.hasMore, true);
+  assert.ok(queries.some(sql => /COUNT\(\*\).*FROM \(SELECT 1 FROM listings.*LIMIT 10001\)/.test(sql)), 'the count subquery is bounded');
+  const next = await browseListings(e, p({ state: 'all', page: 200, limit: 50 }));
+  assert.equal(next.hasMore, true);
+  assert.ok(next.pages > 200);
+  const last = await browseListings(e, p({ state: 'all', page: 201, limit: 50 }));
+  assert.equal(last.rows.length, 25);
+  assert.equal(last.total, 10025);
+  assert.equal(last.totalExact, true);
+  assert.equal(last.hasMore, false);
+});
+
+test('unfiltered count cache does not leak into item-list or location filters', async () => {
+  const e = env();
+  add(e, { seller: 'One', item: 2040801, channel: 1, room: 1 });
+  add(e, { seller: 'Two', item: 2040802, channel: 2, room: 2 });
+  add(e, { seller: 'Three', item: 2040802, channel: 2, room: 2 });
+  assert.equal((await browseListings(e, p({ state: 'all' }))).total, 3);
+  for (const [q, expected] of [[{ ids: '2040801' }, 1], [{ channel: 1 }, 1], [{ room: 1 }, 1], [{ ids: '2040802' }, 2], [{ channel: 2 }, 2], [{ room: 2 }, 2]]) {
+    const r = await browseListings(e, p({ state: 'all', ...q, limit: 1 }));
+    assert.equal(r.total, expected);
+    assert.equal(r.pages, expected);
+    assert.equal(r.hasMore, expected > 1);
+  }
+});
