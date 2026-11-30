@@ -8,14 +8,15 @@ routes = [{ pattern = "gms-hub.com/s/*", zone_name = "gms-hub.com" }, { pattern 
 workers_dev = true
 
 [vars]
-# Enable only after merchant contracts and processor sandbox checks are complete.
+# One-month wallet passes are live. Card renewal remains disabled pending schedule validation.
 BILLING_BACKEND = "direct"
-BILLING_MODE = "off"
-PAYPAL_ENV = "sandbox"
+BILLING_MODE = "live"
+BILLING_LAUNCH_CHECK = "off"
+PAYPAL_ENV = "live"
 BILLING_CARD = "off"
-BILLING_TOSSPAY = "off"
-BILLING_KAKAOPAY = "off"
-BILLING_PAYPAL = "off"
+BILLING_TOSSPAY = "on"
+BILLING_KAKAOPAY = "on"
+BILLING_PAYPAL = "on"
 # Every public API path answers pages of gms-hub.com only (owner 2026-11-25: "모든 api는 우리 사이트 외의 요청은 막히게").
 # Still open: verified crawlers, /internal/ and Discord paths, share cards, the build (X-Gms-Key = READ_KEY) and the shop
 # collector (X-Gms-Key = its upload token). Set to "off" to only count outside calls again.
