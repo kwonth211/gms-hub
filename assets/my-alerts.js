@@ -13,7 +13,23 @@ if (root) {
   const money = (n) => Number(n).toLocaleString(ko ? 'ko-KR' : 'en-US');
   const itemLink = (id) => `${market}?item=${encodeURIComponent(id)}`;
   const date = (v) => { const d = new Date(`${v.replace(' ', 'T')}Z`); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString(ko ? 'ko-KR' : 'en-US'); };
+  function plusLink(active=false) {
+    root.querySelector('[data-alert-plus-kicker]').textContent=active?tr('내 Plus 대시보드','Your Plus dashboard'):tr('알림 기다리는 동안, 좋은 가격 먼저','Find a good price while you wait');
+    root.querySelector('[data-alert-plus-title]').textContent=active?tr('지금 올라온 급매를 확인하세요','See the latest deals'):tr('시세보다 20% 저렴한 매물도 찾아보세요','Find listings priced at least 20% lower');
+    root.querySelector('[data-alert-plus-description]').textContent=active?tr('관심 아이템으로 걸러 보고, 할인율과 상점 위치까지 바로 확인하세요.','Filter to your watched items and see discounts and shop locations.'):tr('아이템을 고르지 않아도, 저렴한 매물과 상점 위치를 Plus가 모아 줘요.','Plus brings lower-priced listings and shop locations together, even beyond your watchlist.');
+    root.querySelector('[data-alert-plus-open]').textContent=active?tr('내 급매 대시보드 열기','Open my deal dashboard'):tr('급매 미리보기','Preview deals');
+    root.querySelector('[data-alert-plus-price]').hidden=active;
+  }
+  async function loadPlusLink(current,run) {
+    try {
+      const response=await fetch(api+'/billing/status',{headers:{Authorization:`Bearer ${current}`}});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(current===token()&&run===generation)plusLink(data.access?.active===true);
+    }catch{} // The watchlist remains usable when membership status is unavailable.
+  }
   function signedOut(expired = false) {
+    plusLink();
     generation++; alerts = []; count.textContent = ''; refresh.hidden = true; busy = false; updateAllowance(false);
     status.textContent = '';
     body.innerHTML = `<div class="alerts-empty"><div class="alerts-empty-icon">${icon('bell')}</div><h2>${tr('디스코드로 내 알림을 불러오세요', 'Log in with Discord to see your alerts')}</h2><p>${expired ? tr('로그인이 만료됐어요. 다시 로그인해 주세요.', 'Your session expired. Please log in again.') : tr('사이트와 디스코드에서 켠 알림을 함께 관리해요.', 'Manage alerts set on the site and in Discord together.')}</p><a class="alerts-button alerts-primary" href="${esc(login)}">${tr('디스코드로 로그인', 'Log in with Discord')}</a><p class="muted">${tr('로그인하면 GMS Hub 디스코드 서버에도 함께 들어가요.', 'Logging in also adds you to the GMS Hub Discord server.')}</p></div>`;
@@ -56,6 +72,7 @@ if (root) {
     loadedToken = token();
     if (!loadedToken) { signedOut(); return; }
     const run = ++generation;
+    plusLink();void loadPlusLink(loadedToken,run);
     refresh.hidden = false; refresh.disabled = true;
     status.textContent = tr('알림을 불러오는 중이에요…', 'Loading your alerts…');
     try {
