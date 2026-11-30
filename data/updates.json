@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "compact-alert-bell",
+   "version": "0.7.106",
+   "level": "patch",
+   "date": "2026-11-30",
+   "path": "/alerts/",
+   "ko": "헤더에 맞춰 알림 종 크기 조정",
+   "en": "A smaller gold bell in the header",
+   "desc": {
+    "ko": "상단 알림 종을 줄이고 배경을 정리했어요. 금색 종에서 내 알림을 바로 여세요.",
+    "en": "The gold alerts bell now fits the other header controls. Open your alerts from the bell."
+   }
+  },
+  {
    "id": "plus-dashboard-preview",
    "version": "0.7.105",
    "level": "minor",
