@@ -27,7 +27,7 @@ async function session() {
   const get = (id) => { if (!els.has(id)) els.set(id, new Element()); return els.get(id); };
   get('i18n').textContent = JSON.stringify({ lang: 'en', api: '/api', itemsUrl: '/items', glyphsUrl: '/glyphs', summary: '{items}', stopped: '{n}', uploadOk: '{n}', uploadNeed: 'pending', uploadFail: 'failed', roomOk: '{room}', channelOk: '{ch}', shopOk: '{n}', shopPartial: '{n}' });
   const requests = [];
-  const control = { accept: true, failFix: false };
+  const control = { accept: true, failFix: false, skipped: 0 };
   const sandbox = { ...place, ...reader, ...state, Intl, console, setInterval: () => 0, clearInterval() {}, queueMicrotask, Uint8Array, Date,
     location: { hostname: 'test.invalid' }, window: { devicePixelRatio: 1 }, navigator: { mediaDevices: { getDisplayMedia() {} } }, track() {}, toolReport() {},
     document: { getElementById: get, createElement: () => new Element(), body: new Element() },
@@ -36,7 +36,7 @@ async function session() {
       if (url === '/glyphs') return { ok: true, json: async () => ({ glyphs: {}, map: {} }) };
       const body = JSON.parse(options.body); requests.push({ url, body });
       return { ok: url.endsWith('/fix') ? !control.failFix : control.accept,
-        json: async () => url.endsWith('/fix') ? { fixed: control.failFix ? 0 : 1 } : { stored: control.accept ? body.items.length : 0 } };
+        json: async () => url.endsWith('/fix') ? { fixed: control.failFix ? 0 : 1 } : { stored: control.accept ? body.items.length : 0, skipped: control.skipped } };
     }
   };
   const code = fs.readFileSync(new URL('../assets/scan.js', import.meta.url), 'utf8').replace(/^import .*;\n/gm, '');
@@ -119,4 +119,15 @@ test('a refused correction does not hold back the other rows of the shop', async
   const last = after.at(-1).body; const items = (typeof last === 'string' ? JSON.parse(last) : last).items;
   assert.ok(items.some((i) => i.item === 4000002));
   assert.ok(!items.some((i) => i.price === 120), 'the corrected row waits for its correction');
+});
+
+
+test('a received batch with an existing conflicting row does not retry the whole shop', async () => {
+  const s = await session(); s.control.skipped = 1;
+  const rows = [listing(), listing({ item: { id: 4000001, en: 'Other' }, name: 'Other', price: 50 })];
+  s.show(rows); s.show(rows); await flush();
+  assert.equal(s.sent.size, 2);
+  assert.equal(s.requests.filter(r => r.url === '/api/listings').length, 1);
+  await s.upload();
+  assert.equal(s.requests.filter(r => r.url === '/api/listings').length, 1);
 });

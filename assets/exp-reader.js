@@ -38,12 +38,12 @@ const isGreen = (r, g, b) => g > 140 && b < 110 && g > b + 70 && r < g + 40;
 // the bar is. A hunting character is often low on HP or MP, so a fill may be a sliver or missing: while full gauges were
 // required, HP under about 60% or MP under about 25% meant "status bar not found" (found 2026-11-24). Every plausible
 // placement is returned, best first; the caller keeps the one whose text reads.
-export function gaugeCandidates(img, limit = 8) {
+export function gaugeCandidates(img, limit = 8, above = false) {
   const { height: H, width: W, data: d } = img, minLen = Math.max(2, Math.round(W * 0.0015));
   const hits = [];
   // The EXP fill begins a few pixels after its step (measured on the game's own bar).
   const kinds = [[isRed, 0], [isBlue, 1], [isGreen, 2.045]];
-  for (let y = H - 2; y >= Math.floor(H * 0.6); y--) {
+  for (let y = above ? Math.floor(H * 0.6) - 1 : H - 2; y >= (above ? 0 : Math.floor(H * 0.6)); y--) {
     const runs = [];
     for (const [test, slot] of kinds) for (const q of runsOn(img, y, test, 0, W, minLen)) runs.push({ ...q, slot });
     if (runs.length < 2) continue;
@@ -79,7 +79,7 @@ export function gaugeCandidates(img, limit = 8) {
 }
 // The first placement whose numbers read, or the best placement with no reading. `last` is the placement that read
 // before in a frame of the same size: the bar does not move, so it is tried first and needs no gauge at all.
-export async function readExp(img, { last = null, ocrGlyph = null, learned = new Map() } = {}) {
+export async function readExp(img, { last = null, ocrGlyph = null, learned = new Map(), searchAll = false } = {}) {
   const list = [];
   if (last && last.W === img.width && last.H === img.height) list.push(last.g);
   const full = findGauges(img);
@@ -90,10 +90,12 @@ export async function readExp(img, { last = null, ocrGlyph = null, learned = new
     if (parseExp(text)) return { g, text, how: 'exact' };
     first ??= { g, text, how: null };
   }
-  for (const g of list) { const soft = readSmeared(img, g); if (soft) return { g, text: soft, how: 'soft' }; }
+  for (const g of list) { const soft = readSmeared(img, g, { info: true }); if (soft?.ok) return { g: soft.g, text: soft.text, how: 'soft' }; }
   // A placement guessed from slivers can be a few pixels off, where the exact reader could start mid-number, so only the
   // whole-line fit counts here, searched a little wider.
-  for (const g of gaugeCandidates(img)) {
+  // A desktop share can place the game above the bottom 40% of the capture. Only search that upper region
+  // after the usual HUD placements failed; the same complete-line checks still decide whether anything is read.
+  for (const above of searchAll ? [false, true] : [false]) for (const g of gaugeCandidates(img, 8, above)) {
     const r = readSmeared(img, g, { wide: true, info: true });
     if (r?.ok) return { g: r.g, text: r.text, how: 'soft' };
     first ??= { g, text: '', how: null };

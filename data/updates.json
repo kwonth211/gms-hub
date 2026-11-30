@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "screen-reader-location-recovery",
+   "version": "0.7.102",
+   "level": "patch",
+   "date": "2026-11-30",
+   "path": "/tools/scan/",
+   "ko": "상점 위치 인식과 EXP 화면 읽기 보완",
+   "en": "Shop location and EXP reading fixes",
+   "desc": {
+    "ko": "옮겨 둔 미니맵과 1배 화면의 흐린 방 번호를 다시 읽어요. 전체 화면을 공유할 때 위쪽에 둔 게임 창의 EXP도 찾아요. 이미 올라온 매물과 수량이 달라도 나머지 물건은 계속 등록해요.",
+    "en": "Moved minimaps and blurred room titles at native scale get another reading pass. EXP is also found when the game sits higher on a shared desktop. A quantity conflict with an existing listing no longer blocks the other items."
+   }
+  },
+  {
    "id": "hunt-sync-recovery",
    "version": "0.7.101",
    "level": "patch",

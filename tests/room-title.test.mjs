@@ -104,3 +104,24 @@ test('shrunk and enlarged titles read as their room or as unknown, never as anot
   // 509 of 650 before this change; 639 after.
   assert.ok(read >= 620, `${read} of ${total} read`);
 });
+
+
+test('a minimap moved beyond the old 600x450 search area still reads', () => {
+  for (const room of [7, 8, 10]) {
+    for (const [x, y] of [[700, 44], [36, 500], [1100, 650]]) {
+      assert.equal(findRoom(frame(corner(room), x, y, 1368, 800), map), room, `room ${room} at ${x},${y}`);
+    }
+  }
+});
+
+test('blurred native-scale captures use the soft title reader too', () => {
+  for (const room of [7, 8, 10]) {
+    const f = frame(corner(room));
+    const back = resample(resample(f, Math.round(f.width * 0.67), Math.round(f.height * 0.67)), f.width, f.height);
+    const expected = findRoom(back, map, true);
+    assert.ok(expected === room || expected === 0);
+    assert.equal(findRoom(back, map), expected, `room ${room}, reported scale 1`);
+    // At this shrink, 8 and 10 remain ambiguous; the clear 7 must recover at native scale.
+    if (room === 7) assert.equal(expected, room);
+  }
+});

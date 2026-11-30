@@ -33,7 +33,7 @@ jobs:
       - run: npm ci --ignore-scripts
         working-directory: scripts/scan-tools
       - name: Verify screen readers and hunt settlements
-        run: node --test tests/exp-reader.test.mjs tests/exp-runs.test.mjs tests/stat-reader.test.mjs tests/hunt-ledger.test.mjs tests/hunt-sync.test.mjs
+        run: node --test tests/exp-reader.test.mjs tests/exp-runs.test.mjs tests/stat-reader.test.mjs tests/hunt-ledger.test.mjs tests/hunt-sync.test.mjs tests/scanner-session.test.mjs tests/tool-diagnostics.test.mjs
       - run: npm ci --ignore-scripts
         working-directory: scripts/market-batch
       - run: npm test

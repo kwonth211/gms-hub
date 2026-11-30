@@ -644,13 +644,13 @@ function titleOf(t) {
     softPre: piece(soft(t.prefix.px, t.prefix.w), t.prefix.w), softGlyphs: Object.entries(t.glyphs).map(([sym, hex]) => ({ sym, ...piece(soft(hex, t.cell), t.cell) })) };
   return titleParsed;
 }
-function roomByTitle(img, t, rescaled = false) {
+function roomByTitle(img, t, rescaled = false, wholeFrame = false) {
   const T = titleOf(t);
   // A rescaled frame: white strokes come back grey and a pixel wider, so the stroke cut-off is lower and the softened
   // pieces are compared, with a little less fit asked of the line (cells keep their lead over the runner-up).
   const pre = rescaled ? T.softPre : T.pre, glyphSet = rescaled ? T.softGlyphs : T.glyphs, white = rescaled ? 190 : 205;
   const titleFit = rescaled ? 0.62 : TITLE_FIT, cellFit = rescaled ? 0.66 : CELL_FIT;
-  const W = Math.min(img.width, MAP_AREA_W), H = Math.min(img.height, MAP_AREA_H);
+  const W = wholeFrame ? img.width : Math.min(img.width, MAP_AREA_W), H = wholeFrame ? img.height : Math.min(img.height, MAP_AREA_H);
   if (W < pre.w + 3 * T.cell || H < T.h) return null;
   const L = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) L[y * W + x] = lum(img, x, y);
@@ -742,10 +742,17 @@ function wholeRoom(fits, cellFit) {
 export function findRoom(img, map, rescaled = false) {
   // A rescaled frame is tried with the crisp pieces first (most enlarged frames still read that way), then the soft ones.
   let read = map?.title ? roomByTitle(img, map.title) : null;
-  if (!read && rescaled && map?.title) { const soft = roomByTitle(img, map.title, true); if (soft || read === null) read = soft; }
+  if (!read && map?.title) { const soft = roomByTitle(img, map.title, true); if (soft || read === null) read = soft; }
   if (read) return read;
   const known = knownRoom(img, map, rescaled);
-  return known || (read === 0 || known === 0 ? 0 : null);
+  if (known) return known;
+  // A moved minimap or a desktop share can put the title outside the top-left corner.
+  // Keep the small search fast; search the rest only when the title was absent, not when its number was unclear.
+  if (read === null && map?.title && (img.width > MAP_AREA_W || img.height > MAP_AREA_H)) {
+    read = roomByTitle(img, map.title, false, true);
+    if (!read) { const soft = roomByTitle(img, map.title, true, true); if (soft || read === null) read = soft; }
+  }
+  return read || (read === 0 || known === 0 ? 0 : null);
 }
 function knownRoom(img, map, rescaled = false) {
   if (!map?.prefix?.length) return null;

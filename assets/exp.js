@@ -159,7 +159,7 @@ async function readOnce(img) {
   lastSize = `${img.width}x${img.height}`;
   // A full-screen game shared as a window can arrive black; say so instead of "status bar not found".
   if (isBlack(img)) { sawBlack++; check('bar', 'fail', t.barBlack); expIssue('black_frame', { w: img.width, h: img.height }); reportRun(false); return null; }
-  const found = await readExp(img, { last: lastPlace, ocrGlyph: (k) => ocrGlyph(k).catch(() => ''), learned });
+  const found = await readExp(img, { searchAll: stream?.getVideoTracks()[0]?.getSettings?.().displaySurface === 'monitor', last: lastPlace, ocrGlyph: (k) => ocrGlyph(k).catch(() => ''), learned });
   check('bar', found ? 'ok' : 'fail', found ? t.barOk : t.barFail);
   if (!found) { if (!everBar && Date.now() - runStartedAt > 20000) expIssue('no_bar', { w: img.width, h: img.height }); reportRun(false); return null; }
   everBar = true;
@@ -175,7 +175,7 @@ async function readOnce(img) {
     // much of the line stayed unread. Sizes and counts only, never the numbers.
     failPlace = found.g;
     const txt = String(found.text || '');
-    failNote = `len${txt.length}unread${(txt.match(/\?/g) || []).length}`;
+    failNote = `${found.g.pitch / 108 < 0.78 ? 'small' : ''}len${txt.length}unread${(txt.match(/\?/g) || []).length}`;
     if (++failStreak >= 6) expIssue('read_fail', { text: txt.replace(/[^0-9,.\[\]%?]/g, '').slice(0, 30), h: found.g.barH });
   }
   // The level comes about a minute in, so a run that reads well is reported once that had its chance.
@@ -184,7 +184,6 @@ async function readOnce(img) {
   // SMALL_SCALE and 0.78x a read is still tried and works about half the time, so a failed one there gets the same advice
   // (2026-11-28: runs at 0.67x and 0.69x failed with only "숫자를 못 읽음", which says nothing about the fix).
   const small = !r && found.g.pitch / 108 < 0.78;
-  if (small) failNote = `small${failNote}`;
   check('read', r ? 'ok' : 'fail', r ? fill(t.readOk, { exp: nf.format(r.exp), pct: r.pct.toFixed(2) }) : small ? fill(t.readSmall, { k: (found.g.pitch / 108).toFixed(2) }) : fill(t.readFail, { text: '' }));
   return r;
 }

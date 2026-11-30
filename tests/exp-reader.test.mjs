@@ -109,6 +109,9 @@ for (const [name, width, height] of [['exp-share-7099', 620, 106], ['exp-share-7
   assert.ok(g, 'gauges');
   const text = await readExpText(img, expTextBox(g, img), g);
   assert.deepEqual(parseExp(text) || parseExp(readSmeared(img, g)), { exp: 7099, pct: 64.3 });
+  const first = await readExp(img);
+  const next = await readExp(img, { last: { W: width, H: height, g: first.g } });
+  assert.deepEqual(next?.how && parseExp(next.text), { exp: 7099, pct: 64.3 }, 'the refined placement reads the next frame too');
   const lv = levelBox(img, g), tiles = levelTiles(img, lv);
   assert.equal(tiles.length, 2);
   // Both digits leave ink on their own tile (the 7 vanished under the tinted edge before).
@@ -198,4 +201,13 @@ test('a real HUD shrunk by area, bilinear or point sampling reads right or not a
     const r = await readExp(shrink(s, mode)), p = r?.how && parseExp(r.text);
     assert.ok(!p || (p.exp === 7099 && p.pct === 64.3), `${mode} ${s} misread ${r?.text}`);
   }
+});
+
+
+test('a game window above the bottom of a shared desktop still reads its EXP', async () => {
+  const piece = new Uint8ClampedArray(gunzipSync(readFileSync(new URL('./fixtures/exp-share-7099.rgba.gz', import.meta.url))));
+  const W = 1920, H = 1080, data = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < 106; y++) data.set(piece.subarray(y * 620 * 4, (y + 1) * 620 * 4), ((200 + y) * W + 300) * 4);
+  const r = await readExp({ width: W, height: H, data }, { searchAll: true });
+  assert.deepEqual(r?.how && parseExp(r.text), { exp: 7099, pct: 64.3 });
 });
