@@ -4,12 +4,14 @@
 
 `/ko/plus/`, `/en/plus/`는 공개 집계와 구독자 매물 목록이다. 비회원 응답에는 매물 상세를 보내지 않는다. `/ko/subscribe/`, `/en/subscribe/`에서 결제, 내역, 자동갱신 해지를 제공한다.
 
+잠긴 매물 목록과 할인율 차트에는 코드에 고정된 예시만 사용한다. 실제 데이터는 CSS blur, 숨긴 DOM, 프런트엔드 구독 플래그로 보호하지 않는다. `/plus/dashboard`는 서명된 로그인과 DB의 유효한 실결제 이용기간을 확인한 뒤에만 `deals`와 `chart`를 반환한다. 비회원 응답은 공개 필드만 골라 만들고, 모든 응답은 `private, no-store`다. 로그아웃·계정 변경 시 목록과 차트 DOM을 즉시 비운다.
+
 ## 현재 상태
 
 - `BILLING_BACKEND=direct`, `BILLING_MODE=off`, 모든 결제 수단 off. 키가 없거나 스위치가 꺼져 있으면 서버가 주문을 거절한다.
 - 국내는 PayApp(카드 정기결제 / 토스페이·카카오페이 한 달 이용권), 해외는 PayPal Orders 직접 연동이다. 기존 Toss 모듈은 비활성 호환 경로다. Toss 가입비를 결제하지 않는다.
 - 로컬 HTTP 대역 테스트는 실제 가맹점 승인·결제 테스트를 대신하지 않는다. PayApp 전자계약 서명은 사용자 완료 보고를 받았으며 서류 접수·심사 완료는 별도 확인이 필요하다.
-- PayApp 키는 관리자에 발급돼 있으나 Worker에 설치하지 않았다. PayPal 계정/키/실제 Sandbox 검증도 남아 있다.
+- PayApp 키는 관리자에 발급돼 있으나 Worker에 설치하지 않았다. PayPal Sandbox 키 4개는 Worker secrets에 저장했고 결제 웹훅 5종을 등록했다. 실제 Sandbox 결제·수신 검증은 진행 중이다.
 
 ## 배포 및 키
 
@@ -27,9 +29,12 @@
 | PAYPAL_WEBHOOK_ID | 해당 REST 앱에 등록한 webhook ID |
 | PAYPAL_ENV | sandbox / live (BILLING_MODE와 일치해야 함) |
 | BILLING_MODE | off / test / live |
+| BILLING_TEST_USERS | Sandbox 결제를 허용할 Discord 계정 ID 목록(쉼표 구분). 비어 있으면 모두 차단 |
 | BILLING_CARD / BILLING_TOSSPAY / BILLING_KAKAOPAY / BILLING_PAYPAL | 검증한 수단만 on |
 
 PayApp에는 공개 테스트 환경이 문서화돼 있지 않아 test 모드에서 국내 결제를 차단한다. PayPal Sandbox는 test 모드에서만 허용하며 테스트 결제는 실제 Plus 권한을 주지 않는다.
+
+direct test 모드에서는 `BILLING_TEST_USERS`에 포함된 로그인 계정만 결제 수단과 테스트 안내를 받는다. 다른 계정과 비로그인 방문자는 off 상태를 받으며, 서버가 주문 생성·확인 요청도 거절한다. 이 목록은 운영 설정으로만 보관한다.
 
 ## 결제 확인과 중복 처리
 

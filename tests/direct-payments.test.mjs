@@ -9,6 +9,7 @@ const req=(path,token,body)=>new Request('https://local.invalid'+path,{method:bo
 const date=n=>new Date(n+9*3600000).toISOString().slice(0,19).replace(/[-T:]/g,'');
 async function setup(provider='payapp'){
  const e=plusEnv();Object.assign(e,{BILLING_BACKEND:'direct',BILLING_MODE:provider==='paypal'?'test':'live',BILLING_CARD:'on',BILLING_TOSSPAY:'on',BILLING_KAKAOPAY:'on',BILLING_PAYPAL:'on',PAYAPP_USER_ID:'merchant',PAYAPP_LINK_KEY:'private-link',PAYAPP_LINK_VALUE:'private-value',PAYAPP_REQUEST_KEY:'private-request',PAYPAL_CLIENT_ID:'paypal-client',PAYPAL_CLIENT_SECRET:'paypal-secret',PAYPAL_MERCHANT_ID:'merchant-paypal',PAYPAL_WEBHOOK_ID:'webhook-1',PAYPAL_ENV:'sandbox'});
+ e.BILLING_TEST_USERS=user;
  return {e,t:await signSession(e.DISCORD_CLIENT_SECRET,{id:user})};
 }
 async function order(e,t,method='tosspay') {
@@ -28,6 +29,22 @@ test('direct methods require credentials, explicit switches and matching environ
   e.BILLING_MODE='test';assert(!directMethods(e).find(m=>m.id==='tosspay').enabled);assert(directMethods(e).find(m=>m.id==='paypal').enabled);
   e.PAYPAL_WEBHOOK_ID='';assert(!directMethods(e).find(m=>m.id==='paypal').enabled);
   e.BILLING_MODE='off';assert(directMethods(e).every(m=>!m.enabled));
+ }finally{e.sqlite.close();}
+});
+test('sandbox checkout is available only to listed accounts and stays closed by default',async()=>{
+ const {e,t}=await setup('paypal');let calls=0;e.PAYMENT_FETCH=async()=>{calls++;throw Error('unexpected request');};
+ try{
+  const other=await signSession(e.DISCORD_CLIENT_SECRET,{id:'987654321'});
+  for(const token of ['',other]){
+   const status=await (await handlePlus(req('/billing/status',token),e,{})).json();
+   assert.equal(status.mode,'off');assert(status.methods.every(m=>!m.enabled));
+   assert.notEqual((await handlePlus(req('/billing/order',token,{method:'paypal',consent:'month-pass-v1'}),e,{})).status,200);
+   assert.notEqual((await handlePlus(req('/billing/confirm',token,{orderId:'anything'}),e,{})).status,200);
+  }
+  let status=await (await handlePlus(req('/billing/status',t),e,{})).json();
+  assert.equal(status.mode,'test');assert(status.methods.find(m=>m.id==='paypal').enabled);
+  e.BILLING_TEST_USERS='';status=await (await handlePlus(req('/billing/status',t),e,{})).json();
+  assert.equal(status.mode,'off');assert(status.methods.every(m=>!m.enabled));assert.equal(calls,0);
  }finally{e.sqlite.close();}
 });
 test('PayApp fixes price, suppresses SMS, keeps phone and secrets out of storage and browser, reuses a checkout',async()=>{

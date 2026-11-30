@@ -37,3 +37,9 @@ export async function loadDeals(env,now=Date.now()){
   await env.DB.prepare("INSERT OR REPLACE INTO snapshots(key,json,at) VALUES('plus-deals-v1',?,?)").bind(JSON.stringify(data),String(now)).run();
   return data;
 }
+
+export function dealDistribution(deals) {
+  const buckets=[{min:20,max:29},{min:30,max:39},{min:40,max:49},{min:50,max:100}]
+    .map(b=>({...b,count:deals.filter(d=>d.discount>=b.min&&d.discount<=b.max).length}));
+  return {buckets,total:deals.length,medianDiscount:deals.length?Math.round(median(deals.map(d=>d.discount))):null};
+}

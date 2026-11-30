@@ -1,6 +1,6 @@
 import { directMethods, createDirectOrder, confirmDirectOrder, cancelDirectRenewal, cancelDirectCheckout, directWebhook } from './direct-payments.js';
 import { readSession } from './account.js';
-import { loadDeals } from './plus-deals.js';
+import { loadDeals, dealDistribution } from './plus-deals.js';
 const PRICE=2900, USD=2, SITE='https://gms-hub.com';
 export function nextMonth(time){const d=new Date(time),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return +d;}
 const keyFor=(env,method)=>method==='paypal'?env.TOSS_USD_SECRET_KEY:method==='card'?env.TOSS_BILLING_SECRET_KEY:env.TOSS_SECRET_KEY;
@@ -82,17 +82,24 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
    await recordPayment(env,o,payment);return out({ok:true},headers);
   }
   const session=await readSession(env.DISCORD_CLIENT_SECRET,(req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''));
+  // Sandbox checkout is private to explicitly listed Discord accounts, never all visitors.
+  const privateTest=env.BILLING_BACKEND==='direct'&&env.BILLING_MODE==='test';
+  const testAllowed=!privateTest||!!session&&String(env.BILLING_TEST_USERS||'').split(',').map(s=>s.trim()).filter(Boolean).includes(session.u);
+  const checkoutEnv=testAllowed?env:{...env,BILLING_MODE:'off'};
   const access=await entitlement(env,session?.u,now);
   if(path==='/plus/dashboard'&&req.method==='GET'){
-   const {deals,...summary}=await loadDeals(env,now),lang=url.searchParams.get('lang')==='ko'?'ko':'en';
-   return out({...summary,access,...(access.active?{deals:deals.map(d=>({...d,name:nameOf(d.item,lang)||`#${d.item}`}))}:{locked:true})},headers);
+   const data=await loadDeals(env,now),lang=url.searchParams.get('lang')==='ko'?'ko':'en';
+   // Explicit public fields: adding a cached private field must never expose it to nonmembers.
+   const summary={at:data.at,count:data.count,items:data.items,maxDiscount:data.maxDiscount};
+   return out({...summary,access,...(access.active?{deals:data.deals.map(d=>({...d,name:nameOf(d.item,lang)||`#${d.item}`})),chart:dealDistribution(data.deals)}:{locked:true})},headers);
   }
   if(path==='/billing/status'&&req.method==='GET'){
    const c=session?await first(env,'SELECT renew,next_at FROM plus_customers WHERE user_id=?',session.u):null;
    const history=session?(await env.DB.prepare('SELECT id,method,amount,currency,status,created,period_end,test FROM plus_orders WHERE user_id=? ORDER BY created DESC LIMIT 8').bind(session.u).all()).results:[];
-   return out({access,loggedIn:!!session,renew:!!c?.renew,nextAt:c?.next_at,methods:billingMethods(env),mode:env.BILLING_MODE||'off',backend:env.BILLING_BACKEND||'toss',history},headers);
+   return out({access,loggedIn:!!session,renew:!!c?.renew,nextAt:c?.next_at,methods:billingMethods(checkoutEnv),mode:checkoutEnv.BILLING_MODE||'off',backend:env.BILLING_BACKEND||'toss',history},headers);
   }
   if(!session)return out({error:'login'},headers,401);
+  if(!testAllowed)return out({error:'unavailable'},headers,503);
   if(req.method!=='POST')return out({error:'method'},headers,405);
   let b;try{b=await req.json();}catch{return out({error:'invalid'},headers,400);}
   if(env.BILLING_BACKEND==='direct'){
