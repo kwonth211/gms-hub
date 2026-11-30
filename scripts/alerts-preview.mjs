@@ -9,6 +9,9 @@ import { signSession, handleAccountAlerts, handleAccount } from '../worker/src/a
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist');
 const config=JSON.parse(fs.readFileSync(new URL('../site.config.json',import.meta.url)));
 const env=alertsEnv(); seedAlerts(env);
+// This fixture env has no Discord bot token, so creation never calls Discord.
+const items=new Map(JSON.parse(fs.readFileSync(path.join(root,'assets/items.json'))).map(([id,ko,en])=>[id,{ko,en}]));
+const nameOf=(id,lang)=>items.get(id)?.[lang==='ko'?'ko':'en'] || alertName(id,lang);
 const host='http://127.0.0.1:4178';
 let failNext=false;
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2'};
@@ -18,7 +21,7 @@ const server=http.createServer(async(req,res)=>{
     if(u.pathname==='/__test/') {res.setHeader('Content-Type','text/html; charset=utf-8');res.end('<h1>Local alert QA — fixture accounts only</h1><p><a href="/__test/login?lang=ko">Korean alerts</a></p><p><a href="/__test/login?lang=en">English alerts</a></p><p><a href="/__test/login?lang=ko&empty=1">Empty account</a></p><p><a href="/__test/login?lang=ko&expired=1">Expired session</a></p><p><a href="/__test/failure">Fail next alert request</a></p><p><a href="/__test/logout">Logged out</a></p>');return;}
     if(u.pathname==='/__test/login') {
       const token=await signSession(env.DISCORD_CLIENT_SECRET,{id:u.searchParams.has('empty')?'987654321':'123456789',name:'Local QA'},u.searchParams.has('expired')?Date.now()-181*864e5:Date.now());
-      res.writeHead(302,{Location:`/${u.searchParams.get('lang')==='en'?'en':'ko'}/alerts/#gmslogin=${token}`});res.end();return;
+      res.writeHead(302,{Location:`/${u.searchParams.get('lang')==='en'?'en':'ko'}/alerts/${u.searchParams.has('resume')?'?add=1':''}#gmslogin=${token}`});res.end();return;
     }
     if(u.pathname==='/__test/logout') {res.setHeader('Content-Type','text/html');res.end('<script>localStorage.removeItem("gms-account");location.replace("/ko/alerts/")</script>');return;}
     if(u.pathname==='/__test/failure') {failNext=true;res.writeHead(302,{Location:'/ko/alerts/'});res.end();return;}
@@ -26,9 +29,7 @@ const server=http.createServer(async(req,res)=>{
       if(failNext&&u.pathname==='/account/alerts'){failNext=false;res.writeHead(503,{'Content-Type':'application/json'});res.end('{"error":"local fixture failure"}');return;}
       const chunks=[];for await(const c of req)chunks.push(c);
       const r=new Request(u,{method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:Buffer.concat(chunks)});
-      // Disallow creation here so local QA can never send a real DM.
-      if(u.pathname==='/account/alerts'&&req.method==='POST'){res.writeHead(405);res.end();return;}
-      const out=await(u.pathname==='/account/alerts'?handleAccountAlerts(r,env,{},async id=>Boolean(alertName(id)),alertName):handleAccount(r,env,{}));
+      const out=await(u.pathname==='/account/alerts'?handleAccountAlerts(r,env,{},async id=>items.has(id),nameOf):handleAccount(r,env,{}));
       res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));return;
     }
     let local=path.resolve(root,'.'+decodeURIComponent(u.pathname));

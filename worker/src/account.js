@@ -9,7 +9,7 @@
 //   GET/POST/PATCH/DELETE /account/alerts                     → the same Discord price alerts as /alert, without leaving the page
 // The session is a signed token (no session table): Discord id, name and avatar, valid for 180 days.
 import { sameSecret } from './secure.js';
-import { addAlert, sendDm, priceLabel, listAlerts, removeAlert, MAX_ALERTS } from './discord-alerts.js';
+import { addAlert, sendDm, priceLabel, removeAlert, MAX_ALERTS } from './discord-alerts.js';
 
 const enc = new TextEncoder();
 const SESSION_DAYS = 180;
@@ -143,11 +143,12 @@ export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
   const item = Number(b?.item), price = Math.round(Number(b?.price)), intent = b?.intent === 'buy' ? 'buy' : 'sell';
   const alertLang = b?.lang === 'ko' ? 'ko' : 'en';
   if (!Number.isInteger(item) || !(await knownItem(item)) || !(price >= 1 && price <= 1e10)) return reply({ error: 'bad' }, headers, 400);
-  const r = await addAlert(env, s.u, item, intent, alertLang, price);
+  const r = await addAlert(env, s.u, item, intent, alertLang, price, { createOnly: b.createOnly === true });
+  if (r.exists) return reply({ error: 'exists' }, headers, 409);
   if (r.full) return reply({ error: 'full' }, headers, 409);
   const ko = alertLang === 'ko', name = nameOf(item, alertLang) || `#${item}`, cond = priceLabel(price, intent, ko);
   const dm = Boolean(r.channel) && await sendDm(env, r.channel, ko
-    ? `🔔 **${name}** ${cond} 알림을 켰어요. 그 가격 이하 상점 매물이나 확성기가 뜨면 여기로 알려 드려요.\n끄기는 사이트의 아이템 화면이나 \`/알림 삭제\`예요.`
-    : `🔔 Watching **${name}** at ${cond}. When a shop or megaphone sells it at that price, you get a message here.\nStop it from the item on the site or with \`/alert remove\`.`);
-  return reply({ ok: true, dm, alerts: await listAlerts(env, s.u) }, headers);
+    ? `🔔 **${name}** ${cond} 알림을 켰어요. ${intent === 'buy' ? '그 가격 이상으로 사는 확성기가 뜨면' : '그 가격 이하 상점 매물이나 확성기가 뜨면'} 여기로 알려 드려요.\n끄기는 사이트의 아이템 화면이나 \`/알림 삭제\`예요.`
+    : `🔔 Watching **${name}** at ${cond}. ${intent === 'buy' ? 'When a megaphone offers to buy at or above that price' : 'When a shop or megaphone sells at or below that price'}, you get a message here.\nStop it from the item on the site or with \`/alert remove\`.`);
+  return reply({ ok: true, dm, alerts: await managedAlerts(), limit: MAX_ALERTS }, headers);
 }

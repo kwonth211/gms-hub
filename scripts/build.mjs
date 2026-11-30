@@ -25,6 +25,7 @@ import { SKILLS as DMG_SKILLS, windowRange as dmgWindow, hitRange as dmgHit, hit
 import { indexEntry } from '../assets/search-index.js';
 import { newsInner } from '../assets/official-news.js';
 import { huntLedgerBody, huntRecommendationsBody } from './hunt-ledger.mjs';
+import { alertIcon } from '../assets/my-alerts-model.js';
 import { alertsBody } from './alerts-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -919,9 +920,7 @@ ${headerSearch(lang, searchPages)}
 ${'' /* Site-wide "Log in with Discord" (assets/account.js, owner 2026-11-21): optional, the site works the same without it;
    logging in copies this browser's own settings to the account so they follow the visitor to other devices. Filled by JS. */}
 <div class="acct" data-acct hidden data-alerts-href="${href(langPath(lang, '/alerts/'))}" data-icon="${esc(DISCORD_ICON(18))}"><button type="button" class="acct-btn"></button><div class="acct-pop" role="dialog"></div></div>
-${'' /* Header Discord icon opens the Discord page first (owner, 2026-11-15/16): it offers both adding the bot and joining
-   the community. Do not point it straight at the invite (tests/content.test.mjs checks this). */}
-${config.discord ? `<a class="theme-toggle discord-link" href="${href(langPath(lang, config.discordBotInstall ? '/discord-bot/' : '/contact/'))}" data-discord="header" aria-label="${lang === 'ko' ? '디스코드 커뮤니티' : 'Discord community'}" title="${lang === 'ko' ? '디스코드 커뮤니티' : 'Discord community'}">${DISCORD_ICON(20)}</a>` : ''}
+<a class="theme-toggle header-alerts" href="${href(langPath(lang, '/alerts/'))}" aria-label="${ko ? '내 알림' : 'My alerts'}" title="${ko ? '내 알림' : 'My alerts'}">${alertIcon('bell')}</a>
 <details class="lang-menu"><summary class="lang-current" aria-label="Language"><span class="lang-full" translate="no">${LANG_NAMES[lang]}</span><span class="lang-code" translate="no" aria-hidden="true">${lang.toUpperCase()}</span></summary><div class="lang-list">${(only ? [lang, ...ALL_LANGS.filter((l) => l !== lang)] : MENU_LANGS(lang)).map((l) => `<a class="lang-opt" href="${href(langPath(l, only && l !== lang ? '/' : pagePath || '/'))}" data-lang="${l}" hreflang="${HREFLANG[l]}" lang="${HREFLANG[l]}"${l === lang ? ' aria-current="true"' : ''}>${LANG_NAMES[l]}</a>`).join('')}</div></details>
 ${moreMenu(lang)}
 </div></header>`;
@@ -965,6 +964,7 @@ function moreMenu(lang) {
   const ko = lang === 'ko';
   const links = [
     ['/alerts/', ko ? '내 알림' : 'My alerts'],
+    config.discord && [config.discordBotInstall ? '/discord-bot/' : '/contact/', ko ? '디스코드 안내' : 'Discord guide'],
     ['/updates/', ko ? '패치노트' : 'Patch notes'],
     // The site directory is back in this menu at the owner's request (2026-11-17); keep it here.
     ['/sites/', ko ? '다른 사이트 모음' : 'Other Classic World sites'],
@@ -3583,7 +3583,7 @@ for (const lang of LANGS) {
     write(path.join(lang, 'alerts', 'index.html'), page({ lang, pageKey: 'myAlerts', pagePath: '/alerts/', noindex: true,
       title: ko ? '내 알림: 디스코드 가격 알림 관리 | GMS Hub' : 'My alerts: manage Discord price alerts | GMS Hub',
       desc: ko ? '켜 둔 아이템 알림을 모아 보고 가격을 바꾸거나 해제하세요.' : 'See your item alerts, change their price or turn them off.',
-      body: alertsBody({ lang, market: href(langPath(lang, '/tools/market/')), login: esc(login), bot: href(langPath(lang, '/discord-bot/')) }),
+      body: alertsBody({ lang, items: esc(href(`/assets/items.json?v=${BUILD_DATE}-c`)), market: href(langPath(lang, '/tools/market/')), login: esc(login), bot: href(langPath(lang, '/discord-bot/')) }),
       modules: ['my-alerts.js'] }));
   }
   // 내 상점 페이지 (assets/shop-page.js, owner 2026-11-19): /shop/?n=<seller>, one shareable page per seller. Content comes

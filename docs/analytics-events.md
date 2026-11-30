@@ -136,3 +136,5 @@ Labels use the same item's 24h asking median with 5+ listings across 2+ shops. A
 - `my_alert_edit` (`item_id`): an existing alert price was saved successfully on /alerts/.
 - `my_alert_remove` (`item_id`): an alert was removed successfully after the inline confirmation.
 - Failed requests and merely opening the confirmation do not emit these events. No Discord IDs, tokens or DM channel IDs are sent.
+
+`my_alert_create` records successful creation from the watchlist dialog with `item_id` only.

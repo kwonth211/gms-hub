@@ -415,11 +415,12 @@ test('root and localized share cards resolve to current, correctly sized artwork
   }
 });
 
-test('header Discord icon opens the Discord page, not the invite (owner request)', () => {
+test('header exposes the alert bell and moves the Discord guide into More (owner request)', () => {
   for (const lang of ['ko', 'en']) {
     const html = read(`dist/${lang}/index.html`);
-    const a = html.match(/<a class="theme-toggle discord-link" href="([^"]+)"/);
-    assert.ok(a && a[1].endsWith(`/${lang}/discord-bot/`), `${lang} header discord link: ${a && a[1]}`);
+    assert.match(html,new RegExp(`<a class="theme-toggle header-alerts" href="/${lang}/alerts/"`));
+    assert(!html.includes('class="theme-toggle discord-link"'));
+    assert.match(html,new RegExp(`class="more-menu"[\\s\\S]*?href="/${lang}/discord-bot/"`));
     // every other Discord link goes straight to the server invite (owner, 2026-11-22)
     const foot = html.match(/<a href="([^"]+)"[^>]*data-discord="footer"/);
     assert.ok(foot && /discord\.gg\//.test(foot[1]), `${lang} footer discord link: ${foot && foot[1]}`);
