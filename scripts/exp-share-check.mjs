@@ -24,17 +24,18 @@ for (const [name, ctx, seconds] of [['normal screen', { viewport: null }, 35], [
     const { findRoom, detectScale } = await import('/assets/shop-reader.js');
     const map = (await fetch('/assets/shop-glyphs.json').then(r => r.json())).map;
     const video = document.createElement('video'); video.muted = true; video.srcObject = window.shared; await video.play();
+    await new Promise(resolve => video.requestVideoFrameCallback(resolve));
     const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
     const g = canvas.getContext('2d'); g.drawImage(video, 0, 0);
     const scale = detectScale(g.getImageData(0, 0, canvas.width, canvas.height)) || 1;
     const normalized = document.createElement('canvas'); normalized.width = Math.round(canvas.width / scale); normalized.height = Math.round(canvas.height / scale);
     const ctx = normalized.getContext('2d'); ctx.drawImage(canvas, 0, 0, normalized.width, normalized.height);
     video.srcObject = null;
-    return findRoom(ctx.getImageData(0, 0, normalized.width, normalized.height), map, scale !== 1);
+    return { room: findRoom(ctx.getImageData(0, 0, normalized.width, normalized.height), map, scale !== 1), scale, rawRoom: findRoom(g.getImageData(0, 0, canvas.width, canvas.height), map, true) };
   });
-  console.log(`## ${name}: ${info} | FM ${room}\n   ${[...seen].join(' || ')}`);
+  console.log(`## ${name}: ${info} | FM ${room.room} (scale ${room.scale}, raw ${room.rawRoom})\n   ${[...seen].join(' || ')}`);
   if (![...seen].some(text => /^EXP [\d,]+/.test(text || ''))) process.exitCode = 1;
-  if (process.env.EXPECT_ROOM && room !== Number(process.env.EXPECT_ROOM)) process.exitCode = 1;
+  if (process.env.EXPECT_ROOM && room.room !== Number(process.env.EXPECT_ROOM)) process.exitCode = 1;
   await context.close();
 }
 } finally { await browser.close(); }
