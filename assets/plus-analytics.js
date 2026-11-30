@@ -1,0 +1,35 @@
+// A 30-minute anonymous funnel, separate from campaign attribution. Never sends account, item, phone or payment data.
+(() => {
+ if(typeof document==='undefined')return;
+ const api=document.body?.dataset.priceApi;if(!api)return;
+ const allowed=new Set(['click','impression','preview','pricing','compare','checkout','error','limit','shop']);
+ let disabled=false,flow;
+ try{disabled=navigator.webdriver||/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)||['localhost','127.0.0.1','[::1]'].includes(location.hostname)||localStorage.getItem('gmshub_internal')==='1'||new URLSearchParams(location.search).get('internal')==='1';}catch{disabled=true;}
+ const sourceOf=()=>location.pathname.includes('/alerts')?'alerts':'direct';
+ function current(){
+  if(disabled)return null;
+  try{
+   flow=JSON.parse(sessionStorage.getItem('gms-plus-flow')||'null');
+   if(!flow||Date.now()-flow.last>1800000)flow={id:crypto.randomUUID(),source:sourceOf(),last:Date.now(),sent:[]};
+   flow.last=Date.now();sessionStorage.setItem('gms-plus-flow',JSON.stringify(flow));return flow;
+  }catch{return null;}
+ }
+ function event(name,source){
+  if(!allowed.has(name))return;
+  const f=current();if(!f)return;
+  if(source&&f.source==='direct')f.source=source;
+  if(f.sent.includes(name))return;
+  const data={id:f.id,event:name,source:f.source,lang:document.documentElement.lang==='ko'?'ko':'en'};
+  f.sent.push(name);try{sessionStorage.setItem('gms-plus-flow',JSON.stringify(f));}catch{}
+  globalThis.track?.('plus_'+name,{entry_point:f.source});
+  const body=JSON.stringify(data);try{if(navigator.sendBeacon?.(api+'/plus/event',body))return;}catch{}
+  fetch(api+'/plus/event',{method:'POST',headers:{'Content-Type':'text/plain'},body,keepalive:true}).catch(()=>{});
+ }
+ globalThis.gmsPlus={event,id:()=>current()?.id||null};
+ // Impressions count only after at least half of the component is visible for one second.
+ const timers=new WeakMap();
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){const el=entry.target;clearTimeout(timers.get(el));if(entry.isIntersecting&&entry.intersectionRatio>=.5)timers.set(el,setTimeout(()=>{if(document.visibilityState!=='hidden'){event(el.dataset.plusView);observer.unobserve(el);}},1000));}},{threshold:[0,.5]});
+ document.querySelectorAll('[data-plus-view]').forEach(el=>observer.observe(el));
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-plus-click]');if(el)event(el.dataset.plusClick==='shop'?'shop':'click',el.dataset.plusSource);},{capture:true,passive:true});
+ if(document.querySelector('[data-plus]'))event(document.querySelector('[data-plus]').dataset.checkout==='true'?'pricing':'preview');
+})();

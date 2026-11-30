@@ -314,6 +314,23 @@ ${foldTable('<tr><th>엔드포인트 / 작업</th><th class="num">코드</th><th
 <p class="muted small">4xx(잘못된 요청·차단)는 빼고 서버가 답을 못 한 경우만 세요. 오류 내용은 서버가 남긴 첫 줄이에요.</p></section>`;
 }
 
+function plusPanel(d){
+ const p=d.plus;if(!p)return '';
+ if(p.error)return `<section class="panel"><h2>Plus · 유입과 결제</h2><p>${esc(p.error)}</p></section>`;
+ const s=p.stages||{},total=Number(s.sessions)||0,rate=(a,b)=>b?`${(100*a/b).toFixed(1)}%`:'—';
+ const steps=[['impression','내 알림 카드 노출'],['click','Plus 링크 클릭'],['preview','급매 대시보드 방문'],['pricing','구독 페이지 방문'],['checkout','결제 시작']];
+ const paid=p.sources.reduce((n,r)=>n+Number(r.paid),0),names={alerts:'내 알림',limit:'알림 한도 도달',comparison:'무료·Plus 비교표',hero:'대시보드 상단',locked_chart:'잠긴 차트',locked_deals:'잠긴 매물',navigation:'메뉴',direct:'직접 / 기타'};
+ const alertEntry=p.sources.find(r=>r.source==='alerts')||{};
+ const money=['KRW','USD'].map(currency=>p.payments.find(r=>r.currency===currency)||{currency,gross:0,purchases:0,refunded:0,retained:0}).map(r=>`<div class="td-card"><span>${esc(r.currency)} 결제 총액 · 환불 전</span><b>${nf(r.gross)}</b><small>${nf(r.purchases)}건 · 환불 ${nf(r.refunded)}건 · 환불 건 제외 ${nf(r.retained)}</small></div>`).join('');
+ return `<section class="panel td-plus" id="plus-metrics"><div class="td-plus-heading"><div><span class="plus-eyebrow">PLUS PERFORMANCE</span><h2>Plus · 유입과 결제</h2></div><span>${esc(p.day)} · 한국 시간</span></div>
+ <div class="td-cards"><div class="td-card"><span>내 알림 Plus 클릭률</span><b>${rate(alertEntry.click,alertEntry.impression)}</b><small>클릭 ${nf(alertEntry.click)} / 노출 ${nf(alertEntry.impression)} 세션</small></div><div class="td-card"><span>Plus 유입 세션</span><b>${nf(total)}</b><small>30분 동안 활동한 같은 탭은 한 세션</small></div><div class="td-card"><span>구독 페이지 → 결제 시작</span><b>${rate(s.checkout,s.pricing)}</b><small>${nf(s.checkout)} / ${nf(s.pricing)} 세션</small></div><div class="td-card"><span>실결제까지 연결된 유입</span><b>${nf(paid)}</b><small>유입 세션 대비 ${rate(paid,total)} · 서버 확인</small></div><div class="td-card"><span>현재 Plus 이용자</span><b>${nf(p.active)}</b><small>실결제 · 유효 기간이 남은 계정</small></div>${money}</div>
+ <div class="td-plus-funnel">${steps.map(([key,label])=>`<div><span>${label}</span><strong>${nf(s[key])}</strong><div><i style="width:${total?Math.min(100,100*(s[key]||0)/total):0}%"></i></div><small>유입 세션 중 ${rate(s[key],total)}</small></div>`).join('')}</div>
+ <p class="muted small">각 단계에 도달한 세션 수예요. 구독 페이지로 바로 들어온 방문도 포함돼 단계별 숫자가 순서대로 줄지는 않아요. 실결제 전환은 이 날짜에 유입된 세션과 연결된 주문으로 계산해요. 결제 총액은 이 날짜에 승인된 주문 기준이며 통화를 합산하지 않아요.</p>
+ <div class="td-grid2"><div><h3>처음 Plus로 들어온 위치</h3><div class="td-table-scroll"><table class="data"><thead><tr><th>위치</th><th>유입</th><th>요금표</th><th>결제 시작</th><th>실결제</th></tr></thead><tbody>${p.sources.length?p.sources.map(r=>`<tr><td>${esc(names[r.source]||r.source)}</td><td>${nf(r.sessions)}</td><td>${nf(r.pricing)}</td><td>${nf(r.checkout)}</td><td>${nf(r.paid)}</td></tr>`).join(''):'<tr><td colspan="5">아직 기록이 없어요.</td></tr>'}</tbody></table></div></div>
+ <div><h3>알림 수요 · 이용 행동</h3><p>알림 10개 이상 등록한 계정 <b>${nf(p.usage?.atFreeLimit)}</b>명 · 10개 초과 <b>${nf(p.usage?.aboveFreeLimit)}</b>명</p><p>비교표 확인 <b>${nf(s.compare)}</b> · 한도 도달 <b>${nf(s.limit_hit)}</b> · 상점 열기 <b>${nf(s.shop)}</b> · 결제 오류 <b>${nf(s.error)}</b> 세션</p><p class="muted small">계정 수는 현재 상태예요. 브라우저 행동은 운영자·자동화 방문을 제외하며, 차단 도구나 조작의 영향을 받을 수 있어요. 결제 완료·매출은 브라우저 이벤트로 만들 수 없어요. 테스트 주문은 모든 실결제 숫자에서 제외해요.</p></div></div>
+ <details><summary>결제 수단·기기·언어와 최근 14일</summary><div class="td-table-scroll"><table class="data"><thead><tr><th>결제 수단</th><th>주문 생성</th><th>승인</th><th>대기</th><th>환불</th></tr></thead><tbody>${(p.methods||[]).map(r=>`<tr><td>${esc(r.method)}</td><td>${nf(r.orders)}</td><td>${nf(r.paid)}</td><td>${nf(r.pending)}</td><td>${nf(r.refunded)}</td></tr>`).join('')}</tbody></table></div><div class="td-table-scroll"><table class="data"><thead><tr><th>기기 / 언어</th><th>유입</th><th>요금표</th><th>결제 시작</th></tr></thead><tbody>${p.devices.map(r=>`<tr><td>${esc(r.device)} / ${esc(r.lang)}</td><td>${nf(r.sessions)}</td><td>${nf(r.pricing)}</td><td>${nf(r.checkout)}</td></tr>`).join('')}</tbody></table><table class="data"><thead><tr><th>날짜</th><th>유입</th><th>미리보기</th><th>요금표</th><th>결제 시작</th></tr></thead><tbody>${p.daily.map(r=>`<tr><td>${esc(r.day)}</td><td>${nf(r.sessions)}</td><td>${nf(r.preview)}</td><td>${nf(r.pricing)}</td><td>${nf(r.checkout)}</td></tr>`).join('')}</tbody></table></div></details></section>`;
+}
+
 function render() {
   const key = store.get();
   if (!key) {
@@ -339,6 +356,7 @@ function render() {
 <div class="td-body${state.loading ? ' busy' : ''}">
 <p class="muted small">${esc(cutNote)} · ${esc(new Date(d.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }))} 기준</p>
 ${peoplePanel(d)}
+${plusPanel(d)}
 <h2 class="td-part">Cloudflare 방문 <small class="muted">표본 추정값 · 새로고침과 주소를 직접 친 새 탭도 방문 1번</small></h2>
 <div class="td-cards">
 <div class="td-card"><span>방문</span><b>${nf(v0)}</b><small>${d.isToday ? '같은 시각 어제' : '전날'} ${nf(v1)} (${pct(v0, v1)}) · 지난주 같은 요일 ${nf(v7)} (${pct(v0, v7)})</small></div>

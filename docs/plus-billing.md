@@ -1,6 +1,6 @@
 # GMS Hub Plus 운영
 
-국내 월 2,900원 / PayPal 한 달 이용권 US$2.00. 무료 알림 10개 유지.
+국내 월 2,900원 / PayPal 한 달 이용권 US$2.00. 무료 알림 10개 / 유효한 실결제 Plus 알림 30개.
 
 `/ko/plus/`, `/en/plus/`는 공개 집계와 구독자 매물 목록이다. 비회원 응답에는 매물 상세를 보내지 않는다. `/ko/subscribe/`, `/en/subscribe/`에서 결제, 내역, 자동갱신 해지를 제공한다.
 
@@ -11,11 +11,11 @@
 - `BILLING_BACKEND=direct`, `BILLING_MODE=off`, 모든 결제 수단 off. 키가 없거나 스위치가 꺼져 있으면 서버가 주문을 거절한다.
 - 국내는 PayApp(카드 정기결제 / 토스페이·카카오페이 한 달 이용권), 해외는 PayPal Orders 직접 연동이다. 기존 Toss 모듈은 비활성 호환 경로다. Toss 가입비를 결제하지 않는다.
 - 로컬 HTTP 대역 테스트는 실제 가맹점 승인·결제 테스트를 대신하지 않는다. PayApp 전자계약 서명은 사용자 완료 보고를 받았으며 서류 접수·심사 완료는 별도 확인이 필요하다.
-- PayApp 키는 관리자에 발급돼 있으나 Worker에 설치하지 않았다. PayPal Sandbox 키 4개는 Worker secrets에 저장했고 결제 웹훅 5종을 등록했다. 실제 Sandbox 결제·수신 검증은 진행 중이다.
+- PayApp 키는 관리자에 발급돼 있으나 Worker에 설치하지 않았다. PayPal Sandbox 키 4개는 Worker secrets에 저장했고 결제 웹훅 5종을 등록했다. 2026-11-30 Sandbox US$2.00 승인·capture·서명 검증 웹훅 수신·전액 환불 및 환불 웹훅 반영을 확인했다. 테스트 주문은 실권한을 만들지 않았다.
 
 ## 배포 및 키
 
-1. D1에 `0036_plus_billing.sql`, `0037_direct_payments.sql`을 순서대로 적용한다.
+1. D1에 `0036_plus_billing.sql`, `0037_direct_payments.sql`, `0038_plus_metrics.sql`을 순서대로 적용한다.
 2. Worker, Pages 순서로 배포한다. 초기 결제 모드는 off를 유지한다.
 3. 비밀키는 Cloudflare Worker secrets에만 저장한다. 소스, URL, 채팅, 로그에 출력하지 않는다. 브라우저에는 주문번호와 검증한 결제사 HTTPS 주소만 전달한다.
 
@@ -70,3 +70,20 @@ direct test 모드에서는 `BILLING_TEST_USERS`에 포함된 로그인 계정�
 최근 24시간 판매 호가 중 다른 판매자별 최저값 하나씩을 고르고, 최소 5명의 중앙값보다 20% 이상 낮은 매물을 찾는다. 최근 2시간 안에 확인된 매물만 쓰고 판매·소멸 기록은 뺀다. 장비는 능력치와 강화 상태가 같아야 하며 정보가 없으면 제외한다. 최근 20,000개를 읽고 최대 60개를 보여 주며 5분 캐시한다.
 
 공식 문서: [PayApp API](https://docs.payapp.kr/dev_center01.html), [PayApp 구비서류](https://www.payapp.kr/homepage/guide/guide3.html), [PayPal Orders](https://developer.paypal.com/api/orders/v2/), [PayPal Webhooks](https://developer.paypal.com/api/webhooks/v1/).
+
+## 알림 10개 / 30개
+
+웹의 내 알림·시세 화면·Discord 명령·OAuth 콜백 모두 같은 `addAlert`를 사용한다. 한도는 DB의 실결제 상태로 정한다. 동시에 등록해도 INSERT 문 안에서 한도를 다시 적용한다. 이용권 만료·환불 뒤에도 설정은 보관하며 `created_at,item` 순으로 첫 10개만 발송한다. 삭제하면 다음 알림이 켜지고, 재구독하면 보관된 나머지도 다시 켜진다. PATCH는 설정만 고친다.
+
+## Plus 유입과 지표
+
+운영자 `/admin/traffic/#plus-metrics`에서 날짜별로 확인한다. `DASH_TOKEN` 인증 뒤 집계만 반환한다. 개인 계정·결제 식별자는 반환하지 않는다.
+
+- 랜덤 세션 ID: 탭의 sessionStorage, 활동 간격 30분. 동일 세션의 같은 단계는 한 번만 센다. 기존 GA 캠페인 source/UTM은 수정하지 않는다.
+- 카드 노출: 화면에서 카드 절반 이상이 1초 이상 보였을 때. Plus 링크 클릭, 대시보드 방문, 요금표 방문, 비교표 확인, 결제 시작, 결제 오류, 한도 도달, 상점 열기를 구분한다.
+- 최초 유입 위치, PC/모바일, 한국어/영어, 14일 추이. 바로 구독 페이지로 온 세션이 있어 각 단계가 반드시 순차적으로 감소하지는 않는다. 방문 숫자는 브라우저 차단·조작의 영향을 받는다.
+- 결제 완료는 `plus_orders`의 서버 확인 내역만 사용한다. `test=1` 제외. 전환은 유입일의 세션에 연결된 주문 기준, 매출은 승인일 기준이다. 환불 전 승인 총액과 환불된 주문을 제외한 금액을 KRW/USD 따로 표시한다. 수수료 차감 순이익이나 MRR로 표기하지 않는다.
+- 알림 사용 계정 수, 10개 이상/초과 등록 계정 수와 현재 유효한 Plus 계정 수도 함께 표시한다.
+- 로컬·자동화·운영자 internal 방문은 전송하지 않는다. DOM/전화번호/이메일/토큰/닉네임/입력 내용은 이벤트에 넣지 않는다. 퍼널 ID와 단계만 최대 90일 보관한 뒤 일일 정리한다. 결제 기록 보관은 별도다.
+
+요금표 참고: [TradingView](https://www.tradingview.com/pricing/)의 수량·기능 비교와 [Distill](https://distill.io/pricing/)의 무료 기본 기능 + 유료 한도 확대. 제공하지 않는 더 빠른 수집, 광고 제거, API는 혜택으로 적지 않았다.

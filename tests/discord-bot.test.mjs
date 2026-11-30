@@ -64,8 +64,9 @@ function botEnv() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(fs.readFileSync(new URL('../worker/migrations/0011_discord_alerts.sql', import.meta.url), 'utf8'));
   sqlite.exec(fs.readFileSync(new URL('../worker/migrations/0016_discord_price_alerts.sql', import.meta.url), 'utf8'));
+  sqlite.exec(fs.readFileSync(new URL('../worker/migrations/0036_plus_billing.sql', import.meta.url), 'utf8'));
   const DB = { prepare(sql, args = []) {
-    return { bind: (...v) => DB.prepare(sql, v), all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+    return { bind: (...v) => DB.prepare(sql, v), all: async () => ({ results: sqlite.prepare(sql).all(...args) }), first: async () => sqlite.prepare(sql).get(...args) ?? null,
       run: async () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...args).changes) } }) };
   } };
   return { DB, sqlite, DISCORD_BOT_TOKEN: 't', DISCORD_FEEDBACK_CHANNEL: '900' };

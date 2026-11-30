@@ -1,3 +1,4 @@
+import {alertLimit} from './plus-access.js';
 // What the Discord bot does with its own token (DISCORD_BOT_TOKEN, a worker secret; without it these are no-ops):
 // megaphone and price alerts by DM (/alert) and feedback relayed into the GMS Hub server's feedback channel (/feedback).
 const API = 'https://discord.com/api/v10';
@@ -33,16 +34,17 @@ export async function notifyTradeRequest(env, send, name) {
 }
 
 export async function addAlert(env, userId, item, intent, locale, price = null, { createOnly = false } = {}) {
+  const limit = await alertLimit(env,userId);
   const have = await env.DB.prepare('SELECT item FROM discord_alerts WHERE user_id = ?').bind(userId).all();
   if (createOnly && have.results.some((r) => r.item === item)) return { exists: true };
-  if (!have.results.some((r) => r.item === item) && have.results.length >= MAX_ALERTS) return { full: true };
+  if (!have.results.some((r) => r.item === item) && have.results.length >= limit) return { full: true, limit };
   const channel = await dmChannel(env, userId);
   const saved = createOnly
-    ? await env.DB.prepare('INSERT OR IGNORE INTO discord_alerts (user_id, item, intent, locale, dm_channel, price) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM discord_alerts WHERE user_id = ?) < ?').bind(userId, item, intent, locale, channel, price, userId, MAX_ALERTS).run()
-    : await env.DB.prepare('INSERT OR REPLACE INTO discord_alerts (user_id, item, intent, locale, dm_channel, price) VALUES (?, ?, ?, ?, ?, ?)').bind(userId, item, intent, locale, channel, price).run();
-  if (createOnly && !saved.meta.changes) {
+    ? await env.DB.prepare('INSERT OR IGNORE INTO discord_alerts (user_id, item, intent, locale, dm_channel, price) SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM discord_alerts WHERE user_id = ?) < ?').bind(userId, item, intent, locale, channel, price, userId, limit).run()
+    : await env.DB.prepare(`INSERT INTO discord_alerts (user_id,item,intent,locale,dm_channel,price) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM discord_alerts WHERE user_id=? AND item=?) OR (SELECT COUNT(*) FROM discord_alerts WHERE user_id=?) < ? ON CONFLICT(user_id,item) DO UPDATE SET intent=excluded.intent,locale=excluded.locale,dm_channel=excluded.dm_channel,price=excluded.price,sent_price=NULL`).bind(userId,item,intent,locale,channel,price,userId,item,userId,limit).run();
+  if (!saved.meta.changes) {
     const exists = await env.DB.prepare('SELECT item FROM discord_alerts WHERE user_id = ? AND item = ?').bind(userId, item).first();
-    return exists ? { exists: true } : { full: true };
+    return exists ? { exists: true } : { full: true, limit };
   }
   return { channel };
 }
@@ -84,7 +86,7 @@ function due(a, price) {
 }
 const marketUrl = (a) => `https://gms-hub.com/${a.locale === 'ko' ? 'ko' : 'en'}/tools/market/?item=${a.item}&utm_source=discord&utm_medium=alert`;
 async function alertsFor(env, ids, where = '') {
-  return (await env.DB.prepare(`SELECT user_id, item, intent, locale, dm_channel, price, sent_at, sent_price FROM discord_alerts WHERE item IN (SELECT value FROM json_each(?)) AND dm_channel IS NOT NULL${where}`).bind(JSON.stringify(ids)).all()).results;
+  return (await env.DB.prepare(`SELECT user_id, item, intent, locale, dm_channel, price, sent_at, sent_price FROM discord_alerts a WHERE item IN (SELECT value FROM json_each(?)) AND dm_channel IS NOT NULL${where} AND (EXISTS(SELECT 1 FROM plus_orders o WHERE o.user_id=a.user_id AND o.status='paid' AND o.test=0 AND o.period_start<=? AND o.period_end>?) OR (SELECT COUNT(*) FROM discord_alerts b WHERE b.user_id=a.user_id AND (b.created_at<a.created_at OR (b.created_at=a.created_at AND b.item<a.item)))<10)`).bind(JSON.stringify(ids),Date.now(),Date.now()).all()).results;
 }
 async function deliver(env, a, content, price) {
   if (!(await sendDm(env, a.dm_channel, content))) return false;

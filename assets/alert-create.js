@@ -2,7 +2,7 @@ import { indexEntry, searchEntries } from './search-index.js';
 import { gearKeywords, gearTypes } from './item-sub.js';
 import { parseAlertPrice, escapeAlertHtml as esc } from './my-alerts-model.js';
 
-export function setupAlertCreate({root, token, request, getAlerts, onCreated}) {
+export function setupAlertCreate({root, token, request, getAlerts, getLimit=()=>10, onCreated}) {
   const ko = document.documentElement.lang.startsWith('ko'), tr = (a,b) => ko ? a : b;
   const dialog = root.querySelector('[data-alert-dialog]'), form = dialog.querySelector('[data-create-form]');
   const input = form.querySelector('[type="search"]'), results = form.querySelector('[data-create-results]');
@@ -54,6 +54,9 @@ export function setupAlertCreate({root, token, request, getAlerts, onCreated}) {
     openedToken = token(); selected = null; form.reset(); results.innerHTML = ''; selectedBox.hidden = fields.hidden = true;
     form.querySelector('.alert-create-search').hidden = false; submit.disabled = true; message.textContent = '';
     form.hidden = !openedToken; loginBox.hidden = Boolean(openedToken); updatePriceLabel();
+    const full=getAlerts().length>=getLimit();
+    dialog.querySelector('[data-alert-upgrade]').hidden=!full||getLimit()>10;
+    if(full){message.textContent=getLimit()>10?tr('알림 30개를 모두 사용 중이에요. 기존 알림을 해제하고 추가하세요.','All 30 alerts are in use. Remove an alert before adding another.'):tr(`알림 ${getLimit()}개를 모두 사용 중이에요. 기존 알림을 해제하거나 Plus 혜택을 확인하세요.`,`All ${getLimit()} alerts are in use. Remove an alert or see Plus benefits.`);globalThis.gmsPlus?.event('limit');}
     dialog.showModal();
     if (openedToken) { input.focus(); loadItems(); }
     else dialog.querySelector('[data-create-login-link]').focus();
@@ -95,7 +98,8 @@ export function setupAlertCreate({root, token, request, getAlerts, onCreated}) {
       if (!data.ok || !Array.isArray(data.alerts)) throw Error('network');
       dialog.close(); onCreated(data, selected.id);
     } catch (error) {
-      message.textContent=error.message==='full' ? tr('알림 10개를 모두 사용 중이에요. 기존 알림을 해제하고 추가하세요.', 'All 10 alerts are in use. Remove an existing alert to add one.') : error.message==='exists' ? tr('이미 등록한 아이템이에요. 목록에서 가격을 수정하세요.', 'This item is already watched. Edit its price in your watchlist.') : ['login','changed'].includes(error.message) ? tr('다시 로그인한 뒤 등록하세요.', 'Please log in again before creating an alert.') : tr('등록하지 못했어요. 입력한 내용은 그대로예요. 다시 눌러 주세요.', 'Could not create the alert. Your input is kept; try again.');
+      if(error.message==='full'){dialog.querySelector('[data-alert-upgrade]').hidden=getLimit()>10;globalThis.gmsPlus?.event('limit');}
+      message.textContent=error.message==='full' ? tr(`알림 ${getLimit()}개를 모두 사용 중이에요. 기존 알림을 해제하고 추가하세요.`, `All ${getLimit()} alerts are in use. Remove an existing alert to add one.`) : error.message==='exists' ? tr('이미 등록한 아이템이에요. 목록에서 가격을 수정하세요.', 'This item is already watched. Edit its price in your watchlist.') : ['login','changed'].includes(error.message) ? tr('다시 로그인한 뒤 등록하세요.', 'Please log in again before creating an alert.') : tr('등록하지 못했어요. 입력한 내용은 그대로예요. 다시 눌러 주세요.', 'Could not create the alert. Your input is kept; try again.');
     } finally { sending=false; close.disabled=false; form.querySelectorAll('input, button').forEach(el => el.disabled=false); submit.disabled=!selected; }
   });
   const accountChanged=()=>{

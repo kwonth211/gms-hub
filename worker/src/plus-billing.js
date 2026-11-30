@@ -1,3 +1,6 @@
+import {attributePlusOrder} from './plus-metrics.js';
+import {entitlement} from './plus-access.js';
+export {entitlement} from './plus-access.js';
 import { directMethods, createDirectOrder, confirmDirectOrder, cancelDirectRenewal, cancelDirectCheckout, directWebhook } from './direct-payments.js';
 import { readSession } from './account.js';
 import { loadDeals, dealDistribution } from './plus-deals.js';
@@ -13,11 +16,6 @@ export function billingMethods(env){
 const out=(data,cors,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'private, no-store','Vary':'Authorization, Origin','X-Content-Type-Options':'nosniff'}});
 const first=(e,sql,...args)=>e.DB.prepare(sql).bind(...args).first();
 const run=(e,sql,...args)=>e.DB.prepare(sql).bind(...args).run();
-export async function entitlement(env,user,now=Date.now()){
- if(!user)return {active:false,until:null};
- const row=await first(env,"SELECT MAX(period_end) AS until FROM plus_orders WHERE user_id=? AND status='paid' AND test=0 AND period_start<=?",user,now);
- return {active:!!row?.until&&row.until>now,until:row?.until||null};
-}
 async function toss(env,method,path,body,id){
  const secret=keyFor(env,method);if(!secret)throw Error('unavailable');
  const response=await (env.PAYMENT_FETCH||fetch)(`https://api.tosspayments.com${path}`,{method:body?'POST':'GET',headers:{Authorization:`Basic ${btoa(secret+':')}`,'Content-Type':'application/json',...(id?{'Idempotency-Key':id}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(15000)});
@@ -104,7 +102,7 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
   let b;try{b=await req.json();}catch{return out({error:'invalid'},headers,400);}
   if(env.BILLING_BACKEND==='direct'){
    if(path==='/billing/abandon'){await cancelDirectCheckout(env,session.u,b.orderId);return out({ok:true},headers);}
-   if(path==='/billing/order')return out(await createDirectOrder(env,session.u,b,access),headers);
+   if(path==='/billing/order'){const order=await createDirectOrder(env,session.u,b,access);try{await attributePlusOrder(env,order.id,b.funnelId);}catch{}return out(order,headers);}
    if(path==='/billing/confirm')return out({...await confirmDirectOrder(env,session.u,b),access:await entitlement(env,session.u)},headers);
    if(path==='/billing/cancel'){await cancelDirectRenewal(env,session.u);return out({ok:true,access},headers);}
   }
