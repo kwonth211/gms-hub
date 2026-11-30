@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "plus-light-comparison",
+   "version": "0.7.110",
+   "level": "patch",
+   "date": "2026-11-30",
+   "path": "/alerts/",
+   "ko": "무료·Plus 혜택표를 더 선명하게",
+   "en": "Clearer Free and Plus benefits",
+   "desc": {
+    "ko": "무료·Plus 혜택표를 흰색 배경과 진한 글자로 바꿨어요. Plus 혜택은 옅은 금색 칸에서 확인하세요. 내 알림의 혜택 칩과 버튼 높이도 맞췄어요.",
+    "en": "The Free and Plus table now uses a white background and dark text. Find Plus benefits in the pale gold column. Benefit chips and buttons in My alerts now line up."
+   }
+  },
+  {
    "id": "plus-alert-allowance",
    "version": "0.7.109",
    "level": "minor",
