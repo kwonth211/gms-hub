@@ -16,6 +16,7 @@ export function parseAlertPrice(value) {
 export const escapeAlertHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const alertIcon = (name) => {
+  if (name === 'bell') return '<svg class="alert-icon alert-bell-gold" viewBox="0 0 64 64" aria-hidden="true"><image href="/assets/notification-bell.svg" width="64" height="64"/></svg>';
   const paths = {
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',

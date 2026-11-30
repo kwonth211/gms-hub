@@ -26,6 +26,7 @@ import { indexEntry } from '../assets/search-index.js';
 import { newsInner } from '../assets/official-news.js';
 import { huntLedgerBody, huntRecommendationsBody } from './hunt-ledger.mjs';
 import { alertIcon } from '../assets/my-alerts-model.js';
+import { plusBody } from './plus-page.mjs';
 import { alertsBody } from './alerts-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -964,6 +965,7 @@ function moreMenu(lang) {
   const ko = lang === 'ko';
   const links = [
     ['/alerts/', ko ? '내 알림' : 'My alerts'],
+    ['/plus/', ko ? '급매 대시보드 · Plus' : 'Deal dashboard · Plus'],
     config.discord && [config.discordBotInstall ? '/discord-bot/' : '/contact/', ko ? '디스코드 안내' : 'Discord guide'],
     ['/updates/', ko ? '패치노트' : 'Patch notes'],
     // The site directory is back in this menu at the owner's request (2026-11-17); keep it here.
@@ -1097,12 +1099,12 @@ function withMidAd(body, ads) {
   return body.split(AD_MID).join(ads ? adfitSlot('mid') : '');
 }
 // The scam report page names players, so it carries no ad of any kind (2026-11-24).
-const NO_AD_PAGES = new Set(['about', 'bot', 'contact', 'scam']);
+const NO_AD_PAGES = new Set(['about', 'bot', 'contact', 'scam', 'plus', 'subscribe']);
 // Pages written by the build from game or price data (item and monster detail pages, the look-up-elsewhere page) carry no
 // AdSense tag: Google's approval help says ad code must not sit on automatically generated pages or pages with little
 // content of their own (2026-11-23, after four rejections for "insufficient or low-quality content").
 // AdFit was off 2026-11-26 to 11-28 for the AdSense review; back on after the rejection (owner, 11/28). To switch it off: rename adfit to adfitOff in site.config.json.
-const NO_ADSENSE_PAGES = new Set(['item', 'monster', 'price', 'scam', 'marketToday', 'myAlerts']);
+const NO_ADSENSE_PAGES = new Set(['item', 'monster', 'price', 'scam', 'marketToday', 'myAlerts', 'plus', 'subscribe']);
 function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], modules = [], ld = [], only, noindex }) {
   // Indexed pages carry ads, except About, the Discord bot page and Contact/sponsorship. Pages kept out of search
   // (noindex: thin item/map detail pages) carry none since 2026-11-17, for the AdSense review ("must pass", owner).
@@ -3585,6 +3587,14 @@ for (const lang of LANGS) {
       desc: ko ? '켜 둔 아이템 알림을 모아 보고 가격을 바꾸거나 해제하세요.' : 'See your item alerts, change their price or turn them off.',
       body: alertsBody({ lang, items: esc(href(`/assets/items.json?v=${BUILD_DATE}-c`)), market: href(langPath(lang, '/tools/market/')), login: esc(login), bot: href(langPath(lang, '/discord-bot/')) }),
       modules: ['my-alerts.js'] }));
+  }
+  for (const checkout of [false, true]) {
+    const ko=lang==='ko', slug=checkout?'subscribe':'plus';
+    const login=`${config.voteApi}/discord/oauth/start?${new URLSearchParams({intent:'login',lang,ret:href(langPath(lang,`/${slug}/`))})}`;
+    write(path.join(lang,slug,'index.html'),page({lang,pageKey:slug,pagePath:`/${slug}/`,noindex:checkout,
+      title:ko?(checkout?'Plus 구독 · 결제 | GMS Hub':'20% 저렴한 매물 · Plus 대시보드 | GMS Hub'):(checkout?'Plus membership | GMS Hub':'Deal dashboard · GMS Hub Plus'),
+      desc:ko?'같은 아이템과 옵션의 매물보다 20% 이상 저렴한 매물을 찾아요.':'Find listings priced at least 20% below matching items.',
+      body:plusBody({lang,checkout,login:esc(login)}),modules:['plus.js']}));
   }
   // 내 상점 페이지 (assets/shop-page.js, owner 2026-11-19): /shop/?n=<seller>, one shareable page per seller. Content comes
   // from the API, so the page itself is kept out of search.

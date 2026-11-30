@@ -45,6 +45,7 @@ import { storeDailyRollups, reportRaw } from './report.js';
 import { count, flushUsage, isOver, meterDb, usageView } from './usage-guard.js';
 import { createAlert, listAlerts, deleteAlert, takeHits, checkAlerts } from './alerts.js';
 import { bodyTooLarge, sameSecret } from './secure.js';
+import { handlePlus, renewPlus } from './plus-billing.js';
 import { handleAccount, handleAccountAlerts, readSession } from './account.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
@@ -53,7 +54,7 @@ export { Presence, Support };
 const ALLOWED_ORIGINS = ['https://gms-hub.com', 'https://www.gms-hub.com', 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
 // Paths that carry their own credential (collector tokens, Discord signatures) and are not rate limited per IP.
-const TRUSTED = new Set(['/internal/market-batch', '/internal/shop-scan', '/internal/megaphone', '/internal/mail/send', '/internal/presence-peak', '/discord/interactions']);
+const TRUSTED = new Set(['/internal/market-batch', '/internal/shop-scan', '/internal/megaphone', '/internal/mail/send', '/internal/presence-peak', '/discord/interactions', '/billing/webhook']);
 
 function corsHeaders(origin) {
   return {
@@ -485,6 +486,7 @@ const api = {
   async scheduled(event, env, ctx) {
     // A failed job is written to the owner dashboard's error table (traffic.js logError) and the run goes on.
     const fail = (job) => (err) => { console.log(`${job} failed`, String(err)); logError(env, 'cron', job, 0, { e: err }); return null; };
+    ctx.waitUntil(renewPlus(env).catch(fail('plus-renewal')));
     // Mail the owner about 5xx answers and failed jobs of the window that just closed (traffic.js mailNewErrors).
     ctx.waitUntil(mailNewErrors(env, event?.scheduledTime || Date.now()).catch((err) => console.log('error mail failed', String(err))));
     // The home top-10 snapshot reads the whole 8-day listings window, so it is remade hourly, not every tick.
@@ -587,6 +589,11 @@ const api = {
       return handleSupport(req, env, cors);
     }
     if (url.pathname === '/internal/support') return handleSupportAdmin(req, env, ALLOWED_ORIGINS);
+    if (url.pathname.startsWith('/billing/') || url.pathname === '/plus/dashboard') {
+      if(req.method==='POST' && url.pathname!=='/billing/webhook' && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
+      await loadItems().catch(()=>null);
+      return handlePlus(req,env,cors,(id,lang)=>(lang==='ko'?itemKo:itemLabels)?.get(id));
+    }
     if (url.pathname === '/account/data') return handleAccount(req, env, cors);
     if (url.pathname === '/contributors' && (req.method === 'GET' || req.method === 'OPTIONS')) return handleContributors(req, env, cors);
     if (url.pathname === '/account/alerts') {
