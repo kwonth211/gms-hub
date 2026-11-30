@@ -9,7 +9,9 @@ workers_dev = true
 
 [vars]
 # Enable only after merchant contracts and processor sandbox checks are complete.
+BILLING_BACKEND = "direct"
 BILLING_MODE = "off"
+PAYPAL_ENV = "sandbox"
 BILLING_CARD = "off"
 BILLING_TOSSPAY = "off"
 BILLING_KAKAOPAY = "off"

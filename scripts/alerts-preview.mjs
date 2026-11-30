@@ -11,6 +11,13 @@ import { signSession, handleAccountAlerts, handleAccount } from '../worker/src/a
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist');
 const config=JSON.parse(fs.readFileSync(new URL('../site.config.json',import.meta.url)));
 const env=plusEnv(); seedDeals(env); seedAlerts(env);
+// UI-only direct checkout: dummy credentials, with every provider HTTP call blocked.
+if(process.env.DIRECT_CHECKOUT_PREVIEW==='1')Object.assign(env,{
+ BILLING_BACKEND:'direct',BILLING_MODE:'live',BILLING_CARD:'on',BILLING_TOSSPAY:'on',BILLING_KAKAOPAY:'on',BILLING_PAYPAL:'on',
+ PAYAPP_USER_ID:'local-fixture',PAYAPP_LINK_KEY:'local-fixture',PAYAPP_LINK_VALUE:'local-fixture',PAYAPP_REQUEST_KEY:'local-fixture',
+ PAYPAL_ENV:'live',PAYPAL_CLIENT_ID:'local-fixture',PAYPAL_CLIENT_SECRET:'local-fixture',PAYPAL_MERCHANT_ID:'local-fixture',PAYPAL_WEBHOOK_ID:'local-fixture',
+ PAYMENT_FETCH:async()=>{throw Error('local fixture blocks payment network');}
+});
 // This fixture env has no Discord bot token, so creation never calls Discord.
 const items=new Map(JSON.parse(fs.readFileSync(path.join(root,'assets/items.json'))).map(([id,ko,en])=>[id,{ko,en}]));
 const nameOf=(id,lang)=>items.get(id)?.[lang==='ko'?'ko':'en'] || alertName(id,lang);

@@ -1,3 +1,4 @@
+import { directMethods, createDirectOrder, confirmDirectOrder, cancelDirectRenewal, cancelDirectCheckout, directWebhook } from './direct-payments.js';
 import { readSession } from './account.js';
 import { loadDeals } from './plus-deals.js';
 const PRICE=2900, USD=2, SITE='https://gms-hub.com';
@@ -5,6 +6,7 @@ export function nextMonth(time){const d=new Date(time),day=d.getUTCDate();d.setU
 const keyFor=(env,method)=>method==='paypal'?env.TOSS_USD_SECRET_KEY:method==='card'?env.TOSS_BILLING_SECRET_KEY:env.TOSS_SECRET_KEY;
 const clientFor=(env,method)=>method==='paypal'?env.TOSS_USD_CLIENT_KEY:method==='card'?env.TOSS_BILLING_CLIENT_KEY:env.TOSS_CLIENT_KEY;
 export function billingMethods(env){
+ if(env.BILLING_BACKEND==='direct')return directMethods(env);
  const prefix=env.BILLING_MODE==='live'?'live_':'test_';
  return ['card','tosspay','kakaopay','paypal'].map(id=>({id,amount:id==='paypal'?USD:PRICE,currency:id==='paypal'?'USD':'KRW',recurring:id==='card',enabled:['live','test'].includes(env.BILLING_MODE)&&env[`BILLING_${id.toUpperCase()}`]==='on'&&!!keyFor(env,id)?.startsWith(prefix)&&!!clientFor(env,id)?.startsWith(prefix)}));
 }
@@ -49,6 +51,7 @@ async function charge(env,o,c){
  return recordPayment(env,o,payment);
 }
 export async function renewPlus(env){
+ if(env.BILLING_BACKEND==='direct')return;
  if(!billingMethods(env).find(m=>m.id==='card')?.enabled)return;
  const now=Date.now();
  const {results}=await env.DB.prepare('SELECT * FROM plus_customers WHERE renew=1 AND billing_test=? AND billing_key IS NOT NULL AND next_at<=? AND (retry_at IS NULL OR retry_at<=?) LIMIT 20').bind(env.BILLING_MODE==='live'?0:1,now,now).all();
@@ -69,6 +72,7 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
  if(req.method==='OPTIONS')return new Response(null,{headers});
  const url=new URL(req.url),path=url.pathname,now=Date.now();
  try{
+  if(['/billing/paypal/webhook','/billing/payapp/webhook'].includes(path)&&req.method==='POST')return await directWebhook(req,env);
   if(path==='/billing/webhook'&&req.method==='POST'){
    // Never trust a webhook's status. Query the processor using our own stored order and credentials.
    const b=await req.json(),id=b?.data?.orderId;if(typeof id!=='string'||id.length>100)return out({ok:true},headers);
@@ -86,11 +90,17 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
   if(path==='/billing/status'&&req.method==='GET'){
    const c=session?await first(env,'SELECT renew,next_at FROM plus_customers WHERE user_id=?',session.u):null;
    const history=session?(await env.DB.prepare('SELECT id,method,amount,currency,status,created,period_end,test FROM plus_orders WHERE user_id=? ORDER BY created DESC LIMIT 8').bind(session.u).all()).results:[];
-   return out({access,loggedIn:!!session,renew:!!c?.renew,nextAt:c?.next_at,methods:billingMethods(env),mode:env.BILLING_MODE||'off',history},headers);
+   return out({access,loggedIn:!!session,renew:!!c?.renew,nextAt:c?.next_at,methods:billingMethods(env),mode:env.BILLING_MODE||'off',backend:env.BILLING_BACKEND||'toss',history},headers);
   }
   if(!session)return out({error:'login'},headers,401);
   if(req.method!=='POST')return out({error:'method'},headers,405);
   let b;try{b=await req.json();}catch{return out({error:'invalid'},headers,400);}
+  if(env.BILLING_BACKEND==='direct'){
+   if(path==='/billing/abandon'){await cancelDirectCheckout(env,session.u,b.orderId);return out({ok:true},headers);}
+   if(path==='/billing/order')return out(await createDirectOrder(env,session.u,b,access),headers);
+   if(path==='/billing/confirm')return out({...await confirmDirectOrder(env,session.u,b),access:await entitlement(env,session.u)},headers);
+   if(path==='/billing/cancel'){await cancelDirectRenewal(env,session.u);return out({ok:true,access},headers);}
+  }
   if(path==='/billing/cancel'){
    // Cancelling stops future charges, retaining the already-paid period. No processor cancellation call is needed.
    const pending=await first(env,"SELECT id FROM plus_orders WHERE user_id=? AND locked_until>?",session.u,now);
@@ -150,5 +160,5 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
    return out({ok:true,test:!!o.test,access:await entitlement(env,session.u)},headers);
   }
   return out({error:'missing'},headers,404);
- }catch(e){return out({error:['mismatch','unpaid'].includes(e.message)?e.message:'unavailable'},headers,503);}
+ }catch(e){return out({error:['mismatch','unpaid','consent','phone','active','pending','processing','renewing','missing','invalid','expired'].includes(e.message)?e.message:'unavailable'},headers,503);}
 }

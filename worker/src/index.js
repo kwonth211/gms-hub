@@ -54,7 +54,7 @@ export { Presence, Support };
 const ALLOWED_ORIGINS = ['https://gms-hub.com', 'https://www.gms-hub.com', 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
 // Paths that carry their own credential (collector tokens, Discord signatures) and are not rate limited per IP.
-const TRUSTED = new Set(['/internal/market-batch', '/internal/shop-scan', '/internal/megaphone', '/internal/mail/send', '/internal/presence-peak', '/discord/interactions', '/billing/webhook']);
+const TRUSTED = new Set(['/internal/market-batch', '/internal/shop-scan', '/internal/megaphone', '/internal/mail/send', '/internal/presence-peak', '/discord/interactions', '/billing/webhook', '/billing/paypal/webhook', '/billing/payapp/webhook']);
 
 function corsHeaders(origin) {
   return {
@@ -590,7 +590,7 @@ const api = {
     }
     if (url.pathname === '/internal/support') return handleSupportAdmin(req, env, ALLOWED_ORIGINS);
     if (url.pathname.startsWith('/billing/') || url.pathname === '/plus/dashboard') {
-      if(req.method==='POST' && url.pathname!=='/billing/webhook' && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
+      if(req.method==='POST' && !['/billing/webhook','/billing/paypal/webhook','/billing/payapp/webhook'].includes(url.pathname) && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
       await loadItems().catch(()=>null);
       return handlePlus(req,env,cors,(id,lang)=>(lang==='ko'?itemKo:itemLabels)?.get(id));
     }
