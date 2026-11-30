@@ -258,8 +258,16 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
     if (sub?.name === 'list') {
       const rows = await listAlerts(env, user.id), limit = await alertLimit(env,user.id);
       const WHEN = { sell: tr('누가 팔 때', 'selling'), buy: tr('누가 살 때', 'buying'), any: tr('둘 다', 'both') };
-      return hidden(rows.length ? `${tr('내 알림', 'Your alerts')} (${rows.length}/${limit})\n${rows.map((r) => `- ${d.itemById.has(r.item) ? label(d.itemById.get(r.item)) : r.item} · ${WHEN[r.intent]}${r.price != null ? ` · ${priceLabel(r.price, r.intent, ko)}` : ''}`).join('\n')}`
-        : tr('설정한 알림이 없어요. `/알림 추가`로 아이템을 넣어 보세요.', 'No alerts yet. Add one with `/alert add`.'));
+      if (!rows.length) return hidden(tr('설정한 알림이 없어요. `/알림 추가`로 아이템을 넣어 보세요.', 'No alerts yet. Add one with `/alert add`.'));
+      let content = `${tr('내 알림', 'Your alerts')} (${rows.length}/${limit === null ? tr('무제한', 'Unlimited') : limit})`;
+      let shown = 0;
+      for (const r of rows) {
+        const line = `- ${d.itemById.has(r.item) ? label(d.itemById.get(r.item)) : r.item} · ${WHEN[r.intent]}${r.price != null ? ` · ${priceLabel(r.price, r.intent, ko)}` : ''}`;
+        if (content.length + line.length + 1 > 1800) break;
+        content += `\n${line}`; shown++;
+      }
+      if (shown < rows.length) content += `\n${tr(`나머지 ${rows.length-shown}개는 내 알림에서 확인하세요.`, `See the remaining ${rows.length-shown} alerts in My alerts.`)}\n<${SITE}/${lang}/alerts/>`;
+      return hidden(content);
     }
     const item = pick(d, 'price', opt.item?.value);
     if (!item) return hidden(tr('그 이름의 아이템을 찾지 못했어요. 입력할 때 뜨는 목록에서 골라 주세요.', 'No item by that name. Pick one from the suggestions while typing.'));
