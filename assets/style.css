@@ -5167,3 +5167,6 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 .alerts-plus-link{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:16px;background:linear-gradient(135deg,#f4d78818,#c5a04705);border:1px solid #b9984740;text-decoration:none;color:var(--text)}.alerts-plus-link>span{align-self:start;font-size:.6875rem;letter-spacing:.12em;font-weight:800;border:1px solid #c8a75466;padding:3px 7px;border-radius:5px;color:#a47a21}.alerts-plus-link strong{font-size:.9375rem}.alerts-plus-link small{font-size:.8125rem;line-height:1.6;color:var(--muted)}
 .plus-country{display:flex;flex-direction:column;gap:8px;font-size:.875rem;margin-top:18px}.plus-country[hidden]{display:none}.plus-country select{width:100%}
 .plus-page.wrap{padding-left:16px;padding-right:16px;box-sizing:border-box}.plus-refund{margin-top:24px}.plus-refund a{font-size:.875rem;color:var(--text-2)}
+/* Keep the alerts shortcut visible on narrow phones; the old theme-switch rule hid it. */
+@media(max-width:400px){.site-header .header-alerts.theme-toggle{display:grid;width:34px;height:36px;padding:1px}.header-alerts .alert-bell-gold{width:30px;height:30px}}
+@media(max-width:360px){.site-header .brand strong{display:none}}
