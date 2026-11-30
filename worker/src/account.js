@@ -120,7 +120,7 @@ export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
   const limit = await alertLimit(env,s.u);
   const managedAlerts = async () => {
     const { results } = await env.DB.prepare('SELECT item, intent, price, sent_at, (dm_channel IS NOT NULL) AS dm_ready FROM discord_alerts WHERE user_id = ? ORDER BY created_at, item').bind(s.u).all();
-    return results.map((a,i) => ({ ...a, paused:i>=limit, dm_ready: Boolean(a.dm_ready), name: nameOf(a.item, lang) || `#${a.item}` }));
+    return results.map((a,i) => ({ ...a, paused:limit!==null && i>=limit, dm_ready: Boolean(a.dm_ready), name: nameOf(a.item, lang) || `#${a.item}` }));
   };
   if (req.method === 'GET') return reply({ alerts: await managedAlerts(), limit }, headers);
   if (req.method === 'DELETE') {

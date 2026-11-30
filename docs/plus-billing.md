@@ -1,6 +1,6 @@
 # GMS Hub Plus 운영
 
-국내 월 2,900원 / PayPal 한 달 이용권 US$2.00. 무료 알림 10개 / 유효한 실결제 Plus 알림 30개.
+국내 월 2,900원 / PayPal 한 달 이용권 US$2.00. 무료 알림 10개 / 유효한 실결제 Plus 알림 무제한.
 
 `/ko/plus/`, `/en/plus/`는 공개 집계와 구독자 매물 목록이다. 비회원 응답에는 매물 상세를 보내지 않는다. `/ko/subscribe/`, `/en/subscribe/`에서 결제, 내역, 자동갱신 해지를 제공한다.
 
@@ -76,9 +76,9 @@ direct test 모드에서는 `BILLING_TEST_USERS`에 포함된 로그인 계정�
 
 공식 문서: [PayApp API](https://docs.payapp.kr/dev_center01.html), [PayApp 구비서류](https://www.payapp.kr/homepage/guide/guide3.html), [PayPal Orders](https://developer.paypal.com/api/orders/v2/), [PayPal Webhooks](https://developer.paypal.com/api/webhooks/v1/).
 
-## 알림 10개 / 30개
+## 무료 알림 10개 / Plus 무제한
 
-웹의 내 알림·시세 화면·Discord 명령·OAuth 콜백 모두 같은 `addAlert`를 사용한다. 한도는 DB의 실결제 상태로 정한다. 동시에 등록해도 INSERT 문 안에서 한도를 다시 적용한다. 이용권 만료·환불 뒤에도 설정은 보관하며 `created_at,item` 순으로 첫 10개만 발송한다. 삭제하면 다음 알림이 켜지고, 재구독하면 보관된 나머지도 다시 켜진다. PATCH는 설정만 고친다.
+웹의 내 알림·시세 화면·Discord 명령·OAuth 콜백 모두 같은 `addAlert`를 사용한다. 한도는 DB의 실결제 상태로 정한다. 유효한 Plus의 `limit`은 `null`(무제한), 무료는 `10`이다. 클라이언트가 보낸 한도나 플랜은 사용하지 않는다. 동시에 등록해도 INSERT 문 안에서 한도를 다시 적용한다. 이용권 만료·환불 뒤에도 설정은 보관하며 `created_at,item` 순으로 첫 10개만 발송한다. 삭제하면 다음 알림이 켜지고, 재구독하면 보관된 나머지도 다시 켜진다. PATCH는 설정만 고친다.
 
 ## Plus 유입과 지표
 

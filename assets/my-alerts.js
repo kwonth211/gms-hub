@@ -36,12 +36,15 @@ if (root) {
   }
   function updateAllowance(known = true) {
     root.querySelector('[data-alert-used]').textContent = known ? alerts.length : '—';
-    root.querySelector('[data-alert-limit]').textContent = limit;
-    root.querySelector('[data-alert-plan]').textContent = limit>10?'PLUS':'FREE';
-    root.querySelector('[data-alert-tier]').textContent = limit>10?'Plus':tr('무료','Free');
-    root.querySelector('[data-alert-allowance]').textContent = limit>10?tr('Plus · 아이템 30개를 한 번에 지켜보세요.','Plus · watch 30 items at once.'):tr('무료 10개 · Plus는 30개까지 등록해요.','10 free alerts · up to 30 with Plus.');
-    root.querySelector('[data-create-allowance]').textContent = tr(`${limit>10?'Plus':'무료'} · 아이템 ${limit}개까지`,`${limit>10?'Plus':'Free'} · up to ${limit} items`);
-    root.querySelector('.alerts-slots').innerHTML='<i></i>'.repeat(limit);
+    const unlimited = limit === null;
+    root.querySelector('[data-alert-limit]').textContent = unlimited ? tr('무제한','Unlimited') : limit;
+    root.querySelector('[data-alert-limit-unit]').hidden = unlimited;
+    root.querySelector('[data-alert-plan]').textContent = unlimited?'PLUS':'FREE';
+    root.querySelector('[data-alert-tier]').textContent = unlimited?'Plus':tr('무료','Free');
+    root.querySelector('[data-alert-allowance]').textContent = unlimited?tr('Plus · 아이템을 개수 제한 없이 등록하세요.','Plus · watch as many items as you like.'):tr('무료 10개 · Plus는 무제한으로 등록해요.','10 free alerts · unlimited with Plus.');
+    root.querySelector('[data-create-allowance]').textContent = unlimited ? tr('Plus · 아이템 무제한','Plus · unlimited items') : tr(`무료 · 아이템 ${limit}개까지`,`Free · up to ${limit} items`);
+    root.querySelector('.alerts-slots').hidden = unlimited;
+    root.querySelector('.alerts-slots').innerHTML = unlimited ? '' : '<i></i>'.repeat(limit);
     root.querySelectorAll('.alerts-slots i').forEach((slot, i) => slot.classList.toggle('filled', known && i < Math.min(alerts.length,limit)));
   }
   function render() {
@@ -84,7 +87,7 @@ if (root) {
       const data = await request('GET');
       if (run !== generation) return;
       if (!Array.isArray(data.alerts)) throw Error('network');
-      alerts = data.alerts; limit = data.limit || 10; render(); status.textContent = '';
+      alerts = data.alerts; limit = data.limit === null ? null : data.limit || 10; render(); status.textContent = '';
     } catch (e) {
       if (run !== generation || ['login', 'changed'].includes(e.message)) return;
       status.textContent = tr('알림을 불러오지 못했어요. 새로고침을 눌러 주세요.', 'Could not load your alerts. Press Refresh to try again.');
@@ -100,7 +103,7 @@ if (root) {
     try {
       const data = await request(method, method === 'PATCH' ? { item, price } : null, method === 'DELETE' ? item : null);
       if (!data.ok) throw Error('missing');
-      limit=data.limit||limit;
+      limit=data.limit === null ? null : data.limit || limit;
       alerts = data.alerts;
       render(); status.textContent = method === 'DELETE' ? tr('알림을 해제했어요.', 'Alert turned off.') : tr('알림 가격을 저장했어요.', 'Alert price saved.');
       for (const [id, value, open] of drafts) { const input = body.querySelector(`#alert-price-${id}`); if (input) { input.value = value; input.form.hidden = !open; body.querySelector(`[data-toggle-edit="${id}"]`).setAttribute('aria-expanded', String(open)); } }
@@ -129,7 +132,7 @@ if (root) {
   window.addEventListener('gms-account-change', accountChanged);
   setupAlertCreate({root, token, request, getAlerts:()=>alerts, getLimit:()=>limit, onCreated:(data, item)=>{
     const drafts=[...body.querySelectorAll('[data-alert-edit]')].map(f=>[f.dataset.alertEdit,f.elements.price.value,!f.hidden]);
-    alerts=data.alerts; limit=data.limit || 10; render();
+    alerts=data.alerts; limit=data.limit === null ? null : data.limit || 10; render();
     for (const [id,value,open] of drafts) { const input=body.querySelector(`#alert-price-${id}`); if(input){input.value=value;input.form.hidden=!open;body.querySelector(`[data-toggle-edit="${id}"]`).setAttribute('aria-expanded',String(open));} }
     status.textContent=data.dm ? tr('알림을 등록했어요. 디스코드 DM을 확인하세요.', 'Alert created. Check your Discord DMs.') : tr('알림을 등록했어요. DM을 받으려면 디스코드 수신 설정을 확인하세요.', 'Alert saved. Check your Discord settings to receive DMs.');
     body.querySelector(`[data-toggle-edit="${item}"]`)?.focus();

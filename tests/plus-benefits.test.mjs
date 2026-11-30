@@ -10,39 +10,46 @@ function paid(e,id='live',patch={}){const now=Date.now();e.sqlite.prepare(`INSER
 const event=(e,id,name,source='alerts')=>handlePlusEvent(new Request('https://local.invalid/plus/event',{method:'POST',headers:{'User-Agent':'Browser'},body:JSON.stringify({id,event:name,source,lang:'ko'})}),e);
 const id='local-funnel-session-00001';
 
-test('Plus grants 30 alerts only for active real paid orders; refunded, test and expired stay at 10',async()=>{
+test('Plus grants unlimited alerts only for active real paid orders; refunded, test and expired stay at 10',async()=>{
  const e=plusEnv();try{
   assert.equal(await alertLimit(e,user),10);
   for(const [name,patch] of [['test',{test:1}],['refunded',{status:'refunded'}],['expired',{end:Date.now()-1}]]){paid(e,name,patch);assert.equal(await alertLimit(e,user),10);}
-  paid(e);assert.equal(await alertLimit(e,user),30);
-  await Promise.all(Array.from({length:40},(_,i)=>addAlert(e,user,1000000+i,'sell','ko',100,{createOnly:i%2===0})));
-  assert.equal(e.sqlite.prepare('SELECT COUNT(*) n FROM discord_alerts').get().n,30);
-  assert.equal((await addAlert(e,user,2000000,'sell','ko',100)).full,true);
+  paid(e);assert.equal(await alertLimit(e,user),null);
+  await Promise.all(Array.from({length:120},(_,i)=>addAlert(e,user,1000000+i,'sell','ko',100,{createOnly:i%2===0})));
+  assert.equal(e.sqlite.prepare('SELECT COUNT(*) n FROM discord_alerts').get().n,120);
+  assert.equal((await addAlert(e,user,2000000,'sell','ko',100)).full,undefined);
   assert.equal(await alertLimit(e,'987654321'),10);
+  await Promise.all(Array.from({length:40},(_,i)=>addAlert(e,'987654321',1000000+i,'sell','ko',100,{createOnly:i%2===0})));
+  assert.equal(e.sqlite.prepare("SELECT COUNT(*) n FROM discord_alerts WHERE user_id='987654321'").get().n,10);
+  const freeToken=await signSession(e.DISCORD_CLIENT_SECRET,{id:'987654321'});
+  const forged=await handleAccountAlerts(new Request('https://local.invalid/account/alerts',{method:'POST',headers:{Authorization:'Bearer '+freeToken},body:JSON.stringify({item:2000000,price:100,limit:null,plan:'plus'})}),e,{},()=>true,()=> 'Item');
+  assert.equal(forged.status,409);assert.deepEqual(await forged.json(),{error:'full',limit:10});
+  assert.equal((await addAlert(e,user,1000000,'sell','ko',200,{createOnly:true})).exists,true);
+  assert.equal((await addAlert(e,user,1000000,'sell','ko',200)).full,undefined);
  }finally{e.sqlite.close();}
 });
 test('expiry keeps all settings, pauses entries after the first ten, and resumes with a renewed paid period',async()=>{
  const e=plusEnv();paid(e);try{
-  for(let i=0;i<12;i++)await addAlert(e,user,1000000+i,'sell','ko',100);
+  for(let i=0;i<40;i++)await addAlert(e,user,1000000+i,'sell','ko',100);
   const token=await signSession(e.DISCORD_CLIENT_SECRET,{id:user});
   const read=async()=> (await handleAccountAlerts(new Request('https://local.invalid/account/alerts',{headers:{Authorization:'Bearer '+token}}),e,{},()=>true,()=> 'Item')).json();
-  let data=await read();assert.equal(data.limit,30);assert.equal(data.alerts.filter(a=>a.paused).length,0);
-  e.sqlite.prepare("UPDATE plus_orders SET status='refunded'").run();data=await read();assert.equal(data.limit,10);assert.equal(data.alerts.length,12);assert.equal(data.alerts.filter(a=>a.paused).length,2);
+  let data=await read();assert.equal(data.limit,null);assert.equal(data.alerts.filter(a=>a.paused).length,0);
+  e.sqlite.prepare("UPDATE plus_orders SET status='refunded'").run();data=await read();assert.equal(data.limit,10);assert.equal(data.alerts.length,40);assert.equal(data.alerts.filter(a=>a.paused).length,30);
   assert.equal((await addAlert(e,user,2000000,'sell','ko',100)).full,true);
-  assert.equal((await addAlert(e,user,1000011,'sell','ko',90)).full,undefined);
+  assert.equal((await addAlert(e,user,1000039,'sell','ko',90)).full,undefined);
   const deleted=await (await handleAccountAlerts(new Request('https://local.invalid/account/alerts?item=1000000',{method:'DELETE',headers:{Authorization:'Bearer '+token}}),e,{},()=>true,()=> 'Item')).json();
-  assert.equal(deleted.alerts.length,11);assert.equal(deleted.alerts.filter(a=>a.paused).length,1);
-  paid(e,'renewed');data=await read();assert.equal(data.limit,30);assert.equal(data.alerts.filter(a=>a.paused).length,0);
+  assert.equal(deleted.alerts.length,39);assert.equal(deleted.alerts.filter(a=>a.paused).length,29);
+  paid(e,'renewed');data=await read();assert.equal(data.limit,null);assert.equal(data.alerts.filter(a=>a.paused).length,0);
  }finally{e.sqlite.close();}
 });
 test('DM delivery excludes paused alerts even when the client bypasses its UI',async()=>{
  const e=plusEnv();paid(e);const original=globalThis.fetch;let sends=0;
  try{
-  for(let i=0;i<12;i++)await addAlert(e,user,1000000+i,'sell','ko',100);
+  for(let i=0;i<40;i++)await addAlert(e,user,1000000+i,'sell','ko',100);
   e.sqlite.prepare("UPDATE discord_alerts SET dm_channel='test-channel'").run();e.DISCORD_BOT_TOKEN='local-only';
   globalThis.fetch=async()=>{sends++;return new Response('{}');};
   e.sqlite.prepare("UPDATE plus_orders SET status='refunded'").run();
-  const rows=[{item:1000011,price:50,seller:'Fixture',channel:1,room:1}];
+  const rows=[{item:1000039,price:50,seller:'Fixture',channel:1,room:1}];
   assert.equal(await notifyListings(e,rows,()=> 'Item'),0);assert.equal(sends,0);
   paid(e,'renewed');assert.equal(await notifyListings(e,rows,()=> 'Item'),1);assert.equal(sends,1);
  }finally{globalThis.fetch=original;e.sqlite.close();}

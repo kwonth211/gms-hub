@@ -208,3 +208,21 @@ test('/무료고확 sends a plain message as a free megaphone', async () => {
     assert.ok(calls.some((c) => c.url === '/channels/777/messages' && /한마디/.test(c.body.embeds?.[0]?.title || '')));
   });
 });
+
+
+test('unlimited Plus lists stay within Discord message limits and link to all saved alerts in both languages', async () => {
+  const env=botEnv(), now=Date.now();
+  try {
+    env.sqlite.prepare("INSERT INTO plus_orders(id,user_id,method,amount,currency,status,created,expires,period_start,period_end,consent,test) VALUES('paid','42','paypal',2,'USD','paid',?,?,?,?, 'fixture',0)").run(now,now+86400000,now-1000,now+86400000);
+    const insert=env.sqlite.prepare("INSERT INTO discord_alerts(user_id,item,intent,price) VALUES('42',?,'sell',1000000)");
+    for(let i=0;i<120;i++)insert.run(1000000+i);
+    for(const locale of ['ko','en-US']) {
+      const r=await cmd(env,'alert','list',[],undefined,locale), message=r.data.content;
+      assert.equal(r.data.flags,64);
+      assert.match(message,locale==='ko'?/120\/무제한/:/120\/Unlimited/);
+      assert.match(message,locale==='ko'?/https:\/\/gms-hub.com\/ko\/alerts\//:/https:\/\/gms-hub.com\/en\/alerts\//);
+      assert.ok(message.length<=2000);
+    }
+    assert.equal(env.sqlite.prepare('SELECT COUNT(*) n FROM discord_alerts').get().n,120);
+  } finally {env.sqlite.close();}
+});
