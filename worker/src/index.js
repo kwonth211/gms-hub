@@ -984,15 +984,19 @@ const api = {
       const reporter = await visitorHash(ip, 'scan', env.VOTE_SALT);
       // An identical observation of someone else's listing needs no write. Conflicting observations must not
       // change their quantity, sold state or timestamp; /listings/fix uses the same reporter boundary.
-      const conflict = () => env.DB.prepare(`SELECT 1 FROM json_each(?) AS incoming JOIN listings AS existing
+      // A row that another reporter already stored with a different quantity or sold state is theirs: it is skipped, and the
+      // rest of the upload is stored. Rejecting the whole upload (until 2026-11-30) made the page resend it forever and lost
+      // every other row of the shop (165 refusals a day).
+      const { results: clash } = await env.DB.prepare(`SELECT DISTINCT CAST(incoming.key AS INTEGER) AS k FROM json_each(?) AS incoming JOIN listings AS existing
         ON existing.seller = json_extract(incoming.value, '$.seller')
         AND existing.item = json_extract(incoming.value, '$.item')
         AND existing.price = json_extract(incoming.value, '$.price')
         AND existing.channel = json_extract(incoming.value, '$.channel')
         AND existing.room = json_extract(incoming.value, '$.room')
         WHERE existing.reporter != ? AND (existing.qty != COALESCE(json_extract(incoming.value, '$.qty'), 1)
-          OR existing.sold != json_extract(incoming.value, '$.sold')) LIMIT 1`).bind(JSON.stringify(ok), reporter).first();
-      if (await conflict()) return json({ error: 'listing belongs to another reporter' }, cors, 409);
+          OR existing.sold != json_extract(incoming.value, '$.sold'))`).bind(JSON.stringify(ok), reporter).all();
+      const skip = new Set(clash.map((r) => r.k));
+      const mine = ok.filter((_, i) => !skip.has(i));
       // Enforce ownership in the write too, including when another writer inserts between the check and this batch.
       const stmt = env.DB.prepare(
         `INSERT INTO listings (item, price, qty, sold, seller, channel, room, reporter) SELECT ?, ?, ?, ?, ?, ?, ?, ?
@@ -1001,9 +1005,9 @@ const api = {
          ON CONFLICT (seller, item, price, channel, room) DO UPDATE SET last_seen = datetime('now'), qty = excluded.qty, sold = MAX(sold, excluded.sold)
          WHERE listings.reporter = excluded.reporter`
       );
-      const results = await env.DB.batch(ok.map((r) => stmt.bind(r.item, r.price, r.qty || 1, r.sold ? 1 : 0, r.seller, r.channel, r.room, reporter,
-        r.seller,r.item,r.price,r.channel,r.room,reporter,r.qty || 1,r.sold ? 1 : 0)));
-      const changed = ok.filter((_, i) => results[i].meta.changes > 0);
+      const results = mine.length ? await env.DB.batch(mine.map((r) => stmt.bind(r.item, r.price, r.qty || 1, r.sold ? 1 : 0, r.seller, r.channel, r.room, reporter,
+        r.seller,r.item,r.price,r.channel,r.room,reporter,r.qty || 1,r.sold ? 1 : 0))) : [];
+      const changed = mine.filter((_, i) => results[i].meta.changes > 0);
       // The shops in this upload go on /trade/'s list of scanned shops (scan-shops.js), whoever's rows they are.
       if (ctx?.waitUntil) ctx.waitUntil(noteScanShops(env, ok).then(() => refreshFaces(env, lookupCharacter, 2, [...new Set(ok.map((r) => r.seller))])).catch(() => null));
       // Leaderboard points for the uploader (logged-in visitors under their Discord name, see contributors.js).
@@ -1012,8 +1016,8 @@ const api = {
         await refreshItemMarket(env, changed.map((r) => r.item)).catch(() => null);
         if (ctx?.waitUntil) ctx.waitUntil(itemLabel().then((nameOf) => notifyListings(env, changed, nameOf)).catch(() => null));
       }
-      if (changed.length < ok.length && await conflict()) return json({ error: 'listing belongs to another reporter' }, cors, 409);
-      return json({ stored: ok.length }, cors);
+      // Skipped rows count as received: the page must not resend them.
+      return json(skip.size ? { stored: ok.length, skipped: skip.size } : { stored: ok.length }, cors);
     }
 
     if (url.pathname === '/price' && req.method === 'POST') {

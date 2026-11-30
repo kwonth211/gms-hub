@@ -62,6 +62,8 @@ test('correction changes location, retries idempotently, and is limited to the o
   assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM listings').get().n, 1);
 });
 
+// 2026-11-30: a row that is someone else's is skipped and the rest of the upload is stored (the whole upload used to get a
+// 409, which the page resent forever and which lost every other row of the shop).
 test('a public upload cannot change another reporter or collector listing, even in a mixed batch', async () => {
   for (const owner of ['other-visitor', 'collector:shop', 'batch:market']) {
     const env = environment();
@@ -70,9 +72,11 @@ test('a public upload cannot change another reporter or collector listing, even 
     const before = { ...env.sqlite.prepare('SELECT * FROM listings').get() };
     for (const change of [{ sold: true }, { qty: 9999 }]) {
       const r = await send(env, '/listings', { items: [{ ...row, seller: 'NewSeller' }, { ...row, ...change }] }, 'attacker');
-      assert.equal(r.status, 409);
-      assert.deepEqual({ ...env.sqlite.prepare('SELECT * FROM listings').get() }, before);
-      assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM listings').get().n, 1);
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.data, { stored: 2, skipped: 1 });
+      assert.deepEqual({ ...env.sqlite.prepare('SELECT * FROM listings WHERE seller = ?').get(row.seller) }, before);
+      assert.equal(env.sqlite.prepare("SELECT COUNT(*) AS n FROM listings WHERE seller = 'NewSeller'").get().n, 1);
+      env.sqlite.exec("DELETE FROM listings WHERE seller = 'NewSeller'");
     }
     // Repeating identical public data is acknowledged without refreshing someone else's timestamp or ownership.
     const sequence = env.sqlite.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'listings'").get().seq;
@@ -82,14 +86,14 @@ test('a public upload cannot change another reporter or collector listing, even 
   }
 });
 
-test('a collector insert racing with a public upload is not overwritten or acknowledged as stored', async () => {
+test('a collector insert racing with a public upload is not overwritten', async () => {
   const env = environment(), batch = env.DB.batch;
   env.DB.batch = async statements => {
     env.sqlite.prepare('INSERT INTO listings(item,price,qty,sold,seller,channel,room,reporter) VALUES(?,?,1,0,?,?,?,?)')
       .run(row.item, row.price, row.seller, row.channel, row.room, 'collector:shop');
     return batch(statements);
   };
-  assert.equal((await send(env, '/listings', { items: [{ ...row, qty: 9999, sold: true }] }, 'attacker')).status, 409);
+  assert.equal((await send(env, '/listings', { items: [{ ...row, qty: 9999, sold: true }] }, 'attacker')).status, 200);
   assert.deepEqual({ ...env.sqlite.prepare('SELECT qty,sold,reporter FROM listings').get() }, { qty: 1, sold: 0, reporter: 'collector:shop' });
 });
 
@@ -101,7 +105,8 @@ test('a collector refresh takes ownership so the original public reporter cannot
     body: JSON.stringify({ channel: row.channel, room: row.room, seen: new Date(Date.now() - 1000).toISOString().slice(0, 19).replace('T', ' '), rows: [row] }) });
   assert.equal((await handleShopScan(request, { ...env, SHOP_SCAN_TOKEN: 'local-scan-test' }, async () => new Set([row.item]))).status, 200);
   assert.equal(env.sqlite.prepare('SELECT reporter FROM listings').get().reporter, 'collector:shop');
-  assert.equal((await send(env, '/listings', { items: [{ ...row, sold: true }] })).status, 409);
+  assert.deepEqual((await send(env, '/listings', { items: [{ ...row, sold: true }] })).data, { stored: 1, skipped: 1 });
+  assert.equal(env.sqlite.prepare('SELECT sold FROM listings').get().sold, 0);
   assert.equal((await send(env, '/listings/fix', { from: row, to: { ...row, qty: 2 } })).status, 404);
   assert.deepEqual((await send(env, '/listings/remove', { listing: row })).data, { removed: 0 });
 });
