@@ -162,7 +162,7 @@ function render() {
        <div class="acct-actions"><a class="btn ghost" href="${esc(box.dataset.alertsHref)}">${{ ko: '내 알림', en: 'My alerts', ja: 'マイ通知', zh: '我的通知' }[lang] || 'My alerts'}</a><button type="button" class="btn" data-acct-out>${T.out}</button><button type="button" class="acct-link" data-acct-wipe>${T.wipe}</button></div>`
     : `<p class="acct-title"><b>${T.title}</b></p><p class="acct-note">${T.pitch}</p>
        <a class="btn acct-go" href="${loginHref()}" data-acct-login>${box.dataset.icon || ''} ${T.loginLong}</a>
-       <p class="acct-small">${T.free} ${T.join}</p>`);
+       <p class="acct-small">${document.body.dataset.page === 'party' ? (lang === 'ko' ? '로그인하고 파티를 모집하거나 참여하세요.' : 'Log in to create or join a party.') : T.free} ${T.join}</p>`);
   if (renderedToken !== (s?.token || '')) {
     renderedToken = s?.token || '';
     window.dispatchEvent(new Event('gms-account-change'));
