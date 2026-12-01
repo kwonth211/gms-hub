@@ -67,15 +67,15 @@ for (const g of guides) {
 }
 const LANGS = ['ko', 'en'];
 // zh, ja… are not templated: each is the finished English page run through i18n/<code>.json (see scripts/i18n.mjs).
-// zh and ja are no longer built (owner 2026-11-28, after the AdSense rejection): their half-translated pages were a quarter of
-// the noindex pages near the home. The worker sends /zh/* and /ja/* to the same English page (worker/src/index.js).
-// loadLocales(root) brings them back.
-const LOCALES = [];
+// zh and ja are built again (owner 2026-12-01: "검색엔진에만 빼고 유입은 가능하게"): visitors can use them, search engines
+// cannot (every zh/ja page is noindex, out of the sitemap and out of hreflang; see indexedIn below). They were dropped
+// on 2026-11-28 after the AdSense rejection as a guess, not for a stated reason.
+const LOCALES = loadLocales(root);
 const ALL_LANGS = [...LANGS, ...LOCALES.map((l) => l.code)];
 const HREFLANG = { ko: 'ko', en: 'en', ...Object.fromEntries(LOCALES.map((l) => [l.code, l.hreflang])) };
-// Korean and English pages offer only Korean and English in the language menu (owner, 2026-11-26, AdSense review): the
-// zh/ja copies are half-translated and noindex, so they are not linked from every page. zh/ja pages keep the full menu.
-const MENU_LANGS = (lang) => (lang === 'ko' || lang === 'en' ? ['ko', 'en'] : ALL_LANGS);
+// Every page lists every language again (owner 2026-12-01: Chinese and Japanese players must be able to get in); zh/ja
+// stay noindex, so the menu links are for people, not for search.
+const MENU_LANGS = () => ALL_LANGS;
 // Search Console (28 days to 2026-11-12): the machine-translated zh/ja database pages (one per item, monster, map and
 // quest, about 2,600 of them) drew 2 impressions, and most sat in "crawled - currently not indexed", diluting the site.
 // They stay on the site for visitors but are noindex, out of the sitemap and out of hreflang; zh/ja keep the home,
