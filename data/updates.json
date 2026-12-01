@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "party-discovery",
+   "version": "0.7.116",
+   "level": "minor",
+   "date": "2026-12-01",
+   "path": "/party/",
+   "ko": "내 조건에 맞는 파티를 더 빠르게",
+   "en": "Find a party that fits you faster",
+   "desc": {
+    "ko": "레벨·직업과 남은 자리로 파티를 찾고 출발 시간을 확인하세요. 모집 예시를 채워 바로 글을 쓰고, 디스코드용 모집문도 복사하세요.",
+    "en": "Filter by level, class and open spots, then check the start time. Fill a recruitment example and copy a ready-to-share post for Discord."
+   }
+  },
+  {
    "id": "party-finder",
    "version": "0.7.115",
    "level": "minor",
