@@ -4467,7 +4467,7 @@ button.trd-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .trd-stat { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 var(--edge) 0 var(--line); }
 .trd-stat .trd-step-ico { grid-row: span 2; }
 .trd-stat b { font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; min-height: 1.1em; }
-.trd-stat b[aria-busy='true'] { width: 3ch; border-radius: 6px; }
+.trd-stat b[aria-busy='true'] { min-height: 1.1em; height: 1.1em; width: 3ch; border-radius: 6px; }
 .trd-stat > span:last-child { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
 .trd-post-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .trd-page .trd-post-title h2 { margin: 0; }
