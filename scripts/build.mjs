@@ -1005,8 +1005,15 @@ function withTopAd(body, ads) {
   out = out.replace(AD_TOP, ads ? adfitSlot('top') : '');
   return out.split(AD_TOP).join('');
 }
-function withMidAd(body, ads) {
-  return body.split(AD_MID).join(ads ? adfitSlot('mid') : '');
+// 2026-12-01 (owner): AdFit keeps only the top unit; the middle slots carry a partner card instead, Korean pages only
+// (the AdPot CPC campaign pays per click from adults in Korea). English pages drop the middle slot.
+function partnerSlot(lang, place) {
+  const url = config.partner?.adpot;
+  if (lang !== 'ko' || !url) return '';
+  return `<aside class="partner-card" aria-label="광고"><a href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="adpot" data-partner-place="${esc(place)}"><span class="partner-tag">광고 · 애드팟</span><strong>게임하면서 부업 하나 더</strong><span class="partner-text">애드팟에서 링크 하나로 시작하는 제휴마케팅. 가입은 무료예요.</span><span class="partner-go">애드팟 둘러보기 →</span></a></aside>`;
+}
+function withMidAd(body, ads, lang, pageKey) {
+  return body.split(AD_MID).join(ads ? partnerSlot(lang, pageKey) || adfitSlot('mid') : '');
 }
 const NO_AD_PAGES = new Set(['about', 'bot', 'contact']);
 function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], modules = [], ld = [], only, noindex }) {
@@ -1016,7 +1023,7 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
   return `${head({ lang, title, desc, pagePath, ld, only, noindex })}
 <body data-page="${pageKey}"${ads && (config.adfit?.railLeft || config.adfit?.railRight) ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(config.discord)}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
 ${header(lang, pagePath, only)}
-<main>${ads && pageKey !== 'home' ? adfitRails() : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
+<main>${ads && pageKey !== 'home' ? adfitRails() : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads, lang, pageKey)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
 ${footer(lang)}
 ${lateScripts([
   [scriptSrc('analytics.js')], [scriptSrc('common.js')], [href(`/assets/feature-discovery.js?v=${moduleVersion}`), 1], [href(`/assets/header-search.js?v=${moduleVersion}`), 1],
@@ -1078,6 +1085,7 @@ function marketTodayBody(lang) {
 <dl class="mt-stats">${[[tr('판매 중 매물', 'Open listings'), stats.listings], [tr('아이템 종류', 'Items'), stats.items], [tr('상점', 'Shops'), stats.shops]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${nf(v)}</dd></div>`).join('')}</dl>
 <section class="panel mt-listed"><h2>${tr('매물이 가장 많은 아이템', 'Most listed items')}</h2>
 <ol class="mt-rank">${(() => { const top = Math.max(1, ...listed.map((r) => r.open)); return listed.map((r, n) => `<li${n < 3 ? ` class="mt-top mt-top-${n + 1}"` : ''}><a href="${itemUrl(r.i)}"><b class="mt-no" translate="no">${n + 1}</b>${icon(r.i.id)}<span class="mt-name">${esc(name(r.i))}<small>${tr('중앙값', 'Median')} ${mesos(r.median)}${r.low ? ` · ${tr('최저', 'Low')} ${mesos(r.low)}` : ''}</small></span><strong class="mt-open"><span translate="no">${nf(r.open)}</span><small>${tr('매물', 'listings')}</small></strong><span class="mt-track"><i style="--w:${Math.max(4, Math.round((r.open / top) * 100))}%;--d:${n * 40}ms"></i></span></a></li>`).join(''); })()}</ol></section>
+${AD_MID}
 ${said.length ? `<section class="panel"><h2>${tr('최근 고확에 많이 나온 아이템', 'Most named in recent megaphones')}</h2>
 <ul class="mt-said">${said.map((r) => `<li>${link(r.i)}<small>${tr(`고확 ${r.n}번`, `${r.n} megaphones`)}${median.has(r.i.id) ? ` · ${tr('시세', 'market')} ${mesos(median.get(r.i.id))}` : ''}</small></li>`).join('')}</ul>
 <p class="muted small">${tr('최근 고확 200개 기준이에요.', 'Based on the latest 200 megaphones.')} <a href="${href(langPath(lang, '/megaphone/'))}">${tr('실시간 확성기 보기', 'Open live megaphones')}</a></p></section>` : ''}

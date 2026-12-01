@@ -430,6 +430,7 @@ document.addEventListener('click', async (e) => {
 });
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-support]'); if (a) track('support_click', { platform: a.dataset.support }); });
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-discord]'); if (a) track('discord_click', { place: a.dataset.discord }); });
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-partner]'); if (a) track('partner_click', { partner: a.dataset.partner, placement: a.dataset.partnerPlace }); });
 // Lite YouTube embed: the iframe loads only when the visitor presses play, so pages stay fast.
 document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-yt-open]'); if (o) { track('video_open', { video_id: o.dataset.ytOpen, page_type: document.body.dataset.page || '' }); return; }
