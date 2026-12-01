@@ -277,7 +277,9 @@ function peoplePanel(d) {
   if (p.empty || !p.today?.people) return `<section class="panel"><h2>사람 수 <small class="muted">GA와 같은 규칙</small></h2><p class="muted">아직 집계된 사람이 없어요. 11월 27일부터 세기 시작했어요.</p></section>`;
   const t = p.today, y = p.yesterday, w = p.lastWeek, when = d.isToday ? '같은 시각 어제' : '전날';
   const cmp = (a, b, c) => `${when} ${nf(b)}${b ? ` (${pct(a, b)})` : ''} · 지난주 같은 요일 ${nf(c)}${c ? ` (${pct(a, c)})` : ''}`;
-  const src = (p.sources || []).slice(0, 8);
+  const groupedSources = new Map();
+  for (const row of p.sources || []) groupedSources.set(row.source, (groupedSources.get(row.source) || 0) + Number(row.n || 0));
+  const src = [...groupedSources].map(([source,n]) => ({source,n})).sort((a,b) => b.n-a.n).slice(0,8);
   return `<section class="panel td-people"><h2>사람 수 <small class="muted">GA와 같은 규칙으로 직접 센 숫자 · 새로고침·새 탭은 안 늘어요</small></h2>
 <div class="td-cards">
 <div class="td-card"><span>사람</span><b>${nf(t.people)}</b><small>${cmp(t.people, y.people, w.people)}</small></div>
