@@ -1118,8 +1118,8 @@ function withTopAd(body, ads) {
 // paid per click from adults in Korea). Today's prices gets AdPot; the other middle slots get GearUP.
 const PARTNER = {
   gearup: (lang) => ({ cls: 'gear', tag: lang === 'ko' ? '광고 · GearUP' : 'Ad · GearUP', logo: 'GearUP',
-    title: lang === 'ko' ? '게임 핑 200ms, 계속 참을 거예요?' : 'Ping too high?',
-    text: lang === 'ko' ? '해외 서버 렉·끊김 줄이는 게임 가속기 · 12개월 플랜 최대 62% 할인' : 'Game booster that cuts lag and packet loss · up to 62% off the 12-month plan',
+    title: lang === 'ko' ? '렉 없는 게임, 핑은 더 낮게' : 'Smoother games, lower ping',
+    text: lang === 'ko' ? '해외 서버도 빠르고 끊김 없이 · GearUP 게임 가속기 · 12개월 플랜 최대 62% 할인' : 'GearUP game booster cuts lag and packet loss · up to 62% off the 12-month plan',
     go: lang === 'ko' ? '핑 줄이기' : 'Lower my ping' }),
   adpot: () => ({ cls: 'adpot', tag: '광고 · 애드팟', logo: 'ADPOT',
     title: '재택으로 하는 부업, 링크 하나면 시작',
