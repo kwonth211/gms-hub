@@ -1113,12 +1113,35 @@ function withTopAd(body, ads) {
   out = out.replace(AD_TOP, ads ? adfitSlot('top') : '');
   return out.split(AD_TOP).join('');
 }
-// 2026-12-01 (owner): AdFit keeps only the top unit; the middle slots carry a partner card instead, Korean pages only
-// (the AdPot CPC campaign pays per click from adults in Korea). English pages drop the middle slot.
+// 2026-12-01 (owner): AdFit keeps only the top unit. The middle slots and the wide-screen rails carry partner banners
+// built here (no partner SDK exists): GearUP game booster (affiliate, every language) and AdPot (Korean pages only,
+// paid per click from adults in Korea). Today's prices gets AdPot; the other middle slots get GearUP.
+const PARTNER = {
+  gearup: (lang) => ({ cls: 'gear', tag: lang === 'ko' ? '광고 · GearUP' : 'Ad · GearUP', logo: 'GearUP',
+    title: lang === 'ko' ? '글클메 핑 200ms, 계속 참을 거예요?' : 'Laggy in MapleStory Classic?',
+    text: lang === 'ko' ? '북미 서버 렉·끊김 줄이는 게임 가속기 · 12개월 플랜 최대 62% 할인' : 'Game booster that cuts ping and packet loss to the NA servers · up to 62% off the 12-month plan',
+    go: lang === 'ko' ? '핑 줄이기' : 'Lower my ping' }),
+  adpot: () => ({ cls: 'adpot', tag: '광고 · 애드팟', logo: 'ADPOT',
+    title: '백수·취준생도 오늘 시작하는 부업',
+    text: '출근 없이 집에서, 링크 하나로 하는 제휴마케팅 · 애드팟 가입 무료',
+    go: '애드팟 시작하기' })
+};
+function partnerAd(lang, which, place, shape = 'wide') {
+  const url = config.partner?.[which];
+  if (!url || (which === 'adpot' && lang !== 'ko')) return '';
+  const p = PARTNER[which](lang);
+  return `<a class="pb pb-${p.cls} pb-${shape}" href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="${which}" data-partner-place="${esc(place)}"><span class="pb-logo">${p.logo}</span><span class="pb-copy"><strong>${esc(p.title)}</strong><span>${esc(p.text)}</span></span><span class="pb-btn">${esc(p.go)} →</span></a>`;
+}
 function partnerSlot(lang, place) {
-  const url = config.partner?.adpot;
-  if (lang !== 'ko' || !url) return '';
-  return `<aside class="partner-card" aria-label="광고"><a href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="adpot" data-partner-place="${esc(place)}"><span class="partner-tag">광고 · 애드팟</span><strong>게임하면서 부업 하나 더</strong><span class="partner-text">애드팟에서 링크 하나로 시작하는 제휴마케팅. 가입은 무료예요.</span><span class="partner-go">애드팟 둘러보기 →</span></a></aside>`;
+  const ad = partnerAd(lang, place === 'marketToday' && lang === 'ko' ? 'adpot' : 'gearup', place);
+  return ad ? `<aside class="partner-slot" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}"><span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>${ad}</aside>` : '';
+}
+function partnerRails(lang, place) {
+  const left = lang === 'ko' ? partnerAd(lang, 'adpot', `${place}-rail`, 'tall') : '';
+  const right = partnerAd(lang, 'gearup', `${place}-rail`, 'tall');
+  if (!left && !right) return '';
+  const label = `<span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>`;
+  return `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${left ? `<div class="ad-rail ad-rail-left">${label}${left}</div>` : ''}${right ? `<div class="ad-rail ad-rail-right">${label}${right}</div>` : ''}</aside>`;
 }
 function withMidAd(body, ads, lang, pageKey) {
   return body.split(AD_MID).join(ads ? partnerSlot(lang, pageKey) || adfitSlot('mid') : '');
@@ -1135,9 +1158,9 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
   // (noindex: thin item/map detail pages) carry none since 2026-11-17, for the AdSense review ("must pass", owner).
   const ads = !noindex && !NO_AD_PAGES.has(pageKey) && Object.values(config.adfit || {}).some(Boolean);
   return `${head({ lang, title, desc, pagePath, ld, only, noindex, adsenseTag: !NO_ADSENSE_PAGES.has(pageKey) })}
-<body data-page="${pageKey}"${ads && (config.adfit?.railLeft || config.adfit?.railRight) ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
+<body data-page="${pageKey}"${ads && config.partner?.gearup ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
 ${header(lang, pagePath, only)}
-<main>${ads && pageKey !== 'home' ? adfitRails() : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads, lang, pageKey)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
+<main>${ads && pageKey !== 'home' ? partnerRails(lang, pageKey) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads, lang, pageKey)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
 ${footer(lang)}
 <div data-help-npc hidden></div>
 ${lateScripts([
@@ -1549,7 +1572,7 @@ ${heroNew(lang)}
 </div>
 </div>
 </section>
-${adfitRails()}
+${partnerRails(lang, 'home')}
 ${AD_TOP}
 ${'' /* Forgotten Hollow card near the top of home while the patch is new (owner, 2026-11-19); ends with FH_PROMO_UNTIL. Below the top ad so ad placement stays as reviewed. */}${fhPromo(lang) ? `<div class="wrap home-fh">${fhPromo(lang)}</div>` : ''}
 ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.title[lang], monsters: r.monsters[lang], min: r.level.min, max: r.level.max,
@@ -2860,7 +2883,7 @@ function adfitRails() {
   if (!railLeft && !railRight) return '';
   const rail = (unit, side) =>
     unit ? `<div class="ad-rail ad-rail-${side}" data-ad-placement><span class="ad-label">ADVERTISEMENT</span>${adfitIns(unit, 160, 600, RAIL_MIN)}</div>` : '';
-  return `<aside class="ad-rails" aria-label="Advertisement">${rail(railLeft, 'left')}${rail(railRight, 'right')}
+  return `<aside class="ad-rails partner-rails" aria-label="Advertisement">${rail(railLeft, 'left')}${rail(railRight, 'right')}
 </aside>`;
 }
 

@@ -5195,12 +5195,31 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 
 .plus-compare .plus-eyebrow{color:#775514}.plus-compare .plus-primary{color:#3d3218;background:#e9cb7b}
 .td-plus .td-cards{grid-template-columns:repeat(4,minmax(0,1fr))}.td-plus-heading h2{font-size:22px;margin:5px 0 20px}@media(max-width:760px){.td-plus .td-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.td-plus .td-cards{grid-template-columns:1fr}}
-/* Partner card in the middle ad slot (Korean pages, 2026-12-01). Reads as a site card with a clear 광고 tag. */
-.partner-card { box-sizing: border-box; width: 100%; max-width: 760px; margin: 28px auto; padding: 0 16px; }
-.partner-card a { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: inherit; text-decoration: none; }
-.partner-card a:hover { border-color: var(--accent-line); }
-.partner-tag { font-size: 12px; color: var(--muted); }
-.partner-card strong { font-size: 17px; }
-.partner-text { font-size: 14px; color: var(--muted); }
-.partner-go { font-size: 14px; font-weight: 700; color: var(--accent); }
-.mb-ad-mid .partner-card { margin: 24px auto 0; padding: 0; }
+/* Partner banners (2026-12-01): built in scripts/build.mjs partnerAd(); styled like display ads, labelled 광고/ADVERTISEMENT. */
+.partner-slot { box-sizing: border-box; width: 100%; max-width: 760px; margin: 28px auto; padding: 0 16px; text-align: center; }
+.mb-ad-mid .partner-slot { margin: 24px auto 0; padding: 0; }
+.pb { display: flex; align-items: center; gap: 14px; min-height: 90px; padding: 12px 16px; border-radius: 12px; text-decoration: none; text-align: left; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.12); transition: transform .15s; }
+.pb:hover { transform: translateY(-1px); }
+.pb-logo { flex: none; font-weight: 900; letter-spacing: -.02em; font-size: 20px; }
+.pb-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.pb-copy strong { font-size: 18px; line-height: 1.25; }
+.pb-copy span { font-size: 13px; line-height: 1.35; opacity: .85; }
+.pb-btn { flex: none; padding: 9px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.pb-gear { background: radial-gradient(120% 140% at 0% 0%, #1b3b8f 0%, #0a1430 55%, #060b1c 100%); color: #fff; }
+.pb-gear .pb-logo { color: #3fb6ff; }
+.pb-gear .pb-btn { background: #19a4ff; color: #fff; }
+.pb-adpot { background: linear-gradient(110deg, #ff2d55 0%, #ff5a36 55%, #ff9a1f 100%); color: #fff; }
+.pb-adpot .pb-logo { background: #fff; color: #e0213f; padding: 4px 8px; border-radius: 8px; font-size: 16px; }
+.pb-adpot .pb-btn { background: #ffe14a; color: #1c2130; }
+@media (max-width: 600px) {
+  .pb { flex-wrap: wrap; gap: 8px 12px; padding: 14px; }
+  .pb-copy { flex-basis: calc(100% - 90px); }
+  .pb-copy strong { font-size: 16px; }
+  .pb-btn { margin-left: auto; }
+}
+.pb-tall { flex-direction: column; align-items: stretch; justify-content: space-between; width: 160px; min-height: 600px; padding: 18px 14px; text-align: center; box-sizing: border-box; }
+.pb-tall .pb-copy { flex: none; gap: 10px; }
+.pb-tall .pb-copy strong { font-size: 22px; }
+.pb-tall .pb-copy span { font-size: 14px; }
+.pb-tall .pb-logo { align-self: center; font-size: 22px; }
+.pb-tall .pb-btn { white-space: normal; }

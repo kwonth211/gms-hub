@@ -10,7 +10,7 @@
   });
   const clean = () => {
     for (const placement of placements) if (!placement.querySelector('ins.kakao_ad_area')) placement.remove();
-    for (const rails of document.querySelectorAll('.ad-rails')) if (!rails.querySelector('ins.kakao_ad_area')) rails.remove();
+    for (const rails of document.querySelectorAll('.ad-rails:not(.partner-rails)')) if (!rails.querySelector('ins.kakao_ad_area')) rails.remove();
   };
   clean();
   if (!active.length) return;
