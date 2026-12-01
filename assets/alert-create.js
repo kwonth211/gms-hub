@@ -51,6 +51,7 @@ export function setupAlertCreate({root, token, request, getAlerts, getLimit=()=>
   }
   function open() {
     if (sending || dialog.open) return;
+    globalThis.gmsJourney?.event('alert_start');
     openedToken = token(); selected = null; form.reset(); results.innerHTML = ''; selectedBox.hidden = fields.hidden = true;
     form.querySelector('.alert-create-search').hidden = false; submit.disabled = true; message.textContent = '';
     form.hidden = !openedToken; loginBox.hidden = Boolean(openedToken); updatePriceLabel();
@@ -94,7 +95,7 @@ export function setupAlertCreate({root, token, request, getAlerts, getLimit=()=>
     form.querySelectorAll('input, button').forEach(el => el.disabled=true);
     message.textContent=tr('알림을 등록하는 중이에요…', 'Creating your alert…');
     try {
-      const data=await request('POST',{item:selected.id, price, intent:form.elements.intent.value, lang:ko?'ko':'en', createOnly:true});
+      const data=await request('POST',{item:selected.id, price, intent:form.elements.intent.value, lang:ko?'ko':'en', createOnly:true, journey:globalThis.gmsJourney?.id()});
       if (!data.ok || !Array.isArray(data.alerts)) throw Error('network');
       dialog.close(); onCreated(data, selected.id);
     } catch (error) {

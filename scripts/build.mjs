@@ -261,7 +261,7 @@ const T = {
 ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고 플랫폼 AdFit이 보내요. AdFit도 광고를 보여 주고 성과를 재기 위해 쿠키 같은 기술을 쓸 수 있어요. 자세한 내용은 <a href="https://www.kakao.com/policy/privacy" target="_blank" rel="noopener">카카오 개인정보처리방침</a>을 참고하세요.</p>` : ''}
 <p>유럽경제지역(EEA), 영국, 스위스에서 접속하면 Google 인증 동의 관리 도구로 광고 쿠키 사용에 대한 동의를 먼저 받아요.</p>
 <h2>방문 통계</h2>
-<p>Plus 화면 노출, 버튼 클릭, 결제 시작과 완료를 집계해요. 임의의 세션 번호로 이용 흐름을 연결하며 세션 기록은 최대 90일 보관해요. 결제 완료와 매출은 서버가 확인한 주문으로 집계해요.</p>
+<p>유입 경로·캠페인, 시세 조회, 로그인, 알림 등록·발송, Plus 결제 흐름을 집계해요. 임의의 세션 번호로 연결하며 최대 90일 보관해요. 실제 발송 확인을 위해 세션 번호와 디스코드 알림을 비공개로 연결해요. 로그인 완료·알림 저장·발송·결제 완료는 서버 결과로 집계해요.</p>
 <p>사이트 개선을 위해 Cloudflare Web Analytics, Google Analytics, Microsoft Clarity로 방문 통계를 수집해요. 방문한 페이지, 체류 시간, 클릭한 버튼과 링크, 스크롤 같은 사용 기록이 익명으로 집계되며, Clarity는 개선을 위해 화면 이용 과정을 기록할 수 있어요. 검색창 등 입력값은 기록에서 가려져요. 자세한 내용은 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>과 <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">Microsoft 개인정보처리방침</a>을 참고하세요.</p>
 <h2>추천 기능</h2>
 <p>사이트 카드의 👍 추천을 누르면 같은 사람이 한 사이트를 여러 번 추천하지 못하게, 접속 IP 주소를 비밀 값과 섞어 되돌릴 수 없는 해시로 바꾼 뒤 추천한 사이트·시각과 함께 Cloudflare에 저장해요. IP 주소 원문은 저장하지 않아요. 추천 수를 보여주는 것 말고는 쓰지 않으며, 삭제를 원하면 아래 연락처로 알려주세요.</p>${config.priceReports ? `
@@ -497,7 +497,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Kakao's ad platform, which may also use cookies and similar technology to show ads and measure them. See the <a href="https://www.kakao.com/policy/privacy" target="_blank" rel="noopener">Kakao Privacy Policy</a>.</p>` : ''}
 <p>Visitors from the EEA, the UK and Switzerland are asked for consent to advertising cookies through a Google-certified consent management platform first.</p>
 <h2>Analytics</h2>
-<p>We measure Plus impressions, clicks, checkout starts and completed payments. A random session ID connects these steps; session records are kept for up to 90 days. Completed payments and revenue come from server-confirmed orders.</p>
+<p>We measure referral sources, campaigns, price views, login, alert creation and delivery, and Plus checkout. A random session ID connects these steps for up to 90 days. We privately link it to Discord alerts to confirm delivery. Login completion, saved alerts, deliveries and completed payments use server results.</p>
 <p>To improve the site we use Cloudflare Web Analytics, Google Analytics and Microsoft Clarity. They record usage such as pages visited, time on page, buttons and links clicked, and scrolling, without identifying you; Clarity may record how the page is used for replay. Text typed into fields such as search is masked. See the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a> and the <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener">Microsoft Privacy Statement</a>.</p>
 <h2>Recommendations</h2>
 <p>When you press 👍 on a site card, we turn your IP address into a salted, irreversible hash so one person can't recommend the same site twice, and store that hash with the site and time on Cloudflare. The raw IP address is never stored. It is used only to show recommendation counts; email us below to have it removed.</p>${config.priceReports ? `
@@ -1130,7 +1130,7 @@ ${header(lang, pagePath, only)}
 ${footer(lang)}
 <div data-help-npc hidden></div>
 ${lateScripts([
-  [scriptSrc('analytics.js')], [scriptSrc('plus-analytics.js')], [scriptSrc('common.js')], [href(`/assets/feature-discovery.js?v=${moduleVersion}`), 1], [href(`/assets/header-search.js?v=${moduleVersion}`), 1],
+  [scriptSrc('journey-analytics.js')], [scriptSrc('analytics.js')], [scriptSrc('plus-analytics.js')], [scriptSrc('common.js')], [href(`/assets/feature-discovery.js?v=${moduleVersion}`), 1], [href(`/assets/header-search.js?v=${moduleVersion}`), 1],
   ...(ads ? [[scriptSrc('adfit.js')]] : []),
   ...scripts.map((s) => [scriptSrc(s)]),
   ...modules.map((s) => [href(`/assets/${s}?v=${moduleVersion}`), 1]),

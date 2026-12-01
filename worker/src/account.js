@@ -1,3 +1,4 @@
+import {linkAlertJourney} from './journey-metrics.js';
 import {alertLimit} from './plus-access.js';
 // "Log in with Discord" for the whole site (owner, 2026-11-21): the site keeps working exactly as before without an
 // account; logging in only adds a copy of the visitor's own settings (the same localStorage keys the pages already use,
@@ -19,7 +20,7 @@ export const MAX_TOTAL = 1024 * 1024; // everything one account keeps
 export const MAX_KEYS = 400;
 // Same rule as the browser (assets/account-sync.js): owner keys, analytics flags and per-tab state never leave the browser.
 const KEY_RE = /^(gms|gmshub|fg-|mk-|cb_lang)[A-Za-z0-9_.\-]{0,80}$/;
-const NEVER = new Set(['cb_admin_token', 'gms-traffic-key', 'gmshub_internal', 'gms-presence', 'gms-exp-session', 'gms-exp-client',
+const NEVER = new Set(['gms-journey-v1', 'gms-plus-flow', 'gms-cid', 'gms-last', 'gms-day', 'cb_admin_token', 'gms-traffic-key', 'gmshub_internal', 'gms-presence', 'gms-exp-session', 'gms-exp-client',
   'gms-market-catalog', 'gms-market-seen', 'gms-account', 'gms-sync-meta', 'gmshub_voted',
   // Caches the page rewrites by itself (owner 2026-11-26: a logged-in visitor's saves were refused): the header
   // megaphone ticker's last lines, rewritten on every megaphone, and the shop scan's place, rewritten every second.
@@ -149,6 +150,7 @@ export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
   const r = await addAlert(env, s.u, item, intent, alertLang, price, { createOnly: b.createOnly === true });
   if (r.exists) return reply({ error: 'exists' }, headers, 409);
   if (r.full) return reply({ error: 'full', limit:r.limit }, headers, 409);
+  await linkAlertJourney(env,b.journey,s.u,item);
   const ko = alertLang === 'ko', name = nameOf(item, alertLang) || `#${item}`, cond = priceLabel(price, intent, ko);
   const dm = Boolean(r.channel) && await sendDm(env, r.channel, ko
     ? `🔔 **${name}** ${cond} 알림을 켰어요. ${intent === 'buy' ? '그 가격 이상으로 사는 확성기가 뜨면' : '그 가격 이하 상점 매물이나 확성기가 뜨면'} 여기로 알려 드려요.\n끄기는 사이트의 아이템 화면이나 \`/알림 삭제\`예요.`

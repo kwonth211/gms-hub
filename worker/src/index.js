@@ -1,3 +1,4 @@
+import {handleJourneyEvent,pruneJourneyMetrics} from './journey-metrics.js';
 import {handlePlusEvent,prunePlusMetrics} from './plus-metrics.js';
 import { addForgeCounts, forgeCounts } from './forge-counts.js';
 import { addExpRun, expRunsSummary } from './exp-runs.js';
@@ -500,7 +501,7 @@ const api = {
     const now = new Date();
     // The weekly report's daily rollups (yesterday's megaphones, today's ranking) are written before the prune runs.
     if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15)
-      ctx.waitUntil(storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune')));
+      ctx.waitUntil(storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune')));
     // Retention first, then the safety-net re-summary of everything seen in the last day (one 1-day scan).
     if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15)
       ctx.waitUntil(archiveListings(env).catch(fail('archive-listings')).then(() => reconcileItemMarket(env)).catch(fail('reconcile-market')));
@@ -568,6 +569,11 @@ const api = {
       if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: 'forbidden origin' }, cors, 403);
       await handleHit(req, env);
       return new Response(null, { status: 204, headers: cors });
+    }
+    if (url.pathname === '/journey/event' && req.method === 'POST') {
+      if (!ALLOWED_ORIGINS.includes(origin)) return json({error:'forbidden origin'},cors,403);
+      await handleJourneyEvent(req,env).catch(() => null);
+      return new Response(null,{status:204,headers:cors});
     }
     if (url.pathname === '/plus/event' && req.method === 'POST') {
       if (!ALLOWED_ORIGINS.includes(origin)) return json({error:'forbidden origin'},cors,403);

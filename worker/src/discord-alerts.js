@@ -1,3 +1,4 @@
+import {markAlertDelivery,unlinkAlertJourney} from './journey-metrics.js';
 import {alertLimit} from './plus-access.js';
 // What the Discord bot does with its own token (DISCORD_BOT_TOKEN, a worker secret; without it these are no-ops):
 // megaphone and price alerts by DM (/alert) and feedback relayed into the GMS Hub server's feedback channel (/feedback).
@@ -49,7 +50,11 @@ export async function addAlert(env, userId, item, intent, locale, price = null, 
   return { channel };
 }
 export const listAlerts = async (env, userId) => (await env.DB.prepare('SELECT item, intent, price FROM discord_alerts WHERE user_id = ? ORDER BY created_at').bind(userId).all()).results;
-export const removeAlert = async (env, userId, item) => (await env.DB.prepare('DELETE FROM discord_alerts WHERE user_id = ? AND item = ?').bind(userId, item).run()).meta.changes > 0;
+export const removeAlert = async (env, userId, item) => {
+ const removed=(await env.DB.prepare('DELETE FROM discord_alerts WHERE user_id = ? AND item = ?').bind(userId,item).run()).meta.changes>0;
+ if(removed)await unlinkAlertJourney(env,userId,item);
+ return removed;
+};
 
 // "3m", "2.5M", "500k", "1,200,000", "1.5b", "300만", "1억 2천만" → mesos (null when it is not an amount).
 export function parseAmount(text) {
@@ -90,6 +95,7 @@ async function alertsFor(env, ids, where = '') {
 }
 async function deliver(env, a, content, price) {
   if (!(await sendDm(env, a.dm_channel, content))) return false;
+  await markAlertDelivery(env,a.user_id,a.item);
   await env.DB.prepare("UPDATE discord_alerts SET sent_at = datetime('now'), sent_price = ? WHERE user_id = ? AND item = ?").bind(price ?? null, a.user_id, a.item).run();
   return true;
 }

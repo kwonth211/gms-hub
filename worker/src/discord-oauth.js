@@ -1,3 +1,4 @@
+import {validJourney,markJourney,linkAlertJourney} from './journey-metrics.js';
 // Price alerts set from the website through "Log in with Discord" (OAuth2, scopes identify + guilds.join):
 //   GET /discord/oauth/start?item=&price=&intent=&lang=&ret=  → Discord's consent screen
 //   GET /discord/oauth?code=&state=                           → join the GMS Hub server, save the alert, DM, back to ret
@@ -48,7 +49,7 @@ async function loginStart(url, env) {
   const lang = LOGIN_LANGS.has(url.searchParams.get('lang')) ? url.searchParams.get('lang') : 'en';
   const ret = safeLoginReturn(url.searchParams.get('ret'), lang);
   if (!env.DISCORD_CLIENT_SECRET || !env.DISCORD_APP_ID) return back(ret, { login: 'off' });
-  const state = await signState(env.DISCORD_CLIENT_SECRET, { login: 1, lang, ret });
+  const state = await signState(env.DISCORD_CLIENT_SECRET, { login: 1, lang, ret, journey: validJourney(url.searchParams.get('journey')) ? url.searchParams.get('journey') : null });
   const q = new URLSearchParams({ client_id: env.DISCORD_APP_ID, response_type: 'code', redirect_uri: redirectUri(url.origin), scope: 'identify guilds.join', state, prompt: 'none' });
   return Response.redirect(`https://discord.com/oauth2/authorize?${q}`, 302);
 }
@@ -69,7 +70,7 @@ export async function oauthStart(url, env, knownItem) {
   const intent = url.searchParams.get('intent') === 'buy' ? 'buy' : 'sell';
   if (!env.DISCORD_CLIENT_SECRET || !env.DISCORD_BOT_TOKEN || !env.DISCORD_APP_ID) return back(ret, { dalert: 'off', item: item || '' });
   if (!Number.isInteger(item) || !(await knownItem(item)) || !(price >= 1 && price <= 1e10)) return back(ret, { dalert: 'bad', item: item || '' });
-  const state = await signState(env.DISCORD_CLIENT_SECRET, { item, price, intent, lang, ret });
+  const state = await signState(env.DISCORD_CLIENT_SECRET, { item, price, intent, lang, ret, journey: validJourney(url.searchParams.get('journey')) ? url.searchParams.get('journey') : null });
   const q = new URLSearchParams({ client_id: env.DISCORD_APP_ID, response_type: 'code', redirect_uri: redirectUri(url.origin), scope: 'identify guilds.join', state, prompt: 'none' });
   return Response.redirect(`https://discord.com/oauth2/authorize?${q}`, 302);
 }
@@ -92,6 +93,7 @@ export async function oauthCallback(url, env, nameOf) {
     await fetch(`${API}/guilds/${env.DISCORD_GUILD_ID}/members/${me.id}`, { method: 'PUT', headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token }) }).catch(() => null);
     const r = await addAlert(env, me.id, s.item, s.intent, s.lang, s.price);
     if (r.full) return back(ret, { dalert: 'full', item: s.item });
+    await linkAlertJourney(env,s.journey,me.id,s.item);
     const ko = s.lang === 'ko', name = nameOf(s.item, s.lang) || `#${s.item}`, cond = priceLabel(s.price, s.intent, ko);
     const ok = r.channel && await sendDm(env, r.channel, ko
       ? `🔔 **${name}** ${cond} 알림을 켰어요. ${s.intent === 'buy' ? '그 가격 이상에 사겠다는 확성기' : '그 가격 이하 상점 매물이나 확성기'}가 뜨면 여기로 알려 드려요.\n알림 목록은 \`/알림 목록\`, 끄기는 \`/알림 삭제\`예요.`
@@ -100,6 +102,7 @@ export async function oauthCallback(url, env, nameOf) {
     const res = back(ret, { dalert: ok ? 'ok' : 'nodm', item: s.item });
     const token = await rememberAccount(env, me).catch(() => null);
     if (!token) return res;
+    await markJourney(env,s.journey,'login_complete');
     const u = new URL(res.headers.get('Location'));
     u.hash = `gmslogin=${token}`;
     return Response.redirect(u.toString(), 302);
@@ -121,7 +124,9 @@ async function loginCallback(url, env, s) {
     // Logging in also brings them into the GMS Hub server (the consent screen says so); a failure here does not block the login.
     if (env.DISCORD_BOT_TOKEN && env.DISCORD_GUILD_ID)
       await fetch(`${API}/guilds/${env.DISCORD_GUILD_ID}/members/${me.id}`, { method: 'PUT', headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token }) }).catch(() => null);
-    return backWithSession(ret, await rememberAccount(env, me));
+    const token=await rememberAccount(env,me);
+    await markJourney(env,s.journey,'login_complete');
+    return backWithSession(ret,token);
   } catch {
     return back(ret, { login: 'fail' });
   }
