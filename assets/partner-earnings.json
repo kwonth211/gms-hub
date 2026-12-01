@@ -1,0 +1,34 @@
+{
+ "updated": "2026-12-01 22:30 KST",
+ "note": "애드팟·GearUP 화면에서 옮긴 숫자예요. 애드팟 CPC는 다음 날 0시 30분에 전날 숫자가 확정돼요.",
+ "adpotCpc": {
+  "label": "애드팟 배너 (클릭당 50원)",
+  "days": [
+   {
+    "day": "2026-12-01",
+    "clicks": 2,
+    "valid": 0,
+    "invalid": 1,
+    "won": 0
+   }
+  ]
+ },
+ "adpotCpa": {
+  "label": "애드팟 모두이사 (당근 광고)",
+  "days": [
+   {
+    "day": "2026-12-01",
+    "views": 7,
+    "leads": 0,
+    "approved": 0,
+    "won": 0
+   }
+  ]
+ },
+ "gearup": {
+  "label": "GearUP 가속기",
+  "totalUsd": 0,
+  "withdrawableUsd": 0,
+  "sales": 0
+ }
+}

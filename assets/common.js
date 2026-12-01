@@ -453,7 +453,18 @@ document.addEventListener('click', async (e) => {
 });
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-support]'); if (a) track('support_click', { platform: a.dataset.support }); });
 document.addEventListener('click', (e) => { const a = e.target.closest('[data-discord]'); if (a) track('discord_click', { place: a.dataset.discord }); });
-document.addEventListener('click', (e) => { const a = e.target.closest('[data-partner]'); if (a) track('partner_click', { partner: a.dataset.partner, placement: a.dataset.partnerPlace }); });
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-partner]');
+  if (!a) return;
+  track('partner_click', { partner: a.dataset.partner, placement: a.dataset.partnerPlace });
+  // Own count for the owner dashboard (worker /hit kind 'p'), same id and skip rules as the people count in analytics.js.
+  try {
+    const api = document.body?.dataset.priceApi, id = localStorage.getItem('gms-cid');
+    if (!api || !id || localStorage.getItem('gmshub_internal') === '1' || navigator.webdriver) return;
+    const body = JSON.stringify({ k: ['p'], c: id, p: location.pathname.slice(0, 120), l: document.documentElement.lang || '', x: a.dataset.partner, y: a.dataset.partnerPlace || '' });
+    if (!navigator.sendBeacon?.(`${api}/hit`, body)) fetch(`${api}/hit`, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+  } catch (err) { /* counting only */ }
+});
 // Lite YouTube embed: the iframe loads only when the visitor presses play, so pages stay fast.
 document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-yt-open]'); if (o) { track('video_open', { video_id: o.dataset.ytOpen, page_type: document.body.dataset.page || '' }); return; }

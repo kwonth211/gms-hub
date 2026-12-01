@@ -308,6 +308,11 @@ export async function handleHit(req, env) {
   if (id.length < 8 || !Array.isArray(b.k)) return;
   const clip = (v, n) => String(v ?? '').replace(/[^\w./:-]/g, '').slice(0, n);
   const device = /iPad|Tablet/.test(ua) ? 'tablet' : /Mobi|Android|iPhone/.test(ua) ? 'mobile' : 'desktop';
+  // 'p' = a click on a partner banner (GearUP, AdPot): blob7 holds the partner, blob8 the placement (2026-12-01).
+  if (b.k.includes('p')) {
+    try { env.VISITS?.writeDataPoint({ indexes: [id], blobs: ['p', id, req.cf?.country || '??', device, clip(b.p, 120), clip(b.l, 5), clip(b.x, 20), clip(b.y, 40)], doubles: [1] }); } catch { /* counting only */ }
+    return;
+  }
   for (const k of new Set(b.k.filter((x) => x === 'u' || x === 's'))) {
     try {
       env.VISITS?.writeDataPoint({ indexes: [id], blobs: [k, id, req.cf?.country || '??', device, clip(b.p, 120), clip(b.l, 5), k === 's' ? clip(b.r, 60) : '', b.n ? '1' : '0'], doubles: [1] });
@@ -339,11 +344,13 @@ export async function peopleReport(env, day, now = Date.now()) {
     return o;
   };
   try {
-    const [d0, d1, d7, hours, src, days] = await Promise.all([
+    const [d0, d1, d7, hours, src, days, pToday, pWeek] = await Promise.all([
       sums(0), sums(24 * HOUR), sums(7 * 24 * HOUR),
-      aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 3600) % 24 AS h, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} GROUP BY h, k ORDER BY h`),
+      aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 3600) % 24 AS h, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} AND blob1 IN ('u', 's') GROUP BY h, k ORDER BY h`),
       aeSql(env, `SELECT blob7 AS ref, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} AND blob1 = 's' GROUP BY ref ORDER BY n DESC LIMIT 30`),
-      aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 86400) AS d, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 13 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) GROUP BY d, k ORDER BY d`)
+      aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 86400) AS d, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 13 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) AND blob1 IN ('u', 's') GROUP BY d, k ORDER BY d`),
+      aeSql(env, `SELECT blob7 AS partner, blob8 AS place, blob6 AS lang, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} AND blob1 = 'p' GROUP BY partner, place, lang ORDER BY n DESC`),
+      aeSql(env, `SELECT blob7 AS partner, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 6 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) AND blob1 = 'p' GROUP BY partner`)
     ]);
     const hourly = Array.from({ length: 24 }, () => [0, 0]); // [people first seen that hour, sessions started]
     for (const r of hours) hourly[Number(r.h)][r.k === 'u' ? 0 : 1] += r.k === 'u' ? Number(r.people) : Number(r.n);
@@ -353,7 +360,8 @@ export async function peopleReport(env, day, now = Date.now()) {
       if (r.k === 'u') v.people += Number(r.people); else v.sessions += Number(r.n);
       daily.set(d, v);
     }
-    return { today: pack(d0), yesterday: pack(d1), lastWeek: pack(d7), hourly, sources: src.map((r) => ({ source: sourceOf(r.ref || ''), host: r.ref || '', n: Number(r.n) })), daily: [...daily.values()].sort((a, b) => a.day.localeCompare(b.day)) };
+    return { today: pack(d0), yesterday: pack(d1), lastWeek: pack(d7), hourly, sources: src.map((r) => ({ source: sourceOf(r.ref || ''), host: r.ref || '', n: Number(r.n) })), daily: [...daily.values()].sort((a, b) => a.day.localeCompare(b.day)),
+      partners: { today: pToday.map((r) => ({ partner: r.partner, place: r.place, lang: r.lang, people: Number(r.people), n: Number(r.n) })), week: pWeek.map((r) => ({ partner: r.partner, people: Number(r.people), n: Number(r.n) })) } };
   } catch (e) {
     if (/unable to find|does not exist|unknown table/i.test(String(e.message))) return { empty: true };
     return { error: String(e.message || e) };
