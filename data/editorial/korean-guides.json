@@ -556,6 +556,15 @@
    "kind": "measurement",
    "lang": "en",
    "notes": "2026-11-10. 65레벨 썬콜 솔로, 플로리나 로드 Hot Sand(뜨거운 모래) 썬더볼트 사냥. 제목 +250K EXP/H, 1:10 화면 경험치 트래커 274,000/h. 설명란: 솔로 자리 구하기 어려움."
+  },
+  {
+   "id": "nexon-fh-preview",
+   "url": "https://www.nexon.com/maplestory/news/update/48256/november-update-forgotten-hollow-preview",
+   "author": "Nexon",
+   "checked": "2026-12-02",
+   "kind": "report",
+   "lang": "en",
+   "notes": "포가튼 할로우 공식 미리보기(11/13). 입구 두 곳(엘리니아 북쪽 숲 나무 통로, 슬리피 던전 V 맨 아래), 마을 스러진 문턱, 구역 39~45 입구 / 45~50 중간 / 50~60 안쪽. 맵별 몬스터 수·레벨·방어·속성은 클라이언트 데이터(data/monsters.json, data/forgotten-hollow.json)와 맞춰 봄. 루마 잡화점 물약 값은 베타 영상 기준."
   }
  ]
 }

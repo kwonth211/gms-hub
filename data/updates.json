@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "training-forgotten-hollow",
+   "version": "0.7.119",
+   "level": "patch",
+   "date": "2026-12-02",
+   "path": "/tools/training/",
+   "ko": "사냥터 추천에 포가튼 할로우 3곳 추가",
+   "en": "Forgotten Hollow maps in the training spots",
+   "desc": {
+    "ko": "입구(39~45), 금지된 입구(45~55), 안쪽 썩은 버섯 4인 자리(54~62)를 레벨·직업 검색에 넣었어요. 가는 길, 필요한 명중, 직업별로 잡을 몬스터까지 적었어요.",
+    "en": "The entrance (39–45), Forbidden Entrance (45–55) and the Rotten Mushroom party spot in the deep tunnels (54–62) now show up in the level and class search, with the way in, the accuracy you need and what each class should hunt."
+   }
+  },
+  {
    "id": "scan-location-ok",
    "version": "0.7.118",
    "level": "patch",

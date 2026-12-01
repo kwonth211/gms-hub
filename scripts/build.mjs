@@ -1359,14 +1359,15 @@ const FH_ART = new Set(fs.readdirSync(path.join(root, 'assets', 'fh')));
 // "what's new" list further down. Every new feature or visible improvement gets an entry.
 const UPDATES = readJson('data/updates.json').updates;
 const updDate = (lang, d) => (lang === 'ko' ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : d.slice(5).replace('-', '/'));
-// Forgotten Hollow promo strip (training, quests) until the end of November: the update's guide at /forgotten-hollow/.
+// Forgotten Hollow promo strip (home, quests) until the end of November: the update's guide at /forgotten-hollow/.
+// The training page keeps it for good (`always`): a visitor asked on 12-02 where the Hollow went once the strip ended.
 const FH_PROMO_UNTIL = '2026-11-30';
-function fhPromo(lang) {
+function fhPromo(lang, always = false) {
   const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
-  if (today > FH_PROMO_UNTIL) return '';
+  if (today > FH_PROMO_UNTIL && !always) return '';
   const ko = lang === 'ko';
   const days = Math.round((new Date('2026-11-18T00:00:00+09:00') - new Date(`${today}T00:00:00+09:00`)) / 86400000);
-  const when = days > 0 ? (ko ? `11월 18일 오픈, ${days}일 남음` : `Opens November 18, ${days} day${days === 1 ? '' : 's'} to go`) : days === 0 ? (ko ? '오늘 오픈' : 'Opens today') : (ko ? '지금 열렸어요' : 'Now open');
+  const when = today > FH_PROMO_UNTIL ? (ko ? '39~62레벨 새 사냥터' : 'New maps for levels 39–62') : days > 0 ? (ko ? `11월 18일 오픈, ${days}일 남음` : `Opens November 18, ${days} day${days === 1 ? '' : 's'} to go`) : days === 0 ? (ko ? '오늘 오픈' : 'Opens today') : (ko ? '지금 열렸어요' : 'Now open');
   return `<a class="fh-promo" href="${href(langPath(lang, '/forgotten-hollow/'))}"><img src="${href('/assets/monsters/700003.gif')}" alt="" width="44" height="40" loading="lazy"><span><b>${ko ? '포가튼 할로우 공략' : 'Forgotten Hollow guide'}</b><small>${when}. ${ko ? '가는 법, 레벨별 사냥터, 퀘스트, 보스까지 한 페이지에.' : 'Getting in, maps by level, quests and the boss on one page.'}</small></span></a>`;
 }
 
@@ -1634,7 +1635,7 @@ function trainingBody(lang) {
   const t=T[lang]; const tr=(ko,en)=>lang==='ko'?ko:en;
   const initial=selectRoutes(training.routes,{level:20});
   return `${pageHead(lang,'sword',t.trH1,t.trLead)}<div class="wrap tr-page">
-${fhPromo(lang)}
+${fhPromo(lang, true)}
 <form id="tr-form" class="panel tr-filters">
 ${''/* Class filter as visible chips at the top (owner 2026-11-22): one list filtered in place instead of a page per class. The links work as plain ?job= links; assets/training.js filters without a reload. */}<div class="tr-jobs" role="group" aria-label="${tr('직업','Class')}"><a class="band-link tr-job current" data-job="" href="${href(langPath(lang,'/tools/training/'))}">${tr('모든 직업','All classes')}</a>${Object.entries(jobNames[lang]).map(([key,label])=>`<a class="band-link tr-job" data-job="${key}" href="${href(langPath(lang,'/tools/training/'))}?job=${key}">${label}</a>`).join('')}</div>
 <label>${t.level}<input type="number" name="lv" min="1" max="100" placeholder="${lang === 'ko' ? '전체' : 'All'}" inputmode="numeric"></label>

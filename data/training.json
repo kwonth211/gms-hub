@@ -2483,8 +2483,8 @@
     "en": "Keep Magic Guard off; absorbing damage with MP costs nearly twice as much."
    },
    "exit": {
-    "ko": "50대 이후 갈 곳이 줄어요. 11/18 포가튼 할로우의 불 약점 몬스터를 기다리는 분위기예요.",
-    "en": "Options thin out past 50; players are waiting for the fire-weak monsters of Forgotten Hollow on Nov 18."
+    "ko": "50대 중반에는 포가튼 할로우로 가요. 불에 약한 라플레시아(경험치 117)가 금지된 입구에 몰려 있어요.",
+    "en": "In the mid 50s, go to Forgotten Hollow: fire-weak Rafflesias (117 EXP) crowd Forbidden Entrance."
    },
    "alternative": {
     "ko": "명중 104를 맞춘 레이스(분당 2,149 기록).",
@@ -3597,6 +3597,162 @@
    "mobIds": [
     36,
     41
+   ]
+  },
+  {
+   "id": "fh-entry",
+   "level": {
+    "min": 39,
+    "max": 45
+   },
+   "jobs": [],
+   "party": "solo",
+   "costTier": "low",
+   "advanced": false,
+   "evidence": [
+    "nexon-fh-preview"
+   ],
+   "editorialBasis": "잊혀진 골짜기 공식 미리보기의 구역 레벨과 클라이언트 맵·몬스터 데이터(출현 수, 방어, 속성)로 정한 사냥 구간.",
+   "title": {
+    "ko": "포가튼 할로우 입구 · 글로우슈룸·라플레",
+    "en": "Forgotten Hollow entrance · Glowshrooms and Raffles"
+   },
+   "monsters": {
+    "ko": "글로우슈룸 · 라플레 · 아쿠맨더",
+    "en": "Glowshroom, Raffle, Aqumander"
+   },
+   "summary": {
+    "ko": "40레벨 초반에 혼자 가기 좋은 새 사냥터예요. 잊혀진 입구 III은 한 번에 44마리가 나와서 할로우에서 가장 빽빽해요.",
+    "en": "A new solo spot for the early 40s. Forgotten Entrance III holds 44 monsters at once, the densest map in the Hollow."
+   },
+   "entry": {
+    "ko": "41레벨까지는 잊혀진 입구 III에 있어요. 43레벨부터는 숨은 맵 얼음과 불의 충돌로 옮겨 아쿠맨더 15마리를 잡아요. 아쿠맨더는 물리 방어가 0이라 전사·도적이 특히 빨라요.",
+    "en": "Stay on Forgotten Entrance III until 41. From 43, move to the hidden map Collision of Ice and Fire for its 15 Aqumanders. They have zero physical defense, so warriors and thieves clear them fastest."
+   },
+   "route": {
+    "ko": "엘리니아 북쪽 숲의 나무 통로를 끝까지 내려가면 잊혀진 입구 III이에요. 슬리피 던전 V 맨 아래 포탈로도 들어와요. 얼음과 불의 충돌은 태고의 숲 숨은 포탈로 들어가요.",
+    "en": "Ride the tree passage in North Forest of Ellinia all the way down to Forgotten Entrance III, or take the bottom portal of Sleepy Dungeon V. Collision of Ice and Fire is behind a hidden portal in the Primeval Forest."
+   },
+   "cost": {
+    "ko": "마을 루마 잡화점에서 하얀 포션 350, 파란 포션 220메소에 팔아요. 태고의 숲 I이 마을 바로 옆이라 물약 사러 오가기 편해요.",
+    "en": "Luma's store in town sells White Potions for 350 and Blue Potions for 220 mesos. Primeval Forest I sits right next to town, so restocking is quick."
+   },
+   "exit": {
+    "ko": "45레벨이 되면 마을 서쪽 문으로 나가 중간 구역 금지된 입구로 옮겨요.",
+    "en": "At 45, leave by the town's west gate and move to Forbidden Entrance in the middle zone."
+   },
+   "alternative": {
+    "ko": "잊혀진 입구 II, 태고의 숲 I. 썬콜은 얼음에 강한 라플레·아쿠맨더를 피하고 글로우슈룸만 잡아요.",
+    "en": "Forgotten Entrance II or Primeval Forest I. I/L Wizards skip the ice-resistant Raffles and Aqumanders and hunt Glowshrooms."
+   },
+   "mobIds": [
+    54,
+    55,
+    57
+   ]
+  },
+  {
+   "id": "fh-middle",
+   "level": {
+    "min": 45,
+    "max": 55
+   },
+   "jobs": [],
+   "party": "solo",
+   "costTier": "medium",
+   "advanced": false,
+   "evidence": [
+    "nexon-fh-preview"
+   ],
+   "editorialBasis": "잊혀진 골짜기 공식 미리보기의 구역 레벨과 클라이언트 맵·몬스터 데이터(출현 수, 방어, 속성)로 정한 사냥 구간.",
+   "title": {
+    "ko": "포가튼 할로우 금지된 입구 · 더스크맨더",
+    "en": "Forgotten Hollow Forbidden Entrance · Duskmanders"
+   },
+   "monsters": {
+    "ko": "라플레시아 · 더스크맨더 · 에코퍼스",
+    "en": "Rafflesia, Duskmander, Echopus"
+   },
+   "summary": {
+    "ko": "한 바퀴 경험치가 할로우에서 가장 큰 맵이에요. 더스크맨더는 경험치 133에 물리 방어 0이라 50레벨대 근접 직업이 가장 빨리 올라요.",
+    "en": "The best EXP per clear in the whole Hollow. Duskmanders give 133 EXP with zero physical defense, so melee classes in their 50s level fastest here."
+   },
+   "entry": {
+    "ko": "더스크맨더를 맞히려면 명중이 넉넉해야 해요. 창·도끼·둔기 전사는 50레벨에 명중이 75쯤이라 절반 가까이 빗나가요. 투구 명중 주문서와 명중 물약을 챙겨서 오세요.",
+    "en": "Duskmanders need solid accuracy. Spear, axe and blunt warriors sit around 75 at level 50 and miss nearly half the time, so bring helmet accuracy scrolls and an accuracy potion."
+   },
+   "route": {
+    "ko": "마을 서쪽 문으로 나가면 스러지는 빛의 끝, 그다음이 금지된 입구예요. 마을에서 두 맵이라 물약 사러 오가기 쉬워요.",
+    "en": "Out the town's west gate is The End of Fleeting Light, then Forbidden Entrance: two maps from town, so restocking stays easy."
+   },
+   "cost": {
+    "ko": "불독은 불에 약한 라플레시아(경험치 117)를, 썬콜은 얼음에 약한 더스크맨더를 잡아요. 약점을 맞춰야 물약을 덜 써요.",
+    "en": "F/P Wizards hunt the fire-weak Rafflesias (117 EXP); I/L Wizards hunt the ice-weak Duskmanders. Hitting weaknesses saves potions."
+   },
+   "exit": {
+    "ko": "55레벨이 되면 위험한 내리막길 III 맨 아래 포탈로 내려가 안쪽 구역 썩은 버섯으로 옮겨요.",
+    "en": "At 55, take the bottom portal of Perilous Descent III down to the Rotten Mushrooms of the deep tunnels."
+   },
+   "alternative": {
+    "ko": "스러지는 빛의 끝. 위험한 내리막길 II는 세로로 긴 맵이라 양쪽 숨은 포탈로 층을 오르내려요.",
+    "en": "The End of Fleeting Light, or Perilous Descent II: a tall map where hidden portals on both sides move you between floors."
+   },
+   "mobIds": [
+    59,
+    60,
+    58
+   ]
+  },
+  {
+   "id": "fh-deep",
+   "level": {
+    "min": 54,
+    "max": 62
+   },
+   "jobs": [],
+   "party": "preferred",
+   "costTier": "medium",
+   "advanced": false,
+   "evidence": [
+    "nexon-fh-preview"
+   ],
+   "editorialBasis": "잊혀진 골짜기 공식 미리보기의 구역 레벨과 클라이언트 맵·몬스터 데이터(출현 수, 방어, 속성)로 정한 사냥 구간.",
+   "title": {
+    "ko": "포가튼 할로우 안쪽 · 썩은 버섯 4인",
+    "en": "Forgotten Hollow deep tunnels · Rotten Mushroom party of four"
+   },
+   "monsters": {
+    "ko": "썩은 버섯 · 스포어우드 · 뮤우드",
+    "en": "Rotten Mushroom, Sporewood, Myewood"
+   },
+   "summary": {
+    "ko": "언데드 썩은 버섯(경험치 183)이 몰린 구역이에요. 클레릭은 4방이 들어가도 할로우에서 가장 빨리 올라요.",
+    "en": "A stretch packed with undead Rotten Mushrooms (183 EXP). Even at four hits, Clerics level fastest here of anywhere in the Hollow."
+   },
+   "entry": {
+    "ko": "썩은 버섯은 55레벨부터 잡아요. 50레벨에는 명중 137이 필요해서 거의 빗나가요.",
+    "en": "Start on Rotten Mushrooms at 55. At 50 they need 137 accuracy and you will mostly miss."
+   },
+   "route": {
+    "ko": "위험한 내리막길 III 맨 아래 포탈로 내려가 썩은 통로부터 한 줄로 이어진 맵을 따라가요. 무너진 무덤 왼쪽 종유석 안 숨은 포탈로 들어가면 또 다른 안식처예요. 막다른 맵이라 지나가는 사람이 없고, 왼쪽 2명·오른쪽 2명이 맡으면 딱 맞아요.",
+    "en": "Take the bottom portal of Perilous Descent III and follow the line of maps from the Decayed Tunnels. A hidden portal inside the left stalagmite of Dilapidated Tomb leads to Another Sanctuary: a dead end nobody walks through, made for two players on the left and two on the right."
+   },
+   "cost": {
+    "ko": "마을에서 멀어서 잊혀진 골짜기 귀환 주문서(800메소)를 몇 장 들고 가요. 어쌔신은 할로우에서 표창이 안 나오니 표창을 미리 사 두세요.",
+    "en": "Town is far away, so carry a few Return Scrolls to Forgotten Hollow (800 mesos). Assassins get no throwing stars here; buy them before you go."
+   },
+   "exit": {
+    "ko": "60을 넘겨 명중이 충분하면 군영이나 레드 드레이크로 옮겨요.",
+    "en": "Past 60 with enough accuracy, move on to the camps or Red Drakes."
+   },
+   "alternative": {
+    "ko": "솔로면 무너진 무덤(썩은 버섯이 가장 빽빽해요), 어둠의 낭떠러지(안쪽에서 몬스터가 가장 많아요).",
+    "en": "Solo, go to Dilapidated Tomb (densest Rotten Mushrooms) or Precipice of Darkness (the most monsters in the deep tunnels)."
+   },
+   "mobIds": [
+    62,
+    63,
+    61
    ]
   }
  ]
