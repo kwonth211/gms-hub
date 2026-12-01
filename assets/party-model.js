@@ -7,6 +7,45 @@ export const PARTY_TYPES = [
 export const PARTY_JOBS = ['any','warrior','mage','archer','thief'];
 export const jobName = (id,ko=true) => ({any:ko?'직업 무관':'Any class',warrior:ko?'전사':'Warrior',mage:ko?'마법사':'Magician',archer:ko?'궁수':'Bowman',thief:ko?'도적':'Thief'})[id] || id;
 export const partyType = id => PARTY_TYPES.find(x=>x.id===id);
+export function selectParties(parties,{category='',world='',language='',search='',level='',job='',available=false,sort='soon'}={},now=Date.now()) {
+  const query=search.trim().toLocaleLowerCase(),lv=Number(level);
+  return parties.filter(p=>(!category||p.category===category)&&(!world||p.world===world)&&
+    (!language||p.language===language||p.language==='any')&&
+    (!query||[p.title,p.place,p.nick].some(v=>v.toLocaleLowerCase().includes(query)))&&
+    (!level||(lv>=p.minLevel&&lv<=p.maxLevel))&&(!job||p.wanted==='any'||p.wanted===job)&&
+    (!available||(p.status==='open'&&p.expiresAt>now&&p.count<p.capacity)))
+    .sort((a,b)=>sort==='latest'?b.createdAt-a.createdAt:
+      Math.max(a.startsAt,now)-Math.max(b.startsAt,now)||b.createdAt-a.createdAt);
+}
+export function partyStartLabel(startsAt,{ko=true,now=Date.now(),timeZone}={}) {
+  if(startsAt<=now)return ko?'지금 출발':'Starting now';
+  const minutes=Math.ceil((startsAt-now)/60000),hours=Math.floor(minutes/60),rest=minutes%60;
+  const relative=ko?(hours?`${hours}시간${rest?` ${rest}분`:''} 뒤`:`${minutes}분 뒤`):
+    (hours?`In ${hours}h${rest?` ${rest}m`:''}`:`In ${minutes}m`);
+  const absolute=new Date(startsAt).toLocaleString(ko?'ko-KR':'en-US',{
+    month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short',...(timeZone?{timeZone}:{})});
+  return `${relative} · ${absolute}`;
+}
+export function partyPreset(category,ko=true) {
+  return ({
+    kpq:{title:ko?'커닝 파퀘, 처음 오셔도 괜찮아요':'Kerning PQ · beginners welcome',place:ko?'커닝시티 라케리스 앞':'Kerning City · next to Lakelis',note:ko?'처음 하는 분도 함께해요. 단계마다 설명하고 출발해요.':'First runs welcome. We will explain each stage before starting.'},
+    hunt:{title:ko?'함께 사냥하실 분 구해요':'Looking for training partners',place:'',note:ko?'사냥할 자리와 역할은 모인 뒤 나눠요.':'We will split spots and roles when everyone arrives.'},
+    boss:{title:ko?'필드 보스 같이 잡으실 분':'Field boss party',place:'',note:ko?'만날 채널과 보스 위치를 확인하고 모여요.':'Meet at the listed channel and boss location.'},
+    quest:{title:ko?'퀘스트 재료 같이 모아요':'Gather quest materials together',place:'',note:ko?'필요한 재료와 수량을 알려 주세요.':'Let us know which materials you need and how many.'}
+  })[category];
+}
+export function partyShareText(p,{ko=true,url,now=Date.now(),timeZone}={}) {
+  // Copyable Discord text must not turn player input into pings or formatting.
+  const safe=v=>String(v??'').replace(/@/g,'＠').replace(/[<>`*_~|\\]/g,'').replace(/[\r\n]+/g,' ');
+  const t=partyType(p.category),world=p.world==='windia'?'Windia':'Zenith';
+  return [
+    `[GMS Hub · ${ko?t.ko:t.en}] ${safe(p.title)}`,
+    `${world}${p.channel?` · CH ${p.channel}`:''} · ${safe(p.place)}`,
+    `Lv. ${p.minLevel}–${p.maxLevel} · ${jobName(p.wanted,ko)} · ${p.count}/${p.capacity} · ${ko?`남은 자리 ${Math.max(0,p.capacity-p.count)}명`:`${Math.max(0,p.capacity-p.count)} spots open`}`,
+    partyStartLabel(p.startsAt,{ko,now,timeZone}),
+    ko?'링크에서 참여 신청 → 파티장 수락 후 합류':'Request to join via the link → join after the leader accepts',url
+  ].join('\n');
+}
 export const escapeParty = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain = (s,max,min=0) => typeof s==='string' && s.trim().length>=min && s.trim().length<=max && !/[\u0000-\u001f\u007f<>]/.test(s);
 export function validateCharacter(b) {
