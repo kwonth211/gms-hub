@@ -42,7 +42,7 @@ import { trendsToDiscord, marketToDiscord, newsToDiscord, freeMegaToDiscord, fre
 import { discordInteractions } from './discord-bot.js';
 import { notifyMegaphones, notifyListings, notifyTradeRequest } from './discord-alerts.js';
 import { oauthStart, oauthCallback } from './discord-oauth.js';
-import { postMegaphones, listMegaphones, pruneMegaphones, megaphoneAsks, megaphoneStats } from './megaphone.js';
+import { postMegaphones, listMegaphones, partyMegas, pruneMegaphones, megaphoneAsks, megaphoneStats } from './megaphone.js';
 import { listFreeMegas, postFreeMega, deleteFreeMega, reportFreeMega, pruneFreeMegas, requestTrade } from './free-mega.js';
 import { storeDailyRollups, reportRaw } from './report.js';
 import { count, flushUsage, isOver, meterDb, usageView } from './usage-guard.js';
@@ -837,6 +837,7 @@ const api = {
       // it to two reads a minute per data centre however many tabs are open; new megaphones are pushed over the socket.
       // ?after=<id> catch-ups are per tab but only read the rows newer than that id.
       const mp = url.searchParams;
+      if (mp.get('party') === '1') return json(await partyMegas(env), cors, 200, 'public, max-age=60');
       return json(await listMegaphones(env, mp), cors, 200, mp.get('item') ? 'public, max-age=120' : mp.get('after') ? 'public, max-age=5' : 'public, max-age=30');
     }
 

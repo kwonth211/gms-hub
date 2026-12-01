@@ -1,3 +1,4 @@
+import { partyMegaCategory, partyMegaDirection, PARTY_MEGA_SQL } from '../../assets/party-megas.js';
 import { normalizeOptions, parseOptions, enrichOptions } from './item-options.js';
 // In-game megaphones. The admin collector posts what it reads from a shared game window; the public page polls the
 // newest rows. color is the background band the line was drawn on (Y gold, P pink, C cyan, N none). Writes need MEGAPHONE_TOKEN; rows older than 2 days are dropped by the schedule (prices outlive them in listings and snapshots).
@@ -222,6 +223,16 @@ export async function postMegaphones(req, env, itemNames, onNew) {
   }
   if (enriched.length && onNew) onNew(enriched, true);
   return reply({ ok: true, accepted: fresh.length, ...(enriched.length ? { updated: enriched.length } : {}) });
+}
+
+// Party recruiting megaphones of the last 12 hours for /party/ (assets/party-megas.js decides; the SQL only narrows).
+// About 4-5k index rows per read, so the route caches it for a minute.
+export async function partyMegas(env, now = Date.now()) {
+  const since = new Date(now - 12 * 3600000).toISOString().slice(0, 19).replace('T', ' ');
+  const { results } = await env.DB.prepare(`SELECT id, seen_at AS seen, channel, nick, text FROM megaphones WHERE seen_at >= ? AND ${PARTY_MEGA_SQL} ORDER BY id DESC LIMIT 300`).bind(since).all();
+  const rows = [];
+  for (const r of results) { const category = partyMegaCategory(r.text); if (category) rows.push({ ...r, category, direction: partyMegaDirection(r.text) }); if (rows.length >= 30) break; }
+  return { rows, at: new Date(now).toISOString() };
 }
 
 export async function listMegaphones(env, params) {
