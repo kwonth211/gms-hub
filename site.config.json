@@ -19,10 +19,13 @@
   "adfit": {
     "topMobile": "DAN-n39F9sd9UmczafsR",
     "topPc": "DAN-IGRC9XovSlNeWeDx",
-    "mobile": "DAN-4qqme3mYUivTbWU8",
-    "pc": "DAN-nFWWLKY7C3veuC1s",
-    "railLeft": "DAN-3Piv51dy0qZbahnp",
-    "railRight": "DAN-IE4qlbEOGCFPO1nV"
+    "mobile": "",
+    "pc": "",
+    "railLeft": "",
+    "railRight": ""
+  },
+  "partner": {
+    "adpot": "https://kudnnbns.adpt.kr"
   },
   "priceReports": true,
   "discord": "https://discord.gg/nUKhUjKvRX",
