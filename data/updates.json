@@ -2,6 +2,20 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "party-finder",
+   "version": "0.7.115",
+   "level": "minor",
+   "date": "2026-12-01",
+   "path": "/party/",
+   "highlight": true,
+   "ko": "파퀘·사냥·보스, 함께할 파티 찾기",
+   "en": "Find your party for PQs, training and bosses",
+   "desc": {
+    "ko": "파티 종류와 월드를 고르고 모집하거나 참여하세요. 내 파티에서 신청자를 수락하고, 참여 신청과 수락 소식은 디스코드 DM으로 받아요.",
+    "en": "Choose a party type and world, then recruit or join. Manage applicants in My parties and get requests and acceptance notices through Discord DMs."
+   }
+  },
+  {
    "id": "alert-empty-checkout-clarity",
    "version": "0.7.114",
    "level": "patch",
