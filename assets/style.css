@@ -4936,6 +4936,9 @@ dialog.trd-shopdlg::backdrop { background: rgba(0, 0, 0, .45); }
 /* Shop Scan: the channel or room choice that blocks the upload is outlined until it is picked (assets/scan.js askLocation). */
 .scan-location label.scan-need select { outline: 3px solid var(--danger); outline-offset: 1px; }
 .scan-location label.scan-need { color: var(--danger); font-weight: 700; }
+.scan-location label.scan-got select { border: 2px solid var(--ok); background: var(--ok-soft); font-weight: 700; }
+.scan-got-tag { align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok-line); }
+.scan-got-tag[hidden] { display: none; }
 
 .hl-search { position: relative; min-width: 0; }
 .hl-suggestions { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; max-height: 260px; overflow: auto; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 5px 16px #0002; }

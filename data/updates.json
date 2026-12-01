@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "scan-location-ok",
+   "version": "0.7.118",
+   "level": "patch",
+   "date": "2026-12-01",
+   "path": "/tools/scan/",
+   "ko": "상점 스캔 채널·방 인식이 박스에 바로 보여요",
+   "en": "Shop Scan shows the read channel and room on its boxes",
+   "desc": {
+    "ko": "채널과 자유시장 방을 읽으면 선택 박스가 초록색으로 바뀌고, 박스 안과 아래에 읽은 값이 떠요. 직접 고른 값은 '직접 선택'으로 표시돼요.",
+    "en": "When the channel and Free Market room are read, their boxes turn green and show the value. A value you picked yourself is marked Manual."
+   }
+  },
+  {
    "id": "party-megaphones",
    "version": "0.7.117",
    "level": "minor",

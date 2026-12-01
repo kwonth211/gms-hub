@@ -89,9 +89,24 @@ function askLocation(missing) {
   for (const key of ['channel', 'room']) $(`scan-${key}`)?.closest?.('label')?.classList.toggle('scan-need', missing === key);
   if (typeof document.title === 'string') document.title = missing ? `⚠ ${missing === 'channel' ? i18n.titleChannel : i18n.titleRoom} · ${baseTitle}` : baseTitle;
 }
+// A read channel/room shows on its own select (owner 2026-12-01: "셀렉트박스에 인식되었다는걸 가독성좋게"): a green frame,
+// the value inside the "자동 인식" choice itself, and a line under the box saying whether the screen or the visitor set it.
+function showLocation(key, value, manual) {
+  const select = $(`scan-${key}`), label = select?.closest?.('label');
+  if (!select || !label?.classList) return;
+  const auto = select.options?.[0], name = value ? select.querySelector?.(`option[value="${value}"]`)?.textContent || String(value) : '';
+  if (auto) { auto.dataset.base ??= auto.textContent; auto.textContent = value && !manual ? `${auto.dataset.base} · ${name} ✓` : auto.dataset.base; }
+  label.classList.toggle('scan-got', !!value);
+  if (value) label.classList.remove('scan-need');
+  let tag = label.querySelector('.scan-got-tag');
+  if (!tag) { tag = document.createElement('span'); tag.className = 'scan-got-tag'; label.append(tag); }
+  tag.hidden = !value;
+  tag.textContent = value ? `✓ ${manual ? i18n.manual : i18n.detected} · ${name}` : '';
+}
 function locationStatus() {
   for (const [key, value] of [['channel', channel], ['room', room]]) {
     const manual = Number($(`scan-${key}`).value);
+    showLocation(key, value, manual);
     check(key, value ? 'ok' : 'warn', value
       ? fill(key === 'channel' ? i18n.channelOk : i18n.roomOk, { ch: value, room: value }) + (manual ? ` · ${i18n.manual}` : '')
       : key === 'channel' ? i18n.channelNone : i18n.roomNone);
