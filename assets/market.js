@@ -309,10 +309,10 @@ function goneCell(r) {
   return `<span class="mb-gone-cell"><button type="button" class="mb-gone-btn${r.goneN ? " is-reported" : ""}" data-gone="${r.id}" data-gone-item="${r.item}" title="${esc(title)}">${label}</button>${here}</span>`;
 }
 const goneRow = (r) => (r.goneN || goneMine.has(r.id) ? " is-gone" : "");
-function offerCards(rows) {
+function offerCards(rows, filtered = true) {
   lastOffers = rows;
   if (!rows.length)
-    return `<p class="market-empty">${tr("조건에 맞는 매물이 없어요. 필터를 바꿔 보세요.", "No listings match. Try other filters.")}</p>`;
+    return filtered ? `<p class="market-empty">${tr("조건에 맞는 매물이 없어요. 채널·방·옵션 필터를 바꿔 보세요.", "No listings match. Change the channel, room or option filters.")}</p>` : `<div class="market-empty"><p>${tr("지금 확인된 판매 매물이 없어요. 원하는 가격을 등록하면 새 매물이 나올 때 알려 드려요.", "No current sale listings. Set your target price to hear when a new listing appears.")}</p><button type="button" class="btn small-btn" data-empty-alert="${selected}">${tr("가격 알림 설정", "Set a price alert")}</button></div>`;
   return `${optionSummary(rows)}<ul class="mb-offers">${rows.map((r) => {
     const age = Date.now() - parseUtc(r.seen);
     const fresh = r.sold ? "sold" : age < 3600000 ? "fresh" : age < 6 * 3600000 ? "warm" : "old";
@@ -965,7 +965,7 @@ async function loadDetailRows() {
     $("md-count").innerHTML = `<span>${listingTotal(data, true)}</span><span class="mb-fetched" id="md-at">${fetchedLabel(detailFetchedAt)}</span><button type="button" class="mb-reload" data-refresh-detail>${RELOAD_ICON}${tr("새로고침", "Refresh")}</button>`;
     $("md-rows").innerHTML = exact && !data.rows.length
       ? `<p class="market-empty">${tr("같은 옵션으로 확인된 매물이 없어요. 다른 옵션도 보려면 위의 옵션 필터를 해제해 주세요.", "No listings with these observed options. Clear the option filter above to see other options.")}</p>`
-      : offerCards(data.rows);
+      : offerCards(data.rows, Boolean(priceBand || detailState.channel || detailState.room || detailState.seller || detailState.opt != null || detailState.state !== "open"));
     panelPart("rows", id);
     $("md-pages").innerHTML = pager(data, "detail");
     if (sf && lastStatTrack !== `${id}:${sf.value}`) {
@@ -1575,6 +1575,8 @@ document.addEventListener("click", async (e) => {
     openAlert(id, r?.ok ? tr("알림을 해제했어요.", "Alert turned off.") : tr("해제하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not turn it off. Please try again."));
     return;
   }
+  const emptyAlert = e.target.closest("[data-empty-alert]");
+  if (emptyAlert) { openAlert(Number(emptyAlert.dataset.emptyAlert)).then(() => { $("mb-alert")?.scrollIntoView({behavior:"smooth",block:"center"}); $("mb-alert")?.querySelector('input[name="price"]')?.focus({preventScroll:true}); }); globalThis.gmsJourney?.event('alert_start'); return; }
   const openBtn = e.target.closest("[data-alert-open]");
   if (openBtn) { openAlert(Number(openBtn.dataset.alertOpen)); window.track?.("alert_open", { item_id: Number(openBtn.dataset.alertOpen) }); return; }
   const off = e.target.closest("[data-alert-off]");
@@ -1592,9 +1594,9 @@ const amount = (t) => {
 async function setAlertHere(form, id, price) {
   const st = form.querySelector(".share-status");
   if (st) st.textContent = tr("켜는 중…", "Turning on…");
-  const r = await fetch(`${D.api}/account/alerts`, { method: "POST", headers: { Authorization: `Bearer ${acctToken()}`, "Content-Type": "application/json" }, body: JSON.stringify({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en" }) }).catch(() => null);
+  const r = await fetch(`${D.api}/account/alerts`, { method: "POST", headers: { Authorization: `Bearer ${acctToken()}`, "Content-Type": "application/json" }, body: JSON.stringify({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", journey:globalThis.gmsJourney?.id() }) }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
-  if (r?.status === 401) { location.href = `${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: location.pathname + location.search })}`; return; }
+  if (r?.status === 401) { location.href = journeyLogin(`${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: location.pathname + location.search })}`); return; }
   if (!r?.ok) { if (st) st.innerHTML = d.error === "full" ? tr(`알림 ${Number(d.limit)||10}개를 모두 사용 중이에요. 내 알림에서 이용 현황과 Plus 혜택을 확인하세요.`, `All ${Number(d.limit)||10} alerts are in use. Open My alerts to manage your allowance or see Plus benefits.`) : tr("알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not turn the alert on. Please try again."); return; }
   myAlerts = Promise.resolve(d.alerts || null);
   window.track?.("price_alert_result", { item_id: id, channel: "discord", result: d.dm ? "ok" : "nodm", logged_in: true });
@@ -1612,7 +1614,7 @@ document.addEventListener("submit", (e) => {
   window.track?.("price_alert_start", { item_id: id, channel: "discord", logged_in: !!acctToken() });
   if (acctToken()) { setAlertHere(form, id, price); return; }
   window.track?.("discord_click", { place: "price-alert", item_id: id });
-  location.href = `${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: back.pathname + back.search })}`;
+  location.href = journeyLogin(`${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: back.pathname + back.search })}`);
 });
 // Back from Discord: ?dalert=ok|nodm|full|cancel|off|fail and the item, shown once in the item's alert box.
 let discordReturn = (() => {
@@ -1780,3 +1782,5 @@ initialize();
 
 // Counts the click itself, including repeat and new-tab clicks, independently of item loading.
 bindListingClicks(document.querySelector(".market-browser"), { selector: "a[data-item]", rowSelector: ".mb-catalog tbody tr, .mb-listings-table tbody tr", idKey: "item", name: id => itemName(Number(id)), list: "market_catalog" });
+
+function journeyLogin(url) { return globalThis.gmsJourney?.loginUrl(url) || url; }

@@ -21,7 +21,7 @@ const PAGE = [
   [/^\/equipment\//, '장비'], [/^\/rank\//, '랭킹'], [/^\/discord-bot\//, '디스코드 봇'], [/^\/sites\//, '사이트 모음'], [/^\/updates\//, '업데이트']
 ];
 const pageName = (p) => { const hit = PAGE.find(([re]) => re.test(p)); return hit ? (hit[1] + (hit[0].source.endsWith('\\/') && p.split('/').filter(Boolean).length > 1 && !/market\/$|training\/$/.test(p) ? ` · ${p.split('/').filter(Boolean).slice(1).join('/')}` : '')) : p; };
-const SOURCE = { 'Direct / app': '직접·북마크·앱 링크', 'Naver blog': '네이버 블로그', 'Naver search': '네이버 검색', DCinside: '디시인사이드', 'Arca.live': '아카라이브', 'Daum/Kakao': '다음·카카오', Tistory: '티스토리' };
+const SOURCE = { 'Direct / app': '직접·앱·출처 미확인', 'Naver blog': '네이버 블로그', 'Naver search': '네이버 검색', DCinside: '디시인사이드', 'Arca.live': '아카라이브', 'Daum/Kakao': '다음·카카오', Tistory: '티스토리' };
 
 let state = { day: '', data: null, loading: false, error: '' };
 
@@ -314,6 +314,32 @@ ${foldTable('<tr><th>엔드포인트 / 작업</th><th class="num">코드</th><th
 <p class="muted small">4xx(잘못된 요청·차단)는 빼고 서버가 답을 못 한 경우만 세요. 오류 내용은 서버가 남긴 첫 줄이에요.</p></section>`;
 }
 
+function journeyPanel(d){
+ const p=d.journey;if(!p)return '';
+ if(p.error)return `<section class="panel"><h2>방문 → 알림 → 결제</h2><p>${esc(p.error)}</p></section>`;
+ const s=p.stages||{},rate=(a,b)=>b?`${(100*(a||0)/b).toFixed(1)}%`:'—';
+ const steps=[['sessions','방문 세션'],['market','아이템 상세'],['alert_start','알림 시작'],['login_start','로그인 시작'],['login_complete','로그인 완료'],['alert_saved','알림 저장'],['delivered','조건에 맞는 DM'],['pricing','요금표'],['checkout','결제 시작']];
+ return `<section class="panel" id="journey-metrics"><h2>방문 → 알림 → 결제</h2><p class="muted">${esc(p.day)}에 시작한 세션 · 한국 시간 · 12월 1일 배포 이후부터 기록</p>
+ <div class="td-plus-funnel">${steps.map(([key,label])=>`<div><span>${label}</span><strong>${nf(s[key])}</strong></div>`).join('')}</div>
+ <div class="td-cards"><div class="td-card"><span>로그인 시작 → 완료</span><b>${rate(s.started_login,s.login_start)}</b><small>${nf(s.started_login)} / ${nf(s.login_start)} 세션</small></div><div class="td-card"><span>알림 시작 → 저장</span><b>${rate(s.started_saved,s.alert_start)}</b><small>${nf(s.started_saved)} / ${nf(s.alert_start)} 세션</small></div><div class="td-card"><span>저장 → 실제 매물 DM</span><b>${rate(s.saved_delivered,s.alert_saved)}</b><small>${nf(s.saved_delivered)} / ${nf(s.alert_saved)} 세션 · 이후 발송도 반영</small></div></div>
+ <p class="muted small">각 단계는 한 세션에서 한 번만 세요. 이미 로그인한 사람은 로그인 단계를 건너뛰어요. 저장·발송·결제는 서버 결과이며, 등록 확인 DM은 실제 매물 DM에서 제외해요. 매물이 아직 없거나 DM을 막은 경우에도 미발송으로 남으므로 미발송 비율이 곧 오류율은 아니에요.</p>
+ <div class="td-table-scroll"><table class="data"><thead><tr><th>유입 경로 / 매체</th><th>캠페인</th><th>세션</th><th>알림 저장</th><th>매물 DM</th><th>결제 시작</th><th>실결제</th></tr></thead><tbody>${p.sources.length?p.sources.map(r=>`<tr><td>${esc(r.source==='unknown'?'직접·앱·출처 미확인':r.source)} / ${esc(r.medium)}</td><td>${esc(r.campaign||'—')}</td><td>${nf(r.sessions)}</td><td>${nf(r.saved)}</td><td>${nf(r.delivered)}</td><td>${nf(r.checkout)}</td><td>${nf(r.paid)}</td></tr>`).join(''):'<tr><td colspan="7">아직 기록이 없어요. 이전 방문의 유입 경로는 소급해서 알 수 없어요.</td></tr>'}</tbody></table></div>
+ <details><summary>공유용 추적 링크 만들기</summary><p>글을 올릴 때 아래 링크를 사용하세요. 새 방문 세션의 첫 유입 경로를 기록해요.</p><form data-campaign-form><label>연결 주소 <input name="destination" type="url" value="https://gms-hub.com/ko/tools/market/" required></label> <label>게시 위치 <select name="source"><option value="naver-blog">네이버 블로그</option><option value="tistory">티스토리</option><option value="reddit">Reddit</option><option value="discord">Discord</option><option value="youtube">YouTube</option><option value="x">X</option></select></label> <label>캠페인 이름 <input name="campaign" placeholder="market-dec01" pattern="[A-Za-z0-9][A-Za-z0-9_.-]{0,59}" required></label> <button class="btn" type="submit">링크 만들기</button><p data-campaign-status role="status"></p><input data-campaign-output aria-label="완성된 추적 링크" readonly hidden style="width:100%"></form></details>
+ <p class="muted small">운영자·자동화 방문 제외 · 30분 무활동 뒤 새 세션 · 같은 브라우저 탭끼리 연결 · 브라우저 차단·전송 실패로 누락될 수 있어요. 클릭 단계는 브라우저에서 보내는 숫자예요. 실결제는 서버 승인된 운영 주문이며 환불된 주문도 최초 전환에 포함해요.</p></section>`;
+}
+document.addEventListener('submit',e=>{
+ const form=e.target.closest('[data-campaign-form]');if(!form)return;e.preventDefault();
+ const status=form.querySelector('[data-campaign-status]'),out=form.querySelector('[data-campaign-output]');out.hidden=true;
+ try{
+  const u=new URL(form.elements.destination.value),campaign=form.elements.campaign.value;
+  if(u.origin!=='https://gms-hub.com'||!/^\/(ko|en|ja|zh)\//.test(u.pathname)||!/^[a-z0-9][a-z0-9_.-]{0,59}$/i.test(campaign))throw Error();
+  // Destination parameters can contain login fragments or private owner settings: never copy those.
+  u.hash='';for(const k of [...u.searchParams.keys()])if(!['item','id'].includes(k))u.searchParams.delete(k);
+  u.searchParams.set('utm_source',form.elements.source.value);u.searchParams.set('utm_medium',['naver-blog','tistory'].includes(form.elements.source.value)?'blog':'social');u.searchParams.set('utm_campaign',campaign.toLowerCase());
+  out.value=u.href;out.hidden=false;out.focus();out.select();status.textContent='링크를 복사해 게시글에 넣으세요.';
+ }catch{status.textContent='GMS Hub의 공개 페이지 주소와 영문·숫자 캠페인 이름을 입력하세요.';}
+});
+
 function plusPanel(d){
  const p=d.plus;if(!p)return '';
  if(p.error)return `<section class="panel"><h2>Plus · 유입과 결제</h2><p>${esc(p.error)}</p></section>`;
@@ -323,7 +349,7 @@ function plusPanel(d){
  const alertEntry=p.sources.find(r=>r.source==='alerts')||{click:0,impression:0};
  const money=['KRW','USD'].map(currency=>p.payments.find(r=>r.currency===currency)||{currency,gross:0,purchases:0,refunded:0,retained:0}).map(r=>`<div class="td-card"><span>${esc(r.currency)} 결제 총액 · 환불 전</span><b>${nf(r.gross)}</b><small>${nf(r.purchases)}건 · 환불 ${nf(r.refunded)}건 · 환불 건 제외 ${nf(r.retained)}</small></div>`).join('');
  return `<section class="panel td-plus" id="plus-metrics"><div class="td-plus-heading"><div><span class="plus-eyebrow">PLUS PERFORMANCE</span><h2>Plus · 유입과 결제</h2></div><span>${esc(p.day)} · 한국 시간</span></div>
- <div class="td-cards"><div class="td-card"><span>내 알림 Plus 클릭률</span><b>${rate(alertEntry.click,alertEntry.impression)}</b><small>클릭 ${nf(alertEntry.click)} / 노출 ${nf(alertEntry.impression)} 세션</small></div><div class="td-card"><span>Plus 유입 세션</span><b>${nf(total)}</b><small>30분 동안 활동한 같은 탭은 한 세션</small></div><div class="td-card"><span>구독 페이지 → 결제 시작</span><b>${rate(s.checkout,s.pricing)}</b><small>${nf(s.checkout)} / ${nf(s.pricing)} 세션</small></div><div class="td-card"><span>실결제까지 연결된 유입</span><b>${nf(paid)}</b><small>유입 세션 대비 ${rate(paid,total)} · 서버 확인</small></div><div class="td-card"><span>현재 Plus 이용자</span><b>${nf(p.active)}</b><small>실결제 · 유효 기간이 남은 계정</small></div>${money}</div>
+ <div class="td-cards"><div class="td-card"><span>내 알림 Plus 클릭률</span><b>${rate(alertEntry.click,alertEntry.impression)}</b><small>클릭 ${nf(alertEntry.click)} / 노출 ${nf(alertEntry.impression)} 세션</small></div><div class="td-card"><span>Plus 유입 세션</span><b>${nf(total)}</b><small>30분 안에 이어진 같은 브라우저 활동은 한 세션</small></div><div class="td-card"><span>구독 페이지 → 결제 시작</span><b>${rate(s.checkout,s.pricing)}</b><small>${nf(s.checkout)} / ${nf(s.pricing)} 세션</small></div><div class="td-card"><span>실결제까지 연결된 유입</span><b>${nf(paid)}</b><small>유입 세션 대비 ${rate(paid,total)} · 서버 확인</small></div><div class="td-card"><span>현재 Plus 이용자</span><b>${nf(p.active)}</b><small>실결제 · 유효 기간이 남은 계정</small></div>${money}</div>
  <div class="td-plus-funnel">${steps.map(([key,label])=>`<div><span>${label}</span><strong>${nf(s[key])}</strong><div><i style="width:${total?Math.min(100,100*(s[key]||0)/total):0}%"></i></div><small>유입 세션 중 ${rate(s[key],total)}</small></div>`).join('')}</div>
  <p class="muted small">각 단계에 도달한 세션 수예요. 구독 페이지로 바로 들어온 방문도 포함돼 단계별 숫자가 순서대로 줄지는 않아요. 실결제 전환은 이 날짜에 유입된 세션과 연결된 주문으로 계산해요. 결제 총액은 이 날짜에 승인된 주문 기준이며 통화를 합산하지 않아요.</p>
  <div class="td-grid2"><div><h3>처음 Plus로 들어온 위치</h3><div class="td-table-scroll"><table class="data"><thead><tr><th>위치</th><th>유입</th><th>요금표</th><th>결제 시작</th><th>실결제</th></tr></thead><tbody>${p.sources.length?p.sources.map(r=>`<tr><td>${esc(names[r.source]||r.source)}</td><td>${nf(r.sessions)}</td><td>${nf(r.pricing)}</td><td>${nf(r.checkout)}</td><td>${nf(r.paid)}</td></tr>`).join(''):'<tr><td colspan="5">아직 기록이 없어요.</td></tr>'}</tbody></table></div></div>
@@ -356,6 +382,7 @@ function render() {
 <div class="td-body${state.loading ? ' busy' : ''}">
 <p class="muted small">${esc(cutNote)} · ${esc(new Date(d.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }))} 기준</p>
 ${peoplePanel(d)}
+${journeyPanel(d)}
 ${plusPanel(d)}
 <h2 class="td-part">Cloudflare 방문 <small class="muted">표본 추정값 · 새로고침과 주소를 직접 친 새 탭도 방문 1번</small></h2>
 <div class="td-cards">

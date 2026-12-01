@@ -10,6 +10,8 @@
   if(disabled)return null;
   try{
    flow=JSON.parse(sessionStorage.getItem('gms-plus-flow')||'null');
+   const journey=globalThis.gmsJourney?.id();
+   if(journey && flow?.id!==journey)flow={id:journey,source:sourceOf(),last:Date.now(),sent:[]};
    if(!flow||Date.now()-flow.last>1800000)flow={id:crypto.randomUUID(),source:sourceOf(),last:Date.now(),sent:[]};
    flow.last=Date.now();sessionStorage.setItem('gms-plus-flow',JSON.stringify(flow));return flow;
   }catch{return null;}

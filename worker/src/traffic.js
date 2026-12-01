@@ -1,3 +1,4 @@
+import {journeyMetrics} from './journey-metrics.js';
 import {plusMetrics} from './plus-metrics.js';
 // Owner-only traffic dashboard data (/admin/traffic/ on the site). Reads Cloudflare Web Analytics (RUM) through the
 // GraphQL API with a read-only Account Analytics token (secret CF_ANALYTICS_TOKEN) and the live presence room, so
@@ -279,7 +280,7 @@ export async function handleTraffic(req, env, ctx, allowedOrigins) {
   // The live room is always read fresh (who holds how many tabs changes by the second); { live: true } asks for it alone.
   const liveNow = () => (env.PRESENCE ? env.PRESENCE.get(env.PRESENCE.idFromName('site')).fetch('https://presence/peak').then((r) => r.json()).catch(() => null) : null);
   if (body.live === true) return reply({ live: await liveNow() });
-  const key = new Request(`https://cache.gms-hub.internal/traffic/plus-v1/${body.day || 'today'}`);
+  const key = new Request(`https://cache.gms-hub.internal/traffic/journey-v1/${body.day || 'today'}`);
   const cache = globalThis.caches?.default;
   const hit = cache && (await cache.match(key));
   // The viewer's own address, so the page can tag blocked rows that came from the owner's own connection.
@@ -287,7 +288,7 @@ export async function handleTraffic(req, env, ctx, allowedOrigins) {
   if (hit) { const data = await hit.json(); const live = await liveNow(); return reply(live ? { ...data, live, you } : { ...data, you }); }
   try {
     const data = await trafficReport(env, body.day);
-    data.plus = await plusMetrics(env,data.day);
+    [data.plus,data.journey] = await Promise.all([plusMetrics(env,data.day),journeyMetrics(env,data.day)]);
     if (cache && !data.coarse) ctx?.waitUntil?.(cache.put(key, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=120' } })));
     return reply({ ...data, you });
   } catch (e) {

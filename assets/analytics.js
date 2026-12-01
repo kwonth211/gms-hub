@@ -15,6 +15,7 @@
       delete safe.source;
     }
     send(name, safe);
+    try { window.gmsJourney?.track(name, safe); } catch {}
     const tool = name === 'market_item' && Number(safe.listings) > 0 ? 'market'
       : name === 'training_search' && Number(safe.results) > 0 ? 'training' : null;
     if (tool && safe.result === 'ok') {
