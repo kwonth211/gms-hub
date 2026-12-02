@@ -1115,7 +1115,7 @@ function withTopAd(body, ads) {
 }
 // 2026-12-01 (owner): AdFit keeps only the top unit. The middle slots and the wide-screen rails carry partner banners
 // built here (no partner SDK exists): GearUP game booster (affiliate, every language). The AdPot banner was removed
-// 2026-12-02 at AdPot's request.
+// 2026-12-02 at AdPot's request; AdFit took its places back (Korean Today's prices middle slot, left rail).
 const PARTNER = {
   gearup: (lang) => ({ cls: 'gear', tag: lang === 'ko' ? '광고 · GearUP' : 'Ad · GearUP', logo: 'GearUP',
     title: lang === 'ko' ? '렉 없는 게임, 핑은 더 낮게' : 'Smoother games, lower ping',
@@ -1129,15 +1129,17 @@ function partnerAd(lang, which, place, shape = 'wide') {
   return `<a class="pb pb-${p.cls} pb-${shape}" href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="${which}" data-partner-place="${esc(place)}"><span class="pb-logo">${p.logo}</span><span class="pb-copy"><strong>${esc(p.title)}</strong><span>${esc(p.text)}</span></span><span class="pb-btn">${esc(p.go)} →</span></a>`;
 }
 function partnerSlot(lang, place) {
+  if (lang === 'ko' && place === 'marketToday') return ''; // AdFit middle unit (withMidAd falls back to adfitSlot('mid'))
   const ad = partnerAd(lang, 'gearup', place);
   return ad ? `<aside class="partner-slot" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}"><span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>${ad}</aside>` : '';
 }
 function partnerRails(lang, place) {
-  const left = '';
+  const unit = config.adfit?.railLeft;
+  const left = unit ? adfitIns(unit, 160, 600, RAIL_MIN) : '';
   const right = partnerAd(lang, 'gearup', `${place}-rail`, 'tall');
   if (!left && !right) return '';
   const label = `<span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>`;
-  return `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${left ? `<div class="ad-rail ad-rail-left">${label}${left}</div>` : ''}${right ? `<div class="ad-rail ad-rail-right">${label}${right}</div>` : ''}</aside>`;
+  return `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${left ? `<div class="ad-rail ad-rail-left" data-ad-placement>${label}${left}</div>` : ''}${right ? `<div class="ad-rail ad-rail-right">${label}${right}</div>` : ''}</aside>`;
 }
 function withMidAd(body, ads, lang, pageKey) {
   return body.split(AD_MID).join(ads ? partnerSlot(lang, pageKey) || adfitSlot('mid') : '');
@@ -2865,7 +2867,7 @@ const adfitIns = (unit, w, h, minWidth = 0, maxWidth = 99999) =>
     : '';
 function adfitSlot(where = 'end') {
   const { railLeft, railRight } = config.adfit || {};
-  const { mobile, pc } = where === 'top' ? { mobile: config.adfit?.topMobile, pc: config.adfit?.topPc } : config.adfit || {};
+  const { mobile, pc } = where === 'top' ? { mobile: config.adfit?.topMobile, pc: config.adfit?.topPc } : where === 'mid' ? { mobile: config.adfit?.midMobile, pc: config.adfit?.midPc } : config.adfit || {};
   // The end slot leaves wide screens to the side rails; the top and home-middle slots show at every width.
   if (!mobile && !pc) return '';
   const maxWidth = where === 'end' && (railLeft || railRight) ? RAIL_MIN - 1 : 99999;
