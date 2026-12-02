@@ -1114,30 +1114,26 @@ function withTopAd(body, ads) {
   return out.split(AD_TOP).join('');
 }
 // 2026-12-01 (owner): AdFit keeps only the top unit. The middle slots and the wide-screen rails carry partner banners
-// built here (no partner SDK exists): GearUP game booster (affiliate, every language) and AdPot (Korean pages only,
-// paid per click from adults in Korea). Today's prices gets AdPot; the other middle slots get GearUP.
+// built here (no partner SDK exists): GearUP game booster (affiliate, every language). The AdPot banner was removed
+// 2026-12-02 at AdPot's request.
 const PARTNER = {
   gearup: (lang) => ({ cls: 'gear', tag: lang === 'ko' ? '광고 · GearUP' : 'Ad · GearUP', logo: 'GearUP',
     title: lang === 'ko' ? '렉 없는 게임, 핑은 더 낮게' : 'Smoother games, lower ping',
     text: lang === 'ko' ? '해외 서버도 빠르고 끊김 없이 · GearUP 게임 가속기 · 12개월 플랜 최대 62% 할인' : 'GearUP game booster cuts lag and packet loss · up to 62% off the 12-month plan',
-    go: lang === 'ko' ? '핑 줄이기' : 'Lower my ping' }),
-  adpot: () => ({ cls: 'adpot', tag: '광고 · 애드팟', logo: 'ADPOT',
-    title: '재택으로 하는 부업, 링크 하나면 시작',
-    text: '집에서 하는 재테크·부업, 제휴마케팅 플랫폼 애드팟 · 가입 무료',
-    go: '애드팟 시작하기' })
+    go: lang === 'ko' ? '핑 줄이기' : 'Lower my ping' })
 };
 function partnerAd(lang, which, place, shape = 'wide') {
   const url = config.partner?.[which];
-  if (!url || (which === 'adpot' && lang !== 'ko')) return '';
+  if (!url || !PARTNER[which]) return '';
   const p = PARTNER[which](lang);
   return `<a class="pb pb-${p.cls} pb-${shape}" href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="${which}" data-partner-place="${esc(place)}"><span class="pb-logo">${p.logo}</span><span class="pb-copy"><strong>${esc(p.title)}</strong><span>${esc(p.text)}</span></span><span class="pb-btn">${esc(p.go)} →</span></a>`;
 }
 function partnerSlot(lang, place) {
-  const ad = partnerAd(lang, place === 'marketToday' && lang === 'ko' ? 'adpot' : 'gearup', place);
+  const ad = partnerAd(lang, 'gearup', place);
   return ad ? `<aside class="partner-slot" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}"><span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>${ad}</aside>` : '';
 }
 function partnerRails(lang, place) {
-  const left = lang === 'ko' ? partnerAd(lang, 'adpot', `${place}-rail`, 'tall') : '';
+  const left = '';
   const right = partnerAd(lang, 'gearup', `${place}-rail`, 'tall');
   if (!left && !right) return '';
   const label = `<span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>`;
