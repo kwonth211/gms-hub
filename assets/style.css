@@ -1819,6 +1819,8 @@ a.cset-item:focus-visible { outline: 2px solid var(--accent-fill); outline-offse
 .item-tip { position: fixed; left: 0; top: 0; z-index: 80; width: 280px; pointer-events: none; background: var(--tip-bg); color: var(--tip-text);
   border: 1px solid var(--tip-line); border-radius: 12px; box-shadow: 0 14px 34px var(--shadow-c); padding: 12px 14px; font-size: 0.82rem; line-height: 1.45; }
 .item-tip[hidden] { display: none; }
+/* Shown as a manual popover (assets/top-layer.js) so it sits above modal dialogs: undo the popover defaults. */
+.item-tip[popover], .fg-hover[popover] { inset: 0 auto auto 0; margin: 0; overflow: visible; height: auto; }
 .item-tip header { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--tip-line); }
 .item-tip header img { image-rendering: pixelated; background: var(--tip-line); border-radius: 6px; padding: 2px; }
 .item-tip header strong { display: block; font-size: 0.95rem; line-height: 1.25; }

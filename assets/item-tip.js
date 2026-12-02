@@ -1,3 +1,4 @@
+import { raise, lower } from './top-layer.js';
 // Hover cards: point at any item (a link to its page, a market row, a drop list entry, an icon) or any monster (a link to
 // its page, its sprite) and a card shows what it is. Items: effect, stats, live price, where it comes from; monsters:
 // level, HP, EXP, elements, accuracy, where it spawns and what it drops. Pointer devices only; the data file loads on the
@@ -229,7 +230,7 @@ ${dropList ? `<section><h4>${tr('주요 드랍', 'Notable drops')}</h4><ul class
     const key = keyOf(t);
     await load();
     if (current !== key || !render(t)) return;
-    card.hidden = false;
+    if (card.hidden) { card.hidden = false; raise(card); }
     place();
     if (t.opts) window.track?.('market_option_tip', { item_id: t.id });
     if (t.kind === 'item' && !prices.has(t.id) && body.dataset.priceApi) {
@@ -257,6 +258,7 @@ ${dropList ? `<section><h4>${tr('주요 드랍', 'Notable drops')}</h4><ul class
     current = null;
     clearTimeout(timer);
     card.hidden = true;
+    lower(card);
   }
   document.addEventListener('pointerover', (e) => {
     if (e.target.closest('.item-tip, nav, header.site-header, select, input, button')) return;

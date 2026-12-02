@@ -1,3 +1,4 @@
+import { raise, lower } from './top-layer.js';
 // /tools/forge/: the scroll forge. Pick gear, drag (or tap) scrolls onto it, and the game's rules play out: the scroll's
 // success rate decides, success adds its stats, every attempt uses one upgrade slot, a Chaos scroll that fails may
 // destroy the item. The result is the show: a short charge, then a gold burst, a grey puff or the item shattering,
@@ -343,12 +344,12 @@ const hover = document.createElement('div');
 hover.className = 'fg-hover'; hover.setAttribute('role', 'tooltip'); hover.hidden = true;
 document.body.appendChild(hover);
 function showTip(e, st, x, y) {
-  hover.innerHTML = tipHtml(e, st); hover.hidden = false;
+  hover.innerHTML = tipHtml(e, st); if (hover.hidden) { hover.hidden = false; raise(hover); }
   const w = hover.offsetWidth, h = hover.offsetHeight;
   const left = Math.min(innerWidth - w - 8, x + 18), top = Math.min(innerHeight - h - 8, Math.max(8, y + 18));
   hover.style.transform = `translate(${Math.max(8, left)}px, ${top}px)`;
 }
-const hideTip = () => { hover.hidden = true; };
+const hideTip = () => { hover.hidden = true; lower(hover); };
 root.addEventListener('pointermove', (ev) => {
   if (drag?.ghost || ev.pointerType === 'touch') return hideTip();
   const onItem = ev.target.closest('[data-hover-tip]');
