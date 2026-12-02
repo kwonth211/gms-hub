@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "market-option-search",
+   "version": "0.7.120",
+   "level": "minor",
+   "date": "2026-12-02",
+   "path": "/tools/market/",
+   "ko": "시세 옵션 검색: 작·능력치로 골라 보기",
+   "en": "Option search in the market: by scrolls and stats",
+   "desc": {
+    "ko": "아이템 시세에서 '작'(노작, +1, +2…)과 '능력치'(힘 5 이상, 공 60 이상…)로 매물을 골라 보세요. 고르면 시세·가격대·그래프도 그 옵션 매물로 다시 계산돼요. 장비의 대표 시세는 이제 노작 매물로만 내요. +5 작 매물이나 작이 다 실패한 매물이 시세를 끌어올리거나 내리지 않아요.",
+    "en": "Pick listings by scrolls (clean, +1, +2…) and by stats (STR 5 or more, ATT 60 or more…). The price, range and chart are worked out again for those listings. The headline price of equipment now comes from clean copies only, so +5 pieces and pieces with failed scrolls no longer push it up or down."
+   }
+  },
+  {
    "id": "training-forgotten-hollow",
    "version": "0.7.119",
    "level": "patch",

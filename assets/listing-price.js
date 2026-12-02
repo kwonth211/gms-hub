@@ -1,11 +1,13 @@
 import { DAY, parseUtc } from './market-data.js';
+import { isEquip, inPriceBasis } from './price-basis.js';
 
-// The catalog summarizes 24h asking prices (not completed trades). Never mix gear rolls.
+// The catalog summarizes 24h asking prices (not completed trades). Equipment is priced from its clean copies
+// (assets/price-basis.js), so only a clean piece is rated against it; scrolled or unread gear is never rated.
 export function listingPriceBand(row, catalog, now = Date.now()) {
   const at = Date.parse(catalog?.asOf), seen = parseUtc(row.seen);
   if (!Number.isFinite(at) || now - at > 25 * 60000 || at > now + 60000 ||
       !Number.isFinite(seen) || seen > now || now - seen > DAY ||
-      row.sold || row.goneN || row.opts || row.item < 2000000 ||
+      row.sold || row.goneN || (isEquip(row.item) ? !inPriceBasis(row.item, row.opts) : row.opts) ||
       !Number.isFinite(row.price) || row.price <= 0) return 'unrated';
   const ref = catalog.items?.find(r => r.item === row.item);
   if (!ref || ref.open < 5 || ref.shops < 2 || !Number.isFinite(ref.median) || ref.median <= 0) return 'unrated';

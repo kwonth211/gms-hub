@@ -29,6 +29,7 @@ import { handleEmail, handleSendMail } from './inbox.js';
 import { handleMarketBatch, getCollectionStatus, collectorView, handleMarketBoost } from './market-batch.js';
 import { handleShopScan } from './shop-scan.js';
 import { parseOptions } from './item-options.js';
+import { priceRows } from '../../assets/price-basis.js';
 import { marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
@@ -200,7 +201,11 @@ async function marketTop(env, only = null) {
   // The same listings hour by hour for the last day feed the sparkline, which reads as a line long before a week fills in.
   let hourly = [];
   const history = async (filter, ...ids) => {
-    const listed = await recent(`SELECT item, price, sold, first_seen, last_seen AS seen FROM listings WHERE last_seen >= datetime('now', '-192 hours') ${filter}`, ...ids);
+    const rows = await recent(`SELECT item, price, sold, first_seen, last_seen AS seen, opts FROM listings WHERE last_seen >= datetime('now', '-192 hours') ${filter}`, ...ids);
+    // Equipment trends follow its clean copies only (assets/price-basis.js), per item.
+    const per = new Map();
+    for (const r of rows) (per.get(r.item) || per.set(r.item, []).get(r.item)).push(r);
+    const listed = [...per].flatMap(([item, rs]) => priceRows(item, rs)).map(({ opts, ...r }) => r);
     const reports = await recent(`SELECT item, price, kind = 'sold' AS sold, created_at AS t FROM prices WHERE kind != 'buying' AND created_at >= datetime('now', '-192 hours') ${filter}`, ...ids);
     const point = (r) => ({ item: r.item, price: r.price, sold: r.sold, t: r.seen });
     hourly = dailyPoints(listed, Date.now(), 24, HOUR).map(point).concat(reports);
@@ -291,13 +296,14 @@ async function refreshPricesAll(env) {
   const out = {};
   for (let k = 0; k + 1 < edges.length; k++) {
     const { results } = await env.DB.prepare(
-      `SELECT item, price, kind, created_at FROM prices WHERE item >= ?1 AND item < ?2 AND created_at >= ${WINDOW} AND ${real}
+      `SELECT item, price, kind, created_at, NULL AS opts FROM prices WHERE item >= ?1 AND item < ?2 AND created_at >= ${WINDOW} AND ${real}
        UNION ALL
-       SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END, last_seen FROM listings WHERE item >= ?1 AND item < ?2 AND last_seen >= ${WINDOW} AND ${real}`
+       SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END, last_seen, opts FROM listings WHERE item >= ?1 AND item < ?2 AND last_seen >= ${WINDOW} AND ${real}`
     ).bind(edges[k], edges[k + 1]).all();
     const byItem = new Map();
     for (const r of results) (byItem.get(r.item) || byItem.set(r.item, []).get(r.item)).push(r);
-    for (const [item, rows] of byItem) out[item] = recentSummary(rows);
+    // Equipment is priced from its clean copies (assets/price-basis.js); the rows lose opts before they are summarised.
+    for (const [item, rows] of byItem) { const pr = priceRows(item, rows); if (pr.length) out[item] = recentSummary(pr); }
     await new Promise((r) => setTimeout(r, 300));
   }
   await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('prices-all',?,datetime('now'))").bind(JSON.stringify(out)).run();
@@ -338,9 +344,9 @@ async function itemDetail(env, item) {
 async function pricesFor(env, ids) {
   // Player reports and scanned shops feed the same summary: a sold slot is a sale, an open slot an asking price.
   const { results } = await env.DB.prepare(
-    `SELECT item, price, kind, created_at FROM prices WHERE item IN (SELECT value FROM json_each(?1)) AND created_at >= ${WINDOW}
+    `SELECT item, price, kind, created_at, NULL AS opts FROM prices WHERE item IN (SELECT value FROM json_each(?1)) AND created_at >= ${WINDOW}
      UNION ALL
-     SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END, last_seen FROM listings WHERE item IN (SELECT value FROM json_each(?1)) AND last_seen >= ${WINDOW}
+     SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END, last_seen, opts FROM listings WHERE item IN (SELECT value FROM json_each(?1)) AND last_seen >= ${WINDOW}
      ORDER BY created_at DESC`
   )
     .bind(JSON.stringify(ids))
@@ -354,7 +360,8 @@ async function pricesFor(env, ids) {
   const [asks, cats] = await Promise.all([megaphoneAsks(env, ids).catch(() => ({})), itemCategories().catch(() => new Map())]);
   const out = {};
   for (const id of ids) {
-    const rows = results.filter((r) => r.item === id);
+    // Equipment: clean copies only, so a +5 or a piece of failed scrolls never moves the price of the item.
+    const rows = priceRows(id, results.filter((r) => r.item === id));
     const t = ref.get(id);
     const typical = t ? { price: t.typical, day: t.day, week: t.week, sales: t.sales, at: t.at } : null;
     const mega = cats.get(id) !== 'Equip' && asks[id]?.n >= 5 && asks[id].p75 <= asks[id].p25 * 2 ? asks[id] : null;

@@ -8,6 +8,7 @@ import { uniqueListings, sellCurve, bandAt, sellAdvice, rankAmong, medianPrice }
 import { ko, tr, esc, nf, icon, money, mesos, pct, pips, track, getJson, moneyInput, picker, priceSlider, versus, ago } from './trade-ui.js';
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
+import { priceRows, inPriceBasis } from './price-basis.js';
 
 const root = document.getElementById('tb-page');
 const $ = (id) => document.getElementById(id);
@@ -104,8 +105,9 @@ async function choose(it, wantPrice) {
   // Gear of one name mixes clean and scrolled pieces: no sold share for it, only the plain market price.
   curve = it.cat === 'Equip' ? [] : sellCurve(list);
   // The same market price the rows of the list are measured against (/prices); the week's listings when it has none.
-  const sold = list.filter((r) => r.sold);
-  ref = refs.get(it.id) || (sold.length >= 3 ? medianPrice(sold) : medianPrice(list)) || s?.median || null;
+  // Equipment falls back to its clean copies only, the same basis /prices uses (assets/price-basis.js).
+  const basis = priceRows(it.id, list), sold = basis.filter((r) => r.sold);
+  ref = refs.get(it.id) || (sold.length >= 3 ? medianPrice(sold) : medianPrice(basis)) || s?.median || null;
   slide.setRef(ref);
   $('tb-ref').textContent = ref ? money(ref) : '';
   setPrice(wantPrice || ref || null);
@@ -262,8 +264,8 @@ async function openShop(s) {
   const dlg = $('tb-shopdlg'), body = $('tb-shopdlg-body');
   const draw = () => {
     const rows = s.items.map(([id, price, qty, sold, opts]) => {
-      // Gear prices depend on the piece's options, so the plain market price says nothing about it: no badge for equipment.
-      const m = refs.get(id), v = !sold && m && byId.get(id)?.cat !== 'Equip' ? versus(price, m) : null;
+      // Gear prices depend on the piece's options: only a clean piece is measured against the (clean-copy) market price.
+      const m = refs.get(id), v = !sold && m && (byId.get(id)?.cat !== 'Equip' || inPriceBasis(id, opts)) ? versus(price, m) : null;
       const extra = opts ? optionSummary(opts, ko) : '';
       const short = v ? (v.side === 'same' ? tr('시세', 'market') : `${v.diff > 0 ? '+' : '−'}${Math.round(Math.abs(v.diff))}%`) : '';
       return `<li class="trd-si${sold ? ' sold' : ''}"><span class="trd-si-icon"${itemAttrs(id, opts, 'listing')}>${icon(id, 32)}${qty > 1 ? `<b>${nf.format(qty)}</b>` : ''}</span>

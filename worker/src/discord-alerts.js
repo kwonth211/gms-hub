@@ -1,5 +1,6 @@
 import {markAlertDelivery,unlinkAlertJourney} from './journey-metrics.js';
 import {alertLimit} from './plus-access.js';
+import { failedOnly } from '../../assets/price-basis.js';
 // What the Discord bot does with its own token (DISCORD_BOT_TOKEN, a worker secret; without it these are no-ops):
 // megaphone and price alerts by DM (/alert) and feedback relayed into the GMS Hub server's feedback channel (/feedback).
 const API = 'https://discord.com/api/v10';
@@ -124,7 +125,7 @@ export async function notifyMegaphones(env, rows, nameOf) {
 // Called with the shop listings a collector run (or a site scan) just stored: item, price, seller, channel, room.
 // Only price alerts on the selling side react, with the cheapest new listing of the item.
 export async function notifyListings(env, rows, nameOf) {
-  const priced = rows.filter((r) => r.item && r.price > 0 && !r.sold);
+  const priced = rows.filter((r) => r.item && r.price > 0 && !r.sold && !failedOnly(r.item, r.opts));
   if (!env.DISCORD_BOT_TOKEN || !priced.length) return 0;
   const results = await alertsFor(env, [...new Set(priced.map((r) => r.item))], " AND price IS NOT NULL AND intent != 'buy'");
   let sent = 0;

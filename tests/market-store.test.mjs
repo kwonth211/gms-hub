@@ -11,7 +11,7 @@ const DAY = 86400000,
 
 function env() {
   const sqlite = new DatabaseSync(":memory:");
-  for (const file of ["schema.sql", "migrations/0001_market_batch.sql", "migrations/0014_item_market.sql", "migrations/0015_item_daily_rollup.sql"])
+  for (const file of ["schema.sql", "migrations/0001_market_batch.sql", "migrations/0014_item_market.sql", "migrations/0015_item_daily_rollup.sql", "migrations/0019_item_options.sql"])
     sqlite.exec(fs.readFileSync(new URL("../worker/" + file, import.meta.url), "utf8"));
   let reads = 0;
   const stmt = (sql, args = []) => ({

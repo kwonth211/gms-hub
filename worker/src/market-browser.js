@@ -1,5 +1,6 @@
 import { parseOptions } from "./item-options.js";
 import { parseOptionFilter, optionFilterEntries } from '../../assets/option-filter.js';
+import { priceRows } from '../../assets/price-basis.js';
 // Browsable market data. Asking listings, retained observations and anonymous price reports are distinct datasets.
 const DAY = 86400000;
 const COUNT_LIMIT = 10000;
@@ -16,16 +17,21 @@ const all = (env, sql, args = []) =>
     .all()
     .then((r) => r.results);
 // Summary of one item's listings: open = asking within the last day, records = everything in the 7-day window.
-export function summarizeItem(item, rs, current) {
+// Counts take every listing; the prices of equipment take its clean copies only (assets/price-basis.js). basis=false
+// is for a view already narrowed to one set of options, whose prices are its own.
+export function summarizeItem(item, rs, current, basis = true) {
   const open = rs.filter((r) => !r.sold && r.seen >= current),
     sold = rs.filter((r) => r.sold && r.seen >= current);
+  const priced = basis ? priceRows(item, rs) : rs,
+    pOpen = priced.filter((r) => !r.sold && r.seen >= current).map((r) => r.price),
+    pSold = priced.filter((r) => r.sold && r.seen >= current).map((r) => r.price);
   return {
     item,
     open: open.length,
     records: rs.length,
-    median: median(open.map((r) => r.price)),
-    low: open.length ? Math.min(...open.map((r) => r.price)) : null,
-    soldMedian: median(sold.map((r) => r.price)),
+    median: median(pOpen),
+    low: pOpen.length ? Math.min(...pOpen) : null,
+    soldMedian: median(pSold),
     sold: sold.length,
     shops: new Set(open.map((r) => JSON.stringify([r.seller, r.channel, r.room]))).size,
     last: rs.reduce((a, r) => (r.seen > a ? r.seen : a), "") || null,
@@ -56,10 +62,12 @@ const marketUpsert = (env, m, since) =>
     .bind(m.item, m.open, m.records, m.median, m.low, m.soldMedian, m.sold, m.shops, m.last, since);
 
 // One item's day in item_daily: quartiles of the asking prices seen that day (same picks as the charts always used).
-export function dayRow(item, day, rs) {
-  const ps = rs.filter((r) => !r.sold).map((r) => r.price).sort((a, b) => a - b);
+// n and sold count every listing; the quartiles of equipment come from its clean copies (see summarizeItem).
+export function dayRow(item, day, rs, basis = true) {
+  const asks = rs.filter((r) => !r.sold).length;
+  const ps = (basis ? priceRows(item, rs) : rs).filter((r) => !r.sold).map((r) => r.price).sort((a, b) => a - b);
   const q = (f) => (ps.length ? ps[Math.min(ps.length - 1, Math.floor(f * (ps.length - 1) + 0.5))] : null);
-  return { item, day, low: ps[0] ?? null, p25: q(0.25), median: median(ps), p75: q(0.75), high: ps.at(-1) ?? null, n: ps.length, sold: rs.length - ps.length };
+  return { item, day, low: ps[0] ?? null, p25: q(0.25), median: median(ps), p75: q(0.75), high: ps.at(-1) ?? null, n: asks, sold: rs.length - asks };
 }
 // replace=true: today's row is recomputed from all of today's sightings. replace=false (retention, gap filling) never
 // touches a day that already has a row, so frozen past days are never overwritten with a partial view.
@@ -80,7 +88,7 @@ export async function refreshItemMarket(env, ids, now = Date.now()) {
   if (!list.length) return 0;
   const current = stamp(now - DAY), today = stamp(now).slice(0, 10), week = stamp(now - 6 * DAY).slice(0, 10);
   const rows = await all(env,
-    "SELECT item,price,sold,seller,channel,room,last_seen AS seen FROM listings WHERE item IN (SELECT value FROM json_each(?)) AND last_seen >= ? AND last_seen <= ?",
+    "SELECT item,price,sold,seller,channel,room,last_seen AS seen,opts FROM listings WHERE item IN (SELECT value FROM json_each(?)) AND last_seen >= ? AND last_seen <= ?",
     [JSON.stringify(list), current, stamp(now)]);
   const by = new Map(list.map((id) => [id, []]));
   for (const r of rows) by.get(r.item)?.push(r);
@@ -119,7 +127,7 @@ export async function marketCatalog(env) {
   let rows = null;
   if (!sums || !sums.length) {
     // First run (empty table): one full scan fills item_market; after that the collector keeps it current.
-    rows = await all(env, "SELECT item,price,sold,seller,channel,room,last_seen AS seen FROM listings WHERE last_seen >= ? AND last_seen <= ?", [since, end]);
+    rows = await all(env, "SELECT item,price,sold,seller,channel,room,last_seen AS seen,opts FROM listings WHERE last_seen >= ? AND last_seen <= ?", [since, end]);
     const g = new Map();
     for (const r of rows) (g.get(r.item) || g.set(r.item, []).get(r.item)).push(r);
     sums = [...g].map(([item, rs]) => summarizeItem(item, rs, current));
@@ -288,6 +296,11 @@ export async function browseListings(env, p) {
     where.push(`json_extract(opts, '$.stats.${key}') = ?`);
     args.push(val);
   }
+  {
+    const simple = simpleOptionWhere(p);
+    if (simple.out.length && integer(p, 'item', 1000000, 9999999, null) === null) throw Error('bad option search');
+    where.push(...simple.out); args.push(...simple.args);
+  }
   if (p.has('opts')) {
     const filter = parseOptionFilter(p.get('opts'));
     // Exact comparisons are scoped to one item, using its existing index.
@@ -308,7 +321,7 @@ export async function browseListings(env, p) {
   // A total for navigation must not walk every listing in a 30-day window. Count only the first
   // 10,001 matches; larger results expose a lower bound and one extra row keeps Next working.
   // Cache only genuinely unfiltered views: ids/channel/room must not share a global count.
-  const plain = !['since', 'seller', 'min', 'max', 'item', 'ids', 'channel', 'room', 'stat', 'opts'].some(key => p.has(key));
+  const plain = !['since', 'seller', 'min', 'max', 'item', 'ids', 'channel', 'room', 'stat', 'opts', 'scroll', 'gte'].some(key => p.has(key));
   const countKey = `listings-count-v2:${state}:${days}`;
   const countSql = () => `SELECT COUNT(*) AS n FROM (SELECT 1 FROM listings WHERE ${sqlWhere} LIMIT ${COUNT_LIMIT + 1})`;
   let count = null;
@@ -415,6 +428,26 @@ export async function browseReports(env, p) {
 // sale every day in between. Charts get one point per listing per day from that span instead of a stored copy of every
 // rescan, which cost about half of all database writes. A sold listing is "sold" only on its last day.
 // One point per listing per period (a day by default; the home sparkline also asks for hours) it was on sale.
+// Simple option search (owner 2026-12-02): how the piece was scrolled and "this stat at least N". scroll=clean is a
+// piece no scroll touched; scroll=3 has exactly three scrolls passed. gte=STR:5 can repeat (at most three stats).
+// Listings whose options were not read never match.
+export function simpleOptionWhere(p) {
+  const out = [], args = [];
+  const sc = p.get('scroll');
+  if (sc) {
+    if (sc === 'clean') out.push("(json_extract(opts,'$.used') = 0 OR json_extract(opts,'$.clean') = 1) AND COALESCE(json_extract(opts,'$.ups'),0) = 0");
+    else if (/^(?:[1-9]|1\d|20)$/.test(sc)) { out.push("json_extract(opts,'$.ups') = ?"); args.push(Number(sc)); }
+    else throw Error('bad scroll');
+  }
+  const gte = p.getAll('gte');
+  if (gte.length > 3) throw Error('bad gte');
+  for (const g of gte) {
+    const m = /^([A-Za-z]{2,5}):(-?\d{1,4})$/.exec(g);
+    if (!m || !OPT_STATS.has(m[1])) throw Error('bad gte');
+    out.push(`json_extract(opts, '$.stats.${m[1]}') >= ?`); args.push(Number(m[2]));
+  }
+  return { out, args };
+}
 export function dailyPoints(rows, now, days, span = DAY) {
   const out = [];
   for (const r of rows) {
@@ -445,6 +478,10 @@ export async function marketHistory(env, p) {
     const key = p.get('stat'), value = integer(p, 'val', 0, 999, null);
     if (!OPT_STATS.has(key) || value === null) throw Error('bad stat');
     conditions.push('json_extract(opts, ?) = ?'); values.push(`$.stats.${key}`, value);
+  }
+  {
+    const simple = simpleOptionWhere(p);
+    conditions.push(...simple.out); values.push(...simple.args);
   }
   const filtered = conditions.length > 0, clause = filtered ? ' AND ' + conditions.join(' AND ') : '';
   const since = stamp(Date.now() - 7 * DAY),
@@ -478,9 +515,9 @@ export async function marketHistory(env, p) {
   return {
     item,
     filtered,
-    ...(filtered ? {summary:summarizeItem(item,listed,stamp(now-DAY)), historyDays:30} : {}),
+    ...(filtered ? {summary:summarizeItem(item,listed,stamp(now-DAY),false), historyDays:30} : {}),
     rows: rows.slice(0, limit),
-    daily: filtered ? [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,rs])=>({...dayRow(item,day,rs),typical:null})) : await dailyHistory(env, item),
+    daily: filtered ? [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,rs])=>({...dayRow(item,day,rs,false),typical:null})) : await dailyHistory(env, item),
     // Listing options ride along so the depth bars can show the stat range in each price band.
     profile: current.slice(0, 10000).map(({ opts, ...r }) => (opts ? { ...r, opts: parseOptions(opts) } : r)),
     truncated: rows.length > limit,
@@ -523,7 +560,7 @@ export async function archiveListings(env, now = Date.now(), keepDays = 30, maxD
     const day = first.seen.slice(0, 10), from = `${day} 00:00:00`;
     const next = stamp(Date.parse(`${day}T00:00:00Z`) + DAY);
     const to = next < cutoff ? next : cutoff;
-    const rows = await all(env, "SELECT item,price,sold FROM listings WHERE last_seen >= ? AND last_seen < ?", [from, to]);
+    const rows = await all(env, "SELECT item,price,sold,opts FROM listings WHERE last_seen >= ? AND last_seen < ?", [from, to]);
     const g = new Map();
     for (const r of rows) (g.get(r.item) || g.set(r.item, []).get(r.item)).push(r);
     const fills = [...g].map(([item, rs]) => dailyUpsert(env, dayRow(item, day, rs), false));

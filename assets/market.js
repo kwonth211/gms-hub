@@ -5,6 +5,7 @@ import { bindListingClicks } from './listing-clicks.js';
 import { marketSharePath } from './market-share.js';
 import { parseOptionFilter, encodeOptionFilter, matchesOptionFilter } from './option-filter.js';
 import { optionParts } from './mega-option-text.js';
+import { isEquip, priceRows, scrollState } from './price-basis.js';
 import { DAY, parseUtc, newMark } from "./market-data.js";
 import { KERNING, placeLabel } from "./place.js";
 import { makeMarketIndex, catalogRows, matchingIds, refPrice, npcBetter } from "./market-catalog.js";
@@ -71,6 +72,8 @@ let items = [],
     seller: "",
     page: 1,
     opt: null,
+    scroll: "",
+    gte: "",
   },
   detailTab = "listings",
   priceBand = null;
@@ -343,6 +346,12 @@ function syncURL() {
   const exact = exactFor(selected || FIXED);
   p.delete("opts");
   p.delete("opt");
+  p.delete("scroll");
+  p.delete("gte");
+  if (!exact && (selected || FIXED)) {
+    if (detailState.scroll) p.set("scroll", detailState.scroll);
+    if (detailState.gte) p.set("gte", detailState.gte);
+  }
   if (exact) p.set("opts", exact.raw);
   else if (optWanted != null && (selected || FIXED || view === "listings")) p.set("opt", optWanted);
   if (FIXED) {
@@ -482,13 +491,31 @@ function classOk(it) {
 // one gear item honours it too. The left search box only matches names: typing "53레드바이퍼" there finds Red Viper and
 // sets the option to 53.
 let optWanted = null;
+// Simple option search (owner 2026-12-02): "작" = how the piece was scrolled (노작 = no scroll used, +N = N passed) and
+// "능력치" = one stat at least N (e.g. 힘 5 이상). Both go to the API as scroll= and gte=, and stay in the URL.
+const SIMPLE_STATS = ["PAD", "MAD", "STR", "DEX", "INT", "LUK", "ACC", "EVA", "Speed", "Jump", "MHP", "MMP", "PDD", "MDD", "CRT", "CRD"];
+const validScroll = (v) => v === "clean" || /^(?:[1-9]|1\d|20)$/.test(v || "") ? v : "";
+const validGte = (v) => { const m = /^([A-Za-z]{2,5}):(-?\d{1,4})$/.exec(v || ""); return m && SIMPLE_STATS.includes(m[1]) ? v : ""; };
+let simpleWanted = (() => { const q = new URLSearchParams(location.search); return { scroll: validScroll(q.get("scroll")), gte: validGte(q.get("gte")) }; })();
+const simpleMatch = (o, st = detailState) => {
+  if (st.scroll) {
+    if (!o) return false;
+    if (st.scroll === "clean" ? scrollState(o) !== "clean" : o.ups !== Number(st.scroll)) return false;
+  }
+  if (st.gte) { const [k, v] = st.gte.split(":"); if (!(o?.stats?.[k] >= Number(v))) return false; }
+  return true;
+};
+// Menu counts come from the item's unfiltered open listings, kept per item so a narrowed view still offers every choice.
+const menuProfile = new Map();
 // A linked megaphone carries only values actually observed on that equipment.
 let exactSelection = null;
 const exactFor = (id) => exactSelection?.item === id ? exactSelection : null;
-const hasOptionSelection = (id) => !!exactFor(id) || detailState.opt != null;
+const hasOptionSelection = (id) => !!exactFor(id) || detailState.opt != null || !!detailState.scroll || !!detailState.gte;
 function detailPriceStats(s, filtered = false) {
   if (!s) return '';
-  return `<dl class="mb-detail-stats"><div><dt>${filtered ? tr("동일 옵션 판매가 중앙값", "Matching-option asking median") : tr("판매가 중앙값", "Asking median")}</dt><dd>${money(s.median)} <small>${T.priceUnit}</small></dd></div><div><dt>${tr("최저 판매가", "Lowest ask")}</dt><dd>${money(s.low)}</dd></div><div><dt>${tr("판매 매물 · 24h", "Asking · 24h")}</dt><dd>${s.open}</dd></div></dl>`;
+  // Equipment without an option filter is priced from its clean copies (assets/price-basis.js), and says so.
+  const clean = !filtered && isEquip(s.item);
+  return `<dl class="mb-detail-stats"><div><dt>${filtered ? tr("동일 옵션 판매가 중앙값", "Matching-option asking median") : clean ? tr("노작 판매가 중앙값", "Clean-copy asking median") : tr("판매가 중앙값", "Asking median")}</dt><dd>${money(s.median)} <small>${T.priceUnit}</small></dd></div><div><dt>${tr("최저 판매가", "Lowest ask")}</dt><dd>${money(s.low)}</dd></div><div><dt>${tr("판매 매물 · 24h", "Asking · 24h")}</dt><dd>${s.open}</dd></div></dl>`;
 }
 function paintExactFilter(id) {
   const box = $("md-exact-filter"), exact = exactFor(id);
@@ -764,7 +791,10 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
       seller: "",
       page: 1,
       opt: exactFor(id) ? null : optWanted,
+      scroll: exactFor(id) ? "" : simpleWanted.scroll,
+      gte: exactFor(id) ? "" : simpleWanted.gte,
     };
+    simpleWanted = { scroll: "", gte: "" };
     detailTab = "listings";
   }
   syncURL();
@@ -789,7 +819,7 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
   $("mk-detail").innerHTML =
     `<header class="mk-head">${icon(id, 36)}<div><h2>${esc(it.name)}</h2><small>${esc(it.en)}</small></div>${starButton(id, "mb-star-detail")}${pageLink}${D.sellUrl ? `<a class="btn ghost small-btn mb-sell-link" href="${esc(D.sellUrl)}?item=${id}" title="${tr("이 값에 올리면 팔릴지 보기", "See what price sells")}">${tr("팔릴 값", "What sells")}</a>` : ""}<button class="btn ghost small-btn" data-share-item="${id}" title="${tr("이 아이템 링크 복사", "Copy a link to this item")}">${tr("링크 복사", "Copy link")}</button><button class="btn ghost small-btn" data-close-item aria-label="${tr("상세 닫기", "Close details")}">×</button></header><p class="share-status mb-share-status" id="mb-share-status" role="status" aria-live="polite"></p><div class="mb-wait" aria-hidden="true">${SK.history()}${SK.facts()}${SK.offers()}</div><section class="mb-alert" id="mb-alert" hidden></section><section class="mb-history" id="mb-history" aria-label="${tr("가격 한눈에 보기", "Price at a glance")}" aria-busy="true">${SK.history()}</section>${stats}<section class="mb-info mb-facts" id="mb-facts">${SK.facts()}</section>${changed || reset ? visitNote(id) : ""}
  ${studyLink}<div class="mb-tabs" role="tablist" aria-label="${tr("아이템 상세", "Item details")}"><button data-detail-tab="listings" role="tab" aria-selected="${detailTab === "listings"}" aria-controls="mb-detail-listings">${tr("판매 매물", "Shop listings")}</button><button data-detail-tab="charts" role="tab" aria-selected="${detailTab === "charts"}" aria-controls="mb-detail-charts">${tr("가격 추이·매물대", "Trends & depth")}</button></div>
- <div id="mb-detail-listings" role="tabpanel" aria-label="${tr("판매 매물", "Shop listings")}"><p class="muted note">${T.whereNote}</p><div id="md-exact-filter" class="mb-exact-filter" hidden></div><div class="mb-detail-filters"><label id="md-opt-wrap" hidden>${tr("옵션", "Option")}<select id="md-opt"></select></label><label>${tr("정렬", "Sort")}<select id="md-sort"><option value="price">${T.sortPrice}</option><option value="recent">${T.sortRecent}</option><option value="high">${tr("높은 가격순", "Highest price")}</option></select></label><label>${tr("상태", "Status")}<select id="md-state"><option value="open">${tr("판매 중 · 24h", "Asking · 24h")}</option><option value="all">${tr("전체 기록 · 7일", "All records · 7d")}</option><option value="sold">${tr("판매 완료 표시", "Marked sold")}</option><option value="stale">${tr("24시간 경과", "Over 24h old")}</option></select></label></div><div class="price-band-filter" id="md-price-band" hidden><span></span><button class="btn ghost small-btn" data-clear-band>${tr("가격대 해제", "Clear price band")}</button></div><p id="md-count" class="muted note" role="status"></p><div id="md-rows">${SK.offers()}</div><div id="md-pages" class="mb-pagination"></div></div>
+ <div id="mb-detail-listings" role="tabpanel" aria-label="${tr("판매 매물", "Shop listings")}"><p class="muted note">${T.whereNote}</p><div id="md-exact-filter" class="mb-exact-filter" hidden></div><div class="mb-detail-filters"><label id="md-scroll-wrap" hidden>${tr("작", "Scrolls")}<select id="md-scroll"></select></label><label id="md-gte-wrap" hidden>${tr("능력치", "Stat")}<select id="md-gte"></select></label><label id="md-opt-wrap" hidden>${tr("주 능력치", "Main stat")}<select id="md-opt"></select></label><label>${tr("정렬", "Sort")}<select id="md-sort"><option value="price">${T.sortPrice}</option><option value="recent">${T.sortRecent}</option><option value="high">${tr("높은 가격순", "Highest price")}</option></select></label><label>${tr("상태", "Status")}<select id="md-state"><option value="open">${tr("판매 중 · 24h", "Asking · 24h")}</option><option value="all">${tr("전체 기록 · 7일", "All records · 7d")}</option><option value="sold">${tr("판매 완료 표시", "Marked sold")}</option><option value="stale">${tr("24시간 경과", "Over 24h old")}</option></select></label></div><div class="price-band-filter" id="md-price-band" hidden><span></span><button class="btn ghost small-btn" data-clear-band>${tr("가격대 해제", "Clear price band")}</button></div><p id="md-count" class="muted note" role="status"></p><div id="md-rows">${SK.offers()}</div><div id="md-pages" class="mb-pagination"></div></div>
  <div id="mb-detail-charts" role="tabpanel" aria-label="${tr("가격 추이와 매물대", "Trends and depth")}"><div id="mk-charts">${SK.block(260)}</div></div>
  <section class="mb-info" id="mb-info" aria-live="polite">${SK.block(90)}</section><section class="mb-megas" id="mb-megas" hidden></section>`;
   $("md-sort").value = detailState.sort;
@@ -806,6 +836,14 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
     track("market_option_filter", { item_id: selected, value: v || "all", lang: D.lang });
     loadItem(id, { reset: false });
   });
+  for (const key of ["scroll", "gte"])
+    $("md-" + key).addEventListener("change", () => {
+      detailState[key] = $("md-" + key).value;
+      detailState.page = 1;
+      syncURL();
+      track("market_option_filter", { item_id: selected, value: `${key}:${detailState[key] || "all"}`, lang: D.lang });
+      loadItem(id, { reset: false });
+    });
   // Channel and room filters were dropped from the item panel (2026-11-15, owner): each card already shows both.
   for (const key of ["sort", "state"])
     $("md-" + key).addEventListener("change", () => {
@@ -830,10 +868,15 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
       if (!sf) throw Error('Invalid option filter');
       hp.set('stat', sf.key); hp.set('val', sf.value);
     }
+    if (!exact) {
+      if (detailState.scroll) hp.set('scroll', detailState.scroll);
+      if (detailState.gte) hp.set('gte', detailState.gte);
+    }
     const data = await get(`/market/history?${hp}`, detailAbort.signal);
     if (seq !== detailSeq) return;
     if (hasOptionSelection(id) && !data.filtered) throw Error('Option prices unavailable');
     priceData = data;
+    if (!data.filtered) menuProfile.set(id, data.profile || []);
     drawMegaphones(id);
     if (data.filtered) $("mb-history").insertAdjacentHTML('afterend', detailPriceStats(data.summary, true));
     renderDaily();
@@ -850,11 +893,13 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
       rs.map((r) => ({ ...r, sold: !!r.sold, t: parseUtc(r.seen) }));
     if ((data.profile || []).some((r) => r.opts)) await loadTips();
     if (seq !== detailSeq) return;
-    chart = mountMarketCharts($("mk-charts"), normalize(data.rows), {
+    // Unfiltered equipment charts show its clean copies; scrolled ones have their own view under "작".
+    const basisRows = (rs) => (!data.filtered && isEquip(id) ? priceRows(id, rs || []) : rs || []);
+    chart = mountMarketCharts($("mk-charts"), normalize(basisRows(data.rows)), {
       lang: D.lang,
       now: Date.parse(data.asOf),
       persistent: true,
-      profileRows: normalize(data.profile),
+      profileRows: normalize(basisRows(data.profile)),
       truncated: data.truncated,
       profileTruncated: data.profileTruncated,
       limit: data.limit,
@@ -901,6 +946,7 @@ function fillOptMenu(id) {
   const sel = $("md-opt"), key = statKeyOf(id);
   if (!sel) return;
   paintExactFilter(id);
+  fillSimpleMenus(id);
   if (exactFor(id)) { $("md-opt-wrap").hidden = true; return; }
   const counts = new Map();
   if (key) for (const r of priceData?.profile || []) { const v = r.opts?.stats?.[key]; if (v != null && !r.sold) counts.set(v, (counts.get(v) || 0) + 1); }
@@ -912,6 +958,34 @@ function fillOptMenu(id) {
     return `<option value="${v}">${label} ${v}${g ? ` · ${g.text}` : ""} (${n})</option>`;
   }).join("");
   sel.value = detailState.opt ?? "";
+}
+// "작" and "능력치" menus: only choices that some open listing of this item has, with how many listings match.
+function fillSimpleMenus(id) {
+  const sc = $("md-scroll"), ge = $("md-gte");
+  if (!sc || !ge) return;
+  const off = !!exactFor(id) || !isEquip(id);
+  const rows = (menuProfile.get(id) || priceData?.profile || []).filter((r) => r.opts && !r.sold);
+  const scrolls = new Map();
+  for (const r of rows) { const st = scrollState(r.opts), k = st === "clean" ? "clean" : r.opts.ups > 0 ? String(r.opts.ups) : null; if (k) scrolls.set(k, (scrolls.get(k) || 0) + 1); }
+  if (detailState.scroll && !scrolls.has(detailState.scroll)) scrolls.set(detailState.scroll, 0);
+  const scrollLabel = (k) => (k === "clean" ? tr("노작", "Clean (no scrolls)") : `+${k}`);
+  sc.innerHTML = `<option value="">${tr("전체", "Any")}</option>` + [...scrolls].sort((a, b) => (a[0] === "clean" ? -1 : b[0] === "clean" ? 1 : Number(a[0]) - Number(b[0])))
+    .map(([k, n]) => `<option value="${k}">${scrollLabel(k)} (${n})</option>`).join("");
+  sc.value = detailState.scroll;
+  $("md-scroll-wrap").hidden = off || !scrolls.size;
+  // Per stat, every value seen as a threshold ("힘 5 이상"), counting the listings at or above it. The main stat first.
+  const main = statKeyOf(id), keys = [...new Set([main, ...SIMPLE_STATS].filter(Boolean))];
+  const groups = keys.map((k) => {
+    const vals = rows.map((r) => r.opts.stats?.[k]).filter((v) => Number.isInteger(v) && v > 0).sort((a, b) => b - a);
+    const distinct = [...new Set(vals)].slice(0, 8);
+    if (distinct.length < 2 && !(detailState.gte || "").startsWith(k + ":")) return "";
+    return `<optgroup label="${OPT_LABEL[k]}">${distinct.map((v) => `<option value="${k}:${v}">${OPT_LABEL[k]} ${v} ${tr("이상", "or more")} (${vals.filter((x) => x >= v).length})</option>`).join("")}</optgroup>`;
+  }).join("");
+  let extra = "";
+  if (detailState.gte && !groups.includes(`value="${detailState.gte}"`)) { const [k, v] = detailState.gte.split(":"); extra = `<option value="${detailState.gte}">${OPT_LABEL[k]} ${v} ${tr("이상", "or more")}</option>`; }
+  ge.innerHTML = `<option value="">${tr("조건 없음", "Any")}</option>${extra}${groups}`;
+  ge.value = detailState.gte;
+  $("md-gte-wrap").hidden = off || !(groups || extra);
 }
 async function loadDetailRows() {
   if (!selected) return;
@@ -931,7 +1005,9 @@ async function loadDetailRows() {
     p.set("since", new Date(priceBand.fromTime).toISOString());
   }
   p.delete("opt");
+  for (const k of ["scroll", "gte"]) if (!p.get(k)) p.delete(k);
   const exact = exactFor(id);
+  if (exact) { p.delete("scroll"); p.delete("gte"); }
   fillOptMenu(id);
   if (exact && !exact.filter) {
     $("md-rows").textContent = tr("올바르지 않은 옵션 조건으로 매물을 조회할 수 없어요.", "Cannot load listings with an invalid option filter.");
@@ -965,7 +1041,7 @@ async function loadDetailRows() {
     $("md-count").innerHTML = `<span>${listingTotal(data, true)}</span><span class="mb-fetched" id="md-at">${fetchedLabel(detailFetchedAt)}</span><button type="button" class="mb-reload" data-refresh-detail>${RELOAD_ICON}${tr("새로고침", "Refresh")}</button>`;
     $("md-rows").innerHTML = exact && !data.rows.length
       ? `<p class="market-empty">${tr("같은 옵션으로 확인된 매물이 없어요. 다른 옵션도 보려면 위의 옵션 필터를 해제해 주세요.", "No listings with these observed options. Clear the option filter above to see other options.")}</p>`
-      : offerCards(data.rows, Boolean(priceBand || detailState.channel || detailState.room || detailState.seller || detailState.opt != null || detailState.state !== "open"));
+      : offerCards(data.rows, Boolean(priceBand || detailState.channel || detailState.room || detailState.seller || detailState.opt != null || detailState.scroll || detailState.gte || detailState.state !== "open"));
     panelPart("rows", id);
     $("md-pages").innerHTML = pager(data, "detail");
     if (sf && lastStatTrack !== `${id}:${sf.value}`) {
@@ -1244,6 +1320,7 @@ document.querySelector(".market-browser").addEventListener("click", (e) => {
   if (el.hasAttribute("data-clear-exact-options")) {
     exactSelection = null;
     detailState.opt = optWanted = null;
+    detailState.scroll = detailState.gte = "";
     detailState.page = 1;
     syncURL();
     return loadItem(selected, { reset: false });
@@ -1443,13 +1520,16 @@ let priceData = null, histRange = 7;
 function renderDaily() {
   const box = $("mb-history");
   if (!box || !priceData) return;
-  const { daily = [], rows = [], profile = [] } = priceData;
+  const { daily = [], rows = [] } = priceData;
+  // Equipment without an option filter: the clean copies only, like every other price of it (assets/price-basis.js).
+  const cleanBasis = !priceData.filtered && isEquip(priceData.item);
+  const profile = cleanBasis ? priceRows(priceData.item, priceData.profile || []) : priceData.profile || [];
   const now = Date.parse(priceData.asOf) || Date.now();
   const open = profile.map((r) => r.price).filter((p) => p > 0).sort((a, b) => a - b);
   const lastDay = daily.filter((d) => d.p25 != null).at(-1);
   const megaAsk = priceData.filtered ? null : priceData.megaAsk || null;
   const useOpen = priceData.filtered ? open.length > 0 : open.length >= 4;
-  const rangeLabel = priceData.filtered ? tr("동일 옵션 가격대", "Matching-option price range") : tr("보통 가격대", "Typical range");
+  const rangeLabel = priceData.filtered ? tr("동일 옵션 가격대", "Matching-option price range") : cleanBasis ? tr("노작 보통 가격대", "Typical range, clean copies") : tr("보통 가격대", "Typical range");
   const [r25, r75] = useOpen ? [quant(open, 0.25), quant(open, 0.75)] : lastDay ? [lastDay.p25, lastDay.p75] : [null, null];
   const below = open.filter((p) => p < r25).length, above = open.filter((p) => p > r75).length, inside = open.length - below - above;
   const head = r25 != null
@@ -1684,7 +1764,7 @@ addEventListener("gms-megaphones", (e) => {
 function drawMegaphones(id) {
   const sf = statFilter([id], detailState.opt);
   const filter = exactFor(id)?.filter || (sf ? {stats:{[sf.key]:sf.value}} : null);
-  const rows = hasOptionSelection(id) ? megaRows.rows.filter(r => matchesOptionFilter(r.opts, filter)) : megaRows.rows;
+  const rows = hasOptionSelection(id) ? megaRows.rows.filter(r => (!filter || matchesOptionFilter(r.opts, filter)) && (exactFor(id) || simpleMatch(r.opts))) : megaRows.rows;
   // The panel is drawn after the fetch starts, so the box is looked up once the answer is in.
   const box = $("mb-megas");
   if (selected !== id || !box) return;

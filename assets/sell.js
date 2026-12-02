@@ -1,18 +1,24 @@
 // /tools/sell/: pick an item, type a price, see what share of listings at that price sold over the last 7 days and
 // where the price would stand among what is on sale now. Rules live in trade-math.js; this file draws.
 import { makeMarketIndex } from './market-catalog.js';
+import { optBadge, loadTips } from './opt-grade.js';
 import { uniqueListings, sellCurve, bandAt, sellAdvice, rankAmong, optionGroups, inGroup, medianPrice } from './trade-math.js';
 import { ko, tr, esc, nf, icon, money, mesos, pct, pips, track, getJson, moneyInput, picker, priceSlider, versus } from './trade-ui.js';
 
 const root = document.getElementById('sl-page');
 const $ = (id) => document.getElementById(id);
 const api = root.dataset.api;
-const STAT = { PAD: tr('공격력', 'ATT'), MAD: tr('마력', 'M.ATT') };
+const STAT = { PAD: tr('공격력', 'ATT'), MAD: tr('마력', 'M.ATT'), PDD: tr('물방', 'DEF'), MDD: tr('마방', 'M.DEF') };
 let byId = new Map(), summary = new Map();
 let item = null, all = [], openAll = [], groups = [], group = null, list = [], open = [], curve = [], price = null, priceBox, slide, ref = null;
 
 const groupLabel = (g) => {
-  if (!g.ups) return tr(`노작 · 남은 횟수 ${g.slots}`, `Clean · ${g.slots} slots left`);
+  if (g.failed) return tr(`작 실패 · 남은 횟수 ${g.slots}`, `Failed scrolls · ${g.slots} slots left`);
+  if (!g.ups) {
+    const roll = g.stat ? optBadge(item?.id, { stats: { [g.stat]: g.value } }) : null;
+    const what = g.stat ? `${STAT[g.stat]} ${g.value}${roll ? ` ${roll.text.replace(/^[▲▼] /, '')}` : ''}` : '';
+    return tr(`노작${what ? ` · ${what}` : ''} · 남은 횟수 ${g.slots}`, `Clean${what ? ` · ${what}` : ''} · ${g.slots} slots left`);
+  }
   const stat = g.stat ? `${STAT[g.stat]} ${g.value}` : tr(`${g.ups}번 성공`, `${g.ups} passed`);
   return tr(`${stat} · 남은 횟수 ${g.slots}`, `${stat} · ${g.slots} slots left`);
 };
@@ -125,8 +131,8 @@ function setPrice(n, fill = true, from) { price = n; if (fill) priceBox.set(n); 
 function useGroup(key, keepPrice) {
   group = key;
   const sub = item.sub || '';
-  list = key ? inGroup(all, key, sub) : all;
-  open = key ? inGroup(openAll, key, sub) : openAll;
+  list = key ? inGroup(all, key, sub, true) : all;
+  open = key ? inGroup(openAll, key, sub, true) : openAll;
   curve = sellCurve(list);
   $('sl-groups').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.g || '') === (key || ''))));
   drawPresets();
@@ -163,7 +169,8 @@ async function choose(it, want = {}) {
   // Catalog totals have a separate aggregation window and are not this seven-day sample.
   const sold = all.filter(r => r.sold).length;
   $('sl-item').querySelector('p').textContent = tr(`현재 매물 ${nf.format(openAll.length)}건 · 최근 7일 불러온 기록 중 판매 완료 ${nf.format(sold)}건`, `${nf.format(openAll.length)} current listings · ${nf.format(sold)} marked sold in the loaded 7-day records`);
-  groups = it.cat === 'Equip' ? optionGroups(all, it.sub || '') : [];
+  if (it.cat === 'Equip' && document.body.dataset.tips) { await loadTips(); if (item !== it) return; }
+  groups = it.cat === 'Equip' ? optionGroups(all, it.sub || '', true) : [];
   const box = $('sl-groups');
   box.hidden = !groups.length;
   if (groups.length) {

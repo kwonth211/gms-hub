@@ -98,29 +98,38 @@ export const mainStatOf = (stats, sub = '') => {
   const order = MAGIC.has(sub) ? ['MAD', 'PAD'] : ['PAD', 'MAD'];
   return order.find((k) => Number.isInteger(stats?.[k])) || null;
 };
-export function groupKey(opts, sub = '') {
+// The stat a clean piece's roll is read on (정옵 / N상): attack or magic, else defense, else magic defense.
+const rollStatOf = (stats, sub = '') => mainStatOf(stats, sub) || ['PDD', 'MDD'].find((k) => Number.isInteger(stats?.[k])) || null;
+// roll=true also splits clean pieces by that stat (owner 2026-12-02: a 3상 is not priced like a 정옵). A piece whose
+// scrolls all failed is its own group ('f'), never "clean".
+export function groupKey(opts, sub = '', roll = false) {
   if (!opts || !Number.isInteger(opts.slots)) return null;
   const ups = Number.isInteger(opts.ups) ? opts.ups : 0;
-  if (!ups) return `c:${opts.slots}`;
+  if (!ups && opts.used > 0) return `f:${opts.slots}`;
+  if (!ups) {
+    const k = roll ? rollStatOf(opts.stats, sub) : null;
+    return k ? `c:${opts.slots}:${k}${opts.stats[k]}` : `c:${opts.slots}`;
+  }
   const k = mainStatOf(opts.stats, sub);
   return `u:${ups}:${k ? `${k}${opts.stats[k]}` : ''}:${opts.slots}`;
 }
-// [{ key, ups, slots, stat, value, n, sold }] with the biggest group first.
-export function optionGroups(list, sub = '') {
+// [{ key, ups, failed, slots, stat, value, n, sold }] with the biggest group first.
+export function optionGroups(list, sub = '', roll = false) {
   const out = new Map();
   for (const r of list) {
-    const key = groupKey(r.opts, sub);
+    const key = groupKey(r.opts, sub, roll);
     if (!key) continue;
     let g = out.get(key);
     if (!g) {
-      const ups = r.opts.ups || 0, stat = ups ? mainStatOf(r.opts.stats, sub) : null;
-      out.set(key, (g = { key, ups, slots: r.opts.slots, stat, value: stat ? r.opts.stats[stat] : null, n: 0, sold: 0 }));
+      const ups = r.opts.ups || 0, failed = key.startsWith('f:');
+      const stat = ups ? mainStatOf(r.opts.stats, sub) : roll && !failed ? rollStatOf(r.opts.stats, sub) : null;
+      out.set(key, (g = { key, ups, failed, slots: r.opts.slots, stat, value: stat ? r.opts.stats[stat] : null, n: 0, sold: 0 }));
     }
     g.n++; g.sold += r.sold ? 1 : 0;
   }
   return [...out.values()].sort((a, b) => b.n - a.n || a.key.localeCompare(b.key));
 }
-export const inGroup = (list, key, sub = '') => list.filter((r) => groupKey(r.opts, sub) === key);
+export const inGroup = (list, key, sub = '', roll = false) => list.filter((r) => groupKey(r.opts, sub, roll) === key);
 
 // ---------- scrolling ----------
 // Every slot gets the same scroll. success and destroy are percentages; destroy is the chance the piece is lost when
