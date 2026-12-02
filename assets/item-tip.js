@@ -1,4 +1,3 @@
-import { raise, lower } from './top-layer.js';
 // Hover cards: point at any item (a link to its page, a market row, a drop list entry, an icon) or any monster (a link to
 // its page, its sprite) and a card shows what it is. Items: effect, stats, live price, where it comes from; monsters:
 // level, HP, EXP, elements, accuracy, where it spawns and what it drops. Pointer devices only; the data file loads on the
@@ -19,6 +18,18 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && body.dataset.tip
   card.setAttribute('role', 'tooltip');
   card.hidden = true;
   document.body.append(card);
+  // Above modal dialogs (they sit in the browser's top layer): the card opens as a manual popover, re-opened each time
+  // it appears so it lands above the newest dialog. Same as assets/top-layer.js, inlined because this file is a plain
+  // script (tests/item-tip.test.mjs runs it without module imports).
+  const raise = (el) => {
+    if (typeof el.showPopover !== 'function') return;
+    if (!el.hasAttribute('popover')) el.setAttribute('popover', 'manual');
+    try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (e) {}
+  };
+  const lower = (el) => {
+    if (typeof el.hidePopover !== 'function' || !el.hasAttribute('popover')) return;
+    try { if (el.matches(':popover-open')) el.hidePopover(); } catch (e) {}
+  };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nf = new Intl.NumberFormat(lang === 'ko' ? 'ko' : 'en-US');
   const load = () => (loading ||= fetch(body.dataset.tips).then((r) => r.json()).then((d) => (data = d)).catch(() => null));
