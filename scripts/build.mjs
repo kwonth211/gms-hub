@@ -11,6 +11,7 @@ import { NEWBIE_HUB, NEWBIE_PAGES, newbiePath, newbieHubBody, newbiePageBody, ne
 import { collectQuests, questIndex, questBestBody, questMoneyBody, questPath, questName, setQuestGuides, areaName as questArea } from './quest-pages.mjs';
 import { questGuideData, questGuideBody } from './quest-guide.mjs';
 import { fhBody } from './forgotten-hollow.mjs';
+import { hhBody, hhFaq, HH_OPEN } from './hearth-hollow.mjs';
 import { computeReport, reportBody, weeklyTeaser } from './weekly-report.mjs';
 import { skillsBody } from './skill-pages.mjs';
 import { forgeBody } from './forge-page.mjs';
@@ -875,6 +876,8 @@ function header(lang, pagePath, only) {
     guides.some((g) => g.lang === lang) && ['/guides/', 'book', ko ? '직업·육성 가이드' : 'Class and levelling guides'],
     ['/guides/newbie/', 'mushroom', ko ? '뉴비 가이드' : 'Beginner guide'],
     ['/skills/', 'star', ko ? '스킬트리 정석' : 'Skill builds'],
+    // The December update on one page (2026-12-03).
+    ['/hearth-and-hollow/', 'star', ko ? '12월 업데이트 정리' : 'December update'],
     ['/forgotten-hollow/', 'tree', ko ? '포가튼 할로우 공략' : 'Forgotten Hollow guide'],
     ['/equipment/', 'bag', ko ? '직업별 장비' : 'Gear by class'],
     ['/bosses/', 'crown', ko ? '보스' : 'Bosses']
@@ -955,6 +958,7 @@ function headerSearch(lang, tabs) {
     [ko ? '직업별 장비' : 'Gear by class', href(langPath(lang, '/equipment/'))], [ko ? '보스' : 'Bosses', href(langPath(lang, '/bosses/'))],
     ...QUEST_GUIDES.map(({ guide: g }) => [`${guideLabel(g, lang)}${ko ? ' 공략' : ''}`.replace(/ 공략 공략$/, ' 공략'), href(langPath(lang, `/quests/${g.slug}/`))]), [ko ? '경험치 많이 주는 퀘스트' : 'Best EXP quests', href(langPath(lang, '/quests/best-exp/'))], [ko ? '맵 도감' : 'Maps', href(langPath(lang, '/maps/'))],
     [ko ? '스킬트리 정석 (스킬 찍는 순서)' : 'Skill builds (SP order)', href(langPath(lang, '/skills/'))],
+    [ko ? '12월 업데이트 정리 (길드·킹 클랑·해피빌)' : 'December update (guilds, King Clang, Happyville)', href(langPath(lang, '/hearth-and-hollow/'))], [ko ? '길드 만드는 법' : 'How to make a guild', href(langPath(lang, '/hearth-and-hollow/#guild'))], [ko ? '루돌프의 빨간 코 얻는 법 (해피빌)' : 'Rudolph\'s Red Nose (Happyville)', href(langPath(lang, '/hearth-and-hollow/#xmas-torr'))],
     [ko ? '포가튼 할로우 공략' : 'Forgotten Hollow guide', href(langPath(lang, '/forgotten-hollow/'))], [ko ? '패치노트 (업데이트 기록)' : 'Patch notes', href(langPath(lang, '/updates/'))], [ko ? '잊혀진 골짜기 (포가튼 할로우)' : 'Forgotten Hollow maps, quests and boss', href(langPath(lang, '/forgotten-hollow/'))], [ko ? '썩은 머쉬맘 보스 (포가튼 할로우)' : 'Rotten Mushmom boss (Forgotten Hollow)', href(langPath(lang, '/forgotten-hollow/#boss'))],
     [ko ? '문의·협찬·후원' : 'Contact and support', href(langPath(lang, '/contact/'))]];
   return `<button type="button" class="hs-open" data-hs data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-mobs="${esc(href('/assets/mobs.json'))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-monsters="${esc(href(langPath(lang, '/monsters/')))}" data-pages="${esc(JSON.stringify(pages))}" aria-label="${ko ? '검색' : 'Search'}" title="${ko ? '검색 ( / )' : 'Search ( / )'}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="hs-label">${ko ? '검색' : 'Search'}</span><kbd class="hs-kbd" aria-hidden="true">/</kbd></button>`;
@@ -1369,6 +1373,17 @@ function fhPromo(lang, always = false) {
   return `<a class="fh-promo" href="${href(langPath(lang, '/forgotten-hollow/'))}"><img src="${href('/assets/monsters/700003.gif')}" alt="" width="44" height="40" loading="lazy"><span><b>${ko ? '포가튼 할로우 공략' : 'Forgotten Hollow guide'}</b><small>${when}. ${ko ? '가는 법, 레벨별 사냥터, 퀘스트, 보스까지 한 페이지에.' : 'Getting in, maps by level, quests and the boss on one page.'}</small></span></a>`;
 }
 
+// December update strip (home, quests) until the end of December: /hearth-and-hollow/. Same look as the Hollow strip.
+const HH_PROMO_UNTIL = '2026-12-31';
+function hhPromo(lang) {
+  const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  if (today > HH_PROMO_UNTIL) return '';
+  const ko = lang === 'ko';
+  const days = Math.round((new Date(`${HH_OPEN}T00:00:00+09:00`) - new Date(`${today}T00:00:00+09:00`)) / 86400000);
+  const when = days > 0 ? (ko ? `12월 9일 업데이트, ${days}일 남음` : `Arrives December 9, ${days} day${days === 1 ? '' : 's'} to go`) : days === 0 ? (ko ? '오늘 업데이트' : 'Arrives today') : (ko ? '업데이트됐어요' : 'Now live');
+  return `<a class="fh-promo" href="${href(langPath(lang, '/hearth-and-hollow/'))}"><img src="${href('/assets/hh/kingclang.gif')}" alt="" width="49" height="40" loading="lazy"><span><b>${ko ? '12월 업데이트 정리' : 'December update'}</b><small>${when}. ${ko ? '길드 만드는 법, 킹 클랑, 41레벨 파티 퀘스트, 해피빌 크리스마스 보상까지.' : 'Making a guild, King Clang, the level 41 party quest and the Happyville Christmas rewards.'}</small></span></a>`;
+}
+
 function heroNew(lang) {
   const ko = lang === 'ko';
   return `<p class="hero-new"><span class="hero-new-tag">NEW</span>${UPDATES.filter((u) => u.path !== '/').slice(0, 3).map((u) => `<a href="${href(langPath(lang, u.path))}">${esc((ko ? u.ko : u.en).split(' — ')[0])}</a>`).join('')}<a class="hero-new-all" href="${href(langPath(lang, '/updates/'))}">${ko ? '업데이트 소식' : "What's new"}</a></p>`;
@@ -1573,7 +1588,7 @@ ${heroNew(lang)}
 </section>
 ${partnerRails(lang, 'home')}
 ${AD_TOP}
-${'' /* Forgotten Hollow card near the top of home while the patch is new (owner, 2026-11-19); ends with FH_PROMO_UNTIL. Below the top ad so ad placement stays as reviewed. */}${fhPromo(lang) ? `<div class="wrap home-fh">${fhPromo(lang)}</div>` : ''}
+${'' /* Forgotten Hollow card near the top of home while the patch is new (owner, 2026-11-19); ends with FH_PROMO_UNTIL. Below the top ad so ad placement stays as reviewed. */}${hhPromo(lang) ? `<div class="wrap home-fh">${hhPromo(lang)}</div>` : ''}
 ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.title[lang], monsters: r.monsters[lang], min: r.level.min, max: r.level.max,
   level: r.level, jobs: r.jobs, party: r.party, costTier: r.costTier, advanced: r.advanced,
   mobs: r.mobs.flatMap((m) => [m.ko, m.en]), href: href(langPath(lang, `/tools/training/?lv=${r.level.min}#route-${r.id}`)) })))}
@@ -3858,7 +3873,7 @@ for (const lang of LANGS) {
       lang, pageKey: 'quests', pagePath: '/quests/',
       title: lang === 'ko' ? '글클메 퀘스트 정리: 레벨별 퀘스트 343개·보상·필요 아이템 | GMS Hub' : 'MapleStory Classic World Quests: Levels, Rewards & Requirements | GMS Hub',
       desc: lang === 'ko' ? `글로벌 메이플스토리 클래식 월드 퀘스트 ${QUESTS.length}개를 지역별로 정리했어요. 시작 레벨, 모아 올 아이템과 그 아이템을 떨어뜨리는 몬스터, 보상 EXP와 메소까지.` : `All ${QUESTS.length} MapleStory Classic World quests by area: start level, items to bring and who drops them, monsters to hunt, EXP and meso rewards.`,
-      body: questIndex({ c: questCtx, quests: QUESTS, guides: QUEST_GUIDES, promo: fhPromo(lang) }), modules: ['quest-check.js'],
+      body: questIndex({ c: questCtx, quests: QUESTS, guides: QUEST_GUIDES, promo: hhPromo(lang) }), modules: ['quest-check.js'],
       ld: [breadcrumbLd(lang, lang === 'ko' ? '퀘스트' : 'Quests', '/quests/')]
     }));
     write(path.join(lang, 'megaphone', 'index.html'), page({
@@ -3931,6 +3946,20 @@ for (const lang of LANGS) {
         desc: lang === 'ko' ? '11월 19일 열린 포가튼 할로우(잊혀진 골짜기) 총정리. 새 무기 15종 지금 시세(호검·차·실버 크로우), 입구 두 곳, 39~60레벨 구역별 추천 사냥터와 숨은 맵, 새 몬스터 10종 약점·명중, 직업별 사냥 대상, 퀘스트 보상, 보스 썩은 머쉬맘, 패치노트의 새 무기 15종과 제작 9레벨, 추수감사절·월묘 이벤트 일정.' : 'Everything about Forgotten Hollow (open since November 18), with live prices of the new weapons (Lion\'s Fang, Sai, Silver Crow): both entrances, the best and hidden maps for levels 39–60, the ten new monsters with weaknesses and accuracy, what each class should hunt, quest rewards, the Rotten Mushmom boss, plus the patch notes: 15 new weapons, Crafting Lv 9 and the Thanksgiving and Moon Bunny events.',
         body: fhBody({ lang, fh, monsters: MONSTERS.monsters, raw: QUEST_RAW, items, link, mobSprite, accNeed: dmgAccNeed, today, img: (f) => href(`/assets/fh/${f}`), hasImg: (f) => FH_ART.has(f) }).replace('__FH_CSS__', scriptSrc('forgotten.css')).replace('__FH_JS__', scriptSrc('forgotten.js')),
         ld: [breadcrumbLd(lang, lang === 'ko' ? '포가튼 할로우 공략' : 'Forgotten Hollow guide', '/forgotten-hollow/')]
+      }));
+    }
+    {
+      // /hearth-and-hollow/: the December update (guilds, King Clang, the Zelya party quest, Happyville, New Year) on one
+      // page (scripts/hearth-hollow.mjs).
+      const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+      const ko = lang === 'ko';
+      const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: hhFaq(lang).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+      write(path.join(lang, 'hearth-and-hollow', 'index.html'), page({
+        lang, pageKey: 'hearthHollow', pagePath: '/hearth-and-hollow/',
+        title: ko ? '글클메 12월 업데이트 정리: 길드 만드는 법·킹 클랑·파티 퀘스트·해피빌 크리스마스 | GMS Hub' : 'MapleStory Classic World December Update (Hearth and Hollow): Guilds, King Clang, Party Quest, Happyville | GMS Hub',
+        desc: ko ? '12월 9일 글클메 업데이트 총정리. 리스항구 길드 만드는 법(25레벨, 20→200명, 직급 5개 권한), 플로리나 비치 새 필드 보스 킹 클랑(킹크랑), 41레벨 포가튼 할로우 파티 퀘스트, 해피빌 크리스마스 이벤트 7가지와 루돌프 빨간 코 얻는 법, 새해 언덕 공격력 +27 버프, 겨울 상자 스노보드, 직업 밸런스와 새 장비.' : 'Everything in the December 9 MapleStory Classic World update: how to make a guild in Lith Harbor (level 25, 20 to 200 members, five ranks), the new Florina Beach field boss King Clang, the level 41 Forgotten Hollow party quest, seven Happyville Christmas events and how to get Rudolph\'s Red Nose, the +27 attack New Year buff, Winter Box snowboards, job balancing and new gear.',
+        body: hhBody({ lang, link, img: (f) => href(`/assets/hh/${f}`), today }).replace('__HH_CSS__', scriptSrc('hearth.css')),
+        ld: [breadcrumbLd(lang, ko ? '12월 업데이트 정리' : 'December update', '/hearth-and-hollow/'), faqLd]
       }));
     }
     write(path.join(lang, 'sites', 'index.html'), page({
@@ -4317,7 +4346,7 @@ const sitemapUrls = PAGES.filter((p) => !p.band || bandSpots(p.band).length).fla
   )
 ).concat(
   [{path:'/monsters/'}, ...MONSTERS.monsters.filter(m=>m.status!=='unplaced').map(m=>({path:monsterPath(m)}))].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
-  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
+  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/bosses/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/quests/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc></url>`)),
   [{path:'/maps/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),

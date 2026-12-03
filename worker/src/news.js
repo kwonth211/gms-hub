@@ -11,6 +11,7 @@ const mon = (s) => MONTHS.indexOf(s.slice(0, 3).toLowerCase()) + 1;
 
 // Titles the rules cannot write. Keyed by the notice id.
 const KO = {
+  49181: '12월 업데이트: 하스 앤 할로우 미리보기',
   d1573467690268627145: '커닝 파티퀘스트 Black Sack 잠시 제외',
   47857: '11월 18일 캐시샵 업데이트',
   48552: '11월 업데이트: 이벤트 안내',
@@ -32,6 +33,14 @@ const KO = {
 // version and compensation lines from the notice itself (maintPoints) and these are added after them. `link` is a page
 // of ours on the same subject. A notice with no entry shows the feed's own one-line summary.
 const KO_POINTS = {
+  // Written by hand (2026-12-03): the December update preview. Our page /hearth-and-hollow/ has the details.
+  49181: { en: ["Guilds arrive: a Guild Headquarters opens in Lith Harbor. Talk to Mariel at level 25+ to found one; 5 customisable ranks, up to 200 members, Guild Journal and Guild Chat, and emblems from Inky shown as a Guild Tag.", "New field boss King Clang on the shores of Florina Beach.", "Forgotten Hollow party quest The Road Home: escort Zelya home. Level 41+ and the quest Light for the Road; EXP per stage, potions, scrolls, furniture and unique gear at the end.", "Christmas in Happyville: tree decorating (up to 6 players), Rudolph's Horn and Red Nose quests, Delicious Snowballs for Magic Christmas Socks, weekly gifts from Cliff and Maple Claws' Gift Box.", "New Year Hill: a meso shop with the Mysterious Loveletter (Fame +27) and the Happy New Year! buff (+27 attack and magic attack for 10 minutes). Winter Boxes with snowboards start after New Year.", "New quests in five areas, job balancing, QoL, housing and crafting changes, and new gear (Manhole Cover shield, Iron Truncheon, Spiked Mace). Fees and details come with the patch notes."], link: '/hearth-and-hollow/', p: [
+    '드디어 길드가 들어와요. 리스항구 길드 본부의 마리엘에게 25레벨 이상이면 길드를 만들 수 있어요. 직급 5개, 최대 200명, 길드 일지와 길드 채팅이 있고, 잉키에게 만든 마크가 이름 아래 길드 태그로 붙어요.',
+    '플로리나 비치 바닷가에 새 필드 보스 킹 클랑이 나와요.',
+    '포가튼 할로우 파티 퀘스트 "집으로 가는 길"이 생겨요. 요정 젤리아를 집까지 데려다주는 퀘스트로, 41레벨 이상이고 Light for the Road 퀘스트를 끝내야 해요. 단계마다 경험치, 마지막에 물약·주문서·가구·전용 장비가 나와요.',
+    '해피빌 크리스마스 이벤트: 트리 꾸미기(최대 6명), 루돌프의 뿔·빨간 코 퀘스트, 눈덩이를 모아 마법 양말로 가구 교환, 매주 클리프의 선물, 메이플 클로스의 선물 상자.',
+    '새해 언덕 상점에서 메소로 의문의 러브레터(인기도 +27)와 새해 버프(10분 동안 공격력·마력 +27)를 팔아요. 새해가 지나면 스노보드가 나오는 겨울 상자 이벤트가 시작돼요.',
+    '5개 지역 새 퀘스트, 직업 밸런스, 편의 개선, 하우징·제작 개선, 새 장비(맨홀 뚜껑 방패, 쇠 몽둥이, 스파이크 메이스)가 들어와요. 길드 비용과 자세한 내용은 패치 노트에서 나와요.'] },
   // Hand-written after the model kept failing on it (2026-11-21).
   d1573467690268627145: { p: ['커닝 파티퀘스트에서 Black Sack(검은 자루)을 잠시 얻을 수 없게 했어요. 이 아이템으로 다른 플레이어를 괴롭히는 일이 신고됐기 때문이에요.', '원인을 고친 뒤 다음 업데이트에서 다시 얻을 수 있게 할 예정이에요.'] },
   // Written by hand (2026-11-18, owner: this round by Claude, later notices by Workers AI). en: lines for English pages.

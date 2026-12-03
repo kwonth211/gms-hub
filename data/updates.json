@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "december-update-guide",
+   "version": "0.7.125",
+   "level": "minor",
+   "date": "2026-12-03",
+   "path": "/hearth-and-hollow/",
+   "ko": "12월 업데이트 정리 — 길드·킹 클랑·파티 퀘스트·해피빌",
+   "en": "December update guide — guilds, King Clang, party quest, Happyville",
+   "desc": {
+    "ko": "12월 9일 업데이트를 한 페이지에 모았어요. 길드 만드는 법과 직급별 권한, 새 필드 보스 킹 클랑, 41레벨 포가튼 할로우 파티 퀘스트, 해피빌 크리스마스 이벤트 7가지와 보상, 루돌프의 빨간 코 얻는 법, 새해 언덕 공격력 +27 버프, 겨울 상자 스노보드, 9일 전에 해 둘 일까지 있어요.",
+    "en": "The December 9 update on one page: how to make a guild and set rank permissions, the new field boss King Clang, the level 41 Forgotten Hollow party quest, the seven Happyville Christmas events and rewards, how to get Rudolph's Red Nose, the +27 attack New Year buff, Winter Box snowboards and what to do before the 9th."
+   }
+  },
+  {
    "id": "scan-retina-meso",
    "version": "0.7.124",
    "level": "patch",
