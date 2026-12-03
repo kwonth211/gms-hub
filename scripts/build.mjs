@@ -860,7 +860,9 @@ function header(lang, pagePath, only) {
   const marketItems = [
     ['/tools/market/', 'coin', ko ? '실시간 시세' : 'Live prices'],
     ['/tools/market/?view=listings', 'bag', ko ? '모든 매물' : 'All listings'],
-    ['/tools/market/today/', 'clock', ko ? '오늘의 시세 · 맥박' : "Today's prices & pulse"]
+    ['/tools/market/today/', 'clock', ko ? '오늘의 시세 · 맥박' : "Today's prices & pulse"],
+    // Plus deal radar in the prices menu (owner, 2026-12-03: Plus had almost no visitors from the more-menu link alone).
+    ['/plus/?from=menu', 'crown', ko ? '급매 레이더 · Plus' : 'Deal radar · Plus']
   ];
   const tradeItems = [
     ['/trade/', 'megaphone', ko ? '팝니다·삽니다' : 'Buy and sell board'],
@@ -1226,6 +1228,7 @@ function marketTodayBody(lang) {
   return `${pageHead(lang, 'coin', `${tr('오늘의 글클메 시세', "Today's MapleStory Classic prices")} <small class="mt-date" translate="no">${esc(dayText)}</small>`, tr('자유시장에서 지금 매물이 많은 아이템과 최근 고확에 자주 나온 아이템을 매일 정리해요. 모든 숫자는 플레이어 상점 스캔과 게임 확성기에서 모은 실제 기록이에요.', 'Every day: the most listed items in the Free Market and the items named most in recent megaphones. Every number comes from scanned player shops and in-game megaphones.'))}
 <section class="wrap lab lab-embed" data-lab="market-pulse" data-embed="1" data-lang="${lang}" data-h1="${esc(tr('지금 시세 맥박', 'Live market pulse'))}" data-lead="${esc(tr('하루 전보다 많이 오르고 내린 아이템, 최근 24시간에 많이 팔린 아이템, 방금 판매 완료된 매물이에요. 1분마다 새로 불러오고, 매물이 10건 안 되는 아이템은 오르내림에서 빼요.', 'Biggest moves against a day ago, best sellers of the last 24 hours and the listings just marked sold. Refreshed every minute; items with under 10 open listings are left out of the movers.'))}" data-api="${esc(config.voteApi)}" data-market="${market}"><h2>${tr('지금 시세 맥박', 'Live market pulse')}</h2><div aria-busy="true" aria-label="${tr('불러오는 중…', 'Loading…')}"></div></section>
 <div class="wrap market-today">
+${plusTeaser(lang, 'today')}
 <dl class="mt-stats">${[[tr('판매 중 매물', 'Open listings'), stats.listings], [tr('아이템 종류', 'Items'), stats.items], [tr('상점', 'Shops'), stats.shops]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${nf(v)}</dd></div>`).join('')}</dl>
 <section class="panel mt-listed"><h2>${tr('매물이 가장 많은 아이템', 'Most listed items')}</h2>
 <ol class="mt-rank">${(() => { const top = Math.max(1, ...listed.map((r) => r.open)); return listed.map((r, n) => `<li${n < 3 ? ` class="mt-top mt-top-${n + 1}"` : ''}><a href="${itemUrl(r.i)}"><b class="mt-no" translate="no">${n + 1}</b>${icon(r.i.id)}<span class="mt-name">${esc(name(r.i))}<small>${tr('중앙값', 'Median')} ${mesos(r.median)}${r.low ? ` · ${tr('최저', 'Low')} ${mesos(r.low)}` : ''}</small></span><strong class="mt-open"><span translate="no">${nf(r.open)}</span><small>${tr('매물', 'listings')}</small></strong><span class="mt-track"><i style="--w:${Math.max(4, Math.round((r.open / top) * 100))}%;--d:${n * 40}ms"></i></span></a></li>`).join(''); })()}</ol></section>
@@ -1343,6 +1346,7 @@ ${collectionStatus(lang)}
 <a class="market-more" href="${href(langPath(lang, '/tools/market/'))}?view=listings">${t.more}</a>
 </div>
 </div>
+${plusTeaser(lang, 'home')}
 <div class="spark-tip" id="spark-tip" role="tooltip" hidden></div>
 </section>`;
 }
@@ -2431,9 +2435,18 @@ ${fixed ? `<template id="mb-offstage">${statusTabs}${browser}${ct}${foot}</templ
 </div>
 ${jsonScript('mk-data', { ...{ lang, api: config.voteApi, itemsUrl: href(`/assets/items.json?v=${BUILD_DATE}-c`), t, itemBase: href(langPath(lang, '/items/')), itemLink: IT[lang].pageLink, sellUrl: href(langPath(lang, '/tools/sell/')), itemPages: PRICED.map((i) => i.id), itemPaths: Object.fromEntries(PRICED.map((i) => [i.id, href(langPath(lang, itemPath(i)))])), alerts: config.alerts && config.vapidPublic ? { key: config.vapidPublic, sw: href('/sw.js') } : null }, ...(fixed ? { fixed, itemPages: [], itemPaths: {} } : {}) })}`;
 }
+// Plus deal-radar card on the busiest price pages (owner, 2026-12-03: "플러스 유입이 너무 없어"). The text works without
+// scripts; assets/plus-analytics.js fills the live numbers from the worker's public /plus/summary (counts only, no
+// listing detail) and counts views and clicks per place (?from= and data-plus-source, listed in plus-metrics SOURCES).
+function plusTeaser(lang, from) {
+  const ko = lang === 'ko';
+  return `<a class="plus-teaser" href="${href(langPath(lang, '/plus/'))}?from=${from}" data-plus-teaser data-plus-view="impression" data-plus-click="click" data-plus-source="${from}"><span class="pt-badge" aria-hidden="true">⚡</span><span class="pt-main"><span class="pt-kicker">${ko ? '급매 레이더 · Plus' : 'Deal radar · Plus'}</span><b data-pt-line>${ko ? '시세보다 20% 이상 싸게 올라온 매물을 골라 줘요' : 'Listings at least 20% under the going price, picked out for you'}</b><small data-pt-sub>${ko ? '다른 판매자 최저가보다 20% 이상 낮은 매물만 5분마다 모아요' : 'Only listings 20%+ under other sellers\' lowest asks, refreshed every 5 minutes'}</small></span><span class="pt-go">${ko ? '급매 보기' : 'See deals'} →</span></a>`;
+}
+
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
   return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템별 가격과 판매자·채널·방을 한곳에서 볼 수 있어요.', 'Browse prices, sellers, channels and Free Market rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
+<div class="wrap">${plusTeaser(lang, 'market')}</div>
 ${marketBrowser(lang, 0)}
 ${marketSnapshot(lang)}
 ${marketGuide(lang)}`;
@@ -3437,6 +3450,7 @@ function itemBody(lang, i) {
 <div class="wrap item-page">
 ${dropOnly ? dropMonsters(lang, i) : ''}
 ${p ? marketBrowser(lang, i.id, `<div class="item-price">${price}</div>`) : ``}
+${p ? plusTeaser(lang, 'item') : ''}
 ${itemAnswersHtml(lang, i)}
 <section class="panel item-info"><h2>${t.infoH}</h2><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 ${tools.length ? `<h3>${t.tools}</h3><p>${tools.join(' · ')}</p>` : ''}</section>

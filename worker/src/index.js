@@ -50,6 +50,7 @@ import { count, flushUsage, isOver, meterDb, usageView } from './usage-guard.js'
 import { createAlert, listAlerts, deleteAlert, takeHits, checkAlerts } from './alerts.js';
 import { bodyTooLarge, sameSecret } from './secure.js';
 import { handlePlus, renewPlus } from './plus-billing.js';
+import { loadDeals } from './plus-deals.js';
 import { handleAccount, handleAccountAlerts, readSession } from './account.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
@@ -609,6 +610,12 @@ const api = {
       return handleSupport(req, env, cors);
     }
     if (url.pathname === '/internal/support') return handleSupportAdmin(req, env, ALLOWED_ORIGINS);
+    // Deal-radar cards on price pages: aggregate counts only, never listing detail. Edge-cached 5 minutes (public-cache),
+    // so the 20k-row deals scan behind it runs at most once per 5 minutes per location, like /plus/dashboard's own cache.
+    if (url.pathname === '/plus/summary' && req.method === 'GET') {
+      const d = await loadDeals(env).catch(() => null);
+      return d ? json({ at: d.at, count: d.count, items: d.items, maxDiscount: d.maxDiscount }, cors, 200, 'public, max-age=300') : json({ error: 'unavailable' }, cors, 503);
+    }
     if (url.pathname.startsWith('/billing/') || url.pathname === '/plus/dashboard') {
       if(req.method==='POST' && !['/billing/webhook','/billing/paypal/webhook','/billing/payapp/webhook'].includes(url.pathname) && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
       await loadItems().catch(()=>null);

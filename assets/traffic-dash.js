@@ -347,7 +347,7 @@ function plusPanel(d){
  if(p.error)return `<section class="panel"><h2>Plus · 유입과 결제</h2><p>${esc(p.error)}</p></section>`;
  const s=p.stages||{},total=Number(s.sessions)||0,rate=(a,b)=>b?`${(100*a/b).toFixed(1)}%`:'—';
  const steps=[['impression','내 알림 카드 노출'],['click','Plus 링크 클릭'],['preview','급매 대시보드 방문'],['pricing','구독 페이지 방문'],['checkout','결제 시작']];
- const paid=p.sources.reduce((n,r)=>n+Number(r.paid),0),names={alerts:'내 알림',limit:'알림 한도 도달',comparison:'무료·Plus 비교표',hero:'대시보드 상단',locked_chart:'잠긴 차트',locked_deals:'잠긴 매물',navigation:'메뉴',direct:'직접 / 기타'};
+ const paid=p.sources.reduce((n,r)=>n+Number(r.paid),0),names={alerts:'내 알림',limit:'알림 한도 도달',comparison:'무료·Plus 비교표',hero:'대시보드 상단',locked_chart:'잠긴 차트',locked_deals:'잠긴 매물',navigation:'메뉴',market:'실시간 시세 카드',today:'오늘의 시세 카드',item:'아이템 시세 카드',home:'홈 카드',menu:'시세 메뉴',direct:'직접 / 기타'};
  const alertEntry=p.sources.find(r=>r.source==='alerts')||{click:0,impression:0};
  const money=['KRW','USD'].map(currency=>p.payments.find(r=>r.currency===currency)||{currency,gross:0,purchases:0,refunded:0,retained:0}).map(r=>`<div class="td-card"><span>${esc(r.currency)} 결제 총액 · 환불 전</span><b>${nf(r.gross)}</b><small>${nf(r.purchases)}건 · 환불 ${nf(r.refunded)}건 · 환불 건 제외 ${nf(r.retained)}</small></div>`).join('');
  return `<section class="panel td-plus" id="plus-metrics"><div class="td-plus-heading"><div><span class="plus-eyebrow">PLUS PERFORMANCE</span><h2>Plus · 유입과 결제</h2></div><span>${esc(p.day)} · 한국 시간</span></div>

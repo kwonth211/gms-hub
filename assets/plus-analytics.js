@@ -5,7 +5,8 @@
  const allowed=new Set(['click','impression','preview','pricing','compare','checkout','error','limit','shop']);
  let disabled=false,flow;
  try{disabled=navigator.webdriver||/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)||['localhost','127.0.0.1','[::1]'].includes(location.hostname)||localStorage.getItem('gmshub_internal')==='1'||new URLSearchParams(location.search).get('internal')==='1';}catch{disabled=true;}
- const sourceOf=()=>location.pathname.includes('/alerts')?'alerts':'direct';
+ const FROM=new Set(['market','today','item','home','menu']);
+ const sourceOf=()=>{try{const f=new URLSearchParams(location.search).get('from');if(FROM.has(f))return f;}catch{}return location.pathname.includes('/alerts')?'alerts':'direct';};
  function current(){
   if(disabled)return null;
   try{
@@ -30,8 +31,19 @@
  globalThis.gmsPlus={event,id:()=>current()?.id||null};
  // Impressions count only after at least half of the component is visible for one second.
  const timers=new WeakMap();
- const observer=new IntersectionObserver(entries=>{for(const entry of entries){const el=entry.target;clearTimeout(timers.get(el));if(entry.isIntersecting&&entry.intersectionRatio>=.5)timers.set(el,setTimeout(()=>{if(document.visibilityState!=='hidden'){event(el.dataset.plusView);observer.unobserve(el);}},1000));}},{threshold:[0,.5]});
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){const el=entry.target;clearTimeout(timers.get(el));if(entry.isIntersecting&&entry.intersectionRatio>=.5)timers.set(el,setTimeout(()=>{if(document.visibilityState!=='hidden'){event(el.dataset.plusView,el.dataset.plusSource);observer.unobserve(el);}},1000));}},{threshold:[0,.5]});
  document.querySelectorAll('[data-plus-view]').forEach(el=>observer.observe(el));
  document.addEventListener('click',e=>{const el=e.target.closest('[data-plus-click]');if(el)event(el.dataset.plusClick==='shop'?'shop':'click',el.dataset.plusSource);},{capture:true,passive:true});
+ // Deal-radar cards: live counts from the public summary (aggregate numbers only). Static text stays if it fails.
+ const teasers=document.querySelectorAll('[data-plus-teaser]');
+ if(teasers.length)fetch(api+'/plus/summary').then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!(d.count>0))return;
+  const ko=document.documentElement.lang==='ko',n=d.count>=60?(ko?'60개 이상':'60+'):(ko?d.count+'개':String(d.count));
+  for(const t of teasers){
+   const line=t.querySelector('[data-pt-line]'),sub=t.querySelector('[data-pt-sub]');
+   if(line)line.innerHTML=ko?`지금 시세보다 20% 이상 싼 매물 <em>${n}</em> · 최대 <em>${Number(d.maxDiscount)}%</em> 할인`:`<em>${n}</em> listings 20%+ under the going price · up to <em>${Number(d.maxDiscount)}%</em> off`;
+   if(sub)sub.textContent=ko?`아이템 ${Number(d.items)}종 · 5분마다 새로 골라요`:`${Number(d.items)} items · picked again every 5 minutes`;
+  }
+ }).catch(()=>{});
  if(document.querySelector('[data-plus]'))event(document.querySelector('[data-plus]').dataset.checkout==='true'?'pricing':'preview');
 })();
