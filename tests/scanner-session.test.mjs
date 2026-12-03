@@ -141,9 +141,9 @@ test('the totals table adds price x quantity per shop, takes the fee off and pri
   s.show(rows); s.show(rows); await flush(); await flush(); await flush();
   const html = s.get('scan-totals').querySelector('tbody').innerHTML;
   const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
-  // 2 listings; 100 x 3 + 50 = 350 if all sell; 50 already sold; 3% fee 10.5 -> 11; net 339.5 -> 340; NPC 10 x 3 + 4 = 34;
+  // 2 listings, 4 pieces; 100 x 3 + 50 = 350 if all sell; 50 already sold; 3% fee 10.5 -> 11; net 339.5 -> 340; NPC 10 x 3 + 4 = 34;
   // market 90 x 3 = 270 (the other item has no median, marked *).
-  assert.deepEqual(cells, ['2', '350', '50', '−11', '340', '34', '270']);
+  assert.deepEqual(cells, ['2', '4', '350', '50', '−11', '340', '34', '270']);
   assert.match(html, /270<small>\*<\/small>/);
   assert.equal(s.get('scan-totals').hidden, false);
 });

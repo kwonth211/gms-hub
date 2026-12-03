@@ -769,7 +769,7 @@ function updateSummary() {
   updateTotals();
 }
 
-// "다 팔리면 얼마" (owner 2026-12-03): per shop, listed price × quantity if everything sells, what already sold, the fee
+// 판매 계산서 (owner 2026-12-03): per shop, listed price × quantity if everything sells, what already sold, the fee
 // at the rate the player types (kept in this browser), the net, and the same goods sold to an NPC or at the market median.
 const FEE_KEY = 'gms-scan-fee';
 const feeInput = $('scan-fee');
@@ -793,9 +793,10 @@ function updateTotals() {
   const groups = new Map();
   for (const { r } of listings.values()) {
     if (!r.price || !r.shop) continue;
-    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), n: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
+    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), n: 0, qty: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
     const qty = r.qty || 1;
     g.n += 1;
+    g.qty += qty;
     g.total += r.price * qty;
     if (r.sold) g.sold += r.price * qty;
     if (r.item && npcSell) g.npc += npcSell(r.item.id) * qty;
@@ -810,12 +811,12 @@ function updateTotals() {
   const money = (v) => nf.format(Math.round(v));
   const row = (g, label) => {
     const fee = g.total * rate;
-    return `<tr><td>${label}</td><td class="num">${nf.format(g.n)}</td><td class="num"><strong>${money(g.total)}</strong></td><td class="num">${g.sold ? money(g.sold) : '—'}</td><td class="num">${rate ? `−${money(fee)}` : '0'}</td><td class="num"><strong>${money(g.total - fee)}</strong></td><td class="num">${npcSell ? money(g.npc) : '…'}</td><td class="num">${g.market ? money(g.market) : '—'}${g.marketMissing && g.market ? '<small>*</small>' : ''}</td></tr>`;
+    return `<tr><td>${label}</td><td class="num">${nf.format(g.n)}</td><td class="num">${nf.format(g.qty)}</td><td class="num"><strong>${money(g.total)}</strong></td><td class="num">${g.sold ? money(g.sold) : '—'}</td><td class="num">${rate ? `−${money(fee)}` : '0'}</td><td class="num"><strong>${money(g.total - fee)}</strong></td><td class="num">${npcSell ? money(g.npc) : '…'}</td><td class="num">${g.market ? money(g.market) : '—'}${g.marketMissing && g.market ? '<small>*</small>' : ''}</td></tr>`;
   };
   const list = [...groups.values()];
   let html = list.map((g) => row(g, `${esc(g.name.replace(/\?/g, '·'))}${g.where ? `<small>${esc(g.where)}</small>` : ''}`)).join('');
   if (list.length > 1) {
-    const sum = list.reduce((a, g) => ({ n: a.n + g.n, total: a.total + g.total, sold: a.sold + g.sold, npc: a.npc + g.npc, market: a.market + g.market, marketMissing: a.marketMissing + g.marketMissing }), { n: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 });
+    const sum = list.reduce((a, g) => ({ n: a.n + g.n, qty: a.qty + g.qty, total: a.total + g.total, sold: a.sold + g.sold, npc: a.npc + g.npc, market: a.market + g.market, marketMissing: a.marketMissing + g.marketMissing }), { n: 0, qty: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 });
     html += row(sum, `<strong>${esc(t.all)}</strong>`).replace('<tr>', '<tr class="scan-totals-sum">');
   }
   box.querySelector('tbody').innerHTML = html;
