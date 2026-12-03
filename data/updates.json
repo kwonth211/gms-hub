@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "scan-stock-count",
+   "version": "0.7.122",
+   "level": "patch",
+   "date": "2026-12-03",
+   "path": "/tools/scan/",
+   "ko": "판매 계산서: 아이콘의 남은 개수까지 계산",
+   "en": "Sales sheet counts the pieces left on each icon",
+   "desc": {
+    "ko": "상점 스캔이 아이템 아이콘 왼쪽 아래 숫자(남은 개수)를 읽어요. 판매 계산서의 수량과 총액이 그 개수로 계산되고, 같은 물건을 같은 가격에 두 줄 올려도 둘 다 세요. 수수료는 게임과 같은 3%가 기본이에요.",
+    "en": "Shop Scan now reads the number at the bottom left of each item icon (pieces left). The sales sheet's quantity and gross use it, two lines of the same goods at the same price both count, and the fee starts at the game's 3%."
+   }
+  },
+  {
    "id": "scan-shop-totals",
    "version": "0.7.121",
    "level": "minor",

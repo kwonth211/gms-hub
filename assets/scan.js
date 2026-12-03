@@ -3,7 +3,7 @@
 // dev server, which keeps them as samples for building the shop reader.
 import { SHARE_SIZE } from './exp-reader.js';
 import { toolReport } from './tool-report.js';
-import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
+import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
 
 import { KERNING, placeLabel } from './place.js';
 import { SELLER, validLocation, listingKey, payload, fingerprint, validListing, canUpload, sameShop, verifiedPrice } from './scan-state.js';
@@ -373,6 +373,9 @@ async function recognize(canvas) {
       alternatives: match?.alternatives || null,
       qty,
       price: p?.price ? Math.max(1, Math.round(p.price / qty)) : null,
+      // Pieces left in the line, from the number on the icon (a star set is one piece whatever its star count; a sold,
+      // faded line shows no number).
+      stock: row.sold || RECHARGE(match?.item?.id) ? null : readStock(img, row),
       owner,
       channel,
       room,
@@ -632,7 +635,7 @@ function render(r, tr) {
   const icon = r.item ? `<img src="https://maplestory.io/api/MCW/1.2/item/${r.item.id}/icon" alt="" width="28" height="28">` : '';
   tr.classList.toggle('sold', r.sold);
   tr.innerHTML = `<td><span class="item">${icon}<span>${esc(title)}${sub}</span></span></td>
-<td class="price">${r.price ? `${nf.format(r.price)} <small>${i18n.each}</small>${r.qty > 1 ? `<small class="bundle">${fill(i18n.bundle, { n: nf.format(r.qty), total: nf.format(r.price * r.qty) })}</small>` : ''}` : '?'}</td>
+<td class="price">${r.price ? `${nf.format(r.price)} <small>${i18n.each}</small>${r.qty > 1 ? `<small class="bundle">${fill(i18n.bundle, { n: nf.format(r.qty), total: nf.format(r.price * r.qty) })}</small>` : ''}${r.stock ? `<small class="bundle">${fill(i18n.stockLeft, { n: nf.format(r.stock) })}</small>` : ''}` : '?'}</td>
 ${marketCells(r)}
 <td class="seller">${esc(r.owner.replace(/\?/g, '·')) || '—'}</td>
 <td>${where(r.channel, r.room).map((w) => `<span class="where">${w}</span>`).join(' ') || '—'}</td>
@@ -680,6 +683,7 @@ function openEditor(r, tr) {
 <label>${i18n.colItem}<input name="item" list="scan-item-names" value="${esc(r.item ? itemName(r.item) : r.name)}" autocomplete="off"></label>
 <label>${i18n.colPrice} (${i18n.each})<input name="price" value="${r.price || ''}" inputmode="decimal"></label>
 <label>${i18n.qty}<input name="qty" type="number" min="1" max="10000" value="${r.qty || 1}"></label>
+<label>${i18n.stock}<input name="stock" type="number" min="1" max="32767" value="${r.stock || ''}"></label>
 <label>${i18n.colSeller}<input name="seller" value="${esc(r.owner)}" maxlength="13" autocomplete="off"></label>
 <label>${i18n.channelLabel}<select name="channel">${locationOptions(r.channel, 'CH')}</select></label>
 <label>${i18n.roomLabel}<select name="room">${locationOptions(r.room, 'FM')}</select></label>
@@ -705,7 +709,8 @@ function openEditor(r, tr) {
       return;
     }
     tr.classList.remove('editing');
-    applyEdit(r, tr, { item, price, qty, sold: form.sold.checked, owner: seller, channel, room });
+    const stock = Number(form.stock.value);
+    applyEdit(r, tr, { item, price, qty, stock: Number.isInteger(stock) && stock >= 1 && stock <= 32767 ? stock : null, sold: form.sold.checked, owner: seller, channel, room });
   });
   form.item.focus();
 }
@@ -769,9 +774,11 @@ function updateSummary() {
   updateTotals();
 }
 
-// 판매 계산서 (owner 2026-12-03): per shop, listed price × quantity if everything sells, what already sold, the fee
-// at the rate the player types (kept in this browser), the net, and the same goods sold to an NPC or at the market median.
-const FEE_KEY = 'gms-scan-fee';
+// 판매 계산서 (owner 2026-12-03): per shop, what everything left brings at the listed price (price per piece × the pieces
+// on the icon), what already sold, the fee (the game takes 3% of sales; the rate can be changed and is kept in this
+// browser), the net, and the same goods sold to an NPC or at the market median. A line whose number was not read counts
+// as one bundle.
+const FEE_KEY = 'gms-scan-fee-v2';
 const feeInput = $('scan-fee');
 try { const v = localStorage.getItem(FEE_KEY); if (feeInput && v !== null) feeInput.value = v; } catch {}
 const feeRate = () => Math.min(50, Math.max(0, Number(feeInput?.value) || 0)) / 100;
@@ -793,8 +800,9 @@ function updateTotals() {
   const groups = new Map();
   for (const { r } of listings.values()) {
     if (!r.price || !r.shop) continue;
-    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), n: 0, qty: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
-    const qty = r.qty || 1;
+    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
+    const qty = RECHARGE(r.item?.id) ? 1 : r.stock || r.qty || 1;
+    if (!r.stock && !r.sold && !RECHARGE(r.item?.id)) g.guess += 1;
     g.n += 1;
     g.qty += qty;
     g.total += r.price * qty;
@@ -811,12 +819,12 @@ function updateTotals() {
   const money = (v) => nf.format(Math.round(v));
   const row = (g, label) => {
     const fee = g.total * rate;
-    return `<tr><td>${label}</td><td class="num">${nf.format(g.n)}</td><td class="num">${nf.format(g.qty)}</td><td class="num"><strong>${money(g.total)}</strong></td><td class="num">${g.sold ? money(g.sold) : '—'}</td><td class="num">${rate ? `−${money(fee)}` : '0'}</td><td class="num"><strong>${money(g.total - fee)}</strong></td><td class="num">${npcSell ? money(g.npc) : '…'}</td><td class="num">${g.market ? money(g.market) : '—'}${g.marketMissing && g.market ? '<small>*</small>' : ''}</td></tr>`;
+    return `<tr><td>${label}</td><td class="num">${nf.format(g.n)}</td><td class="num">${nf.format(g.qty)}${g.guess ? `<small title="${esc(t.guess || '')}">?</small>` : ''}</td><td class="num"><strong>${money(g.total)}</strong></td><td class="num">${g.sold ? money(g.sold) : '—'}</td><td class="num">${rate ? `−${money(fee)}` : '0'}</td><td class="num"><strong>${money(g.total - fee)}</strong></td><td class="num">${npcSell ? money(g.npc) : '…'}</td><td class="num">${g.market ? money(g.market) : '—'}${g.marketMissing && g.market ? '<small>*</small>' : ''}</td></tr>`;
   };
   const list = [...groups.values()];
   let html = list.map((g) => row(g, `${esc(g.name.replace(/\?/g, '·'))}${g.where ? `<small>${esc(g.where)}</small>` : ''}`)).join('');
   if (list.length > 1) {
-    const sum = list.reduce((a, g) => ({ n: a.n + g.n, qty: a.qty + g.qty, total: a.total + g.total, sold: a.sold + g.sold, npc: a.npc + g.npc, market: a.market + g.market, marketMissing: a.marketMissing + g.marketMissing }), { n: 0, qty: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 });
+    const sum = list.reduce((a, g) => ({ n: a.n + g.n, qty: a.qty + g.qty, guess: a.guess + g.guess, total: a.total + g.total, sold: a.sold + g.sold, npc: a.npc + g.npc, market: a.market + g.market, marketMissing: a.marketMissing + g.marketMissing }), { n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 });
     html += row(sum, `<strong>${esc(t.all)}</strong>`).replace('<tr>', '<tr class="scan-totals-sum">');
   }
   box.querySelector('tbody').innerHTML = html;
@@ -835,6 +843,15 @@ function show(found) {
     r.shop = shop;
     r.owner = name;
     r.channel = shop.channel;
+  });
+  // The same goods at the same price in two lines on one screen (two stacks of 100 ores) are one listing for the market,
+  // but the sales sheet must count both stacks: the pieces left are added up.
+  const bySig = new Map();
+  found = found.filter((r) => {
+    const twin = bySig.get(rowSig(r));
+    if (!twin) { bySig.set(rowSig(r), r); return true; }
+    twin.stock = twin.stock && r.stock ? twin.stock + r.stock : null;
+    return false;
   });
   // Prepending in reverse keeps the rows in the same order as on screen.
   for (const r of [...found].reverse()) {

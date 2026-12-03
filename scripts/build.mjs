@@ -2038,12 +2038,12 @@ const SCAN = {
       watching: '공유 중 · 상점 화면 {n}장 확인',
       selling: '판매 중', sold: '판매 완료 표시', ok: '인식됨', check: '확인 필요', each: '메소', now: '방금',
       bundle: '{n}개 묶음 {total}',
-      edit: '이 줄 고치기', remove: '잘못 인식한 줄 지우기', removeFail: '이미 올라간 줄을 지우지 못했어요. 잠시 후 다시 지워 주세요.', edited: '수정함', pickItem: '아이템 고르기', unreadable: '읽지 못한 줄 · ✎로 직접 입력', qty: '묶음 개수', save: '저장', cancel: '취소',
+      edit: '이 줄 고치기', remove: '잘못 인식한 줄 지우기', removeFail: '이미 올라간 줄을 지우지 못했어요. 잠시 후 다시 지워 주세요.', edited: '수정함', pickItem: '아이템 고르기', unreadable: '읽지 못한 줄 · ✎로 직접 입력', qty: '묶음 개수', stock: '남은 개수', stockLeft: '{n}개 남음', save: '저장', cancel: '취소',
       editInvalid: '아이템·채널·방을 선택하고 가격, 1~10,000의 정수 수량, 영문·숫자 판매자명을 확인해 주세요',
       colItem: '아이템', colPrice: '가격', colSeller: '판매자',
       marketTip: '최근 24시간 시세 중앙값(거래가 적으면 최대 14일)', diffHigh: '시세보다 {p}% 비싸요', diffLow: '시세보다 {p}% 싸요', diffEven: '시세 수준', noMarket: '시세 기록 없음',
       summary: '이번 공유: 상점 {shops}곳 · 물건 {items}개 인식 · 그중 확인 필요 {check}개',
-      totals: { h: '판매 계산서', shop: '상점', n: '매물', qty: '수량', total: '총액', sold: '판매 완료', fee: '수수료', net: '순익', npc: 'NPC 판매가', market: '시세 기준', all: '합계', feeLabel: '수수료율(%)', note: '총액은 올린 가격 × 개수예요. 순익은 총액에서 수수료를 뺀 금액이에요. NPC 판매가는 같은 물건을 상점 NPC에 모두 팔 때 받는 금액이에요. 시세 기준에 *가 붙으면 시세가 없는 물건은 빼고 더한 금액이에요.' },
+      totals: { h: '판매 계산서', shop: '상점', n: '매물', qty: '수량', total: '총액', sold: '판매 완료', fee: '수수료', net: '순익', npc: 'NPC 판매가', market: '시세 기준', all: '합계', feeLabel: '수수료율(%)', guess: '아이콘 숫자를 못 읽은 줄이 있어 그 줄은 1묶음으로 셌어요. ✎로 남은 개수를 넣으세요.', note: '수량은 아이콘 왼쪽 아래 숫자(남은 개수)예요. 총액은 개당 가격 × 수량이에요. 수수료는 게임이 판매 금액에서 떼는 3%예요. 순익은 총액에서 수수료를 뺀 금액이에요. NPC 판매가는 같은 물건을 상점 NPC에 모두 팔 때 받는 금액이에요. 시세 기준에 *가 붙으면 시세가 없는 물건은 빼고 더한 금액이에요.' },
       skipped: '못 읽은 줄 {n}개는 건너뜀',
       wait: '대기 중',
       shareOn: '{w}×{h} 공유 중',
@@ -2094,12 +2094,12 @@ const SCAN = {
       watching: 'Sharing · {n} shop screens checked',
       selling: 'For sale', sold: 'Sold', ok: 'OK', check: 'Check', each: 'mesos', now: 'now',
       bundle: '{n} for {total}',
-      edit: 'Fix this line', remove: 'Remove this misread line', removeFail: 'Could not withdraw a line that was already sent. Try removing it again in a moment.', edited: 'Edited', pickItem: 'Pick the item', unreadable: 'Unreadable line · fix it with ✎', qty: 'Bundle size', save: 'Save', cancel: 'Cancel',
+      edit: 'Fix this line', remove: 'Remove this misread line', removeFail: 'Could not withdraw a line that was already sent. Try removing it again in a moment.', edited: 'Edited', pickItem: 'Pick the item', unreadable: 'Unreadable line · fix it with ✎', qty: 'Bundle size', stock: 'Pieces left', stockLeft: '{n} left', save: 'Save', cancel: 'Cancel',
       editInvalid: 'Pick the item from the list, write the price like 580000 or 580k, and the seller in letters and digits',
       colItem: 'Item', colPrice: 'Price', colSeller: 'Seller',
       marketTip: 'Median of the last 24 hours (up to 14 days if rarely traded)', diffHigh: '{p}% above the market', diffLow: '{p}% below the market', diffEven: 'In line with the market', noMarket: 'No price record yet',
       summary: 'This session — shops: {shops} · items read: {items} · to check: {check}',
-      totals: { h: 'Sales sheet', shop: 'Shop', n: 'Listings', qty: 'Quantity', total: 'Gross', sold: 'Sold', fee: 'Fee', net: 'Net', npc: 'NPC value', market: 'Market value', all: 'Total', feeLabel: 'Fee (%)', note: 'Gross is listed price × quantity. Net is gross minus the fee. NPC value is what an NPC shop pays for the same items. A * after the market value means items with no market price are left out.' },
+      totals: { h: 'Sales sheet', shop: 'Shop', n: 'Listings', qty: 'Quantity', total: 'Gross', sold: 'Sold', fee: 'Fee', net: 'Net', npc: 'NPC value', market: 'Market value', all: 'Total', feeLabel: 'Fee (%)', guess: 'Some icon numbers were not read; those lines count as one bundle. Fix them with ✎.', note: 'Quantity is the number at the bottom left of each icon (pieces left). Gross is the price per piece × quantity. The fee is the 3% the game takes from sales. Net is gross minus the fee. NPC value is what an NPC shop pays for the same items. A * after the market value means items with no market price are left out.' },
       skipped: 'skipped unreadable lines: {n}',
       wait: 'Waiting',
       shareOn: 'Sharing {w}×{h}',
@@ -2168,7 +2168,7 @@ function scanBody(lang) {
 <tbody id="scan-results"><tr class="empty"><td colspan="9">${esc(t.resultsEmpty)}</td></tr></tbody>
 </table></div>
 <p id="scan-summary" class="muted"></p>
-<section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="0" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.qty)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
+<section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="3" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.qty)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
 <p id="scan-myshop" class="scan-myshop" hidden></p>
 <p class="muted">${esc(t.privacy)}</p>
 </div>

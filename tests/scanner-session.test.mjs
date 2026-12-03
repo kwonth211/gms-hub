@@ -25,7 +25,7 @@ const flush = () => new Promise((r) => setImmediate(r));
 async function session() {
   const els = new Map();
   const get = (id) => { if (!els.has(id)) els.set(id, new Element()); return els.get(id); };
-  get('i18n').textContent = JSON.stringify({ lang: 'en', api: '/api', itemsUrl: '/items', glyphsUrl: '/glyphs', summary: '{items}', stopped: '{n}', uploadOk: '{n}', uploadNeed: 'pending', uploadFail: 'failed', roomOk: '{room}', channelOk: '{ch}', shopOk: '{n}', shopPartial: '{n}', diffHigh: '+{p}', diffLow: '-{p}', diffEven: '=', marketTip: 'm', noMarket: '-', bundle: '{n} {total}', each: 'ea' });
+  get('i18n').textContent = JSON.stringify({ lang: 'en', api: '/api', itemsUrl: '/items', glyphsUrl: '/glyphs', summary: '{items}', stopped: '{n}', uploadOk: '{n}', uploadNeed: 'pending', uploadFail: 'failed', roomOk: '{room}', channelOk: '{ch}', shopOk: '{n}', shopPartial: '{n}', diffHigh: '+{p}', diffLow: '-{p}', diffEven: '=', marketTip: 'm', noMarket: '-', bundle: '{n} {total}', each: 'ea', stockLeft: '{n} left' });
   const requests = [];
   const control = { accept: true, failFix: false, skipped: 0 };
   const sandbox = { ...place, ...reader, ...state, Intl, console, setInterval: () => 0, clearInterval() {}, queueMicrotask, Uint8Array, Date,
@@ -134,16 +134,27 @@ test('a received batch with an existing conflicting row does not retry the whole
   assert.equal(s.requests.filter(r => r.url === '/api/listings').length, 1);
 });
 
-test('the totals table adds price x quantity per shop, takes the fee off and prices the same goods at an NPC', async () => {
+test('the sales sheet counts the pieces left on each icon, takes the 3% fee off and prices the same goods at an NPC', async () => {
   const s = await session();
   s.get('scan-fee').value = '3';
-  const rows = [listing({ qty: 3 }), listing({ item: { id: 4000001, en: 'Other' }, name: 'Other', price: 50, sold: true })];
+  const rows = [listing({ stock: 12 }), listing({ item: { id: 4000001, en: 'Other' }, name: 'Other', price: 50, sold: true }), listing({ item: { id: 4000002, en: 'Third' }, name: 'Third', price: 7 })];
   s.show(rows); s.show(rows); await flush(); await flush(); await flush();
   const html = s.get('scan-totals').querySelector('tbody').innerHTML;
   const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
-  // 2 listings, 4 pieces; 100 x 3 + 50 = 350 if all sell; 50 already sold; 3% fee 10.5 -> 11; net 339.5 -> 340; NPC 10 x 3 + 4 = 34;
-  // market 90 x 3 = 270 (the other item has no median, marked *).
-  assert.deepEqual(cells, ['2', '4', '350', '50', '−11', '340', '34', '270']);
-  assert.match(html, /270<small>\*<\/small>/);
+  // 3 lines, 14 pieces (12 read off the icon, the sold line and the unread line count one each); 100 x 12 + 50 + 7 = 1,257;
+  // 50 already sold; 3% fee 37.71 -> 38; net 1,219; NPC 10 x 12 + 4 = 124; market 90 x 12 = 1,080 (two items unpriced, *).
+  assert.deepEqual(cells, ['3', '14', '1,257', '50', '−38', '1,219', '124', '1,080']);
+  assert.match(html, /14<small title="[^"]*">\?<\/small>/, 'the unread line is flagged');
+  assert.match(html, /1,080<small>\*<\/small>/);
   assert.equal(s.get('scan-totals').hidden, false);
+});
+
+test('two stacks of the same goods at the same price on one screen count both stacks in the sales sheet', async () => {
+  const s = await session();
+  const rows = [listing({ stock: 100, price: 99 }), listing({ stock: 100, price: 99 })];
+  s.show(rows.map((r) => ({ ...r }))); s.show(rows.map((r) => ({ ...r }))); await flush(); await flush();
+  assert.equal(s.listings.size, 1);
+  const html = s.get('scan-totals').querySelector('tbody').innerHTML;
+  const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
+  assert.deepEqual(cells.slice(0, 3), ['1', '200', '19,800']);
 });

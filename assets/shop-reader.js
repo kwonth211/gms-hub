@@ -836,3 +836,73 @@ export function findTitleBand(img, x0, listTop) {
   }
   return null;
 }
+
+// ---------- stock count on the item icon ----------
+// The white-and-blue number at the bottom left of each item icon is how many pieces are left in that line (owner 2026-12-03:
+// the sales sheet must count them, not one per line). Its font is a fixed 1px-stroke bitmap: each digit is the light inner
+// stroke (6 columns wide, the 1 is 3) inside a black outline, 9 rows tall, starting 27 px below the row top. Masks learned
+// from saved shop frames (0-9 all seen); rows top to bottom, '#' = light stroke.
+const STOCK_DIGITS = {
+  0: ['.####.', '#....#', '#....#', '#....#', '#....#', '#....#', '#....#', '#....#', '.####.'],
+  1: ['..#', '###', '..#', '..#', '..#', '..#', '..#', '..#', '..#'],
+  2: ['.####.', '#....#', '.....#', '.....#', '....#.', '..##..', '.#....', '#.....', '######'],
+  3: ['.####.', '#....#', '.....#', '.....#', '..###.', '.....#', '.....#', '#....#', '.####.'],
+  4: ['....#.', '...##.', '..#.#.', '.#..#.', '#...#.', '######', '....#.', '....#.', '....#.'],
+  5: ['######', '#.....', '#.....', '#####.', '.....#', '.....#', '.....#', '#....#', '.####.'],
+  6: ['..###.', '.#....', '#.....', '#####.', '#....#', '#....#', '#....#', '#....#', '.####.'],
+  7: ['######', '.....#', '....#.', '....#.', '...#..', '...#..', '..#...', '..#...', '.#....'],
+  8: ['.####.', '#....#', '#....#', '#....#', '.####.', '#....#', '#....#', '#....#', '.####.'],
+  9: ['.####.', '#....#', '#....#', '#....#', '#....#', '.#####', '.....#', '.....#', '.####.'],
+};
+const STOCK_H = 9;
+// Light stroke: white at the top shading to pale blue, so blue is never below red; the beige slot background has less blue
+// than red, the black outline is dark.
+const strokeAt = (img, x, y) => {
+  if (x < 0 || y < 0 || x >= img.width || y >= img.height) return false;
+  const i = (y * img.width + x) * 4, d = img.data;
+  return d[i + 2] >= d[i] - 2 && d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 > 170;
+};
+// The digit whose mask fits the pixels at (x, y0) with the fewest wrong pixels, or null. The first digit must fit almost
+// exactly (3 wrong pixels); the ones after it, whose place is already known, may lose part of a stroke to the icon art
+// behind them (up to 8 wrong pixels) as long as over half of their stroke is there.
+function stockDigit(img, x, y0, tol = 3) {
+  let best = null;
+  for (const [digit, rows] of Object.entries(STOCK_DIGITS)) {
+    const w = rows[0].length;
+    let miss = 0, hit = 0, strokes = 0;
+    for (let dy = 0; dy < STOCK_H && miss <= tol; dy++)
+      for (let dx = 0; dx < w; dx++) {
+        const want = rows[dy][dx] === '#', got = strokeAt(img, x + dx, y0 + dy);
+        if (want) strokes++;
+        if (want !== got) miss++; else if (want) hit++;
+      }
+    if (miss <= tol && hit >= strokes * 0.55 && (!best || miss < best.miss)) best = { digit, w, miss };
+  }
+  return best;
+}
+// Digits are matched left to right from the icon's left edge, each 1-3 columns after the last; icon art after the number,
+// or a line whose icon carries no number (a sold, faded line), ends the reading. The pale slot border just left of the icon
+// is skipped first.
+export function readStock(img, row) {
+  let best = null;
+  for (const dy of [0, -1, 1, -2, 2]) {
+    const y0 = row.top + 27 + dy;
+    let text = '';
+    let x = row.x0 - 4;
+    // First digit: anywhere in the first few columns of the icon.
+    let first = null;
+    for (let fx = row.x0 - 2; fx <= row.x0 + 4 && !first; fx++) { const d = stockDigit(img, fx, y0); if (d) { first = d; x = fx; } }
+    if (!first) continue;
+    let d = first;
+    while (d && text.length < 5) {
+      text += d.digit;
+      x += d.w;
+      d = null;
+      for (let gap = 1; gap <= 3; gap++) { const n = stockDigit(img, x + gap, y0, 8); if (n && (!d || n.miss < d.miss)) { d = n; d.at = x + gap; } }
+      if (d) x = d.at;
+    }
+    const n = Number(text);
+    if (text[0] !== '0' && n >= 1 && n <= 32767 && (!best || text.length > String(best).length)) best = n;
+  }
+  return best;
+}
