@@ -478,16 +478,22 @@ const MESO_DIGITS = {
   'e.11.10.16.19.11.11.11.e': 6, '1f.2.2.4.4.4.8.8.8': 7, 'e.11.11.11.e.11.11.11.e': 8, 'e.11.11.11.13.d.1.11.e': 9, 'e.11.11.11.11.11.11.11.e': 0,
 };
 export function readShopMeso(img, listTop, x0) {
-  const left = x0 + 123, right = x0 + 215, top = listTop - 20, bottom = listTop - 5;
-  if (left < 0 || right >= img.width || top < 0) return null;
-  // The box: a dark frame around a white inside.
-  let frame = 0, inside = 0;
-  for (let x = left + 2; x < right - 2; x += 4) {
-    if (lum(img, x, top) < 120 && lum(img, x, bottom) < 120) frame++;
-    if (lum(img, x, top + 2) > 220) inside++;
-  }
+  const left = x0 + 123, right = x0 + 215;
+  if (left < 0 || right >= img.width) return null;
+  // The box: a dark frame around a white inside, 15 rows apart, its top line 20 rows above the list (a scaled capture can
+  // put the list a row or two off, so the frame is looked for around there).
   const cols = Math.floor((right - left - 4) / 4);
-  if (frame < cols * 0.8 || inside < cols * 0.8) return null;
+  let top = -1;
+  for (const t of [listTop - 20, listTop - 21, listTop - 19, listTop - 22, listTop - 18]) {
+    if (t < 0 || t + 15 >= img.height) continue;
+    let frame = 0, inside = 0;
+    for (let x = left + 2; x < right - 2; x += 4) {
+      if (lum(img, x, t) < 170 && lum(img, x, t + 15) < 170) frame++;
+      if (lum(img, x, t + 2) > 205) inside++;
+    }
+    if (frame >= cols * 0.8 && inside >= cols * 0.8) { top = t; break; }
+  }
+  if (top < 0) return null;
   for (const dy of [0, -1, 1]) {
     const y0 = top + 4 + dy;
     const ink = (x, y) => lum(img, x, y) < 150;
@@ -509,7 +515,45 @@ export function readShopMeso(img, listTop, x0) {
     flush();
     if (ok && /^\d{1,10}$/.test(text)) return Number(text);
   }
-  return null;
+  // A scaled share (Retina 2x, Windows 125%...) is shrunk back with smoothing, so the strokes come out grey and a pixel wider
+  // and no mask matches exactly: each digit is then the template that differs least from the shades on screen.
+  return blurredMeso(img, left, right, top);
+}
+
+const MESO_SHAPES = Object.entries(MESO_DIGITS).map(([k, d]) => {
+  const rows = k.split('.').map((v) => parseInt(v, 16));
+  const w = d === 1 ? 3 : 5;
+  return { d, w, px: rows.map((v) => Array.from({ length: w }, (_, c) => (v >> (w - 1 - c)) & 1)) };
+});
+function blurredMeso(img, left, right, top) {
+  let best = null;
+  for (const dy of [0, -1, 1, -2, 2]) {
+    const y0 = top + 4 + dy;
+    const dark = (x, y) => Math.max(0, Math.min(1, (235 - lum(img, x, y)) / 160));
+    const colInk = (x) => { let m = 0; for (let y = 0; y < 9; y++) m = Math.max(m, dark(x, y0 + y)); return m; };
+    let text = '', cost = 0, ok = true;
+    for (let x = left + 3; x <= right - 3 && ok; ) {
+      if (colInk(x) < 0.35) { x++; continue; }
+      // A comma: ink only below the digit band's eighth row.
+      let upper = 0;
+      for (let y = 0; y < 7; y++) upper = Math.max(upper, dark(x, y0 + y), dark(x + 1, y0 + y));
+      if (upper < 0.35) { x += 2; continue; }
+      let pick = null;
+      for (const s of MESO_SHAPES) for (const sx of [x - 2, x - 1, x, x + 1]) {
+        let err = 0;
+        for (let y = 0; y < 9; y++) for (let c = -1; c <= s.w; c++) {
+          const want = c < 0 || c >= s.w ? 0 : s.px[y][c];
+          err += Math.abs(want - dark(sx + c, y0 + y));
+        }
+        err /= 9 * (s.w + 2);
+        if (!pick || err < pick.err) pick = { ...s, err, sx };
+      }
+      if (pick.err > 0.22) ok = false;
+      else { text += pick.d; cost += pick.err; x = pick.sx + pick.w + 1; }
+    }
+    if (ok && /^\d{1,10}$/.test(text) && (!best || cost / text.length < best.cost)) best = { text, cost: cost / text.length };
+  }
+  return best ? Number(best.text) : null;
 }
 
 // "<qty> for <price> mesos" as read from the glyphs (spaces dropped). Blur can fuse the "me" of "mesos" into one unknown shape;
@@ -922,10 +966,72 @@ function stockDigit(img, x, y0, tol = 3) {
   }
   return best;
 }
+// A scaled share shrunk back with smoothing turns the 1px stroke grey and blends it into the outline, so no pixel passes the
+// light test reliably. There each digit is scored by shade: its stroke pixels should be light and the outline ring around
+// them dark; pixels further out are icon art and are not looked at. The digit with the smallest average difference wins.
+const STOCK_SHAPES = Object.entries(STOCK_DIGITS).map(([digit, rows]) => {
+  const w = rows[0].length, on = [], off = [];
+  const isOn = (x, y) => rows[y]?.[x] === '#';
+  for (let y = -1; y <= STOCK_H; y++)
+    for (let x = -1; x <= w; x++) {
+      if (isOn(x, y)) on.push([x, y]);
+      else if ([-1, 0, 1].some((a) => [-1, 0, 1].some((b) => isOn(x + a, y + b)))) off.push([x, y]);
+    }
+  return { digit, w, on, off };
+});
+const shade = (img, x, y) => {
+  if (x < 0 || y < 0 || x >= img.width || y >= img.height) return 0.5;
+  const i = (y * img.width + x) * 4, d = img.data;
+  return Math.max(0, Math.min(1, (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 - 50) / 150));
+};
+function softDigit(img, x, y0) {
+  let best = null;
+  for (const s of STOCK_SHAPES) {
+    let err = 0;
+    for (const [dx, dy] of s.on) err += 1 - shade(img, x + dx, y0 + dy);
+    for (const [dx, dy] of s.off) err += shade(img, x + dx, y0 + dy);
+    err /= s.on.length + s.off.length;
+    // The narrow 1 also fits one side of a wider digit, so it must win by a clear margin.
+    const score = err + (s.w < 6 ? 0.03 : 0);
+    if (!best || score < best.score) best = { digit: s.digit, w: s.w, err, score };
+  }
+  return best;
+}
+function readStockSoft(img, row, limit = 0.25) {
+  let best = null;
+  for (const dy of [0, -1, 1, -2, 2]) {
+    const y0 = row.top + 27 + dy;
+    let first = null;
+    // The leftmost place a digit fits (and the column after it, whichever fits better): a later digit can fit better
+    // than the first one, so the best fit anywhere would skip it.
+    for (let fx = row.x0 - 3; fx <= row.x0 + 5 && !first; fx++) {
+      const d = softDigit(img, fx, y0);
+      if (d.err > limit) continue;
+      const next = softDigit(img, fx + 1, y0);
+      first = next.err <= limit && next.err < d.err ? { ...next, at: fx + 1 } : { ...d, at: fx };
+    }
+    if (!first) continue;
+    let text = '', cost = 0, d = first, x = first.at;
+    while (d && text.length < 5) {
+      text += d.digit; cost += d.err; x += d.w;
+      d = null;
+      for (let gap = 0; gap <= 3; gap++) { const n = softDigit(img, x + gap, y0); if (n.err <= limit && (!d || n.score < d.score)) d = { ...n, at: x + gap }; }
+      if (d) x = d.at;
+    }
+    const n = Number(text), avg = cost / text.length;
+    if (text[0] !== '0' && n >= 1 && n <= 32767 && (!best || text.length > best.len || (text.length === best.len && avg < best.avg))) best = { n, len: text.length, avg };
+  }
+  return best ? best.n : null;
+}
 // Digits are matched left to right from the icon's left edge, each 1-3 columns after the last; icon art after the number,
 // or a line whose icon carries no number (a sold, faded line), ends the reading. The pale slot border just left of the icon
 // is skipped first.
+// The shade reader goes first: it reads crisp and scaled captures alike, while the exact one cut "100" to "1" on a 1.5x share.
+// The exact one stays for a line the shade reader gives up on.
 export function readStock(img, row) {
+  return readStockSoft(img, row) ?? readStockExact(img, row);
+}
+function readStockExact(img, row) {
   let best = null;
   for (const dy of [0, -1, 1, -2, 2]) {
     const y0 = row.top + 27 + dy;
