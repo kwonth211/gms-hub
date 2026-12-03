@@ -1133,7 +1133,9 @@ function partnerAd(lang, which, place, shape = 'wide') {
   return `<a class="pb pb-${p.cls} pb-${shape}" href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="${which}" data-partner-place="${esc(place)}"><span class="pb-logo">${p.logo}</span><span class="pb-copy"><strong>${esc(p.title)}</strong><span>${esc(p.text)}</span></span><span class="pb-btn">${esc(p.go)} →</span></a>`;
 }
 function partnerSlot(lang, place) {
-  if (lang === 'ko' && place === 'marketToday') return ''; // AdFit middle unit (withMidAd falls back to adfitSlot('mid'))
+  // Korean pages: AdFit's middle unit sits in every slot the AdPot card used to hold (owner, 2026-12-03: home above My
+  // character, Today's prices between tables, the live market list). withMidAd falls back to adfitSlot('mid').
+  if (lang === 'ko' && ['marketToday', 'home', 'market'].includes(place)) return '';
   const ad = partnerAd(lang, 'gearup', place);
   return ad ? `<aside class="partner-slot" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}"><span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>${ad}</aside>` : '';
 }
