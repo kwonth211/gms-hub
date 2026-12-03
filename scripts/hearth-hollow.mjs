@@ -39,30 +39,48 @@ export function hhBody({ lang, link, img, today }) {
   const days = Math.round((open - new Date(`${today}T00:00:00+09:00`)) / 86400000);
   const dday = days > 0 ? tr(`업데이트까지 ${days}일`, `${days} day${days === 1 ? '' : 's'} to go`) : days === 0 ? tr('오늘 업데이트', 'Update day') : tr('업데이트됐어요', 'Now live');
 
-  // ---------- hero: what comes, when, and the three things to do before it ----------
+  // ---------- hero: the six parts of the update as a route down the right side, each with its own sprite ----------
+  const ROUTE = [
+    ['guild', 'npc-113.png', tr('25레벨부터', 'Lv 25+'), tr('길드', 'Guilds'), tr('리스항구 길드 본부', 'Lith Harbor HQ')],
+    ['king-clang', 'kingclang.gif', tr('필드 보스', 'Field boss'), tr('킹 클랑', 'King Clang'), tr('플로리나 비치', 'Florina Beach')],
+    ['party-quest', 'npc-800017.png', tr('41레벨부터', 'Lv 41+'), tr('할로우 파티 퀘스트', 'Hollow party quest'), tr('젤리아와 집으로', 'Walk Zelya home')],
+    ['christmas', 'rudolph.gif', tr('이벤트 7개', '7 events'), tr('해피빌 크리스마스', 'Happyville Christmas'), tr('빨간 코·가구', 'Red Nose, furniture')],
+    ['new-year', 'happy-new-year-buff.png', tr('메소 상점', 'Meso shop'), tr('새해 언덕', 'New Year Hill'), tr('공격력 +27 버프', '+27 attack buff')],
+    ['winter-box', 'polar-bear-poch.gif', tr('새해 이후', 'After New Year'), tr('겨울 상자', 'Winter Boxes'), tr('스노보드 3종', 'Three snowboards')]
+  ];
+  const route = `<ol class="hh-route" aria-label="${tr('이번 업데이트', 'This update')}">
+${ROUTE.map(([id, f, pill, t, sub]) => `<li><a href="#${id}"><span class="hh-route-pill">${pill}</span><b>${t}</b><small>${sub}</small><img src="${img(f)}" alt="" loading="eager" decoding="async"></a></li>`).join('\n')}
+</ol>`;
   const hero = `<section class="hh-hero" aria-labelledby="hh-title">
-<div class="hh-snow" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+<div class="hh-snow" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
 <div class="wrap hh-hero-grid">
 <div class="hh-hero-copy">
 <p class="hh-kicker" translate="no">Hearth and Hollow Update</p>
 <h1 id="hh-title">${tr('글클메 12월 업데이트 정리', 'MapleStory Classic World December update')}</h1>
 <p class="hh-hero-lead">${tr('길드, 포가튼 할로우 파티 퀘스트, 새 필드 보스 킹 클랑, 해피빌 크리스마스와 새해 이벤트가 한꺼번에 들어와요. 직업 밸런스 조정도 예고됐어요.', 'Guilds, a Forgotten Hollow party quest, the new field boss King Clang, Christmas in Happyville and a New Year event, all at once. Job balancing is on the list too.')}</p>
-<p class="hh-dday">${tr('12월 9일(수) 점검 때', 'With the December 9 maintenance')} · <b>${dday}</b></p>
-<p class="hh-hero-actions"><a class="btn" href="#guild">${tr('길드 만드는 법', 'Making a guild')}</a><a class="btn ghost" href="#christmas">${tr('크리스마스 보상', 'Christmas rewards')}</a></p>
+<p class="hh-hero-actions"><a class="btn" href="#guild">${tr('길드 만드는 법', 'Making a guild')}</a><a class="btn ghost" href="#prep">${tr('9일 전에 할 일', 'Before the 9th')}</a></p>
+<p class="hh-dday">${tr('12월 9일(수) 점검 때', 'With the December 9 maintenance')}, <b>${dday}</b></p>
 </div>
-<aside class="hh-todo" aria-labelledby="hh-todo-h">
-<h2 id="hh-todo-h">${tr('9일 전에 해 둘 일', 'Before December 9')}</h2>
-<ol>
-<li><b>${tr('길드장은 25레벨', 'Guild leader: level 25')}</b><span>${tr('길드를 만들 캐릭터를 25레벨까지 올리고, 같이 들어올 사람을 미리 모아 두세요. 20명으로 시작해요.', 'Get the founder to level 25 and line up your members. A guild starts with 20 slots.')}</span></li>
-<li><b>${tr('파티 퀘스트는 41레벨', 'Party quest: level 41')}</b><span>${tr('41레벨이 안 되면 포가튼 할로우 파티 퀘스트에 못 들어가요. 39레벨부터 할로우 입구에서 올리면 돼요.', 'Under 41 you cannot enter the new party quest. From 39, level up at the Hollow entrance.')}</span></li>
-<li><b>${tr('메소 남겨 두기', 'Keep mesos')}</b><span>${tr('길드 등록비, 새해 언덕 상점(공격력 +27 버프, 인기도 +27 러브레터)이 전부 메소로 사요.', 'The guild fee and the New Year Hill shop (+27 attack buff, +27 fame letter) are all paid in mesos.')}</span></li>
-</ol>
-</aside>
+${route}
 </div>
 </section>`;
 
+  const legend = `<section class="hh-legend wrap" aria-label="${tr('정보 표시', 'How sure each fact is')}">
+<p>${tr('넥슨 미리보기 기준이에요. 문장마다 어디서 확인한 정보인지 붙여 뒀어요.', 'Based on Nexon\'s preview. Every fact says how we know it.')}</p>
+<ul>${['official', 'data', 'pending'].map((st) => `<li>${tag(st)}<span>${{ official: tr('넥슨 공지', 'Nexon\'s notice'), data: tr('게임 클라이언트 데이터', 'Client data'), pending: tr('발표 전, 패치 노트가 나오면 채워요', 'Not announced; filled in from the patch notes') }[st]}</span></li>`).join('')}</ul>
+</section>`;
+
+  const prep = `<section class="hh-sec wrap" id="prep">
+<h2>${tr('9일 전에 해 둘 일', 'Do these before December 9')}</h2>
+<ol class="hh-prep">
+<li><span class="hh-prep-n">1</span><div><b>${tr('길드장은 25레벨', 'Guild leader: level 25')}</b><p>${tr('길드를 만들 캐릭터를 25레벨까지 올리고, 같이 들어올 사람을 미리 모아 두세요. 처음엔 20명까지 들어와요.', 'Get the founder to level 25 and line up your members. A guild starts with 20 slots.')}</p></div></li>
+<li><span class="hh-prep-n">2</span><div><b>${tr('파티 퀘스트는 41레벨', 'Party quest: level 41')}</b><p>${tr(`41레벨이 안 되면 할로우 파티 퀘스트에 못 들어가요. 39레벨부터 <a href="${link('/forgotten-hollow/#zone-entry')}">할로우 입구 구역</a>에서 올리면 돼요.`, `Under 41 you cannot enter the party quest. From 39, level up in the <a href="${link('/forgotten-hollow/#zone-entry')}">Hollow entrance zone</a>.`)}</p></div></li>
+<li><span class="hh-prep-n">3</span><div><b>${tr('메소 남겨 두기', 'Keep mesos')}</b><p>${tr('길드 등록비, 새해 언덕 상점(공격력 +27 버프, 인기도 +27 러브레터)을 전부 메소로 사요.', 'The guild fee and the New Year Hill shop (+27 attack buff, +27 fame letter) are all paid in mesos.')}</p></div></li>
+</ol>
+</section>`;
+
   const toc = `<nav class="hh-toc wrap" aria-label="${tr('이 페이지', 'On this page')}">${[
-    ['guild', tr('길드', 'Guilds')], ['king-clang', tr('킹 클랑', 'King Clang')], ['party-quest', tr('파티 퀘스트', 'Party quest')], ['christmas', tr('크리스마스', 'Christmas')],
+    ['prep', tr('미리 준비', 'Prepare')], ['guild', tr('길드', 'Guilds')], ['king-clang', tr('킹 클랑', 'King Clang')], ['party-quest', tr('파티 퀘스트', 'Party quest')], ['christmas', tr('크리스마스', 'Christmas')],
     ['furniture', tr('가구', 'Furniture')], ['new-year', tr('새해', 'New Year')], ['winter-box', tr('겨울 상자', 'Winter Box')], ['balance', tr('직업 밸런스·새 장비', 'Balancing & gear')], ['faq', tr('자주 묻는 질문', 'FAQ')]
   ].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>`;
 
@@ -70,7 +88,7 @@ export function hhBody({ lang, link, img, today }) {
   const PERMS = [[tr('초대', 'Invite'), [1, 1, 1, 1, 0]], [tr('승급·강등', 'Promote / Demote'), [1, 1, 1, 0, 0]], [tr('추방', 'Expel'), [1, 1, 0, 0, 0]], [tr('공지', 'Notice'), [1, 1, 0, 0, 0]], [tr('길드 마크', 'Emblem'), [1, 1, 0, 0, 0]], [tr('관리', 'Management'), [1, 1, 0, 0, 0]]];
   const RANKS = ['Master', 'Officer', 'Veteran', 'Member', 'Recruit'];
   const guild = `<section class="hh-sec wrap" id="guild">
-<h2>${tr('길드 만드는 법', 'How to make a guild')}</h2>
+<h2><span class="hh-pill">${tr('25레벨+', 'Lv 25+')}</span>${tr('길드 만드는 법', 'How to make a guild')}</h2>
 <p class="hh-lead">${tr('리스항구에 파란 지붕의 길드 본부가 새로 생겨요. 안에 있는 마리엘에게 말을 걸면 길드 이름을 정하고 바로 만들어요.', 'A blue-roofed Guild Headquarters opens in Lith Harbor. Talk to Mariel inside, pick a name and the guild is made.')} ${tag('official')}</p>
 <div class="hh-two">
 <article class="hh-card"><h3>${tr('만들기·가입', 'Create or join')}</h3>
@@ -97,7 +115,7 @@ export function hhBody({ lang, link, img, today }) {
 
   // ---------- King Clang ----------
   const clang = `<section class="hh-sec wrap" id="king-clang">
-<h2>${tr('새 필드 보스 킹 클랑 (킹크랑)', 'New field boss: King Clang')}</h2>
+<h2><span class="hh-pill">${tr('필드 보스', 'Field boss')}</span>${tr('새 필드 보스 킹 클랑 (킹크랑)', 'New field boss: King Clang')}</h2>
 <div class="hh-boss">
 <img class="hh-boss-img" src="${img('kingclang.gif')}" alt="${tr('킹 클랑', 'King Clang')}" width="237" height="194" loading="lazy">
 <div>
@@ -110,7 +128,7 @@ export function hhBody({ lang, link, img, today }) {
 
   // ---------- party quest ----------
   const pq = `<section class="hh-sec wrap" id="party-quest">
-<h2>${tr('포가튼 할로우 파티 퀘스트: 집으로 가는 길', 'Forgotten Hollow party quest: The Road Home')}</h2>
+<h2><span class="hh-pill">${tr('41레벨+', 'Lv 41+')}</span>${tr('포가튼 할로우 파티 퀘스트: 집으로 가는 길', 'Forgotten Hollow party quest: The Road Home')}</h2>
 <p class="hh-lead">${tr('세계수 오염 때문에 동굴 속 집을 떠났던 요정 젤리아를 파티가 함께 집까지 데려다주는 퀘스트예요.', 'Your party walks Zelya the fairy back to the home she fled when the World Tree\'s corruption spread through the caves.')} ${tag('official')}</p>
 <div class="hh-two">
 <article class="hh-card">
@@ -148,7 +166,7 @@ export function hhBody({ lang, link, img, today }) {
     { id: 'snowball', title: tr('해피빌의 맛있는 눈덩이 → 마법 양말', 'Tasty Snowball from Happyville → Magic Socks'), pic: ['cliff.webp', 200, 227, 'hh-small'],
       text: tr('해피빌 몬스터가 눈을 먹어 치우고 있어요. 몬스터를 잡아 맛있는 눈덩이를 모아 클리프에게 가져가면 마법 크리스마스 양말을 줘요. 양말은 흔들의자, 샹들리에, 전구 트리 같은 가구로 바꿔요.', 'Happyville\'s monsters are eating the snow. Hunt them for Delicious Snowballs and bring them to Cliff for Magic Christmas Socks, which trade for furniture like the Checkered Rocker, the Chandelier and the Light Bulb Tree.'),
       get: [['delicious-snowball.png', tr('맛있는 눈덩이', 'Delicious Snowball')], ['magic-christmas-socks.png', tr('마법 크리스마스 양말', 'Magic Christmas Socks')]] },
-    { id: 'gift', title: tr('클리프의 선물 (매주)', 'A Gift From Cliff (weekly)'), pic: null,
+    { id: 'gift', title: tr('클리프의 선물 (매주)', 'A Gift From Cliff (weekly)'), pic: ['cliffs-gift.png', 32, 32, 'hh-big'],
       text: tr('혼자 연휴를 보내는 친구들에게 클리프의 선물을 대신 전해 줘요. 매주 새 친구가 선물을 기다려요.', 'Deliver Cliff\'s gifts to friends spending the holidays alone. A new friend waits each week.'),
       get: [['cliffs-gift.png', tr('크리스마스 소비 아이템 1개 무작위', '1 random Christmas consumable')], ['circular-tree-ornament.png', tr('트리 장식 1개 무작위', '1 random tree decoration')], ['', tr('메이플마스 가구 상자 1개 (골라 받기)', '1 Maplemas Furniture Box (pick one)')]] },
     { id: 'claws', title: tr('메이플 클로스의 선물 상자', 'Maple Claws\' Gift Box'), pic: ['maple-claws.webp', 448, 632, 'hh-small'],
@@ -156,14 +174,16 @@ export function hhBody({ lang, link, img, today }) {
       get: [['mapleclaws-gift-box.png', tr('메이플 클로스의 선물 상자', 'Maple Claws\' Gift Box')], ['', tr('열면 크리스마스 소비 아이템 1개 + 메이플마스 가구 상자 1개', 'Opens into 1 Christmas consumable + 1 Maplemas Furniture Box')]] }
   ];
   const christmas = `<section class="hh-sec wrap" id="christmas">
-<h2>${tr('해피빌 크리스마스 이벤트 7가지', 'Seven Christmas events in Happyville')}</h2>
+<h2><span class="hh-pill hh-pill-red">${tr('크리스마스', 'Christmas')}</span>${tr('해피빌 크리스마스 이벤트 7가지', 'Seven Christmas events in Happyville')}</h2>
 <p class="hh-lead">${tr('크리스마스 마을 해피빌(행복한 마을)이 열려요. 보상은 대부분 집 꾸미기 가구와 장식이고, 캐릭터 얼굴에 다는 루돌프의 빨간 코는 토르 퀘스트에서 나와요.', 'Happyville opens for Christmas. Most rewards are housing furniture and decorations; Rudolph\'s Red Nose comes from Torr\'s quest.')} ${tag('official')}</p>
 <figure class="hh-fig hh-wide">${pic('happyville.webp', tr('해피빌', 'Happyville'), 1100, 619)}</figure>
 <div class="hh-events">${EVENTS.map((e, i) => `<article class="hh-event" id="xmas-${e.id}">
+<div class="hh-event-stage">${pic(e.pic[0], '', e.pic[1], e.pic[2], e.pic[3] ? `hh-sprite ${e.pic[3]}` : '')}</div>
+<div class="hh-event-body">
 <h3><span class="hh-num">${i + 1}</span>${e.title}</h3>
-${e.pic ? pic(e.pic[0], '', e.pic[1], e.pic[2], `hh-event-pic ${e.pic[3] || ''}`.trim()) : ''}
 <p>${e.text}</p>
 <ul class="hh-gets">${e.get.map(([f, t]) => `<li>${f ? icon(f) : '<span class="hh-dot" aria-hidden="true"></span>'}<span>${t}</span></li>`).join('')}</ul>
+</div>
 </article>`).join('\n')}</div>
 <p class="hh-note">${tr('빨간 코와 뿔의 능력치, 이벤트 기간, 보상 전체 목록은 패치 노트에서 나와요.', 'Stats for the nose and horn, event dates and the full reward lists come with the patch notes.')} ${tag('pending')}</p>
 </section>`;
@@ -174,14 +194,14 @@ ${e.pic ? pic(e.pic[0], '', e.pic[1], e.pic[2], `hh-event-pic ${e.pic[3] || ''}`
     ['potted-poinsettia.png', tr('포인세티아 화분', 'Potted Poinsettia'), 'box'], ['winter-snowglobe.gif', tr('겨울 스노글로브', 'Winter Snow Globe'), 'box'], ['maplemas-tree-garland.gif', tr('메이플마스 트리 가랜드', 'Maplemas Tree Garland'), 'box']
   ];
   const furniture = `<section class="hh-sec wrap" id="furniture">
-<h2>${tr('크리스마스 가구 9종과 얻는 곳', 'Nine Christmas furniture pieces and where they come from')}</h2>
+<h2><span class="hh-pill hh-pill-red">${tr('가구', 'Furniture')}</span>${tr('크리스마스 가구 9종과 얻는 곳', 'Nine Christmas furniture pieces and where they come from')}</h2>
 <p class="hh-lead">${tr('위 3개는 마법 양말로 바꾸고, 아래 6개는 메이플마스 가구 상자(클리프의 선물·메이플 클로스 상자)에서 하나를 골라 받아요.', 'The first three trade for Magic Socks; the other six are picks from the Maplemas Furniture Box (Cliff\'s gifts and Maple Claws\' box).')} ${tag('official')}</p>
 <ul class="hh-furn">${FURN.map(([f, t, how]) => `<li>${icon(f)}<b>${t}</b><small>${how === 'socks' ? tr('마법 양말 교환', 'Magic Socks') : tr('가구 상자에서 선택', 'Furniture Box pick')}</small></li>`).join('')}</ul>
 </section>`;
 
   // ---------- New Year + Winter Box ----------
   const newYear = `<section class="hh-sec wrap" id="new-year">
-<h2>${tr('새해 언덕: 공격력 +27 버프와 인기도 +27 러브레터', 'New Year Hill: the +27 attack buff and the +27 fame letter')}</h2>
+<h2><span class="hh-pill hh-pill-gold">${tr('새해', 'New Year')}</span>${tr('새해 언덕: 공격력 +27 버프와 인기도 +27 러브레터', 'New Year Hill: the +27 attack buff and the +27 fame letter')}</h2>
 <p class="hh-lead">${tr('2027년 새해를 다 같이 맞는 새해 언덕이 열려요. 작은 폭죽·큰 폭죽을 터뜨리고, 특별 상점에서 기념 아이템을 메소로 사요.', 'New Year Hill opens to ring in 2027: set off Small and Big Fireworks and buy keepsakes for mesos at the Special Shop.')} ${tag('official')}</p>
 <figure class="hh-fig hh-wide">${pic('new-year-hill.webp', tr('새해 언덕', 'New Year Hill'), 1100, 486)}</figure>
 <div class="hh-two">
@@ -194,7 +214,7 @@ ${e.pic ? pic(e.pic[0], '', e.pic[1], e.pic[2], `hh-event-pic ${e.pic[3] || ''}`
 </section>`;
 
   const winter = `<section class="hh-sec wrap" id="winter-box">
-<h2>${tr('겨울 상자: 스노보드 얻는 법', 'Winter Boxes: how to get a snowboard')}</h2>
+<h2><span class="hh-pill hh-pill-gold">${tr('새해 이후', 'After New Year')}</span>${tr('겨울 상자: 스노보드 얻는 법', 'Winter Boxes: how to get a snowboard')}</h2>
 <div class="hh-boss">
 <img class="hh-boss-img hh-poch" src="${img('polar-bear-poch.gif')}" alt="${tr('북극곰 포치', 'Polar Bear Poch')}" width="65" height="80" loading="lazy">
 <div>
@@ -207,7 +227,7 @@ ${e.pic ? pic(e.pic[0], '', e.pic[1], e.pic[2], `hh-event-pic ${e.pic[3] || ''}`
   // ---------- balancing, gear, quests ----------
   const pct = (n) => Math.round((n / 1000) * 100);
   const balance = `<section class="hh-sec wrap" id="balance">
-<h2>${tr('직업 밸런스, 새 장비, 새 퀘스트', 'Job balancing, new gear and new quests')}</h2>
+<h2><span class="hh-pill">${tr('예고', 'Announced')}</span>${tr('직업 밸런스, 새 장비, 새 퀘스트', 'Job balancing, new gear and new quests')}</h2>
 <p class="hh-lead">${tr('미리보기 끝에 "직업 밸런스"가 한 줄 들어 있어요. 글클메가 직업 수치를 고친 건 지금까지 10월 29일 한 번(궁수 명중, 법사 공격 마법 상향)이고, 미리보기에 직업 밸런스가 적힌 건 이번이 처음이에요.', 'The preview closes with one line: Job Balancing. Classic World has changed class numbers once so far (Oct 29: bowman accuracy and mage attack spells up), and this is the first preview to name it.')} ${tag('official')}</p>
 <div class="hh-two">
 <article class="hh-card"><h3>${tr(`랭킹 1,000명 직업 비율 (${RANK.at})`, `Top 1,000 by class (${RANK.at})`)}</h3>
@@ -236,5 +256,5 @@ ${e.pic ? pic(e.pic[0], '', e.pic[1], e.pic[2], `hh-event-pic ${e.pic[3] || ''}`
 </section>`;
 
   return `<link rel="stylesheet" href="__HH_CSS__">
-<div class="hh">${hero}${toc}${guild}${clang}${pq}${christmas}${furniture}${newYear}${winter}${balance}${faq}</div>`;
+<div class="hh">${hero}${toc}${legend}${prep}${guild}${clang}${pq}${christmas}${furniture}${newYear}${winter}${balance}${faq}</div>`;
 }

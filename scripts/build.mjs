@@ -1381,7 +1381,9 @@ function hhPromo(lang) {
   const ko = lang === 'ko';
   const days = Math.round((new Date(`${HH_OPEN}T00:00:00+09:00`) - new Date(`${today}T00:00:00+09:00`)) / 86400000);
   const when = days > 0 ? (ko ? `12월 9일 업데이트, ${days}일 남음` : `Arrives December 9, ${days} day${days === 1 ? '' : 's'} to go`) : days === 0 ? (ko ? '오늘 업데이트' : 'Arrives today') : (ko ? '업데이트됐어요' : 'Now live');
-  return `<a class="fh-promo" href="${href(langPath(lang, '/hearth-and-hollow/'))}"><img src="${href('/assets/hh/kingclang.gif')}" alt="" width="49" height="40" loading="lazy"><span><b>${ko ? '12월 업데이트 정리' : 'December update'}</b><small>${when}. ${ko ? '길드 만드는 법, 킹 클랑, 41레벨 파티 퀘스트, 해피빌 크리스마스 보상까지.' : 'Making a guild, King Clang, the level 41 party quest and the Happyville Christmas rewards.'}</small></span></a>`;
+  const parts = [['#guild', 'npc-113.png', ko ? '길드' : 'Guilds', ko ? '25레벨부터' : 'Lv 25+'], ['#king-clang', 'kingclang.gif', ko ? '킹 클랑' : 'King Clang', ko ? '새 필드 보스' : 'Field boss'], ['#party-quest', 'npc-800017.png', ko ? '파티 퀘스트' : 'Party quest', ko ? '41레벨부터' : 'Lv 41+'], ['#christmas', 'rudolph.gif', ko ? '크리스마스' : 'Christmas', ko ? '이벤트 7개' : '7 events']];
+  const page = href(langPath(lang, '/hearth-and-hollow/'));
+  return `<section class="hh-promo" aria-label="${ko ? '12월 업데이트' : 'December update'}"><a class="hh-promo-head" href="${page}"><span class="hh-promo-when">${when}</span><b>${ko ? '12월 업데이트 정리' : 'December update guide'}</b><small>${ko ? '길드 만드는 법부터 크리스마스 보상까지 한 페이지에' : 'From making a guild to the Christmas rewards, on one page'}</small></a><ul>${parts.map(([h, f, t, sub]) => `<li><a href="${page}${h}"><img src="${href(`/assets/hh/${f}`)}" alt="" loading="lazy"><span><b>${t}</b><small>${sub}</small></span></a></li>`).join('')}</ul></section>`;
 }
 
 function heroNew(lang) {

@@ -3,6 +3,7 @@
  "updates": [
   {
    "id": "december-update-guide",
+   "highlight": true,
    "version": "0.7.125",
    "level": "minor",
    "date": "2026-12-03",

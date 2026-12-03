@@ -5231,3 +5231,22 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 .pb-tall .pb-copy span { font-size: 14px; }
 .pb-tall .pb-logo { align-self: center; font-size: 22px; }
 .pb-tall .pb-btn { white-space: normal; }
+
+/* Home / quest-index banner for the December update (/hearth-and-hollow/): the page's winter night in small. */
+.hh-promo { margin: 14px 0 4px; padding: 14px 16px; border-radius: var(--radius); color: #e6edfb; border: 1px solid #314a80; background: radial-gradient(70% 120% at 90% 0%, rgba(143, 211, 255, 0.18), transparent 70%), linear-gradient(160deg, #0f1a36, #0b1226); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 14px; align-items: center; }
+.hh-promo a { color: inherit; text-decoration: none; }
+.hh-promo-head { display: grid; gap: 3px; }
+.hh-promo-when { font-size: 12px; font-weight: 800; color: #f5c451; }
+.hh-promo-head b { font-size: 1.15rem; color: #fff; }
+.hh-promo-head small { color: #a2b1d4; line-height: 1.45; }
+.hh-promo-head:hover b { text-decoration: underline; }
+.hh-promo ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hh-promo li a { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid #22345e; transition: border-color .2s; }
+.hh-promo li a:hover { border-color: rgba(143, 211, 255, 0.6); }
+.hh-promo li img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.hh-promo li span { display: grid; min-width: 0; }
+.hh-promo li b { font-size: 0.92rem; color: #fff; white-space: nowrap; }
+.hh-promo li small { font-size: 0.76rem; color: #8fd3ff; white-space: nowrap; }
+.hh-promo a:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; border-radius: 10px; }
+@media (max-width: 860px) { .hh-promo { grid-template-columns: minmax(0, 1fr); } .hh-promo ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .hh-promo li a { transition: none; } }
