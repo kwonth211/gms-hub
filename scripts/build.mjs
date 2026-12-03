@@ -1595,7 +1595,7 @@ ${heroNew(lang)}
 </div>
 </section>
 ${partnerRails(lang, 'home')}
-${AD_TOP}
+${'' /* No top AdFit unit on home (owner, 2026-12-03): the December banner sits right under the hero. Other pages keep it. */}
 ${'' /* Forgotten Hollow card near the top of home while the patch is new (owner, 2026-11-19); ends with FH_PROMO_UNTIL. Below the top ad so ad placement stays as reviewed. */}${hhPromo(lang) ? `<div class="wrap home-fh">${hhPromo(lang)}</div>` : ''}
 ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.title[lang], monsters: r.monsters[lang], min: r.level.min, max: r.level.max,
   level: r.level, jobs: r.jobs, party: r.party, costTier: r.costTier, advanced: r.advanced,
