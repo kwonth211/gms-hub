@@ -9,8 +9,9 @@ const near = (d, i, [r, g, b], tol) => Math.abs(d[i] - r) <= tol && Math.abs(d[i
 const SEPARATOR = [157, 165, 174];
 const TEXT_BG = [205, 217, 228];
 const SOLD_BG = [243, 245, 248];
-// The line you clicked in your own shop turns orange (2026-12-03).
-const PICKED_BG = [215, 147, 53];
+// The line you clicked in your own shop turns orange (2026-12-03): 215,147,53 in a screenshot, 231,153,40 after a shared
+// video's colour handling, so it is matched by kind (strong orange) rather than one colour.
+const pickedBg = (d, i) => d[i] > 180 && d[i + 1] >= 115 && d[i + 1] <= 180 && d[i + 2] < 100 && d[i] - d[i + 2] > 120;
 const ROW_H = 40;
 const ICON_W = 36;
 const MIN_LIST_W = 180;
@@ -58,21 +59,31 @@ export function detectScale(img) {
       last.y = (last.first + r.y) / 2;
     } else g.push({ y: r.y, first: r.y, last: r.y, len: r.len });
   }
-  // The list: the group whose lines are spaced most regularly (rows are 40 game pixels apart).
+  // The list: the group whose lines are spaced most regularly (rows are 40 game pixels apart). A gap can span two or three
+  // rows where a line did not show (a clicked orange line, 2026-12-03), so gaps count when they are a whole number of rows;
+  // the row height is the one that fits most gaps and agrees with the line length (the SOLD ITEMS log beside your own store
+  // is also evenly spaced, at another height).
   let best = null;
   for (const g of groups.values()) {
     if (g.length < 2) continue;
     const gaps = [];
     for (let k = 1; k < g.length; k++) gaps.push(g[k].y - g[k - 1].y);
-    gaps.sort((a, b) => a - b);
-    const mid = gaps[Math.floor(gaps.length / 2)];
-    const steady = gaps.filter((gap) => Math.abs(gap - mid) <= 2).length;
-    const scale = mid / ROW_H;
     const lens = g.map((l) => l.len).sort((a, b) => a - b);
     const byLen = lens[Math.floor(lens.length / 2)] / LIST_W;
-    // Spacing and line length must tell the same story, which rules out other evenly spaced lines on screen.
-    if (Math.abs(scale - byLen) > 0.25 * scale) continue;
-    if (!best || steady > best.steady) best = { scale, steady };
+    for (const unit of gaps.flatMap((gap) => [gap, gap / 2, gap / 3])) {
+      const scale = unit / ROW_H;
+      // Spacing and line length must tell the same story, which rules out other evenly spaced lines on screen.
+      if (scale < 0.5 || Math.abs(scale - byLen) > 0.25 * scale) continue;
+      let steady = 0, sum = 0, rows = 0;
+      for (const gap of gaps) {
+        const k = [1, 2, 3].find((n) => Math.abs(gap - n * unit) <= 2 * n);
+        if (k) { steady++; sum += gap; rows += k; }
+      }
+      // The height is then the average over every fitting gap, not the one gap it was guessed from.
+      const fit = sum / rows / ROW_H;
+      const off = Math.abs(fit - byLen);
+      if (!best || steady > best.steady || (steady === best.steady && off < best.off)) best = { scale: fit, steady, off };
+    }
   }
   return best ? best.scale : null;
 }
@@ -134,7 +145,7 @@ export function findShopRowsLoose(img) {
   const { width, height, data } = img;
   const bgAt = (x, y) => {
     const i = (y * width + x) * 4;
-    return near(data, i, TEXT_BG, 16) || near(data, i, PICKED_BG, 14) ? 1 : near(data, i, SOLD_BG, 8) ? 2 : 0;
+    return near(data, i, TEXT_BG, 16) || pickedBg(data, i) ? 1 : near(data, i, SOLD_BG, 8) ? 2 : 0;
   };
   // 1. The panel's left edge: x where unbroken 160px runs of panel background start most often (the blank pixel rows above,
   //    between and below the two text lines give several per row).
@@ -154,12 +165,13 @@ export function findShopRowsLoose(img) {
   // Other windows have the same background (the SOLD ITEMS log beside your own store, 2026-12-03: it won over a list with two
   // sold lines and a selected one), so the few most common edges are each tried and the one giving the most rows is kept.
   const cands = [...starts.entries()].filter(([, n]) => n >= 6).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  let best = [];
+  // The list with the most separator lines actually seen wins (the log's tall entries give one or none), then the most rows.
+  let best = { rows: [], seen: 0 };
   for (const [x] of cands) {
-    const rows = looseRowsAt(img, x, bgAt);
-    if (rows.length > best.length) best = rows;
+    const got = looseRowsAt(img, x, bgAt);
+    if (got.seen > best.seen || (got.seen === best.seen && got.rows.length > best.rows.length)) best = got;
   }
-  return best;
+  return best.rows;
 }
 function looseRowsAt(img, x, bgAt) {
   const { width, height, data } = img;
@@ -190,14 +202,24 @@ function looseRowsAt(img, x, bgAt) {
       if (!lines.length || y - lines[lines.length - 1] > 3) lines.push(y);
     }
   }
-  // Keep the longest run of lines spaced one row apart; stray lines elsewhere in the window are dropped.
+  // Keep the longest run of lines spaced whole rows apart; stray lines elsewhere in the window are dropped. A line can be
+  // missing (a clicked orange line blurs its separators away on a scaled share, 2026-12-03), so a gap of two or three rows
+  // still joins the run and the rows inside it are filled in.
+  let seen = 0;
+  const rowsApart = (d) => [1, 2, 3].find((k) => Math.abs(d - k * ROW_H) <= 3) || 0;
   let chain = [];
   for (let a = 0; a < lines.length; a++) {
     const run = [lines[a]];
-    for (let b = a + 1; b < lines.length; b++) if (Math.abs(lines[b] - run[run.length - 1] - ROW_H) <= 3) run.push(lines[b]);
-    if (run.length > chain.length) chain = run;
+    for (let b = a + 1; b < lines.length; b++) {
+      const k = rowsApart(lines[b] - run[run.length - 1]);
+      if (!k) continue;
+      const from = run[run.length - 1];
+      for (let j = 1; j < k; j++) run.push(Math.round(from + ((lines[b] - from) * j) / k));
+      run.push(lines[b]);
+    }
+    if (run.length > chain.length) { chain = run; seen = run.filter((y) => lines.includes(y)).length; }
   }
-  if (!chain.length) return [];
+  if (!chain.length) return { rows: [], seen: 0 };
   const band = (from) => {
     let open = 0;
     let sold = 0;
@@ -210,7 +232,8 @@ function looseRowsAt(img, x, bgAt) {
     }
     return { open, sold, filled };
   };
-  const tops = [chain[0] - ROW_H, ...chain];
+  // Up to two rows above the first line found too (their lines may be the missing ones); the panel test drops anything else.
+  const tops = [chain[0] - 3 * ROW_H, chain[0] - 2 * ROW_H, chain[0] - ROW_H, ...chain];
   const rows = [];
   for (const t of tops) {
     if (t < 0 || t + ROW_H > height) continue;
@@ -218,7 +241,7 @@ function looseRowsAt(img, x, bgAt) {
     if (b.filled < 22) continue;
     rows.push({ x0: x - ICON_W, x1: x - ICON_W + 197, top: t, sold: b.sold > b.open, loose: true });
   }
-  return rows;
+  return { rows, seen };
 }
 
 // Crop one text line of a row (0 = item name, 1 = "<qty> for <price> mesos"), scaled up and turned to clean black-on-white,
@@ -488,6 +511,22 @@ const MESO_DIGITS = {
   '1.3.5.1.1.1.1.1.1': 1, 'e.11.1.1.2.2.4.8.1f': 2, 'e.11.1.1.6.1.1.11.e': 3, '2.6.6.a.a.12.1f.2.2': 4, 'f.8.10.1e.11.1.1.11.e': 5,
   'e.11.10.16.19.11.11.11.e': 6, '1f.2.2.4.4.4.8.8.8': 7, 'e.11.11.11.e.11.11.11.e': 8, 'e.11.11.11.13.d.1.11.e': 9, 'e.11.11.11.11.11.11.11.e': 0,
 };
+// Where the mesos box is (its left, right and top line), or null when the shop window shows none (a visitor's view).
+export function findMesoBox(img, listTop, x0) {
+  const left = x0 + 123, right = x0 + 215;
+  if (left < 0 || right >= img.width) return null;
+  const cols = Math.floor((right - left - 4) / 4);
+  for (const t of [listTop - 20, listTop - 21, listTop - 19, listTop - 22, listTop - 18]) {
+    if (t < 0 || t + 15 >= img.height) continue;
+    let frame = 0, inside = 0;
+    for (let x = left + 2; x < right - 2; x += 4) {
+      if (lum(img, x, t) < 170 && lum(img, x, t + 15) < 170) frame++;
+      if (lum(img, x, t + 2) > 205) inside++;
+    }
+    if (frame >= cols * 0.8 && inside >= cols * 0.8) return { left, right, top: t };
+  }
+  return null;
+}
 export function readShopMeso(img, listTop, x0) {
   const left = x0 + 123, right = x0 + 215;
   if (left < 0 || right >= img.width) return null;
@@ -531,16 +570,24 @@ export function readShopMeso(img, listTop, x0) {
   return blurredMeso(img, left, right, top);
 }
 
-const MESO_SHAPES = Object.entries(MESO_DIGITS).map(([k, d]) => {
+// Each digit also one column wider (a 125% share spreads the digits from 6 to 7 columns apart), stretched at each column.
+const MESO_SHAPES = Object.entries(MESO_DIGITS).flatMap(([k, d]) => {
   const rows = k.split('.').map((v) => parseInt(v, 16));
   const w = d === 1 ? 3 : 5;
-  return { d, w, px: rows.map((v) => Array.from({ length: w }, (_, c) => (v >> (w - 1 - c)) & 1)) };
+  const px = rows.map((v) => Array.from({ length: w }, (_, c) => (v >> (w - 1 - c)) & 1));
+  const wide = Array.from({ length: w }, (_, at) => ({ d, w: w + 1, px: px.map((r) => [...r.slice(0, at + 1), ...r.slice(at)]) }));
+  return [{ d, w, px }, ...wide];
 });
 function blurredMeso(img, left, right, top) {
   let best = null;
+  // Ink is measured on a fixed scale and also against the darkest pixel of the digits, so faint strokes (a 125% share leaves
+  // them mid-grey) can still count as whole strokes; the reading that fits best wins.
+  let darkest = 255;
+  for (let y = top + 3; y <= top + 13; y++) for (let x = left + 3; x <= right - 3; x++) darkest = Math.min(darkest, lum(img, x, y));
+  for (const span of [160, Math.max(60, 235 - darkest - 15)])
   for (const dy of [0, -1, 1, -2, 2]) {
     const y0 = top + 4 + dy;
-    const dark = (x, y) => Math.max(0, Math.min(1, (235 - lum(img, x, y)) / 160));
+    const dark = (x, y) => Math.max(0, Math.min(1, (235 - lum(img, x, y)) / span));
     const colInk = (x) => { let m = 0; for (let y = 0; y < 9; y++) m = Math.max(m, dark(x, y0 + y)); return m; };
     let text = '', cost = 0, ok = true;
     for (let x = left + 3; x <= right - 3 && ok; ) {

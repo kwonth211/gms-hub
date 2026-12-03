@@ -3,7 +3,7 @@
 // dev server, which keeps them as samples for building the shop reader.
 import { SHARE_SIZE } from './exp-reader.js';
 import { toolReport } from './tool-report.js';
-import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readShopMeso, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
+import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readShopMeso, findMesoBox, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
 
 import { KERNING, placeLabel } from './place.js';
 import { SELLER, validLocation, listingKey, payload, fingerprint, validListing, canUpload, sameShop, verifiedPrice } from './scan-state.js';
@@ -292,6 +292,8 @@ const issue = (kind, params = {}) => { if (issued.has(kind)) return; issued.add(
 const differed = new Set();
 const roomDiffers = (picked, seen) => { const k = `${picked}>${seen}`; if (differed.has(k)) return; differed.add(k); track('scan_room_differs', { ui_label: k, picked, seen }); };
 
+// The mesos box is OCR'd at most every 1.5 s (it changes only when something sells).
+let mesoOcrAt = 0, mesoOcrLast = '';
 async function recognize(canvas) {
   const img = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
   const manualChannel = Number($('scan-channel').value);
@@ -332,7 +334,21 @@ async function recognize(canvas) {
   }
   if (!SELLER.test(owner) && me()) owner = me();
   // Your own shop window shows the mesos taken in so far; a visitor's view has no such box.
-  const meso = readShopMeso(img, listTop, rows[0].x0);
+  let meso = readShopMeso(img, listTop, rows[0].x0);
+  // A scaled share can blur the digits past the reader (125%, 2026-12-03): the box is then read by OCR (which often drops the
+  // commas), and a number is kept only when two reads in a row agree, so a single misread cannot slip in.
+  if (meso == null && (scale !== 1 || loose) && Date.now() - mesoOcrAt > 1500) {
+    mesoOcrAt = Date.now();
+    const box = findMesoBox(img, listTop, rows[0].x0);
+    if (box) {
+      try {
+        const text = (await ocrRect(box.left + 3, box.top + 2, box.right - box.left - 6, 12, { k: 5, chars: '0123456789,' })).replace(/\s/g, '');
+        const digits = /^\d{1,3}(,?\d{3})*$/.test(text) ? text.replace(/,/g, '') : '';
+        if (digits && digits === mesoOcrLast) meso = Number(digits);
+        mesoOcrLast = digits;
+      } catch { /* The sheet shows — for the mesos. */ }
+    }
+  }
   // The shop's own title (the words on its sign), read a few times at most per shop and sent with its rows.
   if (SELLER.test(owner) && validLocation(channel) && validLocation(room)) await noteTitle(img, rows[0].x0, listTop, owner);
   const out = [];
