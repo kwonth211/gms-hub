@@ -10,8 +10,8 @@
    "ko": "상점 스캔: 맥·확대 화면에서도 메소와 수량",
    "en": "Shop scan: mesos and quantities on Mac and scaled screens",
    "desc": {
-    "ko": "맥 레티나 화면이나 윈도우 125~150% 배율로 공유해도 내 상점 창의 메소와 아이템별 남은 개수를 읽어요. 판매 계산서에 현재 메소와 다 팔면 메소가 나와요.",
-    "en": "Mesos in your shop window and pieces left on each item now read on Mac Retina screens and Windows 125–150% scaling, so the sales sheet shows your mesos now and once everything sells."
+    "ko": "맥 레티나 화면이나 윈도우 125~150% 배율로 공유해도, 판매 완료 목록 창을 열어 두거나 줄을 눌러 둬도 내 상점 창의 메소와 아이템별 남은 개수를 읽어요. 판매 계산서에 현재 메소와 다 팔면 메소가 나와요.",
+    "en": "Mesos in your shop window and pieces left on each item now read on Mac Retina screens and Windows 125–150% scaling, with the Sold Items log open or a line clicked, so the sales sheet shows your mesos now and once everything sells."
    }
   },
   {

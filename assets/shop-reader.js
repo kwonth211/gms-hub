@@ -9,6 +9,8 @@ const near = (d, i, [r, g, b], tol) => Math.abs(d[i] - r) <= tol && Math.abs(d[i
 const SEPARATOR = [157, 165, 174];
 const TEXT_BG = [205, 217, 228];
 const SOLD_BG = [243, 245, 248];
+// The line you clicked in your own shop turns orange (2026-12-03).
+const PICKED_BG = [215, 147, 53];
 const ROW_H = 40;
 const ICON_W = 36;
 const MIN_LIST_W = 180;
@@ -132,7 +134,7 @@ export function findShopRowsLoose(img) {
   const { width, height, data } = img;
   const bgAt = (x, y) => {
     const i = (y * width + x) * 4;
-    return near(data, i, TEXT_BG, 16) ? 1 : near(data, i, SOLD_BG, 8) ? 2 : 0;
+    return near(data, i, TEXT_BG, 16) || near(data, i, PICKED_BG, 14) ? 1 : near(data, i, SOLD_BG, 8) ? 2 : 0;
   };
   // 1. The panel's left edge: x where unbroken 160px runs of panel background start most often (the blank pixel rows above,
   //    between and below the two text lines give several per row).
@@ -149,9 +151,18 @@ export function findShopRowsLoose(img) {
       }
     }
   }
-  const top = [...starts.entries()].sort((a, b) => b[1] - a[1])[0];
-  if (!top || top[1] < 6) return [];
-  const x = top[0];
+  // Other windows have the same background (the SOLD ITEMS log beside your own store, 2026-12-03: it won over a list with two
+  // sold lines and a selected one), so the few most common edges are each tried and the one giving the most rows is kept.
+  const cands = [...starts.entries()].filter(([, n]) => n >= 6).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  let best = [];
+  for (const [x] of cands) {
+    const rows = looseRowsAt(img, x, bgAt);
+    if (rows.length > best.length) best = rows;
+  }
+  return best;
+}
+function looseRowsAt(img, x, bgAt) {
+  const { width, height, data } = img;
   // 2. Rows lie between the list's dark separator lines (the divider inside a row is near-white, so it never counts, even
   //    after blurring). A row is the 40px band from one separator to the next; the top and bottom rows are taken when panel
   //    background fills the 40px beyond the outermost separators.

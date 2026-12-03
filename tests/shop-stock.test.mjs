@@ -45,3 +45,16 @@ test('the mesos are read from a scaled, smoothed share', async () => {
   const img = { width: 230, height: 600, data: gunzipSync(readFileSync(new URL('./fixtures/shop-meso-box-scaled.rgba.gz', import.meta.url))) };
   for (const s of [0, 1, 2, 3]) assert.deepEqual([0, 1, 2, 3, 4].map((i) => readShopMeso(img, s * 150 + i * 30 + 28, 5)), [272632, 15746, 102547, 48923, 0], `block ${s}`);
 });
+
+// Your own shop with the SOLD ITEMS log open beside it, two lines sold and one clicked (orange): 780x430 crop of the owner's
+// screen (2026-12-03). The log has the same panel colour and once won over the shop list, so nothing on the sheet showed.
+test('your own shop list wins over the sold-items log and keeps the clicked line', async () => {
+  const R = await import('../assets/shop-reader.js');
+  const img = { width: 780, height: 430, data: gunzipSync(readFileSync(new URL('./fixtures/shop-own-sold-log.rgba.gz', import.meta.url))) };
+  const rows = R.findShopRowsLoose(img);
+  assert.equal(rows.length, 6);
+  assert.equal(rows[0].x0, 24);
+  assert.deepEqual(rows.map((r) => r.sold), [false, false, false, false, true, true]);
+  assert.deepEqual(rows.slice(0, 4).map((r) => R.readStock(img, r)), [45, 68, 86, 53]);
+  assert.equal(R.readShopMeso(img, Math.min(...rows.map((r) => r.top)), rows[0].x0), 291839);
+});
