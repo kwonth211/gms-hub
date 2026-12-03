@@ -2,6 +2,20 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "guilds",
+   "highlight": true,
+   "version": "0.8.0",
+   "level": "major",
+   "date": "2026-12-03",
+   "path": "/guild/",
+   "ko": "길드 모집·관리 — 길드원 모집부터 운영까지 한 곳에서",
+   "en": "Guilds — recruit and run your guild in one place",
+   "desc": {
+    "ko": "월드·성향·레벨로 길드를 찾아 가입 신청하고, 길드장은 신청 수락, 게임과 같은 직급 5개의 길드원 명단, 공지, 일정과 참석 체크를 한 곳에서 관리해요. 새 신청은 디스코드 DM과 길드 디스코드 채널로 와요. 12월 9일 길드 오픈 전에 미리 길드원을 모으세요.",
+    "en": "Find a guild by world, style and level and apply; masters accept applications, keep the roster with the game's five ranks, and post notices and events with RSVPs. New applications arrive by Discord DM and in your guild's Discord channel. Start recruiting before guilds open on December 9."
+   }
+  },
+  {
    "id": "plus-deal-radar",
    "version": "0.7.126",
    "level": "patch",

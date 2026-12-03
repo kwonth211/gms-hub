@@ -43,7 +43,7 @@ test('header: six menus, calculators moved into the menu they are used with, bot
   const build = read('scripts/build.mjs');
   const block = (name) => build.slice(build.indexOf(`const ${name} = [`), build.indexOf('];', build.indexOf(`const ${name} = [`)));
   const paths = (name) => [...block(name).matchAll(/\['(\/[^']*)'/g)].map((m) => m[1]);
-  assert.deepEqual(paths('marketItems'), ['/tools/market/', '/tools/market/?view=listings', '/tools/market/today/']);
+  assert.deepEqual(paths('marketItems'), ['/tools/market/', '/tools/market/?view=listings', '/tools/market/today/', '/plus/?from=menu']);
   assert.deepEqual(paths('tradeItems'), ['/trade/', '/tools/scan/', '/tools/sell/', '/tools/scroll-profit/', '/tools/scroll/', '/tools/forge/']);
   assert.deepEqual(paths('megaItems'), ['/megaphone/', '/scam/']);
   for (const p of ['/tools/damage/', '/tools/exp/', '/tools/drop-rate/', '/monsters/']) assert.ok(paths('huntItems').includes(p), p);

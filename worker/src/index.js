@@ -1,4 +1,5 @@
 import {handleParties,pruneParties} from './parties.js';
+import {handleGuilds,pruneGuilds} from './guilds.js';
 import {handleJourneyEvent,pruneJourneyMetrics} from './journey-metrics.js';
 import {handlePlusEvent,prunePlusMetrics} from './plus-metrics.js';
 import { addForgeCounts, forgeCounts } from './forge-counts.js';
@@ -510,7 +511,7 @@ const api = {
     const now = new Date();
     // The weekly report's daily rollups (yesterday's megaphones, today's ranking) are written before the prune runs.
     if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15)
-      ctx.waitUntil(storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => pruneParties(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune')));
+      ctx.waitUntil(storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => pruneParties(env)).then(() => pruneGuilds(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune')));
     // Retention first, then the safety-net re-summary of everything seen in the last day (one 1-day scan).
     if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15)
       ctx.waitUntil(archiveListings(env).catch(fail('archive-listings')).then(() => reconcileItemMarket(env)).catch(fail('reconcile-market')));
@@ -620,6 +621,10 @@ const api = {
       if(req.method==='POST' && !['/billing/webhook','/billing/paypal/webhook','/billing/payapp/webhook'].includes(url.pathname) && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
       await loadItems().catch(()=>null);
       return handlePlus(req,env,cors,(id,lang)=>(lang==='ko'?itemKo:itemLabels)?.get(id));
+    }
+    if (url.pathname === '/guilds') {
+      if(req.method==='POST' && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
+      return handleGuilds(req,env,cors);
     }
     if (url.pathname === '/parties') {
       if(req.method==='POST' && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);

@@ -30,6 +30,7 @@ import { alertIcon } from '../assets/my-alerts-model.js';
 import { plusBody } from './plus-page.mjs';
 import { alertsBody } from './alerts-page.mjs';
 import { partyBody } from './party-page.mjs';
+import { guildBody } from './guild-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
@@ -275,7 +276,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <p>상점 스캔에서 공유한 게임 화면은 사용자의 브라우저 안에서만 읽고, 화면 이미지는 어디에도 보내지 않아요. 읽어 낸 아이템·가격·판매 여부와 함께 게임 안에 공개적으로 표시되는 상점 주인의 캐릭터 이름, 채널, 자유시장 방 번호를 Cloudflare에 저장하고 시세 통계와 '방금 올라온 매물'로 보여 줘요. 도배를 막기 위해 IP 주소를 되돌릴 수 없는 해시로 바꿔 함께 저장하며, IP 주소 원문은 저장하지 않아요. 자신의 캐릭터 정보 삭제를 원하면 아래 연락처로 알려 주세요.</p>
 <h2>브라우저 저장소</h2>
 <p>언어 선택, 즐겨찾기, 추천한 사이트 목록은 사용자의 브라우저(localStorage)에만 저장되고 로그인하지 않으면 서버로 전송되지 않아요. 브라우저의 사이트 데이터를 지우면 함께 지워져요.</p>
-<h2>파티 모집과 참여</h2><p>파티를 만들거나 신청하면 게임 닉네임·레벨·직업을 저장해요. 모집글과 확정된 파티원은 공개되고, 대기 중인 신청은 본인과 파티장만 볼 수 있어요. 신청과 수락 결과를 디스코드 DM으로 보내요. 파티 기록과 연결된 디스코드 ID는 모집 종료 후 7일이 지나면 정기 삭제해요.</p><h2>디스코드 로그인</h2>
+<h2>파티 모집과 참여</h2><p>파티를 만들거나 신청하면 게임 닉네임·레벨·직업을 저장해요. 모집글과 확정된 파티원은 공개되고, 대기 중인 신청은 본인과 파티장만 볼 수 있어요. 신청과 수락 결과를 디스코드 DM으로 보내요. 파티 기록과 연결된 디스코드 ID는 모집 종료 후 7일이 지나면 정기 삭제해요.</p><h2>길드</h2><p>길드를 만들거나 가입 신청하면 게임 닉네임·레벨·직업과 신청 메시지를 저장해요. 길드 소개와 길드원 명단(닉네임·레벨·직업·직급)은 공개되고, 공지·일정·참석 여부는 길드원만, 가입 신청과 메모는 마스터·부마스터만 볼 수 있어요. 신청과 결과는 디스코드 DM으로, 길드가 정한 경우 길드 디스코드 채널로 보내요. 해산한 길드와 결정된 신청은 30일 뒤 정기 삭제해요.</p><h2>디스코드 로그인</h2>
 <p>로그인은 선택이에요. 디스코드로 로그인하면 디스코드가 알려 주는 사용자 ID, 표시 이름, 프로필 사진 주소를 Cloudflare에 저장하고, 이 브라우저에 저장된 사이트 설정(내 캐릭터와 사진, 계산기 설정, 퀘스트 체크, 관심 아이템, 화면 설정 등)의 사본을 계정에 함께 저장해 다른 기기에서 불러올 수 있게 해요. 로그인할 때 GMS Hub 디스코드 서버에 함께 가입돼요. 로그인한 채로 팝니다·삽니다 글을 올리고 'DM으로 받기'를 켜 두면 그 글에 디스코드 사용자 ID를 함께 저장하고, 누가 거래 신청을 누를 때 신청한 사람이 적은 게임 닉네임을 디스코드 DM으로 보내요. 이 ID는 다른 사람에게 보이지 않고 글을 지우면 같이 지워져요. 이메일이나 디스코드 비밀번호는 받지 않아요. 로그인 창의 '계정에 저장된 내 설정 지우기'로 언제든 계정의 사본을 지울 수 있고, 계정 정보 삭제도 아래 연락처로 요청할 수 있어요.</p>
 <h2>Plus 결제</h2>
 <p>Plus는 디스코드 계정에 연결돼요. 주문번호, 결제수단, 금액·통화, 결제·환불 상태, 이용 기간과 자동갱신 설정을 Cloudflare에 저장해 이용권을 관리해요. 내 설정을 지워도 결제 기록과 자동갱신은 남으며, 갱신은 구독 페이지에서 따로 해지해요.</p>
@@ -511,7 +512,7 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <p>The game screen you share in Shop Scan is read only inside your browser and the image is never sent anywhere. What it reads (item, price, sold or not) is stored on Cloudflare together with the shop owner's character name as shown publicly in the game, the channel and the Free Market room, and shown as price statistics and "Just listed". To stop spam we also store a salted, irreversible hash of your IP address; the raw IP is never stored. To have your character's listings removed, email us below.</p>
 <h2>Browser storage</h2>
 <p>Your language choice, favorites and the list of sites you recommended are stored only in your browser (localStorage) and are not sent to a server unless you log in. Clearing site data in your browser removes them.</p>
-<h2>Party recruitment</h2><p>Creating or joining a party stores your game name, level and class. Listings and accepted rosters are public; pending requests are visible only to the applicant and leader. Requests and decisions are sent by Discord DM. Party records and linked Discord IDs are removed by scheduled cleanup seven days after expiry.</p><h2>Discord login</h2>
+<h2>Guilds</h2><p>Creating a guild or applying stores your game name, level, class and application message. Guild profiles and rosters (name, level, class, rank) are public; notices, events and attendance are visible to members only, and applications and notes to the master and officers only. Applications and decisions are sent by Discord DM and, if the guild sets one up, to the guild's Discord channel. Disbanded guilds and decided applications are deleted by scheduled cleanup after 30 days.</p><h2>Party recruitment</h2><p>Creating or joining a party stores your game name, level and class. Listings and accepted rosters are public; pending requests are visible only to the applicant and leader. Requests and decisions are sent by Discord DM. Party records and linked Discord IDs are removed by scheduled cleanup seven days after expiry.</p><h2>Discord login</h2>
 <p>Logging in is optional. When you log in with Discord, the user ID, display name and avatar address that Discord shares are stored on Cloudflare, together with a copy of the site settings kept in this browser (your character and its picture, calculator settings, quest checklists, wishlist, display settings and so on) so you can load them on another device. Logging in also adds you to the GMS Hub Discord server. When you post a buy or sell line while logged in with "Get trade requests as a Discord DM" ticked, your Discord user ID is stored with that post, and the game name typed by anyone who asks to trade is sent to you as a Discord DM. Nobody else sees the ID, and it is deleted with the post. We never receive your email or Discord password. You can delete the copy on your account at any time with "Delete my settings from the account" in the login panel, or ask us to delete your account information at the contact below.</p>
 <h2>Plus payments</h2>
 <p>Plus belongs to your Discord account. We store order IDs, payment methods, amounts, currencies, payment and refund status, access periods and renewal settings on Cloudflare to manage your pass. Deleting saved settings does not erase payment records or cancel renewal. Cancel renewal separately on the membership page.</p>
@@ -889,6 +890,8 @@ function header(lang, pagePath, only) {
   // <title> and meta descriptions only, for search.
   const huntItems = [
     ['/party/', 'slime', ko ? '파티 찾기' : 'Find a party'],
+    // Guild board and management (2026-12-03, guilds open in game on 12/9).
+    ['/guild/', 'crown', ko ? '길드 모집·관리' : 'Guilds'],
     ['/tools/training/', 'sword', ko ? '경험치 사냥터' : 'EXP training spots'],
     ['/tools/meso-farm/', 'coin', ko ? '메소벌이 사냥터' : 'Meso farming spots'],
     ['/tools/damage/', 'hammer', DMG[lang].h1],
@@ -988,6 +991,7 @@ function moreMenu(lang) {
   const ko = lang === 'ko';
   const links = [
     ['/party/', ko ? '파티 찾기' : 'Find a party'],
+    ['/guild/', ko ? '길드 모집·관리' : 'Guilds'],
     ['/alerts/', ko ? '내 알림' : 'My alerts'],
     ['/plus/', ko ? '급매 대시보드 · Plus' : 'Deal dashboard · Plus'],
     config.discord && [config.discordBotInstall ? '/discord-bot/' : '/contact/', ko ? '디스코드 안내' : 'Discord guide'],
@@ -1153,12 +1157,12 @@ function withMidAd(body, ads, lang, pageKey) {
   return body.split(AD_MID).join(ads ? partnerSlot(lang, pageKey) || adfitSlot('mid') : '');
 }
 // The scam report page names players, so it carries no ad of any kind (2026-11-24).
-const NO_AD_PAGES = new Set(['about', 'bot', 'contact', 'scam', 'plus', 'subscribe', 'party']);
+const NO_AD_PAGES = new Set(['about', 'bot', 'contact', 'scam', 'plus', 'subscribe', 'party', 'guild']);
 // Pages written by the build from game or price data (item and monster detail pages, the look-up-elsewhere page) carry no
 // AdSense tag: Google's approval help says ad code must not sit on automatically generated pages or pages with little
 // content of their own (2026-11-23, after four rejections for "insufficient or low-quality content").
 // AdFit was off 2026-11-26 to 11-28 for the AdSense review; back on after the rejection (owner, 11/28). To switch it off: rename adfit to adfitOff in site.config.json.
-const NO_ADSENSE_PAGES = new Set(['item', 'monster', 'price', 'scam', 'marketToday', 'myAlerts', 'plus', 'subscribe', 'party']);
+const NO_ADSENSE_PAGES = new Set(['item', 'monster', 'price', 'scam', 'marketToday', 'myAlerts', 'plus', 'subscribe', 'party', 'guild']);
 function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], modules = [], ld = [], only, noindex }) {
   // Indexed pages carry ads, except About, the Discord bot page and Contact/sponsorship. Pages kept out of search
   // (noindex: thin item/map detail pages) carry none since 2026-11-17, for the AdSense review ("must pass", owner).
@@ -1498,6 +1502,7 @@ function homeBody(lang) {
   const toolsBlock = `<section class="wrap home-tools">
 <h2>${t.toolsHeading}</h2>
 <div class="tool-cards">
+${tool('/guild/', 'crown', lang === 'ko' ? '길드 모집·관리' : 'Guilds', lang === 'ko' ? '길드원을 모으고 가입 신청·직급·공지·일정을 한 곳에서 관리해요. 12월 9일 길드 오픈 전에 미리 시작하세요.' : 'Recruit members and run applications, ranks, notices and events in one place. Start before guilds open on December 9.')}
 ${tool('/party/', 'slime', lang === 'ko' ? '파티 찾기' : 'Find a party', lang === 'ko' ? '파퀘·사냥·보스, 함께할 사람을 모으고 디스코드로 소식을 받으세요.' : 'Recruit for PQs, training and bosses. Get requests and replies on Discord.')}
 ${(lang === 'ko' ? [
 tool('/monsters/', 'slime', lang === 'ko' ? '몬스터 도감' : 'Monster database', lang === 'ko' ? '몬스터 78종의 능력치, 드랍 아이템, 출현 위치를 검색하세요.' : 'Explore stats, reported drops and map locations for 78 monsters.'),
@@ -3684,6 +3689,15 @@ for (const lang of LANGS) {
       desc:ko?'같은 월드에서 파퀘·사냥·보스 파티를 찾으세요. 디스코드로 로그인하고 모집과 참여 신청을 관리해요.':'Find a party for quests, training or bosses. Log in with Discord to create a listing and manage requests.',
       body:partyBody({lang,login,discord:dcInvite(lang),css:scriptSrc('party.css')}),modules:['party.js']}));
   }
+  {
+    const ko=lang==='ko';
+    const login=`${config.voteApi}/discord/oauth/start?${new URLSearchParams({intent:'login',lang,ret:href(langPath(lang,'/guild/'))})}`;
+    write(path.join(lang,'guild','index.html'),page({lang,pageKey:'guild',pagePath:'/guild/',
+      title:ko?'글클메 길드 모집 · 길드원 구해요 · 길드 관리 | GMS Hub':'MapleStory Classic World Guild Recruitment & Guild Manager | GMS Hub',
+      desc:ko?'글클메 길드원 모집 게시판. 월드·성향·레벨로 길드를 찾아 가입 신청하고, 길드장은 신청 수락·직급·공지·일정과 참석 체크를 한 곳에서 관리해요. 12월 9일 길드 오픈 전에 미리 길드원을 모으세요.':'Find a MapleStory Classic World guild by world, style and level, or recruit for yours. Accept applications, keep the roster with in-game ranks, post notices and events with RSVPs, and get Discord alerts. Start before guilds open on December 9.',
+      ld:[appLd(ko?'길드 모집·관리':'Guild recruitment and manager',ko?'길드원 모집과 길드 운영을 한 곳에서':'Recruit and run a guild in one place','/guild/'),breadcrumbLd(lang,ko?'길드 모집·관리':'Guilds','/guild/')],
+      body:guildBody({lang,login,css:scriptSrc('guild.css'),botInstall:config.discordBotInstall||'',link:(p)=>href(langPath(lang,p))}),modules:['guild.js']}));
+  }
   for (const checkout of [false, true]) {
     const ko=lang==='ko', slug=checkout?'subscribe':'plus';
     const login=`${config.voteApi}/discord/oauth/start?${new URLSearchParams({intent:'login',lang,ret:href(langPath(lang,`/${slug}/`))})}`;
@@ -4364,7 +4378,7 @@ const sitemapUrls = PAGES.filter((p) => !p.band || bandSpots(p.band).length).fla
   )
 ).concat(
   [{path:'/monsters/'}, ...MONSTERS.monsters.filter(m=>m.status!=='unplaced').map(m=>({path:monsterPath(m)}))].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
-  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
+  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/guild/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/bosses/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/quests/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc></url>`)),
   [{path:'/maps/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),

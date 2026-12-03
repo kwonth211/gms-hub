@@ -111,6 +111,7 @@ ${route}
 <div class="hh-table-wrap"><table class="hh-table"><thead><tr><th scope="col">${tr('권한', 'Permission')}</th>${RANKS.map((r, i) => `<th scope="col"><span translate="no">${r}</span><small>${tr(`${i + 1}등급`, `Rank ${i + 1}`)}</small></th>`).join('')}</tr></thead>
 <tbody>${PERMS.map(([p, row]) => `<tr><th scope="row">${p}</th>${row.map((v) => `<td>${v ? '<span class="hh-yes" aria-label="on">✔</span>' : '<span class="hh-no" aria-label="off">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <p class="hh-note">${tr('사냥터 자리는 이제 길드 단위로 맡게 돼요. 인기 사냥터를 혼자 다닌다면 9일 전에 들어갈 길드를 정해 두는 게 편해요.', 'Expect popular maps to be held guild by guild. If you hunt alone in busy spots, pick a guild before the 9th.')}</p>
+<p class="hh-note"><b>${tr('길드원을 지금 모으세요.', 'Start recruiting now.')}</b> ${tr(`<a href="${link('/guild/')}">길드 모집·관리</a>에서 길드를 미리 만들고 가입 신청을 받아 두면, 9일에 게임에서 길드를 만들자마자 바로 초대할 수 있어요. 직급·공지·일정과 참석 체크도 거기서 해요.`, `Set up your guild on <a href="${link('/guild/')}">Guilds</a> and take applications now, so you can invite everyone the moment the guild exists in game on the 9th. Ranks, notices, events and RSVPs live there too.`)}</p>
 </section>`;
 
   // ---------- King Clang ----------
