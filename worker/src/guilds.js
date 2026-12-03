@@ -4,7 +4,7 @@
 import {readSession} from './account.js';
 import {partyDm} from './parties.js';
 import {announceGuild} from './board-posts.js';
-import {validateGuild,validateApplication,validateCharacter,validatePost,canManage,canEditMember,GUILD_LIMITS,DISCORD_WEBHOOK,discordSafe,rankName,guildJobName} from '../../assets/guild-model.js';
+import {validateGuild,validateApplication,validateCharacter,validatePost,validateKill,canManage,canEditMember,GUILD_LIMITS,DISCORD_WEBHOOK,discordSafe,rankName,guildJobName} from '../../assets/guild-model.js';
 
 const json=(data,cors,status=200)=>Response.json(data,{status,headers:{...cors,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const one=(env,sql,...v)=>env.DB.prepare(sql).bind(...v).first();
@@ -17,7 +17,7 @@ const code=()=>crypto.randomUUID().replace(/-/g,'').slice(0,10);
 // migrations/0041_guilds.sql). One cheap probe per isolate after that.
 let ready=false;
 const DDL=[
- `CREATE TABLE IF NOT EXISTS guilds (id TEXT PRIMARY KEY, owner TEXT NOT NULL, world TEXT NOT NULL, name TEXT NOT NULL COLLATE NOCASE, language TEXT NOT NULL, focus TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', hours TEXT NOT NULL DEFAULT '', min_level INTEGER NOT NULL DEFAULT 1, questions TEXT NOT NULL DEFAULT '', discord TEXT NOT NULL DEFAULT '', webhook TEXT NOT NULL DEFAULT '', notice TEXT NOT NULL DEFAULT '', code TEXT NOT NULL, recruiting INTEGER NOT NULL DEFAULT 1, members INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','closed')), created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS guilds (id TEXT PRIMARY KEY, owner TEXT NOT NULL, world TEXT NOT NULL, name TEXT NOT NULL COLLATE NOCASE, language TEXT NOT NULL, focus TEXT NOT NULL DEFAULT '', intro TEXT NOT NULL DEFAULT '', hours TEXT NOT NULL DEFAULT '', min_level INTEGER NOT NULL DEFAULT 1, questions TEXT NOT NULL DEFAULT '', discord TEXT NOT NULL DEFAULT '', webhook TEXT NOT NULL DEFAULT '', notice TEXT NOT NULL DEFAULT '', code TEXT NOT NULL, recruiting INTEGER NOT NULL DEFAULT 1, region TEXT NOT NULL DEFAULT '', style TEXT NOT NULL DEFAULT '', adult INTEGER NOT NULL DEFAULT 0, members INTEGER NOT NULL DEFAULT 1, status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','closed')), created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
  `CREATE UNIQUE INDEX IF NOT EXISTS guilds_name ON guilds(world, name) WHERE status='active'`,
  `CREATE INDEX IF NOT EXISTS guilds_list ON guilds(status, recruiting, updated_at)`,
  `CREATE INDEX IF NOT EXISTS guilds_owner ON guilds(owner)`,
@@ -28,12 +28,20 @@ const DDL=[
  `CREATE INDEX IF NOT EXISTS guild_apps_user ON guild_apps(user_id, status)`,
  `CREATE TABLE IF NOT EXISTS guild_posts (id TEXT PRIMARY KEY, guild_id TEXT NOT NULL REFERENCES guilds(id) ON DELETE CASCADE, author TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('notice','event')), title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', place TEXT NOT NULL DEFAULT '', starts_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`,
  `CREATE INDEX IF NOT EXISTS guild_posts_guild ON guild_posts(guild_id, kind, created_at)`,
+ `CREATE TABLE IF NOT EXISTS guild_kills (id TEXT PRIMARY KEY, guild_id TEXT NOT NULL REFERENCES guilds(id) ON DELETE CASCADE, member_id TEXT NOT NULL, author TEXT NOT NULL, boss TEXT NOT NULL, channel INTEGER NOT NULL, killed_at INTEGER NOT NULL, created_at INTEGER NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS guild_kills_guild ON guild_kills(guild_id, killed_at)`,
  `CREATE TABLE IF NOT EXISTS guild_rsvps (post_id TEXT NOT NULL REFERENCES guild_posts(id) ON DELETE CASCADE, member_id TEXT NOT NULL REFERENCES guild_members(id) ON DELETE CASCADE, answer TEXT NOT NULL CHECK(answer IN ('yes','maybe','no')), updated_at INTEGER NOT NULL, PRIMARY KEY(post_id, member_id))`
 ];
+// Columns added after the first release (2026-12-03 night): region, play style, adults only. ALTER fails harmlessly
+// where the column already exists.
+const ALTERS=["ALTER TABLE guilds ADD COLUMN region TEXT NOT NULL DEFAULT ''","ALTER TABLE guilds ADD COLUMN style TEXT NOT NULL DEFAULT ''","ALTER TABLE guilds ADD COLUMN adult INTEGER NOT NULL DEFAULT 0"];
 export async function ensureGuildTables(env){
  if(ready)return;
- try{await one(env,'SELECT 1 FROM guild_rsvps LIMIT 1');}
- catch{for(const sql of DDL)await run(env,sql);}
+ try{await one(env,'SELECT 1 FROM guild_kills LIMIT 1');await one(env,'SELECT region,style,adult FROM guilds LIMIT 1');}
+ catch{
+  for(const sql of DDL)await run(env,sql);
+  for(const sql of ALTERS)await run(env,sql).catch(()=>{});
+ }
  ready=true;
 }
 
@@ -58,7 +66,8 @@ export function guildMessage(g,kind,data={},lang='ko'){
 const focusList=s=>String(s||'').split(',').filter(Boolean);
 function publicGuild(g){
  return {id:g.id,world:g.world,name:g.name,language:g.language,focus:focusList(g.focus),intro:g.intro,hours:g.hours,minLevel:g.min_level,
-  questions:g.questions,discord:g.discord,recruiting:!!g.recruiting,members:g.members,status:g.status,createdAt:g.created_at,updatedAt:g.updated_at};
+  questions:g.questions,discord:g.discord,recruiting:!!g.recruiting,members:g.members,status:g.status,createdAt:g.created_at,updatedAt:g.updated_at,
+  region:g.region||'',style:g.style||'',adult:!!g.adult};
 }
 async function viewer(env,g,user){
  if(!user)return null;
@@ -79,11 +88,27 @@ async function detail(env,g,user){
   out.posts=posts.map(p=>({id:p.id,kind:p.kind,title:p.title,body:p.body,place:p.place,startsAt:p.starts_at,createdAt:p.created_at,author:p.author,
    ...(p.kind==='event'?{rsvp:{yes:answers.filter(a=>a.post_id===p.id&&a.answer==='yes').map(a=>a.nick),maybe:answers.filter(a=>a.post_id===p.id&&a.answer==='maybe').map(a=>a.nick),no:answers.filter(a=>a.post_id===p.id&&a.answer==='no').map(a=>a.nick),mine:answers.find(a=>a.post_id===p.id&&a.member_id===me.id)?.answer||null}}:{})}));
  }
+ if(me){
+  out.kills=(await rows(env,'SELECT * FROM guild_kills WHERE guild_id=? AND killed_at>? ORDER BY killed_at DESC LIMIT 30',g.id,Date.now()-48*3600000))
+   .map(k=>({id:k.id,boss:k.boss,channel:k.channel,killedAt:k.killed_at,author:k.author,mine:k.member_id===me.id}));
+ }
  if(manage){
   out.code=g.code;out.webhookSet=!!g.webhook;
   out.apps=(await rows(env,"SELECT * FROM guild_apps WHERE guild_id=? AND status='pending' ORDER BY created_at LIMIT ?",g.id,GUILD_LIMITS.pendingPerGuild)).map(a=>({id:a.id,nick:a.nick,level:a.level,job:a.job,language:a.language,message:a.message,createdAt:a.created_at}));
+  // Korean guild posts ask applicants to wait for a "박제 이력" check; the public scam list does it for them.
+  if(out.apps.length){
+   const flagged=await scamNames(env);
+   for(const a of out.apps){const hit=flagged.get(a.nick.toLowerCase());if(hit)a.scam=hit;}
+  }
  }
  return out;
+}
+async function scamNames(env){
+ try{
+  const row=await one(env,"SELECT json FROM snapshots WHERE key='scam-list'");
+  const list=row?JSON.parse(row.json).rows||[]:[];
+  return new Map(list.map(r=>[String(r.nick).toLowerCase(),{reports:r.n,by:r.by,last:r.last}]));
+ }catch{return new Map();}
 }
 async function recount(env,id){
  await run(env,'UPDATE guilds SET members=(SELECT COUNT(*) FROM guild_members WHERE guild_id=?),updated_at=? WHERE id=?',id,Date.now(),id);
@@ -93,7 +118,7 @@ async function notifyOfficers(env,g,text){
  let sent=false;for(const o of officers)sent=(await partyDm(env,o.user_id,text))||sent;
  return sent;
 }
-const guildFields=b=>[b.language,b.focus.join(','),clean(b.intro,800),clean(b.hours,40),b.minLevel,clean(b.questions,200),b.discord,clean(b.notice,300),b.recruiting?1:0];
+const guildFields=b=>[b.language,b.focus.join(','),clean(b.intro,800),clean(b.hours,40),b.minLevel,clean(b.questions,200),b.discord,clean(b.notice,300),b.recruiting?1:0,b.region||'',b.style||'',b.adult?1:0];
 
 export async function handleGuilds(req,env,cors={}){
  const headers={...cors,'Access-Control-Allow-Headers':'Content-Type, Authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS'};
@@ -135,7 +160,7 @@ export async function handleGuilds(req,env,cors={}){
   if(taken)return json({error:'name'},headers,409);
   const id=crypto.randomUUID();
   try{
-   await run(env,`INSERT INTO guilds(id,owner,world,name,language,focus,intro,hours,min_level,questions,discord,notice,recruiting,webhook,code,members,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)`,
+   await run(env,`INSERT INTO guilds(id,owner,world,name,language,focus,intro,hours,min_level,questions,discord,notice,recruiting,region,style,adult,webhook,code,members,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)`,
     id,user,b.world,b.name.trim(),...guildFields(b),b.webhook&&b.webhook!=='keep'?b.webhook:'',code(),now,now);
   }catch(e){if(/UNIQUE/i.test(String(e)))return json({error:'name'},headers,409);throw e;}
   await run(env,'INSERT INTO guild_members(id,guild_id,user_id,nick,level,job,rank,created_at,updated_at) VALUES(?,?,?,?,?,?,0,?,?)',crypto.randomUUID(),id,user,b.nick.trim(),b.level,b.job,now,now);
@@ -156,7 +181,7 @@ export async function handleGuilds(req,env,cors={}){
    if(!validateGuild({...b,world:g.world}))return json({error:'bad'},headers,400);
    const name=master?b.name.trim():g.name;
    const webhook=!master||b.webhook===undefined||b.webhook==='keep'?g.webhook:b.webhook;
-   try{await run(env,'UPDATE guilds SET name=?,language=?,focus=?,intro=?,hours=?,min_level=?,questions=?,discord=?,notice=?,recruiting=?,webhook=?,updated_at=? WHERE id=?',name,...guildFields(b),webhook,now,g.id);}
+   try{await run(env,'UPDATE guilds SET name=?,language=?,focus=?,intro=?,hours=?,min_level=?,questions=?,discord=?,notice=?,recruiting=?,region=?,style=?,adult=?,webhook=?,updated_at=? WHERE id=?',name,...guildFields(b),webhook,now,g.id);}
    catch(e){if(/UNIQUE/i.test(String(e)))return json({error:'name'},headers,409);throw e;}
    if(b.testWebhook&&master)hook=await guildWebhook(webhook,`✅ ${b.lang==='en'?'GMS Hub is connected. New applications, notices and events will show up here.':'GMS Hub와 연결됐어요. 새 가입 신청, 공지, 일정이 이 채널에 올라와요.'}\n${link(g,b.lang)}`);
    return done();
@@ -292,6 +317,21 @@ export async function handleGuilds(req,env,cors={}){
    await run(env,'DELETE FROM guild_posts WHERE id=? AND guild_id=?',String(b.post||''),g.id);
    return done();
   }
+  case 'kill':{
+   if(!me)return json({error:'forbidden'},headers,403);
+   if(!validateKill(b,now))return json({error:'bad'},headers,400);
+   await run(env,'INSERT INTO guild_kills(id,guild_id,member_id,author,boss,channel,killed_at,created_at) VALUES(?,?,?,?,?,?,?,?)',crypto.randomUUID(),g.id,me.id,me.nick,b.boss,b.channel,b.killedAt,now);
+   await run(env,'DELETE FROM guild_kills WHERE guild_id=? AND id NOT IN (SELECT id FROM guild_kills WHERE guild_id=? ORDER BY killed_at DESC LIMIT 60)',g.id,g.id);
+   return done(201);
+  }
+  case 'unkill':{
+   if(!me)return json({error:'forbidden'},headers,403);
+   const k=await one(env,'SELECT * FROM guild_kills WHERE id=? AND guild_id=?',String(b.kill||''),g.id);
+   if(!k)return json({error:'changed'},headers,409);
+   if(k.member_id!==me.id&&!manage)return json({error:'forbidden'},headers,403);
+   await run(env,'DELETE FROM guild_kills WHERE id=?',k.id);
+   return done();
+  }
   case 'rsvp':{
    if(!me)return json({error:'forbidden'},headers,403);
    if(!['yes','maybe','no'].includes(b.answer)||typeof b.post!=='string')return json({error:'bad'},headers,400);
@@ -311,5 +351,6 @@ export async function pruneGuilds(env){
  await run(env,"DELETE FROM guild_posts WHERE kind='event' AND starts_at<?",cut);
  await run(env,"DELETE FROM guild_apps WHERE status!='pending' AND updated_at<?",cut);
  await run(env,"DELETE FROM guilds WHERE status='closed' AND updated_at<?",cut);
+ await run(env,'DELETE FROM guild_kills WHERE killed_at<?',Date.now()-3*864e5);
 }
 export {rankName};

@@ -226,3 +226,18 @@ test('unlimited Plus lists stay within Discord message limits and link to all sa
     assert.equal(env.sqlite.prepare('SELECT COUNT(*) n FROM discord_alerts').get().n,120);
   } finally {env.sqlite.close();}
 });
+
+test('/점검, /파티 and /길드 answer from the site API and link back', async () => {
+  const soon = new Date(Date.now() + 3600e3).toISOString(), later = new Date(Date.now() + 3 * 3600e3).toISOString();
+  const api = { '/news': { items: [{ cat: 'maintenance', maint: { start: soon, end: later }, url: 'https://www.nexon.com/x', ko: '점검', en: 'Maintenance', sum: {} }] },
+    '/parties?': { parties: [{ id: 'p1', category: 'spot', title: '드레이크 자리 넘겨요', world: 'windia', channel: 3, place: '드레이크의 식탁', minLevel: 50, maxLevel: 70, wanted: 'any', count: 1, capacity: 2, status: 'open' }] },
+    '/guilds?': { guilds: [{ id: 'g1', name: '단풍잎', world: 'windia', minLevel: 30, members: 4, recruiting: true, focus: ['hunt'], region: 'kr', hours: '', intro: '저녁 사냥' }] } };
+  const get = async (p) => api[p.replace(/category=[^&]+|world=[^&]+/g, '').replace(/&+$/, '')] ?? api[p] ?? null;
+  const call = (name, options = []) => handleInteraction({ type: 2, locale: 'ko', user: { id: '1' }, data: { name, options } }, { ...deps, get }).then((r) => r.json());
+  const m = await call('maintenance'); assert.match(m.data.embeds[0].title, /점검이 잡혀/); assert.match(m.data.embeds[0].description, /<t:\d+:F>/);
+  const p = await call('party'); assert.match(p.data.embeds[0].description, /드레이크 자리 넘겨요/); assert.match(p.data.embeds[0].description, /자리 양도/);
+  const g = await call('guild', [{ name: 'level', value: 20 }]); assert.match(g.data.embeds[0].title, /없어요/, 'level 20 is under the minimum');
+  const g2 = await call('guild', [{ name: 'level', value: 40 }]); assert.match(g2.data.embeds[0].description, /단풍잎/); assert.match(g2.data.embeds[0].description, /한국/);
+  const none = await handleInteraction({ type: 2, locale: 'en', user: { id: '1' }, data: { name: 'maintenance' } }, { ...deps, get: async () => ({ items: [] }) }).then((r) => r.json());
+  assert.match(none.data.embeds[0].title, /No maintenance/);
+});

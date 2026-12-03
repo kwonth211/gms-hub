@@ -102,3 +102,19 @@ test('Discord board cards for new guilds and parties are short, linked and never
  assert.ok(p.url.startsWith('https://gms-hub.com/en/party/?party=p1'));assert.ok(p.description.includes('3 spots'));
  assert.equal(await announceGuild({},{}),null,'no token, no post');
 });
+
+test('region, pace, adults-only, the boss kill log and the scam warning on applications', async () => {
+ const e=fixture();
+ const g=(await call(e,master,input({region:'kr',style:'casual',adult:true}))).data.guild;
+ assert.equal(g.region,'kr');assert.equal(g.style,'casual');assert.equal(g.adult,true);
+ assert.equal((await call(e,master,input({name:'다른길드',region:'mars'}))).status,400);
+ const k=await call(e,master,{action:'kill',guild:g.id,boss:'700000',channel:5,killedAt:Date.now()-600000});assert.equal(k.status,201);assert.equal(k.data.guild.kills[0].channel,5);
+ assert.equal((await call(e,master,{action:'kill',guild:g.id,boss:'nope',channel:5,killedAt:Date.now()})).status,400);
+ assert.equal((await call(e,stranger,{action:'kill',guild:g.id,boss:'700000',channel:5,killedAt:Date.now()})).status,403,'members only');
+ assert.equal((await call(e,null,null,'?g='+g.id)).data.guild.kills,undefined,'the public view has no kill log');
+ e.sqlite.exec("CREATE TABLE IF NOT EXISTS snapshots (key TEXT PRIMARY KEY, json TEXT, at TEXT)");
+ e.sqlite.prepare("INSERT INTO snapshots(key,json,at) VALUES('scam-list',?,datetime('now'))").run(JSON.stringify({rows:[{nick:'Mapler',n:3,by:2,last:'2026-12-01'}]}));
+ await call(e,player,apply(g.id));
+ const apps=(await call(e,master,null,'?g='+g.id)).data.guild.apps;assert.equal(apps[0].scam.reports,3);
+ assert.equal((await call(e,master,{action:'unkill',guild:g.id,kill:k.data.guild.kills[0].id})).data.guild.kills.length,0);
+});

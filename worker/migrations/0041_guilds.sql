@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS guilds (
  min_level INTEGER NOT NULL DEFAULT 1, questions TEXT NOT NULL DEFAULT '', discord TEXT NOT NULL DEFAULT '',
  webhook TEXT NOT NULL DEFAULT '', notice TEXT NOT NULL DEFAULT '', code TEXT NOT NULL,
  recruiting INTEGER NOT NULL DEFAULT 1, members INTEGER NOT NULL DEFAULT 1,
+ region TEXT NOT NULL DEFAULT '', style TEXT NOT NULL DEFAULT '', adult INTEGER NOT NULL DEFAULT 0,
  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','closed')),
  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
 );
@@ -36,3 +37,8 @@ CREATE TABLE IF NOT EXISTS guild_rsvps (
  post_id TEXT NOT NULL REFERENCES guild_posts(id) ON DELETE CASCADE, member_id TEXT NOT NULL REFERENCES guild_members(id) ON DELETE CASCADE,
  answer TEXT NOT NULL CHECK(answer IN ('yes','maybe','no')), updated_at INTEGER NOT NULL, PRIMARY KEY(post_id, member_id)
 );
+CREATE TABLE IF NOT EXISTS guild_kills (
+ id TEXT PRIMARY KEY, guild_id TEXT NOT NULL REFERENCES guilds(id) ON DELETE CASCADE, member_id TEXT NOT NULL, author TEXT NOT NULL,
+ boss TEXT NOT NULL, channel INTEGER NOT NULL, killed_at INTEGER NOT NULL, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS guild_kills_guild ON guild_kills(guild_id, killed_at);

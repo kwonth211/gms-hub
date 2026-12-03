@@ -87,5 +87,5 @@ test('Discord notifications use the existing bot, disable mentions and report de
  t.mock.method(globalThis,'fetch',async()=>new Response('',{status:403}));assert.equal(await partyDm({DISCORD_BOT_TOKEN:'test'},guest,'x'),false);
 });
 test('KO and EN templates expose real imagery, accessible filters and explicit privacy notice',()=>{
- for(const lang of ['ko','en']){const html=partyBody({lang,login:'https://api.test/login',discord:'https://discord.gg/test',css:'/assets/party.css'});assert.ok(html.includes('data-create-form'));assert.ok(html.includes('data-join-form'));assert.ok(html.includes('aria-live="polite"'));assert.equal((html.match(/data-category=/g)||[]).length,4);for(const t of PARTY_TYPES){assert.ok(fs.existsSync(new URL('..'+t.image,import.meta.url)));assert.ok(fs.existsSync(new URL('..'+t.sprite,import.meta.url)));}}
+ for(const lang of ['ko','en']){const html=partyBody({lang,login:'https://api.test/login',discord:'https://discord.gg/test',css:'/assets/party.css'});assert.ok(html.includes('data-create-form'));assert.ok(html.includes('data-join-form'));assert.ok(html.includes('aria-live="polite"'));assert.equal((html.match(/data-category=/g)||[]).length,PARTY_TYPES.length);for(const t of PARTY_TYPES){assert.ok(fs.existsSync(new URL('..'+t.image,import.meta.url)));assert.ok(fs.existsSync(new URL('..'+t.sprite,import.meta.url)));}}
 });

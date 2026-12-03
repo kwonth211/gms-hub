@@ -9,6 +9,8 @@ import { searchEntries, indexEntry } from '../../assets/search-index.js';
 import { addAlert, listAlerts, removeAlert, sendDm, relayFeedback, parseAmount, priceLabel } from './discord-alerts.js';
 import { postFreeMega } from './free-mega.js';
 import { freeMegaToDiscord } from './discord.js';
+import { PARTY_TYPES, partyType, jobName } from '../../assets/party-model.js';
+import { focusName, regionName, discordSafe } from '../../assets/guild-model.js';
 
 const SITE = 'https://gms-hub.com';
 const BOT_DATA = `${SITE}/assets/bot.json`;
@@ -110,6 +112,17 @@ export const COMMANDS = [
       { type: 4, name: 'channel', name_localizations: { ko: '채널' }, description: 'Game channel', description_localizations: { ko: '게임 채널' }, min_value: 1, max_value: 40 }] },
   { name: 'feedback', name_localizations: { ko: '건의' }, description: 'Send feedback or a bug report to GMS Hub', description_localizations: { ko: 'GMS Hub에 건의나 오류 제보 보내기' },
     options: [{ type: 3, name: 'text', name_localizations: { ko: '내용' }, description: 'What should we fix or add?', description_localizations: { ko: '고치거나 추가했으면 하는 것' }, required: true, min_length: 5, max_length: 1000 }] },
+  // 2026-12-03, from the community Discord sweep: "점검 언제 끝나요?" is the most asked question in Korean chats, and
+  // parties and guilds are found in Discord first.
+  { name: 'maintenance', name_localizations: { ko: '점검' }, description: 'Game maintenance: running now, coming up, or the last one', description_localizations: { ko: '게임 점검: 지금 하는지, 다음 점검, 지난 점검' } },
+  { name: 'party', name_localizations: { ko: '파티' }, description: 'Open parties on GMS Hub (PQ, training, bosses, spots)', description_localizations: { ko: 'GMS Hub에서 모집 중인 파티 (파퀘·사냥·보스·자리)' },
+    options: [{ type: 3, name: 'type', name_localizations: { ko: '종류' }, description: 'Party type', description_localizations: { ko: '파티 종류' }, required: false,
+      choices: PARTY_TYPES.map((t) => ({ name: t.en, name_localizations: { ko: t.ko }, value: t.id })) },
+      { type: 3, name: 'world', name_localizations: { ko: '월드' }, description: 'World', description_localizations: { ko: '월드' }, required: false, choices: [{ name: 'Windia', value: 'windia' }, { name: 'Zenith', value: 'zenith' }] }] },
+  { name: 'guild', name_localizations: { ko: '길드' }, description: 'Guilds recruiting on GMS Hub', description_localizations: { ko: 'GMS Hub에서 길드원 모집 중인 길드' },
+    options: [{ type: 3, name: 'world', name_localizations: { ko: '월드' }, description: 'World', description_localizations: { ko: '월드' }, required: false, choices: [{ name: 'Windia', value: 'windia' }, { name: 'Zenith', value: 'zenith' }] },
+      { type: 4, name: 'level', name_localizations: { ko: '레벨' }, description: 'Your level (shows guilds you can join)', description_localizations: { ko: '내 레벨 (가입할 수 있는 길드만)' }, required: false, min_value: 1, max_value: 200 },
+      { type: 3, name: 'search', name_localizations: { ko: '검색' }, description: 'Name or words in the intro', description_localizations: { ko: '길드 이름이나 소개 글' }, required: false, max_length: 40 }] },
   { name: 'gmshub', description: 'About GMS Hub and its Discord', description_localizations: { ko: 'GMS Hub 사이트와 디스코드 안내' } },
 ].map((c) => ({ type: 1, integration_types: [0, 1], contexts: [0, 1, 2], ...c }));
 
@@ -144,6 +157,40 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
   }
   if (i.type !== 2) return Response.json({ type: 1 });
 
+  if (name === 'maintenance') {
+    const news = await get?.('/news').catch(() => null);
+    const items = news?.items || [];
+    const t = (iso) => `<t:${Math.floor(Date.parse(iso) / 1000)}:F> (<t:${Math.floor(Date.parse(iso) / 1000)}:R>)`;
+    const live = items.find((x) => x.maint && Date.parse(x.maint.end) > Date.now());
+    if (live) {
+      const on = Date.parse(live.maint.start) <= Date.now();
+      return embed({ title: on ? tr('🛠 지금 점검 중이에요', '🛠 Maintenance is on now') : tr('🛠 점검이 잡혀 있어요', '🛠 Maintenance coming up'), url: live.url,
+        description: [on ? '' : `${tr('시작', 'Starts')}: ${t(live.maint.start)}`, `${tr('끝', 'Ends')}: ${t(live.maint.end)}`, `[${tr('공식 공지', 'Official notice')}](${live.url})`].filter(Boolean).join('\n') });
+    }
+    const last = items.find((x) => x.cat === 'maintenance');
+    return embed({ title: tr('✅ 지금 예정된 점검은 없어요', '✅ No maintenance scheduled right now'), url: `${SITE}/${lang}/?utm_source=discord&utm_medium=bot`,
+      description: last ? [`${tr('지난 점검', 'Last maintenance')}: **${discordSafe(ko ? last.ko || last.en : last.en)}**`, ...((ko ? last.sum?.ko : last.sum?.en) || []).slice(0, 2).map((l) => `• ${discordSafe(l)}`), `[${tr('공식 공지', 'Official notice')}](${last.url})`].join('\n')
+        : tr('새 점검 공지가 나오면 GMS Hub 디스코드 #공지에 바로 올라와요.', 'New maintenance notices are posted in the GMS Hub Discord right away.') });
+  }
+  if (name === 'party') {
+    const q = new URLSearchParams(); if (opt.world?.value) q.set('world', opt.world.value); if (opt.type?.value) q.set('category', opt.type.value);
+    const list = ((await get?.(`/parties?${q}`).catch(() => null))?.parties || []).filter((p) => p.status === 'open' && p.count < p.capacity).slice(0, 6);
+    const link = `${SITE}/${lang}/party/${opt.type?.value ? `?category=${opt.type.value}&` : '?'}utm_source=discord&utm_medium=bot`;
+    if (!list.length) return embed({ title: tr('지금 모집 중인 파티가 없어요', 'No open parties right now'), url: link, description: tr(`[GMS Hub 파티 찾기](${link})에서 직접 모집을 열면 이 채널에도 카드로 올라와요.`, `[Start one on GMS Hub](${link}); new parties are posted to the GMS Hub Discord too.`) });
+    return embed({ title: tr('🤝 모집 중인 파티', '🤝 Open parties'), url: link,
+      description: list.map((p) => { const ty = partyType(p.category); const u = `${SITE}/${lang}/party/?party=${encodeURIComponent(p.id)}&utm_source=discord&utm_medium=bot`;
+        return `**[${discordSafe(p.title).slice(0, 50)}](${u})** · ${ko ? ty?.ko : ty?.en}\n${p.world === 'windia' ? 'Windia' : 'Zenith'}${p.channel ? ` · CH ${p.channel}` : ''} · ${discordSafe(p.place).slice(0, 30)} · Lv ${p.minLevel}–${p.maxLevel} · ${jobName(p.wanted, ko)} · ${p.count}/${p.capacity}`; }).join('\n') });
+  }
+  if (name === 'guild') {
+    const q = new URLSearchParams(); if (opt.world?.value) q.set('world', opt.world.value);
+    const lv = Number(opt.level?.value) || 0, words = String(opt.search?.value || '').toLowerCase();
+    const list = ((await get?.(`/guilds?${q}`).catch(() => null))?.guilds || []).filter((g) => g.recruiting && (!lv || lv >= g.minLevel) && (!words || `${g.name} ${g.intro}`.toLowerCase().includes(words))).slice(0, 6);
+    const link = `${SITE}/${lang}/guild/?utm_source=discord&utm_medium=bot`;
+    if (!list.length) return embed({ title: tr('조건에 맞는 모집 중인 길드가 없어요', 'No recruiting guild matches'), url: link, description: tr(`[GMS Hub 길드](${link})에서 길드를 만들고 길드원을 모아 보세요.`, `[Create a guild on GMS Hub](${link}) and start recruiting.`) });
+    return embed({ title: tr('🛡️ 길드원 모집 중', '🛡️ Guilds recruiting'), url: link,
+      description: list.map((g) => { const u = `${SITE}/${lang}/guild/?g=${encodeURIComponent(g.id)}&utm_source=discord&utm_medium=bot`;
+        return `**[${discordSafe(g.name)}](${u})** · ${g.world === 'windia' ? 'Windia' : 'Zenith'} · ${tr(`${g.minLevel}레벨부터`, `Lv ${g.minLevel}+`)} · ${g.members}/200\n${[g.focus.map((f) => focusName(f, ko)).join(' · '), g.region ? regionName(g.region, ko) : '', g.hours ? discordSafe(g.hours) : ''].filter(Boolean).join(' · ')}`; }).join('\n') });
+  }
   if (name === 'price') {
     const item = pick(d, 'price', opt.item?.value);
     if (!item) return reply({ content: tr('그 이름의 아이템을 찾지 못했어요. 입력할 때 뜨는 목록에서 골라 주세요.', 'No item by that name. Pick one from the suggestions while typing.'), flags: 64 });
@@ -318,7 +365,7 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
   }
 
   return embed({ title: 'GMS Hub', url: `${SITE}/${lang}/?utm_source=discord&utm_medium=bot`,
-    description: tr('메이플스토리 클래식 월드 DB와 도구 모음이에요. 실시간 시세, 드롭, 사냥터, 퀘스트, 맵을 볼 수 있어요.\n명령어: `/시세`, `/매물`, `/급등락`, `/아이템`, `/고확`, `/몬스터`, `/사냥터`, `/알림`, `/건의`', 'Database and tools for MapleStory Classic World: live prices, drops, training spots, quests and maps.\nCommands: `/price`, `/listings`, `/movers`, `/item`, `/megaphone`, `/mob`, `/train`, `/alert`, `/feedback`')
+    description: tr('메이플스토리 클래식 월드 DB와 도구 모음이에요. 실시간 시세, 드롭, 사냥터, 퀘스트, 맵을 볼 수 있어요.\n명령어: `/시세`, `/매물`, `/급등락`, `/아이템`, `/고확`, `/몬스터`, `/사냥터`, `/파티`, `/길드`, `/점검`, `/알림`, `/건의`', 'Database and tools for MapleStory Classic World: live prices, drops, training spots, quests and maps.\nCommands: `/price`, `/listings`, `/movers`, `/item`, `/megaphone`, `/mob`, `/train`, `/party`, `/guild`, `/maintenance`, `/alert`, `/feedback`')
       + (discord ? tr(`\n질문, 건의, 오류 제보는 디스코드에서: ${discord}`, `\nQuestions, feedback and bug reports: ${discord}`) : '') });
 }
 
