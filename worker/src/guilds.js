@@ -3,6 +3,7 @@
 // D1 rule: every read is by id or by an index and capped (no scans in requests).
 import {readSession} from './account.js';
 import {partyDm} from './parties.js';
+import {announceGuild} from './board-posts.js';
 import {validateGuild,validateApplication,validateCharacter,validatePost,canManage,canEditMember,GUILD_LIMITS,DISCORD_WEBHOOK,discordSafe,rankName,guildJobName} from '../../assets/guild-model.js';
 
 const json=(data,cors,status=200)=>Response.json(data,{status,headers:{...cors,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -138,7 +139,9 @@ export async function handleGuilds(req,env,cors={}){
     id,user,b.world,b.name.trim(),...guildFields(b),b.webhook&&b.webhook!=='keep'?b.webhook:'',code(),now,now);
   }catch(e){if(/UNIQUE/i.test(String(e)))return json({error:'name'},headers,409);throw e;}
   await run(env,'INSERT INTO guild_members(id,guild_id,user_id,nick,level,job,rank,created_at,updated_at) VALUES(?,?,?,?,?,?,0,?,?)',crypto.randomUUID(),id,user,b.nick.trim(),b.level,b.job,now,now);
-  return json({ok:true,guild:await detail(env,await one(env,'SELECT * FROM guilds WHERE id=?',id),user)},headers,201);
+  const fresh=await one(env,'SELECT * FROM guilds WHERE id=?',id);
+  if(fresh.recruiting)await announceGuild(env,fresh);
+  return json({ok:true,guild:await detail(env,fresh,user)},headers,201);
  }
  if(typeof b.guild!=='string'||b.guild.length>60)return json({error:'bad'},headers,400);
  const g=await one(env,'SELECT * FROM guilds WHERE id=?',b.guild);

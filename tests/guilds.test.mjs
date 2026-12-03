@@ -93,3 +93,12 @@ test('messages and share text never ping anyone',()=>{
 test('the page renders in both languages with the login link',()=>{
  for(const lang of ['ko','en']){const html=guildBody({lang,login:'https://api.test/discord/oauth/start',css:'/assets/guild.css',botInstall:'https://discord.com/oauth2/authorize?client_id=1',link:(p)=>`/${lang}${p}`});assert.ok(html.includes('data-guild'));assert.ok(html.includes('https://api.test/discord/oauth/start'));}
 });
+
+test('Discord board cards for new guilds and parties are short, linked and never ping',async()=>{
+ const {guildCard,partyCard,announceGuild}=await import('../worker/src/board-posts.js');
+ const g=guildCard({id:'g1',name:'@everyone',world:'windia',language:'ko',focus:'hunt,boss',min_level:20,hours:'평일 21시',intro:'<@123> 같이 사냥해요'});
+ assert.ok(g.url.startsWith('https://gms-hub.com/ko/guild/?g=g1'));assert.ok(!/@everyone|<@/.test(JSON.stringify(g)));assert.ok(g.description.split('\n').length<=4);
+ const p=partyCard({id:'p1',category:'kpq',title:'커닝 파퀘',world:'zenith',channel:3,place:'라케리스 앞',starts_at:Date.now(),min_level:21,max_level:30,wanted:'any',capacity:4,language:'en'});
+ assert.ok(p.url.startsWith('https://gms-hub.com/en/party/?party=p1'));assert.ok(p.description.includes('3 spots'));
+ assert.equal(await announceGuild({},{}),null,'no token, no post');
+});

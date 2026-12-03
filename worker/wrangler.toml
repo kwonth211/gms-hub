@@ -30,6 +30,9 @@ DISCORD_MARKET_CHANNEL = "1570460864614633533"
 # Game notices (Korean summary cards, maintenance reminders) go to #공지-announcements; 무료 고확 to #한국어-거래.
 DISCORD_NOTICE_CHANNEL = "1570460197812572280"
 DISCORD_TRADE_CHANNEL = "1571870717958430834"
+# New guilds and parties made on the site are announced here (src/board-posts.js, owner 2026-12-03).
+DISCORD_GUILD_CHANNEL = "1578056670003597323"
+DISCORD_PARTY_CHANNEL = "1574335564755247225"
 # Small hourly batches; existing daily usage is retained across a policy change. D1 free allows 100,000 rows written a
 # day and every index entry counts, so a listing costs about four: 9,000 listings a day leaves room for megaphones.
 MARKET_BATCH_PAUSED = "false"

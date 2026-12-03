@@ -1,4 +1,5 @@
 import {readSession} from './account.js';
+import {announceParty} from './board-posts.js';
 import {validateParty,validateCharacter,partyType,jobName} from '../../assets/party-model.js';
 
 const json=(data,cors,status=200)=>Response.json(data,{status,headers:{...cors,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -63,6 +64,7 @@ export async function handleParties(req,env,cors={}) {
       id,s.u,b.category,b.world,b.title.trim(),b.place.trim(),b.note.trim(),b.language,b.nick.trim(),b.level,b.job,b.wanted,b.minLevel,b.maxLevel,b.capacity,b.channel,b.startsAt,b.startsAt+b.duration*3600000,now,now,s.u,now);
     if(!r.meta.changes)return json({error:'limit'},headers,409);
     const p=await one(env,'SELECT * FROM parties WHERE id=?',id);
+    await announceParty(env,p);
     return json({ok:true,party:await present(env,p,s.u)},headers,201);
   }
   if(typeof b.party!=='string'||b.party.length>60)return json({error:'bad'},headers,400);
