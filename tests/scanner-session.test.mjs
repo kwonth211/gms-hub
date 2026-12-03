@@ -143,7 +143,7 @@ test('the sales sheet counts the pieces left on each icon, takes the 3% fee off 
   const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
   // 3 lines, 14 pieces (12 read off the icon, the sold line and the unread line count one each); 100 x 12 + 50 + 7 = 1,257;
   // 50 already sold; 3% fee 37.71 -> 38; net 1,219; NPC 10 x 12 + 4 = 124; market 90 x 12 = 1,080 (two items unpriced, *).
-  assert.deepEqual(cells, ['3', '14', '1,257', '50', '−38', '1,219', '124', '1,080']);
+  assert.deepEqual(cells, ['3', '14', '1,257', '50', '−38', '1,219', '—', '—', '124', '1,080']);
   assert.match(html, /14<small title="[^"]*">\?<\/small>/, 'the unread line is flagged');
   assert.match(html, /1,080<small>\*<\/small>/);
   assert.equal(s.get('scan-totals').hidden, false);
@@ -157,4 +157,17 @@ test('two stacks of the same goods at the same price on one screen count both st
   const html = s.get('scan-totals').querySelector('tbody').innerHTML;
   const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
   assert.deepEqual(cells.slice(0, 3), ['1', '200', '19,800']);
+});
+
+test('the sales sheet shows the mesos in your shop window and what you hold once the rest sells', async () => {
+  const s = await session();
+  s.get('scan-fee').value = '3';
+  const rows = () => [listing({ stock: 10, meso: 5000 }), listing({ item: { id: 4000001, en: 'Other' }, name: 'Other', price: 50, sold: true, meso: 5000 })];
+  s.show(rows()); s.show(rows()); await flush(); await flush();
+  const html = s.get('scan-totals').querySelector('tbody').innerHTML;
+  const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
+  // 1,050 gross, 50 already sold (already in the 5,000); the unsold 1,000 less 3% adds 970.
+  assert.deepEqual(cells.slice(0, 8), ['2', '11', '1,050', '50', '−32', '1,019', '5,000', '5,970']);
+  const row = [...s.listings.values()].find((e) => e.r.stock === 10).tr.innerHTML;
+  assert.match(row, /<td class="num qty">10<\/td>/, 'the pieces left have their own column');
 });

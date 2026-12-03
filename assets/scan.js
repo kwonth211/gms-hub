@@ -3,7 +3,7 @@
 // dev server, which keeps them as samples for building the shop reader.
 import { SHARE_SIZE } from './exp-reader.js';
 import { toolReport } from './tool-report.js';
-import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
+import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readShopMeso, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
 
 import { KERNING, placeLabel } from './place.js';
 import { SELLER, validLocation, listingKey, payload, fingerprint, validListing, canUpload, sameShop, verifiedPrice } from './scan-state.js';
@@ -331,6 +331,8 @@ async function recognize(canvas) {
     try { owner = await ownerByOcr(rows[0].x0, listTop); } catch { /* Keep the row available for manual correction. */ }
   }
   if (!SELLER.test(owner) && me()) owner = me();
+  // Your own shop window shows the mesos taken in so far; a visitor's view has no such box.
+  const meso = readShopMeso(img, listTop, rows[0].x0);
   // The shop's own title (the words on its sign), read a few times at most per shop and sent with its rows.
   if (SELLER.test(owner) && validLocation(channel) && validLocation(room)) await noteTitle(img, rows[0].x0, listTop, owner);
   const out = [];
@@ -376,6 +378,7 @@ async function recognize(canvas) {
       // Pieces left in the line, from the number on the icon (a star set is one piece whatever its star count; a sold,
       // faded line shows no number).
       stock: row.sold || RECHARGE(match?.item?.id) ? null : readStock(img, row),
+      meso,
       owner,
       channel,
       room,
@@ -635,7 +638,8 @@ function render(r, tr) {
   const icon = r.item ? `<img src="https://maplestory.io/api/MCW/1.2/item/${r.item.id}/icon" alt="" width="28" height="28">` : '';
   tr.classList.toggle('sold', r.sold);
   tr.innerHTML = `<td><span class="item">${icon}<span>${esc(title)}${sub}</span></span></td>
-<td class="price">${r.price ? `${nf.format(r.price)} <small>${i18n.each}</small>${r.qty > 1 ? `<small class="bundle">${fill(i18n.bundle, { n: nf.format(r.qty), total: nf.format(r.price * r.qty) })}</small>` : ''}${r.stock ? `<small class="bundle">${fill(i18n.stockLeft, { n: nf.format(r.stock) })}</small>` : ''}` : '?'}</td>
+<td class="price">${r.price ? `${nf.format(r.price)} <small>${i18n.each}</small>${r.qty > 1 ? `<small class="bundle">${fill(i18n.bundle, { n: nf.format(r.qty), total: nf.format(r.price * r.qty) })}</small>` : ''}` : '?'}</td>
+<td class="num qty">${r.stock ? nf.format(r.stock) : RECHARGE(r.item?.id) ? '1' : '—'}</td>
 ${marketCells(r)}
 <td class="seller">${esc(r.owner.replace(/\?/g, '·')) || '—'}</td>
 <td>${where(r.channel, r.room).map((w) => `<span class="where">${w}</span>`).join(' ') || '—'}</td>
@@ -679,7 +683,7 @@ function itemsDatalist() {
 function openEditor(r, tr) {
   itemsDatalist();
   tr.classList.add('editing');
-  tr.innerHTML = `<td colspan="9"><form class="row-edit">
+  tr.innerHTML = `<td colspan="10"><form class="row-edit">
 <label>${i18n.colItem}<input name="item" list="scan-item-names" value="${esc(r.item ? itemName(r.item) : r.name)}" autocomplete="off"></label>
 <label>${i18n.colPrice} (${i18n.each})<input name="price" value="${r.price || ''}" inputmode="decimal"></label>
 <label>${i18n.qty}<input name="qty" type="number" min="1" max="10000" value="${r.qty || 1}"></label>
@@ -800,7 +804,7 @@ function updateTotals() {
   const groups = new Map();
   for (const { r } of listings.values()) {
     if (!r.price || !r.shop) continue;
-    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
+    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), meso: r.shop.meso ?? null, n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
     const qty = RECHARGE(r.item?.id) ? 1 : r.stock || r.qty || 1;
     if (!r.stock && !r.sold && !RECHARGE(r.item?.id)) g.guess += 1;
     g.n += 1;
@@ -819,12 +823,12 @@ function updateTotals() {
   const money = (v) => nf.format(Math.round(v));
   const row = (g, label) => {
     const fee = g.total * rate;
-    return `<tr><td>${label}</td><td class="num">${nf.format(g.n)}</td><td class="num">${nf.format(g.qty)}${g.guess ? `<small title="${esc(t.guess || '')}">?</small>` : ''}</td><td class="num"><strong>${money(g.total)}</strong></td><td class="num">${g.sold ? money(g.sold) : '—'}</td><td class="num">${rate ? `−${money(fee)}` : '0'}</td><td class="num"><strong>${money(g.total - fee)}</strong></td><td class="num">${npcSell ? money(g.npc) : '…'}</td><td class="num">${g.market ? money(g.market) : '—'}${g.marketMissing && g.market ? '<small>*</small>' : ''}</td></tr>`;
+    return `<tr><td>${label}</td><td class="num">${nf.format(g.n)}</td><td class="num">${nf.format(g.qty)}${g.guess ? `<small title="${esc(t.guess || '')}">?</small>` : ''}</td><td class="num"><strong>${money(g.total)}</strong></td><td class="num">${g.sold ? money(g.sold) : '—'}</td><td class="num">${rate ? `−${money(fee)}` : '0'}</td><td class="num"><strong>${money(g.total - fee)}</strong></td><td class="num">${g.meso != null ? money(g.meso) : '—'}</td><td class="num">${g.meso != null ? `<strong>${money(g.meso + (g.total - g.sold) * (1 - rate))}</strong>` : '—'}</td><td class="num">${npcSell ? money(g.npc) : '…'}</td><td class="num">${g.market ? money(g.market) : '—'}${g.marketMissing && g.market ? '<small>*</small>' : ''}</td></tr>`;
   };
   const list = [...groups.values()];
   let html = list.map((g) => row(g, `${esc(g.name.replace(/\?/g, '·'))}${g.where ? `<small>${esc(g.where)}</small>` : ''}`)).join('');
   if (list.length > 1) {
-    const sum = list.reduce((a, g) => ({ n: a.n + g.n, qty: a.qty + g.qty, guess: a.guess + g.guess, total: a.total + g.total, sold: a.sold + g.sold, npc: a.npc + g.npc, market: a.market + g.market, marketMissing: a.marketMissing + g.marketMissing }), { n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 });
+    const sum = list.reduce((a, g) => ({ meso: a.meso != null && g.meso != null ? a.meso + g.meso : null, n: a.n + g.n, qty: a.qty + g.qty, guess: a.guess + g.guess, total: a.total + g.total, sold: a.sold + g.sold, npc: a.npc + g.npc, market: a.market + g.market, marketMissing: a.marketMissing + g.marketMissing }), { meso: 0, n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 });
     html += row(sum, `<strong>${esc(t.all)}</strong>`).replace('<tr>', '<tr class="scan-totals-sum">');
   }
   box.querySelector('tbody').innerHTML = html;
@@ -846,6 +850,7 @@ function show(found) {
   });
   // The same goods at the same price in two lines on one screen (two stacks of 100 ores) are one listing for the market,
   // but the sales sheet must count both stacks: the pieces left are added up.
+  if (found.some((r) => r.meso != null)) shop.meso = found.find((r) => r.meso != null).meso;
   const bySig = new Map();
   found = found.filter((r) => {
     const twin = bySig.get(rowSig(r));

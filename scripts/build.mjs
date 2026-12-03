@@ -2028,7 +2028,7 @@ const SCAN = {
     stop: '그만하기',
     checks: { share: '화면 공유', shop: '상점 인식', channel: '채널 인식', room: '위치 인식', upload: '시세 반영' },
     resultsHeading: '인식한 상점 물건',
-    colItem: '아이템', colPrice: '가격', colMarket: '시세', colDiff: '시세 대비', colSeller: '판매자', colWhere: '위치', colState: '상태', colRead: '인식', colEdit: '수정',
+    colItem: '아이템', colPrice: '가격', colQty: '수량', colMarket: '시세', colDiff: '시세 대비', colSeller: '판매자', colWhere: '위치', colState: '상태', colRead: '인식', colEdit: '수정',
     resultsEmpty: '아직 인식한 물건이 없어요. 공유를 시작하고 자유시장에서 상점을 열어 보세요.',
     privacy: '공유한 화면은 이 컴퓨터 안에서만 읽고, 읽어 낸 아이템과 가격만 시세에 반영해요. 게임 화면 자체는 어디에도 올리지 않아요.',
     i: {
@@ -2043,7 +2043,7 @@ const SCAN = {
       colItem: '아이템', colPrice: '가격', colSeller: '판매자',
       marketTip: '최근 24시간 시세 중앙값(거래가 적으면 최대 14일)', diffHigh: '시세보다 {p}% 비싸요', diffLow: '시세보다 {p}% 싸요', diffEven: '시세 수준', noMarket: '시세 기록 없음',
       summary: '이번 공유: 상점 {shops}곳 · 물건 {items}개 인식 · 그중 확인 필요 {check}개',
-      totals: { h: '판매 계산서', shop: '상점', n: '매물', qty: '수량', total: '총액', sold: '판매 완료', fee: '수수료', net: '순익', npc: 'NPC 판매가', market: '시세 기준', all: '합계', feeLabel: '수수료율(%)', guess: '아이콘 숫자를 못 읽은 줄이 있어 그 줄은 1묶음으로 셌어요. ✎로 남은 개수를 넣으세요.', note: '수량은 아이콘 왼쪽 아래 숫자(남은 개수)예요. 총액은 개당 가격 × 수량이에요. 수수료는 게임이 판매 금액에서 떼는 3%예요. 순익은 총액에서 수수료를 뺀 금액이에요. NPC 판매가는 같은 물건을 상점 NPC에 모두 팔 때 받는 금액이에요. 시세 기준에 *가 붙으면 시세가 없는 물건은 빼고 더한 금액이에요.' },
+      totals: { h: '판매 계산서', shop: '상점', n: '매물', qty: '수량', total: '총액', sold: '판매 완료', fee: '수수료', net: '순익', meso: '현재 메소', after: '다 팔면 메소', npc: 'NPC 판매가', market: '시세 기준', all: '합계', feeLabel: '수수료율(%)', guess: '아이콘 숫자를 못 읽은 줄이 있어 그 줄은 1묶음으로 셌어요. ✎로 남은 개수를 넣으세요.', note: '수량은 아이콘 왼쪽 아래 숫자(남은 개수)예요. 총액은 개당 가격 × 수량이에요. 수수료는 게임이 판매 금액에서 떼는 3%예요. 순익은 총액에서 수수료를 뺀 금액이에요. 현재 메소는 내 상점 창에 쌓인 메소이고, 다 팔면 메소는 여기에 아직 안 팔린 물건의 순익을 더한 금액이에요. NPC 판매가는 같은 물건을 상점 NPC에 모두 팔 때 받는 금액이에요. 시세 기준에 *가 붙으면 시세가 없는 물건은 빼고 더한 금액이에요.' },
       skipped: '못 읽은 줄 {n}개는 건너뜀',
       wait: '대기 중',
       shareOn: '{w}×{h} 공유 중',
@@ -2084,7 +2084,7 @@ const SCAN = {
     stop: 'Stop',
     checks: { share: 'Screen share', shop: 'Shop', channel: 'Channel', room: 'Location', upload: 'Price data' },
     resultsHeading: 'Items recognized',
-    colItem: 'Item', colPrice: 'Price', colMarket: 'Market', colDiff: 'vs market', colSeller: 'Seller', colWhere: 'Where', colState: 'Status', colRead: 'Read', colEdit: 'Edit',
+    colItem: 'Item', colPrice: 'Price', colQty: 'Qty', colMarket: 'Market', colDiff: 'vs market', colSeller: 'Seller', colWhere: 'Where', colState: 'Status', colRead: 'Read', colEdit: 'Edit',
     resultsEmpty: 'Nothing recognized yet. Start sharing and open shops in the Free Market.',
     privacy: 'The shared screen is read only on this computer; just the items and prices it finds go into the price data. The game screen itself is never uploaded.',
     i: {
@@ -2099,7 +2099,7 @@ const SCAN = {
       colItem: 'Item', colPrice: 'Price', colSeller: 'Seller',
       marketTip: 'Median of the last 24 hours (up to 14 days if rarely traded)', diffHigh: '{p}% above the market', diffLow: '{p}% below the market', diffEven: 'In line with the market', noMarket: 'No price record yet',
       summary: 'This session — shops: {shops} · items read: {items} · to check: {check}',
-      totals: { h: 'Sales sheet', shop: 'Shop', n: 'Listings', qty: 'Quantity', total: 'Gross', sold: 'Sold', fee: 'Fee', net: 'Net', npc: 'NPC value', market: 'Market value', all: 'Total', feeLabel: 'Fee (%)', guess: 'Some icon numbers were not read; those lines count as one bundle. Fix them with ✎.', note: 'Quantity is the number at the bottom left of each icon (pieces left). Gross is the price per piece × quantity. The fee is the 3% the game takes from sales. Net is gross minus the fee. NPC value is what an NPC shop pays for the same items. A * after the market value means items with no market price are left out.' },
+      totals: { h: 'Sales sheet', shop: 'Shop', n: 'Listings', qty: 'Quantity', total: 'Gross', sold: 'Sold', fee: 'Fee', net: 'Net', meso: 'Mesos now', after: 'Mesos if all sell', npc: 'NPC value', market: 'Market value', all: 'Total', feeLabel: 'Fee (%)', guess: 'Some icon numbers were not read; those lines count as one bundle. Fix them with ✎.', note: 'Quantity is the number at the bottom left of each icon (pieces left). Gross is the price per piece × quantity. The fee is the 3% the game takes from sales. Net is gross minus the fee. Mesos now is what your shop window holds; mesos if all sell adds the net of what is still unsold. NPC value is what an NPC shop pays for the same items. A * after the market value means items with no market price are left out.' },
       skipped: 'skipped unreadable lines: {n}',
       wait: 'Waiting',
       shareOn: 'Sharing {w}×{h}',
@@ -2164,11 +2164,11 @@ function scanBody(lang) {
     .join('')}</ol>
 <h2>${t.resultsHeading}</h2>
 <div class="scan-table-wrap"><table class="scan-table">
-<thead><tr><th>${t.colItem}</th><th>${t.colPrice}</th><th>${t.colMarket}</th><th>${t.colDiff}</th><th>${t.colSeller}</th><th>${t.colWhere}</th><th>${t.colState}</th><th>${t.colRead}</th><th><span class="sr-only">${t.colEdit}</span></th></tr></thead>
-<tbody id="scan-results"><tr class="empty"><td colspan="9">${esc(t.resultsEmpty)}</td></tr></tbody>
+<thead><tr><th>${t.colItem}</th><th>${t.colPrice}</th><th class="num">${t.colQty}</th><th>${t.colMarket}</th><th>${t.colDiff}</th><th>${t.colSeller}</th><th>${t.colWhere}</th><th>${t.colState}</th><th>${t.colRead}</th><th><span class="sr-only">${t.colEdit}</span></th></tr></thead>
+<tbody id="scan-results"><tr class="empty"><td colspan="10">${esc(t.resultsEmpty)}</td></tr></tbody>
 </table></div>
 <p id="scan-summary" class="muted"></p>
-<section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="3" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.qty)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
+<section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="3" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.qty)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.meso)}</th><th class="num">${esc(t.i.totals.after)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
 <p id="scan-myshop" class="scan-myshop" hidden></p>
 <p class="muted">${esc(t.privacy)}</p>
 </div>

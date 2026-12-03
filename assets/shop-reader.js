@@ -470,6 +470,48 @@ export function readOwner(img, listTop, x0, table, loose = false) {
   return bestShift((dy) => decode(ownerGlyphs(img, listTop + dy, x0, loose), table).trim(), loose);
 }
 
+// Your own shop (owner 2026-12-03): the white box right of the owner's name holds the mesos the shop has taken in, dark
+// digits on white, right-aligned, with commas. The digit font is 9 rows tall; each row below is the glyph's columns as bits,
+// left column highest (the same font as the game's number boxes). Visitors see no box, so a missing box reads as null.
+const MESO_DIGITS = {
+  '1.3.5.1.1.1.1.1.1': 1, 'e.11.1.1.2.2.4.8.1f': 2, 'e.11.1.1.6.1.1.11.e': 3, '2.6.6.a.a.12.1f.2.2': 4, 'f.8.10.1e.11.1.1.11.e': 5,
+  'e.11.10.16.19.11.11.11.e': 6, '1f.2.2.4.4.4.8.8.8': 7, 'e.11.11.11.e.11.11.11.e': 8, 'e.11.11.11.13.d.1.11.e': 9, 'e.11.11.11.11.11.11.11.e': 0,
+};
+export function readShopMeso(img, listTop, x0) {
+  const left = x0 + 123, right = x0 + 215, top = listTop - 20, bottom = listTop - 5;
+  if (left < 0 || right >= img.width || top < 0) return null;
+  // The box: a dark frame around a white inside.
+  let frame = 0, inside = 0;
+  for (let x = left + 2; x < right - 2; x += 4) {
+    if (lum(img, x, top) < 120 && lum(img, x, bottom) < 120) frame++;
+    if (lum(img, x, top + 2) > 220) inside++;
+  }
+  const cols = Math.floor((right - left - 4) / 4);
+  if (frame < cols * 0.8 || inside < cols * 0.8) return null;
+  for (const dy of [0, -1, 1]) {
+    const y0 = top + 4 + dy;
+    const ink = (x, y) => lum(img, x, y) < 150;
+    let text = '', ok = true, glyph = [];
+    const flush = () => {
+      if (!glyph.length) return;
+      const w = glyph.length;
+      const rows = Array.from({ length: 9 }, (_, y) => glyph.reduce((v, col, c) => v | (col[y] ? 1 << (w - 1 - c) : 0), 0));
+      glyph = [];
+      // A comma: ink only in the bottom row of the digit band.
+      if (rows.slice(0, 8).every((v) => !v)) return;
+      const d = MESO_DIGITS[rows.map((v) => v.toString(16)).join('.')];
+      if (d == null) ok = false; else text += d;
+    };
+    for (let x = left + 3; x <= right - 3; x++) {
+      const col = Array.from({ length: 9 }, (_, y) => ink(x, y0 + y));
+      if (col.some(Boolean)) glyph.push(col); else flush();
+    }
+    flush();
+    if (ok && /^\d{1,10}$/.test(text)) return Number(text);
+  }
+  return null;
+}
+
 // "<qty> for <price> mesos" as read from the glyphs (spaces dropped). Blur can fuse the "me" of "mesos" into one unknown shape;
 // that is accepted, but the digits themselves must all be read.
 export function priceFromLine(text) {
