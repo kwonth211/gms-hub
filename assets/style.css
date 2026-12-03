@@ -523,6 +523,15 @@ a.band-link:hover { border-color: var(--accent); }
 .scan-status { margin: 0; font-weight: 700; color: var(--ok); min-height: 1.4em; }
 .scan-panel h2 { font-size: 1rem; margin: 6px 0 0; }
 .scan-table-wrap { overflow-x: auto; }
+.scan-totals { margin: 14px 0; }
+.scan-totals-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.scan-totals-head h3 { margin: 0; font-size: 1rem; }
+.scan-totals-head label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+.scan-totals-head input { width: 5.5em; }
+.scan-totals-table td.num, .scan-totals-table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scan-totals-table td small { display: block; color: var(--muted); font-size: 0.75rem; }
+.scan-totals-table td.num small { display: inline; margin-left: 2px; }
+.scan-totals-table tr.scan-totals-sum td { border-top: 2px solid var(--line); }
 .scan-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .scan-table th { text-align: left; font-size: 0.75rem; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); }
 .scan-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }

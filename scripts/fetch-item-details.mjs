@@ -3,9 +3,13 @@
 // Run by hand after a game patch or after new drops/prices: node scripts/fetch-item-details.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 
-// Usage: node scripts/fetch-item-details.mjs [version] [--ids file]  (file: comma-separated item ids to add, e.g. gear
-// seen in shop listings, whose base stats the option chips compare against)
+// Usage: node scripts/fetch-item-details.mjs [version] [--ids file] [--new]  (file: comma-separated item ids to add, e.g. gear
+// seen in shop listings, whose base stats the option chips compare against). --new fetches only items not on file yet and
+// keeps every entry already there: the daily deploy runs it so item pages that appear with new prices get their NPC sell
+// price and base stats the same day.
 const args = process.argv.slice(2);
+const onlyNew = args.includes('--new');
+if (onlyNew) args.splice(args.indexOf('--new'), 1);
 const idsAt = args.indexOf('--ids');
 const extraIds = idsAt >= 0 ? readFileSync(args.splice(idsAt, 2)[1], 'utf8').split(',').map(Number).filter(Boolean) : [];
 const API = `https://maplestory.io/api/MCW/${args[0] || '1'}`;
@@ -38,15 +42,17 @@ for (const id of Object.keys(read('item-prices.json').prices || {})) ids.add(Num
 // Quest rewards too, so the equipment finder can list gear you earn from a quest.
 for (const q of read('quests-raw.json').quests) for (const i of q.rewardOnComplete?.items || []) if (i.count > 0) ids.add(i.id);
 // Items already on file stay on file (gear added earlier from listings), plus any ids passed with --ids.
-for (const id of Object.keys(read('item-details.json').items)) ids.add(Number(id));
+const onFile = read('item-details.json').items;
+for (const id of Object.keys(onFile)) ids.add(Number(id));
 for (const id of extraIds) ids.add(id);
 const known = new Set(read('items.json').items.map((i) => i.id));
-const list = [...ids].filter((id) => known.has(id)).sort((a, b) => a - b);
+const list = [...ids].filter((id) => known.has(id) && !(onlyNew && onFile[id])).sort((a, b) => a - b);
 
 // Only the fields an item page shows; zero bonuses are dropped.
 const REQ = { reqLevel: 'lv', reqSTR: 'str', reqDEX: 'dex', reqINT: 'int', reqLUK: 'luk', reqJob: 'job' };
 const INC = ['incSTR', 'incDEX', 'incINT', 'incLUK', 'incMHP', 'incMMP', 'incPAD', 'incWAT', 'incMAD', 'incPDD', 'incMDD', 'incACC', 'incEVA', 'incSpeed', 'incJump'];
-const details = {};
+// An item maplestory.io no longer answers for keeps its old entry instead of vanishing from the page.
+const details = { ...onFile };
 await pool(list, 6, async (id) => {
   const d = await get(`/item/${id}`);
   if (!d?.metaInfo) return;
@@ -61,7 +67,9 @@ await pool(list, 6, async (id) => {
   if (m.price) row.sell = m.price;
   if (m.only) row.unique = true;
   if (m.tradeBlock || m.notSale) row.untradeable = true;
-  if (Object.keys(row).length) details[id] = row;
+  // Items with nothing to show (cash items, NX pets) stay on file as {} so --new does not ask for them every deploy.
+  details[id] = row;
 });
-writeFileSync(new URL('../data/item-details.json', import.meta.url), `${JSON.stringify({ source: 'maplestory.io MCW client data', updated: new Date().toISOString().slice(0, 10), items: details })}\n`);
-console.log(`item-details.json: ${Object.keys(details).length} of ${list.length} items`);
+const sorted = Object.fromEntries(Object.entries(details).sort((a, b) => a[0] - b[0]));
+writeFileSync(new URL('../data/item-details.json', import.meta.url), `${JSON.stringify({ source: 'maplestory.io MCW client data', updated: new Date().toISOString().slice(0, 10), items: sorted })}\n`);
+console.log(`item-details.json: ${Object.keys(sorted).length} items on file, ${list.length} fetched`);

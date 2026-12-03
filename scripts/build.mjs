@@ -2043,6 +2043,7 @@ const SCAN = {
       colItem: '아이템', colPrice: '가격', colSeller: '판매자',
       marketTip: '최근 24시간 시세 중앙값(거래가 적으면 최대 14일)', diffHigh: '시세보다 {p}% 비싸요', diffLow: '시세보다 {p}% 싸요', diffEven: '시세 수준', noMarket: '시세 기록 없음',
       summary: '이번 공유: 상점 {shops}곳 · 물건 {items}개 인식 · 그중 확인 필요 {check}개',
+      totals: { h: '다 팔리면 얼마', shop: '상점', n: '매물', total: '다 팔리면 총액', sold: '이미 팔림', fee: '수수료', net: '순익', npc: 'NPC에 팔면', market: '시세로 치면', all: '합계', feeLabel: '수수료율(%)', note: '총액은 올린 가격 × 개수예요. 순익은 총액에서 수수료를 뺀 금액이에요. NPC에 팔면은 같은 물건을 상점 NPC에 모두 팔 때 받는 금액이에요. 시세로 치면에 *가 붙으면 시세가 없는 물건은 빼고 더한 금액이에요.' },
       skipped: '못 읽은 줄 {n}개는 건너뜀',
       wait: '대기 중',
       shareOn: '{w}×{h} 공유 중',
@@ -2098,6 +2099,7 @@ const SCAN = {
       colItem: 'Item', colPrice: 'Price', colSeller: 'Seller',
       marketTip: 'Median of the last 24 hours (up to 14 days if rarely traded)', diffHigh: '{p}% above the market', diffLow: '{p}% below the market', diffEven: 'In line with the market', noMarket: 'No price record yet',
       summary: 'This session — shops: {shops} · items read: {items} · to check: {check}',
+      totals: { h: 'If everything sells', shop: 'Shop', n: 'Listings', total: 'Total if all sell', sold: 'Already sold', fee: 'Fee', net: 'Net', npc: 'Sold to NPC', market: 'At market price', all: 'Total', feeLabel: 'Fee (%)', note: 'Total is listed price × quantity. Net is the total minus the fee. Sold to NPC is what an NPC shop pays for the same items. A * after the market value means items with no market price are left out.' },
       skipped: 'skipped unreadable lines: {n}',
       wait: 'Waiting',
       shareOn: 'Sharing {w}×{h}',
@@ -2166,6 +2168,7 @@ function scanBody(lang) {
 <tbody id="scan-results"><tr class="empty"><td colspan="9">${esc(t.resultsEmpty)}</td></tr></tbody>
 </table></div>
 <p id="scan-summary" class="muted"></p>
+<section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="0" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
 <p id="scan-myshop" class="scan-myshop" hidden></p>
 <p class="muted">${esc(t.privacy)}</p>
 </div>
@@ -3067,7 +3070,7 @@ const IT = {
     descDrop: '{name} ({info}) 드랍 몬스터 {n}종과 그 몬스터가 나오는 맵, 기본 능력치를 정리했어요. 최근 시세가 있으면 함께 보여 줘요.',
     h1Drop: '{name}',
     leadDrop: '어떤 몬스터가 떨어뜨리는지, 어디서 잡는지, 기본 능력치는 얼마인지 정리했어요.',
-    stats: { req: '착용 조건', job: '직업', slots: '업그레이드 가능 횟수', speed: '공격 속도', sell: '상점 판매가', base: '기본 능력치는 게임 클라이언트 데이터 기준이에요.' },
+    stats: { req: '착용 조건', job: '직업', slots: '업그레이드 가능 횟수', speed: '공격 속도', sell: '상점 판매가', noSell: 'NPC에 못 팔아요 (캐시 아이템)', base: '기본 능력치는 게임 클라이언트 데이터 기준이에요.' },
     jobs: { 0: '공용', 1: '전사', 2: '마법사', 4: '궁수', 8: '도적', 16: '해적' },
     speeds: { 2: '매우 빠름', 3: '매우 빠름', 4: '빠름', 5: '빠름', 6: '보통', 7: '느림', 8: '느림', 9: '매우 느림' },
     incs: { STR: 'STR', DEX: 'DEX', INT: 'INT', LUK: 'LUK', MHP: 'HP', MMP: 'MP', PAD: '공격력', MAD: '마력', PDD: '물리 방어력', MDD: '마법 방어력', ACC: '명중률', EVA: '회피율', Speed: '이동 속도', Jump: '점프력' },
@@ -3118,7 +3121,7 @@ const IT = {
     descDrop: 'Which monsters drop {name} in MapleStory Classic World: {n} droppers, the maps they spawn on, and the item\'s base stats.',
     h1Drop: '{name}',
     leadDrop: 'Which monsters drop it, where to farm them, and its base stats.',
-    stats: { req: 'Requirements', job: 'Class', slots: 'Upgrade slots', speed: 'Attack speed', sell: 'Sells to NPC for', base: 'Base stats come from the game client data.' },
+    stats: { req: 'Requirements', job: 'Class', slots: 'Upgrade slots', speed: 'Attack speed', sell: 'Sells to NPC for', noSell: 'Cannot be sold to an NPC (cash item)', base: 'Base stats come from the game client data.' },
     jobs: { 0: 'All classes', 1: 'Warrior', 2: 'Magician', 4: 'Bowman', 8: 'Thief', 16: 'Pirate' },
     speeds: { 2: 'Very fast', 3: 'Very fast', 4: 'Fast', 5: 'Fast', 6: 'Normal', 7: 'Slow', 8: 'Slow', 9: 'Very slow' },
     incs: { STR: 'STR', DEX: 'DEX', INT: 'INT', LUK: 'LUK', MHP: 'HP', MMP: 'MP', PAD: 'Weapon attack', MAD: 'Magic attack', PDD: 'Weapon defense', MDD: 'Magic defense', ACC: 'Accuracy', EVA: 'Avoidability', Speed: 'Speed', Jump: 'Jump' },
@@ -3169,7 +3172,9 @@ function farmMaps(lang, m) {
 function itemStats(lang, i) {
   const t = IT[lang];
   const d = ITEM_DETAILS[i.id];
-  if (!d) return [];
+  // Cash items cannot be sold to an NPC at all: say so instead of leaving the row out (owner 2026-12-03).
+  const cash = i.cash || i.cat === 'Cash';
+  if (!d) return cash ? [[t.stats.sell, t.stats.noSell]] : [];
   const rows = [];
   const req = d.req || {};
   const reqParts = [req.lv ? `Lv. ${req.lv}` : '', ...['str', 'dex', 'int', 'luk'].filter((k) => req[k]).map((k) => `${k.toUpperCase()} ${req[k]}`)].filter(Boolean);
@@ -3179,6 +3184,7 @@ function itemStats(lang, i) {
   if (d.speed) rows.push([t.stats.speed, `<span>${t.speeds[d.speed] || ''}</span><span>(${d.speed})</span>`]);
   if (d.slots) rows.push([t.stats.slots, `${d.slots}`]);
   if (d.sell) rows.push([t.stats.sell, `${mesoText(lang, d.sell)} ${t.unit}`]);
+  else if (cash) rows.push([t.stats.sell, t.stats.noSell]);
   return rows;
 }
 

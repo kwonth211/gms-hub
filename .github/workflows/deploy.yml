@@ -52,6 +52,9 @@ jobs:
       - run: node scripts/fetch-item-prices.mjs
         env:
           GMS_READ_KEY: ${{ secrets.GMS_READ_KEY }}
+      # New item pages (new prices or drops) get their NPC sell price and base stats; a maplestory.io outage only skips it.
+      - run: node scripts/fetch-item-details.mjs --new
+        continue-on-error: true
       - run: node scripts/fetch-market-report.mjs
         env:
           GMS_READ_KEY: ${{ secrets.GMS_READ_KEY }}

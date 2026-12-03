@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "scan-shop-totals",
+   "version": "0.7.121",
+   "level": "minor",
+   "date": "2026-12-03",
+   "path": "/tools/scan/",
+   "ko": "상점 스캔: 다 팔리면 얼마인지 표로",
+   "en": "Shop scan: what your shop makes if everything sells",
+   "desc": {
+    "ko": "상점을 스캔하면 결과 아래에 상점별로 다 팔리면 총액, 이미 팔린 금액, 수수료, 순익, NPC에 팔 때 금액, 시세로 치면 얼마인지 나와요. 수수료율은 직접 넣으면 이 브라우저에 기억돼요. 아이템 페이지에 빠져 있던 상점 판매가도 채웠고, 캐시 아이템은 NPC에 못 판다고 적었어요.",
+    "en": "After a shop scan, a table under the results shows for each shop the total if everything sells, what already sold, the fee, the net, what an NPC would pay and the value at market prices. Type your fee rate once and this browser keeps it. Item pages that were missing the NPC sell price now show it, and cash items say they cannot be sold to an NPC."
+   }
+  },
+  {
    "id": "market-option-search",
    "version": "0.7.120",
    "level": "minor",

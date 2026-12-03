@@ -14,7 +14,7 @@ class Element {
     this.classList = { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c), toggle: (c, on) => on ? classes.add(c) : classes.delete(c) };
   }
   addEventListener(name, fn) { this.listeners[name] = fn; }
-  querySelector() { return new Element(); }
+  querySelector(sel) { this.found ||= new Map(); if (!this.found.has(sel)) this.found.set(sel, new Element()); return this.found.get(sel); }
   querySelectorAll() { return []; }
   appendChild(e) { this.children.push(e); }
   prepend(e) { if (!this.children.includes(e)) this.children.unshift(e); }
@@ -25,7 +25,7 @@ const flush = () => new Promise((r) => setImmediate(r));
 async function session() {
   const els = new Map();
   const get = (id) => { if (!els.has(id)) els.set(id, new Element()); return els.get(id); };
-  get('i18n').textContent = JSON.stringify({ lang: 'en', api: '/api', itemsUrl: '/items', glyphsUrl: '/glyphs', summary: '{items}', stopped: '{n}', uploadOk: '{n}', uploadNeed: 'pending', uploadFail: 'failed', roomOk: '{room}', channelOk: '{ch}', shopOk: '{n}', shopPartial: '{n}' });
+  get('i18n').textContent = JSON.stringify({ lang: 'en', api: '/api', itemsUrl: '/items', glyphsUrl: '/glyphs', summary: '{items}', stopped: '{n}', uploadOk: '{n}', uploadNeed: 'pending', uploadFail: 'failed', roomOk: '{room}', channelOk: '{ch}', shopOk: '{n}', shopPartial: '{n}', diffHigh: '+{p}', diffLow: '-{p}', diffEven: '=', marketTip: 'm', noMarket: '-', bundle: '{n} {total}', each: 'ea' });
   const requests = [];
   const control = { accept: true, failFix: false, skipped: 0 };
   const sandbox = { ...place, ...reader, ...state, Intl, console, setInterval: () => 0, clearInterval() {}, queueMicrotask, Uint8Array, Date,
@@ -34,6 +34,8 @@ async function session() {
     fetch: async (url, options) => {
       if (url === '/items') return { ok: true, json: async () => [[4000000, '', 'Test item']] };
       if (url === '/glyphs') return { ok: true, json: async () => ({ glyphs: {}, map: {} }) };
+      if (url === '/assets/item-tips.json') return { ok: true, json: async () => ({ items: { 4000000: [0, 0, 0, 0, 0, 0, 0, 0, 0, 10], 4000001: [0, 0, 0, 0, 0, 0, 0, 0, 0, 4] } }) };
+      if (url.startsWith('/api/prices')) return { ok: true, json: async () => ({ 4000000: { median: 90 } }) };
       const body = JSON.parse(options.body); requests.push({ url, body });
       return { ok: url.endsWith('/fix') ? !control.failFix : control.accept,
         json: async () => url.endsWith('/fix') ? { fixed: control.failFix ? 0 : 1 } : { stored: control.accept ? body.items.length : 0, skipped: control.skipped } };
@@ -130,4 +132,18 @@ test('a received batch with an existing conflicting row does not retry the whole
   assert.equal(s.requests.filter(r => r.url === '/api/listings').length, 1);
   await s.upload();
   assert.equal(s.requests.filter(r => r.url === '/api/listings').length, 1);
+});
+
+test('the totals table adds price x quantity per shop, takes the fee off and prices the same goods at an NPC', async () => {
+  const s = await session();
+  s.get('scan-fee').value = '3';
+  const rows = [listing({ qty: 3 }), listing({ item: { id: 4000001, en: 'Other' }, name: 'Other', price: 50, sold: true })];
+  s.show(rows); s.show(rows); await flush(); await flush(); await flush();
+  const html = s.get('scan-totals').querySelector('tbody').innerHTML;
+  const cells = [...html.matchAll(/<td class="num">(?:<strong>)?([^<]*)/g)].map((m) => m[1]);
+  // 2 listings; 100 x 3 + 50 = 350 if all sell; 50 already sold; 3% fee 10.5 -> 11; net 339.5 -> 340; NPC 10 x 3 + 4 = 34;
+  // market 90 x 3 = 270 (the other item has no median, marked *).
+  assert.deepEqual(cells, ['2', '350', '50', '−11', '340', '34', '270']);
+  assert.match(html, /270<small>\*<\/small>/);
+  assert.equal(s.get('scan-totals').hidden, false);
 });
