@@ -817,10 +817,18 @@ function updateTotals() {
   const box = $('scan-totals');
   if (!box) return;
   const t = i18n.totals || {};
-  const groups = new Map();
+  // Only shops whose seller was read at least twice (or the name typed as "my character") count, and one seller in one
+  // room is one shop: rows kept under an older record of it are not counted twice (owner 2026-12-04: a misread price line
+  // showed as a third shop and the seller's own shop showed twice). With "my character" filled in, only that shop shows.
+  const mine = me();
+  const groups = new Map(), seen = new Set();
   for (const { r } of listings.values()) {
     if (!r.price || !r.shop) continue;
-    const g = groups.get(r.shop.id) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), meso: r.shop.meso ?? null, n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
+    if (!SELLER.test(r.owner || '') || (mine ? r.owner.toLowerCase() !== mine.toLowerCase() : !shopReady(r.shop) && !r.edited)) continue;
+    const gid = `${r.owner}|${r.room ?? r.shop.room ?? ''}`, dup = `${gid}|${r.item?.id || r.name}|${r.price}|${r.qty}|${r.stock ?? ''}`;
+    if (seen.has(dup)) continue;
+    seen.add(dup);
+    const g = groups.get(gid) || { name: r.owner || '—', where: where(r.channel, r.room).join(' '), meso: r.shop.meso ?? null, n: 0, qty: 0, guess: 0, total: 0, sold: 0, npc: 0, market: 0, marketMissing: 0 };
     const qty = RECHARGE(r.item?.id) ? 1 : r.stock || r.qty || 1;
     if (!r.stock && !r.sold && !RECHARGE(r.item?.id)) g.guess += 1;
     g.n += 1;
@@ -830,7 +838,9 @@ function updateTotals() {
     if (r.item && npcSell) g.npc += npcSell(r.item.id) * qty;
     const median = r.item ? medians.get(r.item.id) : null;
     if (median) g.market += median * qty; else g.marketMissing += 1;
-    groups.set(r.shop.id, g);
+    if (validLocation(r.channel) && !g.where.includes('CH')) g.where = where(r.channel, r.room).join(' ');
+    if (r.shop.meso != null) g.meso = r.shop.meso;
+    groups.set(gid, g);
   }
   box.hidden = !groups.size;
   if (!groups.size) return;

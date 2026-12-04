@@ -33,6 +33,9 @@ test('same merchandise at a different seller/channel/room never merges', () => {
   assert.equal(sameShop(shop, [{ ...listing(), owner: 'Other' }], 20, 3), false);
   assert.equal(sameShop(shop, [listing()], 21, 3), false);
   assert.equal(sameShop(shop, [listing()], 20, 4), false);
+  // A shop read before its channel was known is the same shop once the channel is read (owner 2026-12-04).
+  assert.equal(sameShop({ ...shop, channel: null }, [listing()], 13, 3), true);
+  assert.equal(sameShop({ ...shop, channel: null }, [{ ...listing(), owner: '2W1for822' }], 13, 3), false);
   assert.notEqual(listingKey(listing()), listingKey({ ...listing(), qty: 1 }));
   assert.notEqual(fingerprint(listing()), fingerprint({ ...listing(), sold: true }));
 });
