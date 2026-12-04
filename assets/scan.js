@@ -918,6 +918,14 @@ function show(found) {
       e.r.owner = name;
       render(e.r, e.tr);
     }
+  // One character has one shop open at a time. The same seller in the same room under another channel is that shop read
+  // again after the channel changed, so the older copy leaves the list (owner 2026-12-04: every line showed twice, under
+  // CH 13 and CH 5). What was already sent stays sent; only the duplicate lines go.
+  if (shopReady(shop)) for (const [key, e] of listings)
+    if (e.r.shop && e.r.shop !== shop && e.r.owner === name && e.r.shop.room === shop.room && !e.r.edited) {
+      listings.delete(key);
+      e.tr.remove();
+    }
   const readNow = found.filter((r) => r.item).length;
   const skipNow = found.length - readNow;
   const seller = name || '—';

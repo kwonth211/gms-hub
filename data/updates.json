@@ -7,11 +7,11 @@
    "level": "patch",
    "date": "2026-12-04",
    "path": "/tools/sell/",
-   "ko": "판매 계산서에 내 상점이 한 줄로만 나와요",
-   "en": "Sales sheet shows each shop once",
+   "ko": "스캔 목록과 판매 계산서에 내 상점이 한 번만 나와요",
+   "en": "Scan list and sales sheet show each shop once",
    "desc": {
-    "ko": "채널을 읽기 전과 후로 같은 상점이 두 줄로 갈리던 문제와, 가격 줄을 상점 주인 이름으로 잘못 읽어 없는 상점이 생기던 문제를 고쳤어요. '내 캐릭터 이름'을 넣으면 판매 계산서에는 내 상점만 나와요.",
-    "en": "The same shop no longer splits into two lines before and after its channel is read, and a price line is no longer read as a shop owner. Fill in your character name and the sheet shows only your shop."
+    "ko": "채널을 다시 읽으면 같은 물건이 예전 채널과 새 채널로 두 번 나오던 문제와, 가격 줄을 상점 주인 이름으로 잘못 읽어 없는 상점이 생기던 문제를 고쳤어요. '내 캐릭터 이름'을 넣으면 판매 계산서에는 내 상점만 나와요.",
+    "en": "When the channel is read again, the same goods no longer show twice under the old and new channel, and a price line is no longer read as a shop owner. Fill in your character name and the sales sheet shows only your shop."
    }
   },
   {
