@@ -131,6 +131,7 @@ test('class families, solo and supply filters preserve actual entry conditions',
   assert.ok(!selectRoutes(training.routes,{level:43,job:'hunter',party:'solo',advanced:true}).some(r=>r.id==='lorang'));
   assert.ok(selectRoutes(training.routes,{level:21}).some(r=>r.id==='kpq'));
   assert.ok(!selectRoutes(training.routes,{level:21,party:'solo'}).some(r=>r.id==='kpq'));
+  assert.ok(selectRoutes(training.routes,{party:'solo'}).every(r=>r.party==='solo'),'solo filter drops party-preferred spots');
   assert.ok(!selectRoutes(training.routes,{level:55,job:'mage'}).some(r=>r.id==='sleepy-golem'));
   assert.ok(!selectRoutes(training.routes,{level:55,job:'hunter',advanced:true,goal:'economy'}).some(r=>r.id==='sleepy-golem'));
   assert.ok(!selectRoutes(training.routes,{level:40,job:'fire'}).some(r=>r.id==='burnt-land'));

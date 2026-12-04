@@ -11,7 +11,7 @@ export function selectRoutes(rows, { level = null, band = null, job = '', goal =
     && (!band || (r.level.min <= band[1] && r.level.max >= band[0]))
     && (!job || !r.jobs.length || r.jobs.some(j => j === job || families[j] === job || families[job] === j))
     && (advanced || !r.advanced)
-    && (party !== 'solo' || r.party !== 'required')
+    && (party !== 'solo' || r.party === 'solo')
     && (goal !== 'economy' || r.costTier !== 'high'))
     .sort((a,b) => (goal === 'economy' ? ({low:0,medium:1,high:2}[a.costTier] - {low:0,medium:1,high:2}[b.costTier]) : 0) || Number(a.advanced) - Number(b.advanced) || a.level.min - b.level.min || a.id.localeCompare(b.id));
 }
