@@ -1054,7 +1054,8 @@ const AD_TOP = '<!--ad-top-->';
 // Home is ~12,000px tall, so its end-of-page banner sat where nobody scrolls. The end units sit after the first block instead.
 const AD_MID = '<!--ad-mid-->';
 // Side rails show from this viewport width. Between it and 1599px the page content narrows a little to make room.
-const RAIL_MIN = 1440;
+// 1340 since 2026-12-05 (was 1440): 1366-1439px laptop windows (1349px inside a scrollbar) got no rail, the best-paying AdFit unit.
+const RAIL_MIN = 1340;
 // Excel downloads (scripts/workbooks.mjs, assets/xlsx-live.js): every menu with data gets an "엑셀로 받기" button under its
 // heading. Static menus link a workbook built with the site; live menus (prices, megaphones, ranking) build theirs in the
 // browser from the API snapshot the page already uses. The line under the button says what the sheets hold.
@@ -1123,40 +1124,20 @@ function withTopAd(body, ads) {
   out = out.replace(AD_TOP, ads ? adfitSlot('top') : '');
   return out.split(AD_TOP).join('');
 }
-// 2026-12-01 (owner): AdFit keeps only the top unit. The middle slots and the wide-screen rails carry partner banners
-// built here (no partner SDK exists): GearUP game booster (affiliate, every language). The AdPot banner was removed
-// 2026-12-02 at AdPot's request; AdFit took its places back (Korean Today's prices middle slot, left rail).
-const PARTNER = {
-  gearup: (lang) => ({ cls: 'gear', tag: lang === 'ko' ? '광고 · GearUP' : 'Ad · GearUP', logo: 'GearUP',
-    title: lang === 'ko' ? '렉 없는 게임, 핑은 더 낮게' : 'Smoother games, lower ping',
-    text: lang === 'ko' ? '해외 서버도 빠르고 끊김 없이 · GearUP 게임 가속기 · 12개월 플랜 최대 62% 할인' : 'GearUP game booster cuts lag and packet loss · up to 62% off the 12-month plan',
-    go: lang === 'ko' ? '핑 줄이기' : 'Lower my ping' })
-};
-function partnerAd(lang, which, place, shape = 'wide') {
-  const url = config.partner?.[which];
-  if (!url || !PARTNER[which]) return '';
-  const p = PARTNER[which](lang);
-  return `<a class="pb pb-${p.cls} pb-${shape}" href="${esc(url)}" target="_blank" rel="sponsored noopener" data-partner="${which}" data-partner-place="${esc(place)}"><span class="pb-logo">${p.logo}</span><span class="pb-copy"><strong>${esc(p.title)}</strong><span>${esc(p.text)}</span></span><span class="pb-btn">${esc(p.go)} →</span></a>`;
-}
-function partnerSlot(lang, place) {
-  // Korean pages: AdFit's middle unit sits in every slot the AdPot card used to hold (owner, 2026-12-03: home above My
-  // character, Today's prices between tables, the live market list). withMidAd falls back to adfitSlot('mid').
-  if (lang === 'ko' && ['marketToday', 'home', 'market'].includes(place)) return '';
-  const ad = partnerAd(lang, 'gearup', place);
-  return ad ? `<aside class="partner-slot" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}"><span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>${ad}</aside>` : '';
-}
-function partnerRails(lang, place) {
-  const unit = config.adfit?.railLeft;
-  const left = unit ? adfitIns(unit, 160, 600, RAIL_MIN) : '';
-  const right = partnerAd(lang, 'gearup', `${place}-rail`, 'tall');
-  if (!left && !right) return '';
+// 2026-12-05 (owner): no partner banners. The GearUP game-booster card (middle slots outside Korean home/market/today,
+// right rail) earned nothing in five days; every slot is AdFit again. The right rail uses its own issued unit.
+function partnerRails(lang) {
+  const { railLeft, railRight } = config.adfit || {};
   const label = `<span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>`;
-  return `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${left ? `<div class="ad-rail ad-rail-left" data-ad-placement>${label}${left}</div>` : ''}${right ? `<div class="ad-rail ad-rail-right">${label}${right}</div>` : ''}</aside>`;
+  const rail = (unit, side) => (unit ? `<div class="ad-rail ad-rail-${side}" data-ad-placement>${label}${adfitIns(unit, 160, 600, RAIL_MIN)}</div>` : '');
+  const html = rail(railLeft, 'left') + rail(railRight, 'right');
+  return html ? `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${html}</aside>` : '';
 }
-function withMidAd(body, ads, lang, pageKey) {
-  return body.split(AD_MID).join(ads ? partnerSlot(lang, pageKey) || adfitSlot('mid') : '');
+function withMidAd(body, ads) {
+  return body.split(AD_MID).join(ads ? adfitSlot('mid') : '');
 }
 // The scam report page names players, so it carries no ad of any kind (2026-11-24).
+const ADS_WHEN_NOINDEX = new Set(['item', 'monster', 'map']);
 const NO_AD_PAGES = new Set(['about', 'bot', 'contact', 'scam', 'plus', 'subscribe', 'party', 'guild']);
 // Pages written by the build from game or price data (item and monster detail pages, the look-up-elsewhere page) carry no
 // AdSense tag: Google's approval help says ad code must not sit on automatically generated pages or pages with little
@@ -1166,11 +1147,14 @@ const NO_ADSENSE_PAGES = new Set(['item', 'monster', 'price', 'scam', 'marketTod
 function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], modules = [], ld = [], only, noindex }) {
   // Indexed pages carry ads, except About, the Discord bot page and Contact/sponsorship. Pages kept out of search
   // (noindex: thin item/map detail pages) carry none since 2026-11-17, for the AdSense review ("must pass", owner).
-  const ads = !noindex && !NO_AD_PAGES.has(pageKey) && Object.values(config.adfit || {}).some(Boolean);
+  // 2026-12-05 (owner, "수익이 없어서"): item, monster and map detail pages kept out of search carry AdFit too. They still
+  // get no AdSense tag (head() leaves it off every noindex page).
+  const ads = (!noindex || ADS_WHEN_NOINDEX.has(pageKey)) && !NO_AD_PAGES.has(pageKey) && Object.values(config.adfit || {}).some(Boolean);
+  const rails = ads && (config.adfit?.railLeft || config.adfit?.railRight);
   return `${head({ lang, title, desc, pagePath, ld, only, noindex, adsenseTag: !NO_ADSENSE_PAGES.has(pageKey) })}
-<body data-page="${pageKey}"${ads && config.partner?.gearup ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
+<body data-page="${pageKey}"${rails ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
 ${header(lang, pagePath, only)}
-<main>${ads && pageKey !== 'home' ? partnerRails(lang, pageKey) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads, lang, pageKey)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
+<main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
 ${footer(lang)}
 <div data-help-npc hidden></div>
 ${lateScripts([

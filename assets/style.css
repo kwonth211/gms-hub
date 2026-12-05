@@ -857,13 +857,13 @@ select:focus-visible, button:focus-visible, input:focus-visible { outline: 2px s
 .ad-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.75rem; text-align: center; }
 .ad-rails { position: relative; height: 0; }
 .ad-rail { position: absolute; top: 24px; width: 160px; }
-/* --content is the page column width: 1200px, narrowed between 1440px and 1599px so a 160px rail fits each side.
+/* --content is the page column width: 1200px, narrowed between 1340px and 1599px so a 160px rail fits each side.
    Rails sit 8px outside the column (the column's own 16px padding keeps 24px between ad and text). */
 body[data-rails] { --content: 1200px; }
 .ad-rail-left { right: calc(50% + var(--content, 1200px) / 2 + 8px); }
 .ad-rail-right { left: calc(50% + var(--content, 1200px) / 2 + 8px); }
-@media (max-width: 1439px) { .ad-rails { display: none; } }
-@media (min-width: 1440px) and (max-width: 1599px) {
+@media (max-width: 1339px) { .ad-rails { display: none; } }
+@media (min-width: 1340px) and (max-width: 1599px) {
   body[data-rails] { --content: calc(100vw - 2 * (160px + 8px + 16px)); }
   body[data-rails] main .wrap, body[data-rails] main .ad-slot { max-width: var(--content); }
 }
@@ -3108,7 +3108,8 @@ html:not(:lang(ko)) .tool-caret { display: none; }
 .mb-ad-mid.on .ad-slot { margin: 0 auto; }
 .mb-workspace.has-selection .mb-ad-mid:not(.on) { height: 0; overflow: hidden; }
 .mb-table tbody tr.mb-ad-gap, .mb-table tbody tr.mb-ad-gap:hover { background: var(--panel); cursor: var(--cur-hand, default); }
-.mb-table tr.mb-ad-gap td { padding: 0; display: table-cell; }
+/* The gap cell is also the last cell, which the split list hides (has-selection): it must stay. */
+.mb-table tr.mb-ad-gap td { padding: 0; display: table-cell !important; }
 
 /* Key updates the owner flags ("highlight": true in data/updates.json): a badge and a tinted row. */
 .upd-hl { flex: none; padding: 0 6px; border-radius: 5px; background: var(--accent); color: var(--panel); font-size: 0.7rem; font-weight: 800; white-space: nowrap; }

@@ -3,8 +3,12 @@
   const candidates = [...document.querySelectorAll('ins.kakao_ad_area[data-min]')];
   const placements = [...document.querySelectorAll('[data-ad-placement]')];
   const width = document.documentElement.clientWidth;
+  // Live market opened on an item: on a wide screen the list shares the row with the item panel and is about half as wide,
+  // so the 728px banner would not fit and would drop below the whole list. The list's ad takes the 320px unit there.
+  const marketSplit = width > 1050 && /[?&]item=/.test(location.search);
+  const room = unit => (marketSplit && unit.closest('#mb-ad-mid') ? Math.min(width, 700) : width);
   const active = candidates.filter(unit => {
-    const fits = width >= Number(unit.dataset.min) && width <= Number(unit.dataset.max);
+    const fits = room(unit) >= Number(unit.dataset.min) && room(unit) <= Number(unit.dataset.max);
     if (!fits) unit.remove();
     return fits;
   });
