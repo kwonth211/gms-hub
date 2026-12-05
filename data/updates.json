@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "market-npc-price-always",
+   "version": "0.8.4",
+   "level": "patch",
+   "date": "2026-12-05",
+   "path": "/tools/market/",
+   "ko": "실시간 시세에 NPC 판매가가 항상 숫자로 나와요",
+   "en": "Live prices always show the NPC sell price",
+   "desc": {
+    "ko": "아이템 목록 줄마다 NPC 판매가가 붙고, 아이템을 누르면 'NPC에 파는 게 이득'일 때도 상점 판매가 숫자가 같이 나와요. 캐시 아이템은 NPC에 못 판다고 적었고, 빠져 있던 아이템 26개의 NPC 판매가도 채웠어요.",
+    "en": "Every row in the item list carries its NPC sell price, and the item panel shows the number even when selling to an NPC is the better deal. Cash items say they cannot be sold to an NPC, and 26 items that had no NPC price now have one."
+   }
+  },
+  {
    "id": "sales-sheet-one-shop",
    "version": "0.8.3",
    "level": "patch",

@@ -423,7 +423,7 @@ function renderDirectory() {
         .slice(start, start + 40)
         .map(
           (r) =>
-            `<tr class="${r.id === selected ? "selected" : ""}"><td>${starButton(r.id)}</td><td>${itemLink(r.id)}<small>${categories[r.category]}${r.reports ? ` · ${tr("가격 제보", "Reports")} ${r.reports}` : ""}${npcBetter(npcSell(r.id), refPrice(r)) ? ` <span class="mb-npc-tag" title="${esc(npcNote(r.id, refPrice(r)))}">${tr("NPC 이득", "NPC pays more")}</span>` : ""}</small></td><td class="mb-src">${dropIcons(r.id)}</td><td class="num">${r.median == null && r.typical ? `${money(r.typical)}<small>${tr("대표 시세", "Typical")}</small>` : `${money(r.median)}<small>${tr("최저", "Low")} ${money(r.low)}</small>`}</td><td class="mb-move-cell">${moveBadge(r.typicalDay)}</td><td><strong>${r.open}</strong><small>${r.sales ? `${tr("거래", "Traded")} ${money(r.sales)}` : `${tr("기록", "Records")} ${r.records || 0}`}</small></td><td>${r.last ? newMark(r.last) : ""}${when(r.last)}</td></tr>`,
+            `<tr class="${r.id === selected ? "selected" : ""}"><td>${starButton(r.id)}</td><td>${itemLink(r.id)}<small>${categories[r.category]}${r.reports ? ` · ${tr("가격 제보", "Reports")} ${r.reports}` : ""}${npcSell(r.id) ? ` · NPC ${money(npcSell(r.id))}` : ""}${npcBetter(npcSell(r.id), refPrice(r)) ? ` <span class="mb-npc-tag" title="${esc(npcNote(r.id, refPrice(r)))}">${tr("NPC 이득", "NPC pays more")}</span>` : ""}</small></td><td class="mb-src">${dropIcons(r.id)}</td><td class="num">${r.median == null && r.typical ? `${money(r.typical)}<small>${tr("대표 시세", "Typical")}</small>` : `${money(r.median)}<small>${tr("최저", "Low")} ${money(r.low)}</small>`}</td><td class="mb-move-cell">${moveBadge(r.typicalDay)}</td><td><strong>${r.open}</strong><small>${r.sales ? `${tr("거래", "Traded")} ${money(r.sales)}` : `${tr("기록", "Records")} ${r.records || 0}`}</small></td><td>${r.last ? newMark(r.last) : ""}${when(r.last)}</td></tr>`,
         )
         .join("")}</tbody></table></div>`
     : filterRecovery() || categoryMiss() || `<div class="market-empty"><strong>${tr("표시할 아이템이 없어요.", "No matching items.")}</strong><p>${$("mb-favorites").checked ? favorites.size ? tr("저장한 아이템 중 현재 검색·필터에 맞는 항목이 없어요.", "None of your saved items match these filters.") : tr("아이템의 ‘관심 저장’을 누르면 여기에 모여요. 이 브라우저에서 다음에도 시세를 바로 확인할 수 있어요.", "Choose Save item on an item to keep it here and check its price next time in this browser.") : T.noMatches}</p>${$("mb-favorites").checked ? `<p><a class="btn ghost small-btn" href="/${D.lang}/tools/market/">${tr("아이템 찾아 저장하기", "Find items to save")}</a></p>` : ""}${$("mk-q").value.trim() && document.body.dataset.discordUrl ? `<p><a href="${document.body.dataset.discordUrl}" target="_blank" rel="noopener" data-discord="market-empty">${tr("찾는 아이템 시세를 디스코드에서 물어보기", "Ask for this item's price on Discord")}</a></p>` : ""}${$("mk-q").value.trim() ? `<p><button type="button" class="btn ghost small-btn" data-clear-search>${tr("검색어 지우기", "Clear search")}</button> <button type="button" class="btn ghost small-btn" data-view="listings">${tr("전체 매물에서 찾기", "Search all listings instead")}</button></p>` : ""}</div>`;
@@ -1413,11 +1413,13 @@ function npcNote(id, price, basis = "") {
 // shop pays about as much as players do (the market price is the catalog's, as in the list).
 function npcLine(id, fallback) {
   const sell = npcSell(id);
-  if (!sell) return "";
+  // Cash items cannot go to an NPC at all; say so instead of leaving the line out (owner 2026-12-05: "싹다 나오게").
+  if (!sell) return tips?.items?.[id]?.[14] ? `<p class="mb-npc">${tr("상점 판매가", "NPC buys for")} <b>${tr("NPC에 못 팔아요", "cannot be sold")}</b> ${tr("(캐시 아이템)", "(cash item)")}</p>` : "";
   const c = priceData?.filtered ? null : catalog?.items.find((r) => r.item === id);
   const price = refPrice(c) ?? fallback;
   const basis = c?.median != null ? tr("판매가 중앙값", "asking median") : c?.typical ? tr("대표 시세", "typical price") : tr("판매가", "asking price");
-  if (npcBetter(sell, price)) return `<p class="mb-npc good"><b>${tr("NPC에 파는 게 이득", "Better sold to an NPC")}</b> ${esc(npcNote(id, price, basis))}</p>`;
+  // The NPC price itself is always in the line, also when the NPC is the better deal (it only said "96%" before).
+  if (npcBetter(sell, price)) return `<p class="mb-npc good">${tr("상점 판매가", "NPC buys for")} <b>${nf.format(sell)}</b> ${tr("메소", "mesos")} · <b>${tr("NPC에 파는 게 이득", "Better sold to an NPC")}</b><small>${esc(npcNote(id, price, basis))}</small></p>`;
   const pct = price ? (sell / price) * 100 : null;
   // Far below the market (scrolls, gear) the NPC price is a footnote; near it, it is the floor not to list below.
   if (pct == null || pct < 10) return `<p class="mb-npc">${tr("상점 판매가", "NPC buys for")} <b>${nf.format(sell)}</b> ${tr("메소", "mesos")}</p>`;
