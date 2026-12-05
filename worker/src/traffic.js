@@ -300,10 +300,32 @@ export async function handleTraffic(req, env, ctx, allowedOrigins) {
 // { k: ['u' first time today, 's' new session], c: random browser id, n: 1 if the id is new, p: page, l: language,
 // r: referrer host of the session }. One data point per kind; nothing else about the person is kept.
 const VISIT_SET = 'gms_hub_visits';
+// A page load that wiped its storage first (assets/analytics.js sends k:['x']): a scraper opening a fresh browser
+// profile on every reload (12/5: 1,300 fake "new people" from US desktops on /tools/market/). Logged with its address
+// for the owner's dashboard; the third one from one address within an hour shuts that address out of the API for a day.
+const FLAG = (kind, ip) => new Request(`https://flags.gms-hub.com/${kind}/${encodeURIComponent(ip)}`);
+async function noteWipe(req, env) {
+  logBlock(env, req, 'wipe');
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  if (!ip || typeof caches === 'undefined') return;
+  try {
+    const cache = caches.default, hit = await cache.match(FLAG('wipe', ip));
+    const n = (hit ? Number(await hit.text()) || 0 : 0) + 1;
+    await cache.put(FLAG('wipe', ip), new Response(String(n), { headers: { 'Cache-Control': 'max-age=3600' } }));
+    if (n >= 3) await cache.put(FLAG('shut', ip), new Response('1', { headers: { 'Cache-Control': 'max-age=86400' } }));
+  } catch { /* counting only */ }
+}
+export async function wipeShut(req) {
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  if (!ip || typeof caches === 'undefined') return false;
+  try { return Boolean(await caches.default.match(FLAG('shut', ip))); } catch { return false; }
+}
+
 export async function handleHit(req, env) {
   const ua = req.headers.get('User-Agent') || '';
   if (/bot|crawl|spider|headless|lighthouse/i.test(ua)) return;
   let b; try { b = JSON.parse((await req.text()).slice(0, 2000)); } catch { return; }
+  if (Array.isArray(b?.k) && b.k.includes('x')) return noteWipe(req, env);
   const id = String(b?.c || '').replace(/[^\w-]/g, '').slice(0, 40);
   if (id.length < 8 || !Array.isArray(b.k)) return;
   const clip = (v, n) => String(v ?? '').replace(/[^\w./:-]/g, '').slice(0, n);

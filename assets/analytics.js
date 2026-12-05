@@ -119,7 +119,7 @@
         // A real first visit comes from outside; skip without storing so it is never counted.
         let nav = ''; try { nav = performance.getEntriesByType('navigation')[0]?.type || ''; } catch (e) {}
         let own = false; try { own = new URL(document.referrer).hostname.endsWith('gms-hub.com'); } catch (e) {}
-        if (first && (own || nav === 'reload' || nav === 'back_forward')) return;
+        if (first && (own || nav === 'reload' || nav === 'back_forward')) { post(JSON.stringify({ k: ['x'], c: 'storage-wiped', p: location.pathname.slice(0, 120), l: document.documentElement.lang || '' })); return; }
         id = rand(); ls.setItem('gms-cid', id); fresh = 1;
       }
       const last = Number(ls.getItem('gms-last')) || 0;

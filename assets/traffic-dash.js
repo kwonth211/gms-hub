@@ -109,7 +109,7 @@ const apiName = (p) => (API_NAME.find(([re]) => re.test(p)) || [0, '그 밖'])[1
 // Everyone who called the API in one list: answered from outside the site, verified search crawlers and refused calls
 // together, each caller with how many went through and how many were turned away. The owner's own addresses (this
 // browser's, and every address this browser has had: kept in localStorage) are left out of the chart and the list.
-const API_STATE = { watch: ['pass', '통과'], nopath: ['stop', '없는 주소 · 받은 것 없음'], bot: ['bot', '검색 로봇 통과'], outside: ['stop', '차단 · 사이트 밖'], listings: ['stop', '차단 · 매물 목록'], headless: ['stop', '차단 · 화면 없는 크롬'], rate: ['stop', '차단 · 요청 너무 많음'], key: ['stop', '차단 · 키 틀림'], forbidden: ['stop', '차단 · 허용 안 됨'] };
+const API_STATE = { watch: ['pass', '통과'], nopath: ['stop', '없는 주소 · 받은 것 없음'], bot: ['bot', '검색 로봇 통과'], outside: ['stop', '차단 · 사이트 밖'], listings: ['stop', '차단 · 매물 목록'], headless: ['stop', '차단 · 화면 없는 크롬'], rate: ['stop', '차단 · 요청 너무 많음'], key: ['stop', '차단 · 키 틀림'], forbidden: ['stop', '차단 · 허용 안 됨'], wipe: ['stop', '저장공간 지우고 새로고침(자동 프로그램)'], wiped: ['stop', '차단 · 저장공간 지우는 자동 프로그램'] };
 const MY_IPS = 'gms-traffic-my-ips';
 function myIps(you) {
   let list = [];

@@ -35,7 +35,7 @@ import { marketCatalog, browseListings, browseReports, marketHistory, dailyPoint
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
 import { Presence, handlePresence, handlePresencePeak } from './presence.js';
-import { adsTxtReads, handleHit, handleToolReport, handleTraffic, logBlock, logError, mailNewErrors, noteError, noteText } from './traffic.js';
+import { adsTxtReads, handleHit, handleToolReport, handleTraffic, logBlock, logError, mailNewErrors, noteError, noteText, wipeShut } from './traffic.js';
 import { refreshRank, rankSnapshot, lookupCharacter } from './rank.js';
 import { noteScanShops, scanShops, refreshFaces, pruneScanShops } from './scan-shops.js';
 import { validRoom } from '../../assets/place.js';
@@ -1170,6 +1170,11 @@ export default {
     if (goodBot && req.method !== 'OPTIONS' && !openPath(path)) logBlock(env, req, 'bot');
     let outsideCall = false;
     if (!goodBot && req.method !== 'OPTIONS' && !openPath(path)) {
+      // An address that kept reloading pages with wiped storage (traffic.js noteWipe) is shut out for a day.
+      if (await wipeShut(req)) {
+        logBlock(env, req, 'wiped');
+        return new Response(JSON.stringify({ error: 'Automated collection is not permitted: https://gms-hub.com/en/terms/' }), { status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+      }
       const fs = req.headers.get('Sec-Fetch-Site'), key = req.headers.get('X-Gms-Key') || '';
       const fromSite = ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '') && (!fs || fs === 'cross-site');
       // The in-game shop collector reads with the token it already uploads with, sent as X-Gms-Key (its name alone
