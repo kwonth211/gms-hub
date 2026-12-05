@@ -113,7 +113,15 @@
     try {
       const now = Date.now(), kinds = [];
       let id = ls.getItem('gms-cid'), fresh = 0;
-      if (!id) { id = rand(); ls.setItem('gms-cid', id); fresh = 1; }
+      if (!id) {
+        // A brand-new id on a reload or on a page reached from our own site means the browser wiped its storage
+        // (a scraper opening a fresh profile per load: 12/5, 1,300 "new people" from US desktops reloading /tools/market/).
+        // A real first visit comes from outside; skip without storing so it is never counted.
+        let nav = ''; try { nav = performance.getEntriesByType('navigation')[0]?.type || ''; } catch (e) {}
+        let own = false; try { own = new URL(document.referrer).hostname.endsWith('gms-hub.com'); } catch (e) {}
+        if (first && (own || nav === 'reload' || nav === 'back_forward')) return;
+        id = rand(); ls.setItem('gms-cid', id); fresh = 1;
+      }
       const last = Number(ls.getItem('gms-last')) || 0;
       if (now - last > IDLE) kinds.push('s');
       const day = kstDay(now);
