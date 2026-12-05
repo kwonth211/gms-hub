@@ -303,22 +303,22 @@ const VISIT_SET = 'gms_hub_visits';
 // A page load that wiped its storage first (assets/analytics.js sends k:['x']): a scraper opening a fresh browser
 // profile on every reload (12/5: 1,300 fake "new people" from US desktops on /tools/market/). Logged with its address
 // for the owner's dashboard; the third one from one address within an hour shuts that address out of the API for a day.
-const FLAG = (kind, ip) => new Request(`https://flags.gms-hub.com/${kind}/${encodeURIComponent(ip)}`);
+// The API runs on workers.dev, where the Cache API stores nothing, so the counts live in the isolate's memory: best effort
+// (a scraper reloading from one place keeps reaching the same isolate), forgotten when the isolate restarts.
+const WIPES = new Map(), SHUT = new Map();
 async function noteWipe(req, env) {
   logBlock(env, req, 'wipe');
-  const ip = req.headers.get('CF-Connecting-IP') || '';
-  if (!ip || typeof caches === 'undefined') return;
-  try {
-    const cache = caches.default, hit = await cache.match(FLAG('wipe', ip));
-    const n = (hit ? Number(await hit.text()) || 0 : 0) + 1;
-    await cache.put(FLAG('wipe', ip), new Response(String(n), { headers: { 'Cache-Control': 'max-age=3600' } }));
-    if (n >= 3) await cache.put(FLAG('shut', ip), new Response('1', { headers: { 'Cache-Control': 'max-age=86400' } }));
-  } catch { /* counting only */ }
+  const ip = req.headers.get('CF-Connecting-IP') || ''; if (!ip) return;
+  const now = Date.now(), recent = (WIPES.get(ip) || []).filter((t) => now - t < 3600000);
+  recent.push(now); WIPES.set(ip, recent);
+  if (recent.length >= 3) SHUT.set(ip, now + 86400000);
+  if (WIPES.size > 5000) WIPES.clear();
 }
 export async function wipeShut(req) {
-  const ip = req.headers.get('CF-Connecting-IP') || '';
-  if (!ip || typeof caches === 'undefined') return false;
-  try { return Boolean(await caches.default.match(FLAG('shut', ip))); } catch { return false; }
+  const ip = req.headers.get('CF-Connecting-IP') || '', until = ip && SHUT.get(ip);
+  if (!until) return false;
+  if (until < Date.now()) { SHUT.delete(ip); return false; }
+  return true;
 }
 
 export async function handleHit(req, env) {
