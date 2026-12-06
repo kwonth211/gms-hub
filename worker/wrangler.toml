@@ -91,6 +91,11 @@ dataset = "gms_hub_errors"
 [[send_email]]
 name = "EMAIL"
 
+# Share cards (/og/item, /og/monster, /og/quest) drawn once and kept for every data centre (src/index.js storedCard).
+[[r2_buckets]]
+binding = "CARDS"
+bucket_name = "gms-hub-cards"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "gms-hub-votes"

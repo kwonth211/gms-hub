@@ -133,7 +133,7 @@ function nudge(place) {
   document.querySelector('.acct-nudge')?.remove();
   const el = document.createElement('div');
   el.className = 'acct-nudge'; el.setAttribute('role', 'status');
-  el.innerHTML = `<p>${place === 'scan' ? T.nudgeScan : T.nudgeSave}</p><a class="btn acct-go" href="${loginHref()}" data-acct-login>${box?.dataset.icon || ''} ${T.nudgeGo}</a><button type="button" class="acct-x" aria-label="close">×</button>`;
+  el.innerHTML = `<p>${place === 'scan' ? T.nudgeScan : T.nudgeSave}</p><a class="btn acct-go" href="${loginHref()}" rel="nofollow" data-acct-login>${box?.dataset.icon || ''} ${T.nudgeGo}</a><button type="button" class="acct-x" aria-label="close">×</button>`;
   el.querySelector('.acct-x').addEventListener('click', () => el.remove());
   el.querySelector('[data-acct-login]').addEventListener('click', () => track('account_login_click', { place: `nudge-${place}` }));
   document.body.appendChild(el);
@@ -161,7 +161,7 @@ function render() {
        <p class="acct-note">${T.on}</p>
        <div class="acct-actions"><a class="btn ghost" href="${esc(box.dataset.alertsHref)}">${{ ko: '내 알림', en: 'My alerts', ja: 'マイ通知', zh: '我的通知' }[lang] || 'My alerts'}</a><button type="button" class="btn" data-acct-out>${T.out}</button><button type="button" class="acct-link" data-acct-wipe>${T.wipe}</button></div>`
     : `<p class="acct-title"><b>${T.title}</b></p><p class="acct-note">${T.pitch}</p>
-       <a class="btn acct-go" href="${loginHref()}" data-acct-login>${box.dataset.icon || ''} ${T.loginLong}</a>
+       <a class="btn acct-go" href="${loginHref()}" rel="nofollow" data-acct-login>${box.dataset.icon || ''} ${T.loginLong}</a>
        <p class="acct-small">${document.body.dataset.page === 'party' ? (lang === 'ko' ? '로그인하고 파티를 모집하거나 참여하세요.' : 'Log in to create or join a party.') : T.free} ${T.join}</p>`);
   if (renderedToken !== (s?.token || '')) {
     renderedToken = s?.token || '';

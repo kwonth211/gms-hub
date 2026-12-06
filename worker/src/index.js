@@ -383,9 +383,7 @@ const PRICE_TTL = 1800; // 30 min (the headline is now a 24-hour median, still f
 async function itemCard(req, env, ctx) {
   const m = new URL(req.url).pathname.match(/^\/og\/item\/(\d{7})-(ko|en)\.png$/);
   if (!m) return new Response('not found', { status: 404 });
-  // The design version is part of the cache key, so a new look is not hidden behind six hours of cached old cards.
-  const key = new Request(`${req.url}${req.url.includes('?') ? '&' : '?'}design=3`), cache = caches.default, hit = await cache.match(key);
-  if (hit) return hit;
+  return storedCard(req, env, ctx, 72, async () => {
   const id = Number(m[1]), ko = m[2] === 'ko';
   const nameOf = await itemLabel();
   const [prices, hist, meta] = await Promise.all([
@@ -412,21 +410,19 @@ async function itemCard(req, env, ctx) {
       priceLabel: price ? (s.typical?.price ? (ko ? '보통 거래가 · 최근 실제 판매 기준' : 'Typical trade price · recent sales') : (ko ? '상점 매물 중간 가격' : 'Median shop price')) : (ko ? '아직 시세가 없어요' : 'No price yet'),
       daily, counts, req: mi.reqLevel || null, stat: atk, iconUrl: `https://maplestory.io/api/MCW/1/item/${id}/icon`,
     });
-    const res = new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=21600', 'Access-Control-Allow-Origin': '*' } });
-    ctx.waitUntil(cache.put(key, res.clone()));
-    return res;
+    return png;
   } catch (e) {
     return Response.redirect(`https://gms-hub.com/assets/og-market-${ko ? 'ko' : 'en'}.png`, 302);
   }
+  });
 }
 
 // Monster and quest-guide share cards: /og/monster/<id>-<lang>.png, /og/quest/<slug>-<lang>.png. The facts come from
 // assets/og-cards.json, which the site build writes; no database reads.
-async function pageCard(req, ctx) {
+async function pageCard(req, env, ctx) {
   const m = new URL(req.url).pathname.match(/^\/og\/(monster|quest)\/([a-z0-9-]+?)-(ko|en)\.png$/);
   if (!m) return new Response('not found', { status: 404 });
-  const key = new Request(`${req.url}${req.url.includes('?') ? '&' : '?'}design=3`), cache = caches.default, hit = await cache.match(key);
-  if (hit) return hit;
+  return storedCard(req, env, ctx, 168, async () => {
   const [, kind, id, lang] = m, ko = lang === 'ko';
   const data = await fetch('https://gms-hub.com/assets/og-cards.json', { cf: { cacheTtl: 3600, cacheEverything: true } }).then((r) => r.json()).catch(() => null);
   const nf = (n) => Number(n).toLocaleString('en-US');
@@ -451,13 +447,42 @@ async function pageCard(req, ctx) {
   }
   if (!card) return Response.redirect(`https://gms-hub.com/assets/og-${ko ? 'ko' : 'en'}.png`, 302);
   try {
-    const png = await og.renderCard(card);
-    const res = new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=21600', 'Access-Control-Allow-Origin': '*' } });
-    ctx.waitUntil(cache.put(key, res.clone()));
-    return res;
+    return await og.renderCard(card);
   } catch (e) {
     return Response.redirect(`https://gms-hub.com/assets/og-${ko ? 'ko' : 'en'}.png`, 302);
   }
+  });
+}
+
+// Share cards are drawn once and kept in R2 (CARDS) for every data centre. Drawing one costs about 1.4 s of CPU, and the
+// per-colo cache alone redrew the same card in each colo every 6 hours with a new ?d= each build day: Meta's crawler walks
+// every item page, and on 2026-12-06 Worker CPU reached the paid plan's included 30M ms a month.
+// The query is ignored; item cards are redrawn after three days, monster and quest cards after a week. Meta's crawler
+// never causes a drawing: it gets the stored card at any age, or the plain site card (owner 2026-12-06: no extra charges).
+// CARD_DESIGN goes in the key, so a new look is not hidden behind stored old cards. A failed draw (a redirect to the plain card) is not stored.
+const CARD_DESIGN = 3;
+async function storedCard(req, env, ctx, maxAgeH, draw) {
+  const url = new URL(req.url), name = `v${CARD_DESIGN}${url.pathname}`, maxAge = maxAgeH * 3600;
+  const cache = caches.default, key = new Request(`${url.origin}/__card/${name}`);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const send = (body, age) => {
+    const res = new Response(body, { headers: { 'Content-Type': 'image/png', 'Cache-Control': `public, max-age=${Math.max(600, Math.round(maxAge - age))}`, 'Access-Control-Allow-Origin': '*' } });
+    ctx.waitUntil(cache.put(key, res.clone()));
+    return res;
+  };
+  const obj = env.CARDS ? await env.CARDS.get(name).catch(() => null) : null;
+  const old = obj ? { body: await obj.arrayBuffer(), age: (Date.now() - obj.uploaded.getTime()) / 1000 } : null;
+  if (old && old.age < maxAge) return send(old.body, old.age);
+  const ua = req.headers.get('User-Agent') || '', org = String(req.cf?.asOrganization || '');
+  if (/meta-externalagent|facebookexternalhit|facebookcatalog/i.test(ua) || /^(Meta Platforms|Facebook)/i.test(org)) {
+    if (old) return send(old.body, maxAge - 600);
+    return Response.redirect(`https://gms-hub.com/assets/og-${url.pathname.startsWith('/og/item/') ? 'market-' : ''}${url.pathname.endsWith('-ko.png') ? 'ko' : 'en'}.png`, 302);
+  }
+  const png = await draw();
+  if (png instanceof Response) return old ? send(old.body, maxAge - 600) : png;
+  if (env.CARDS) ctx.waitUntil(env.CARDS.put(name, png, { httpMetadata: { contentType: 'image/png' } }).catch(() => {}));
+  return send(png, 0);
 }
 
 async function cachedPrices(env, ids, origin, ctx) {
@@ -545,8 +570,10 @@ const api = {
   async fetch(req, env, ctx) {
     // gms-hub.com/s/<name>: short shop link with a link preview (src/shop-preview.js, worker route on the site's zone).
     if (new URL(req.url).pathname.startsWith('/s/')) return handleShopLink(req, env, ctx, await itemLabel());
+    // Crawlers (Meta's, ~25k a day on 2026-12-06) followed the Discord login link on every page; they may not.
+    if (new URL(req.url).pathname === '/robots.txt') return new Response('User-agent: *\nDisallow: /discord/\n', { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'public, max-age=86400' } });
     if (new URL(req.url).pathname.startsWith('/og/item/')) return itemCard(req, env, ctx);
-    if (/^\/og\/(monster|quest)\//.test(new URL(req.url).pathname)) return pageCard(req, ctx);
+    if (/^\/og\/(monster|quest)\//.test(new URL(req.url).pathname)) return pageCard(req, env, ctx);
     const url = new URL(req.url);
     const origin = req.headers.get('Origin') || '';
     const cors = corsHeaders(origin);
@@ -1130,7 +1157,7 @@ async function joinPresence(req, env) {
 // /megaphones/stats (a summary) stays open.
 const SITE_ONLY = new Set(['/market/listings', '/megaphones']);
 // Paths answered without coming from a page of the site: their own credentials, or links opened directly.
-const openPath = (path) => path.startsWith('/internal/') || TRUSTED.has(path) || path.startsWith('/discord/') || path.startsWith('/og/') || path.startsWith('/s/') || path === '/usage' || path === '/presence' || path === '/chat';
+const openPath = (path) => path === '/robots.txt' || path.startsWith('/internal/') || TRUSTED.has(path) || path.startsWith('/discord/') || path.startsWith('/og/') || path.startsWith('/s/') || path === '/usage' || path === '/presence' || path === '/chat';
 const paused = () => new Response(JSON.stringify({ error: 'paused: monthly budget reached' }), { status: 503, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
 
 export default {
