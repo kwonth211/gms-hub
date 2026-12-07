@@ -5304,3 +5304,14 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
   .acct-btn.is-plus { position: relative; overflow: visible; }
   .acct-btn.is-plus .acct-plus { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); font-size: 0.5rem; padding: 2px 3px; border-radius: 4px; white-space: nowrap; line-height: 1; }
 }
+/* Shared Plus benefits row (assets/plus-perks.js) on every Plus card */
+.plus-perks { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.plus-perks li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; line-height: 1.4; color: #6b4a08; background: #fff3cf; border: 1px solid #ecc864; }
+.plus-perks li::before { content: "✓"; font-weight: 900; color: #c98a00; }
+.plus-perks.on li { color: #ffe9a8; background: rgb(255 214 92 / 0.12); border-color: rgb(255 214 92 / 0.45); }
+.plus-perks.on li::before { color: #ffd65c; }
+.pt-perks { margin-top: 6px; }
+.plus-hero-perks { margin: 14px 0 16px; }
+.plus-unlock-perks { justify-content: center; margin: 4px 0 14px; }
+:root[data-theme="dark"] .plus-perks:not(.on) li { color: #ffe3a0; background: rgb(255 200 80 / 0.1); border-color: rgb(255 200 80 / 0.35); }
+:root[data-theme="dark"] .plus-perks:not(.on) li::before { color: #ffcf5a; }

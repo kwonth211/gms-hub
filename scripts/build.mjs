@@ -1,4 +1,5 @@
 // Static site generator for GMS Hub. No dependencies: `node scripts/build.mjs`.
+import { plusPerks } from '../assets/plus-perks.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -1576,7 +1577,7 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 <a href="${href(langPath(lang, '/tools/exp/'))}" data-discover="home_exp" data-discover-place="home-search">${lang === 'ko' ? '내 시간당 경험치 측정' : 'Measure my EXP/hour'}</a>
 <a class="home-scan" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="home-hero" data-discover="home_scan" data-discover-place="home-search">${lang === 'ko' ? '내 상점 스캔' : 'Scan my shop'}</a>
 </nav>
-<a class="home-plus" href="${href(langPath(lang, '/plus/'))}" data-plus-only hidden><span class="home-plus-badge">✦ PLUS</span><span class="home-plus-text"><b>${lang === 'ko' ? '<span data-plus-name></span>님은 Plus 회원이에요' : 'You are a Plus member, <span data-plus-name></span>'}</b><small>${lang === 'ko' ? '지금 시세보다 20% 이상 싼 매물 <span data-plus-count>–</span>개 · 새 매물이 바로 보여요' : '<span data-plus-count>–</span> listings 20%+ under market right now · new listings show at once'}</small></span><span class="home-plus-go">${lang === 'ko' ? '급매 보기' : 'See deals'} →</span></a>
+<a class="home-plus" href="${href(langPath(lang, '/plus/'))}" data-plus-only hidden><span class="home-plus-badge">✦ PLUS</span><span class="home-plus-text"><b>${lang === 'ko' ? '<span data-plus-name></span>님은 Plus 회원이에요' : 'You are a Plus member, <span data-plus-name></span>'}</b><small>${lang === 'ko' ? '지금 시세보다 20% 이상 싼 매물 <span data-plus-count>–</span>개 ' : '<span data-plus-count>–</span> listings 20%+ under market right now'}</small>${plusPerks(lang === 'ko', 'on')}</span><span class="home-plus-go">${lang === 'ko' ? '급매 보기' : 'See deals'} →</span></a>
 ${heroNew(lang)}
 <dl class="hero-stats"><div data-market-stat="listings"><dt>${lang === 'ko' ? '24시간 매물' : 'Listings, 24h'}</dt><dd>–</dd></div><div data-market-stat="shops"><dt>${lang === 'ko' ? '24시간 확인한 상점' : 'Shops checked, 24h'}</dt><dd>–</dd></div>${lang === 'ko'
   ? `<div><dt>몬스터</dt><dd>${MONSTERS.monsters.filter((m) => m.status !== 'unplaced').length}</dd></div><div><dt>퀘스트</dt><dd>${QUESTS.length}</dd></div>`
@@ -2430,7 +2431,7 @@ ${jsonScript('mk-data', { ...{ lang, api: config.voteApi, itemsUrl: href(`/asset
 // listing detail) and counts views and clicks per place (?from= and data-plus-source, listed in plus-metrics SOURCES).
 function plusTeaser(lang, from) {
   const ko = lang === 'ko';
-  return `<a class="plus-teaser" href="${href(langPath(lang, '/plus/'))}?from=${from}" data-plus-teaser data-plus-view="impression" data-plus-click="click" data-plus-source="${from}"><span class="pt-badge" aria-hidden="true">⚡</span><span class="pt-main"><span class="pt-kicker">${ko ? '급매 레이더 · Plus' : 'Deal radar · Plus'}</span><b data-pt-line>${ko ? '시세보다 20% 이상 싸게 올라온 매물을 골라 줘요' : 'Listings at least 20% under the going price, picked out for you'}</b><small data-pt-sub>${ko ? '다른 판매자 최저가보다 20% 이상 낮은 매물만 5분마다 모아요' : 'Only listings 20%+ under other sellers\' lowest asks, refreshed every 5 minutes'}</small></span><span class="pt-go">${ko ? '급매 보기' : 'See deals'} →</span></a>`;
+  return `<a class="plus-teaser" href="${href(langPath(lang, '/plus/'))}?from=${from}" data-plus-teaser data-plus-view="impression" data-plus-click="click" data-plus-source="${from}"><span class="pt-badge" aria-hidden="true">⚡</span><span class="pt-main"><span class="pt-kicker">${ko ? '급매 레이더 · Plus' : 'Deal radar · Plus'}</span><b data-pt-line>${ko ? '시세보다 20% 이상 싸게 올라온 매물을 골라 줘요' : 'Listings at least 20% under the going price, picked out for you'}</b><small data-pt-sub>${ko ? '다른 판매자 최저가보다 20% 이상 낮은 매물만 5분마다 모아요' : 'Only listings 20%+ under other sellers\' lowest asks, refreshed every 5 minutes'}</small>${plusPerks(ko, 'pt-perks')}</span><span class="pt-go">${ko ? '급매 보기' : 'See deals'} →</span></a>`;
 }
 
 function marketBody(lang) {
