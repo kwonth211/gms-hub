@@ -39,7 +39,7 @@ async function show(name) {
   body.innerHTML = `<div aria-busy="true" aria-label="${tr('상점을 불러오는 중…', 'Loading the shop…')}"></div>`;
   let data;
   try {
-    const r = await fetch(`${api}/market/listings?${new URLSearchParams({ seller: name, exact: 1, state: 'open', sort: 'price', limit: 100 })}`);
+    const r = await fetch(`${api}/market/listings?${new URLSearchParams({ seller: name, exact: 1, state: 'open', sort: 'price', limit: 100 })}`, { headers: globalThis.gmsPlusAuth?.() || {} });
     data = r.ok ? await r.json() : null;
   } catch (e) { data = null; }
   if (!data) { body.innerHTML = `<p class="shop-msg">${tr('지금은 상점을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', 'The shop could not be loaded right now. Try again shortly.')}</p>`; return; }

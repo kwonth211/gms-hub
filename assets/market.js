@@ -144,7 +144,7 @@ function delayNote(data) {
 function get(path, signal) {
   const hit = apiCache.get(path);
   if (hit && Date.now() - hit.t < 60000) return hit.p;
-  const p = (path.startsWith("/market/listings") ? livePlus() : Promise.resolve(false)).then((on) => fetch(D.api + path, { signal, headers: on ? { Authorization: `Bearer ${acctToken()}` } : undefined })).then((r) => {
+  const p = (path.startsWith("/market/listings") || path.startsWith("/market/history") ? livePlus() : Promise.resolve(false)).then((on) => fetch(D.api + path, { signal, headers: on ? { Authorization: `Bearer ${acctToken()}` } : undefined })).then((r) => {
     if (!r.ok) throw Error("HTTP " + r.status);
     return r.json();
   });

@@ -805,7 +805,11 @@ const api = {
           data = await browseListings(env, url.searchParams, live ? 0 : LIVE_DELAY_MS);
         }
         else if (url.pathname === '/market/reports') data = await browseReports(env, url.searchParams);
-        else data = await marketHistory(env, url.searchParams, LIVE_DELAY_MS);
+        else {
+          // Plus sees the item's listing table without the five-minute delay too (owner, 2026-12-08).
+          live = await plusViewer(env, req, readSession);
+          data = await marketHistory(env, url.searchParams, live ? 0 : LIVE_DELAY_MS);
+        }
         // Edge cache: data changes about hourly, so a minute (catalog five) saves repeat reads without visible lag.
         // The catalog itself is recomputed at most every 15 minutes (the collector uploads about that often), since each
         // recomputation reads the whole 7-day listings window.
@@ -952,14 +956,16 @@ const api = {
     }
 
     if (url.pathname === '/listings/recent' && req.method === 'GET') {
+      // Plus members get the feed without the five-minute delay (owner, 2026-12-08), never from the shared cache.
+      const live = await plusViewer(env, req, readSession);
       const { results } = await env.DB.prepare(
-        `SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings WHERE last_seen <= datetime('now', '-5 minutes') OR reporter NOT IN ${OWN_COLLECTORS} ORDER BY last_seen DESC, id DESC LIMIT ?`
+        `SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings ${live ? '' : `WHERE last_seen <= datetime('now', '-5 minutes') OR reporter NOT IN ${OWN_COLLECTORS}`} ORDER BY last_seen DESC, id DESC LIMIT ?`
       )
         .bind(Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 30)))
         .all();
       // The collectors' part of the feed is the market as of five minutes ago (free visitors' delay): nothing they saw in
       // the last five minutes, new or seen again. Players' own scans show at once. Options (when the shop reader sent them) go out parsed, so the home feed can show them.
-      return json(results.map(({ opts, ...r }) => (opts ? { ...r, opts: parseOptions(opts) } : r)), cors, 200, 'public, max-age=20');
+      return json(results.map(({ opts, ...r }) => (opts ? { ...r, opts: parseOptions(opts) } : r)), cors, 200, live ? 'private, no-store' : 'public, max-age=20');
     }
 
     // Players name Free Market rooms the scanner does not know; collected here and merged into the shared table by hand.

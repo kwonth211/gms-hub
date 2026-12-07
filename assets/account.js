@@ -130,6 +130,8 @@ function logout(silent) {
 
 // Other scripts send the session with their own requests (scan uploads count for the contributor board).
 globalThis.gmsAuth = () => { const x = session(); return x ? { Authorization: `Bearer ${x.token}` } : {}; };
+// Listing reads send the login only for Plus members (gms-plus), so free visitors keep the shared edge cache.
+globalThis.gmsPlusAuth = () => (Number(read('gms-plus')) > Date.now() ? globalThis.gmsAuth() : {});
 
 // A gentle login prompt for visitors who are not logged in: after they save something worth keeping, or after a scan
 // upload. Each kind at most once every three days (kept in a key that never syncs).

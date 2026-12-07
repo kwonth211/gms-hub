@@ -654,7 +654,7 @@ function previewData() {
 async function refreshLive() {
   if (!live || !live.dataset.api || document.hidden) return;
   try {
-    const get = (path) => fetch(`${live.dataset.api}${path}`).then((r) => (r.ok ? r.json() : null));
+    const get = (path) => fetch(`${live.dataset.api}${path}`, path === '/listings/recent' ? { headers: globalThis.gmsPlusAuth?.() || {} } : undefined).then((r) => (r.ok ? r.json() : null));
     const [top, recent, reference] = PREVIEW
       ? [...previewData(), null, await loadItems()]
       : await Promise.all([get('/market/top'), get('/listings/recent'), liveCatalog && Date.now() - liveCatalogLoaded < 300000 ? liveCatalog : fetch(`${live.dataset.api}/market/catalog`, { signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).then(data => { liveCatalogLoaded = Date.now(); return data; }).catch(() => liveCatalog), loadItems()]);
@@ -709,7 +709,7 @@ if (live) {
   const refreshRecent = async () => {
     if (!liveById || !live.dataset.api || PREVIEW || document.hidden) return;
     try {
-      const rows = await fetch(`${live.dataset.api}/listings/recent`).then((r) => (r.ok ? r.json() : null));
+      const rows = await fetch(`${live.dataset.api}/listings/recent`, { headers: globalThis.gmsPlusAuth?.() || {} }).then((r) => (r.ok ? r.json() : null));
       lastRefresh = Date.now();
       if (rows?.some((r) => r.opts)) await loadOptTips();
       if (rows) renderRecent(rows, liveById);
