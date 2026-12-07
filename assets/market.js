@@ -135,11 +135,11 @@ function livePlus() {
 }
 addEventListener("gms-account-change", () => { plusLive = null; apiCache.clear(); });
 // "Plus로 아낄 수 있어요" (owner 2026-12-08): each item's best current deal from the public /plus/summary (discount and
-// mesos saved only). Free visitors see it on the item and as a chip in the price list; members see nothing extra.
+// mesos saved only; savings under 10,000 mesos are left out). Free visitors see it on the item and as a chip in the price list; members see nothing extra.
 let plusTop = null, plusTopMap = null;
 function plusSummary() {
   return plusTop || (plusTop = fetch(`${D.api}/plus/summary`).then((r) => (r.ok ? r.json() : null))
-    .then((d) => (plusTopMap = new Map((d?.top || []).map(([i, discount, saving]) => [i, { discount, saving }]))))
+    .then((d) => (plusTopMap = new Map((d?.top || []).filter((x) => x[2] >= 10000).map(([i, discount, saving]) => [i, { discount, saving }]))))
     .catch(() => (plusTopMap = new Map())));
 }
 async function fillPlusSave(id) {
