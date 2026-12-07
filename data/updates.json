@@ -2,19 +2,6 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
-   "id": "plus-live-listings",
-   "version": "0.8.5",
-   "level": "patch",
-   "date": "2026-12-07",
-   "path": "/plus/",
-   "ko": "새 매물은 5분 뒤에 보여요, Plus는 바로 보여요",
-   "en": "New listings show after 5 minutes; Plus sees them at once",
-   "desc": {
-    "ko": "실시간 시세의 매물 목록에는 처음 확인하고 5분이 지난 매물부터 나와요. 새로고침을 제일 빨리 누른 사람이 싼 매물을 다 가져가지 않게 하려고 바꿨어요. Plus 회원은 새 매물을 바로 봐요.",
-    "en": "The listing list on Live prices shows a listing once five minutes have passed since it was first seen, so whoever refreshes fastest cannot take every cheap new listing. Plus members see new listings at once."
-   }
-  },
-  {
    "id": "market-npc-price-always",
    "version": "0.8.4",
    "level": "patch",
@@ -78,19 +65,6 @@
    "desc": {
     "ko": "월드·성향·레벨로 길드를 찾아 가입 신청하고, 길드장은 신청 수락, 게임과 같은 직급 5개의 길드원 명단, 공지, 일정과 참석 체크를 한 곳에서 관리해요. 새 신청은 디스코드 DM과 길드 디스코드 채널로 와요. 12월 9일 길드 오픈 전에 미리 길드원을 모으세요.",
     "en": "Find a guild by world, style and level and apply; masters accept applications, keep the roster with the game's five ranks, and post notices and events with RSVPs. New applications arrive by Discord DM and in your guild's Discord channel. Start recruiting before guilds open on December 9."
-   }
-  },
-  {
-   "id": "plus-deal-radar",
-   "version": "0.7.126",
-   "level": "patch",
-   "date": "2026-12-03",
-   "path": "/plus/",
-   "ko": "급매 레이더 — 시세 화면에서 바로 보는 급매 수",
-   "en": "Deal radar — live deal count on the price pages",
-   "desc": {
-    "ko": "홈, 실시간 시세, 오늘의 시세, 아이템 시세 페이지에 지금 시세보다 20% 이상 싸게 올라온 매물 수와 최대 할인율이 나와요. 누르면 Plus 급매 대시보드로 가요. 시세 메뉴에도 급매 레이더가 생겼어요.",
-    "en": "Home, live prices, today's prices and item pages now show how many listings sit 20%+ under the going price and the biggest discount. Tap it for the Plus deal dashboard; it is in the Prices menu too."
    }
   },
   {
@@ -265,84 +239,6 @@
    }
   },
   {
-   "id": "plus-unlimited-alerts",
-   "version": "0.7.112",
-   "level": "minor",
-   "date": "2026-11-30",
-   "path": "/alerts/",
-   "ko": "Plus 아이템 알림 무제한",
-   "en": "Unlimited item alerts with Plus",
-   "desc": {
-    "ko": "Plus는 아이템 알림을 개수 제한 없이 등록하세요. 무료는 10개까지 이용해요. 이용권이 끝나도 설정은 보관하고, Plus를 다시 이용하면 모두 켜져요.",
-    "en": "Watch as many items as you like with Plus. Free accounts keep 10 alerts. Your settings stay saved when a pass ends, and all alerts resume when you get Plus again."
-   }
-  },
-  {
-   "id": "plus-domestic-payment",
-   "version": "0.7.111",
-   "level": "minor",
-   "date": "2026-11-30",
-   "path": "/subscribe/",
-   "ko": "원하는 결제 수단으로 Plus 이용하기",
-   "en": "Choose how to pay for Plus",
-   "desc": {
-    "ko": "토스페이·카카오페이로 Plus 한 달 이용권을 2,900원에 결제하세요. 해외 계정은 PayPal로 US$2.00에 결제하세요. 자동갱신 없이 알림 30개와 급매 대시보드를 이용해요.",
-    "en": "Get a month of Plus for ₩2,900 with Toss Pay or Kakao Pay. Accounts outside Korea can pay US$2.00 with PayPal. Use 30 alerts and the deal dashboard without automatic renewal."
-   }
-  },
-  {
-   "id": "plus-light-comparison",
-   "version": "0.7.110",
-   "level": "patch",
-   "date": "2026-11-30",
-   "path": "/alerts/",
-   "ko": "무료·Plus 혜택표를 더 선명하게",
-   "en": "Clearer Free and Plus benefits",
-   "desc": {
-    "ko": "무료·Plus 혜택표를 흰색 배경과 진한 글자로 바꿨어요. Plus 혜택은 옅은 금색 칸에서 확인하세요. 내 알림의 혜택 칩과 버튼 높이도 맞췄어요.",
-    "en": "The Free and Plus table now uses a white background and dark text. Find Plus benefits in the pale gold column. Benefit chips and buttons in My alerts now line up."
-   }
-  },
-  {
-   "id": "plus-alert-allowance",
-   "version": "0.7.109",
-   "level": "minor",
-   "date": "2026-11-30",
-   "path": "/alerts/",
-   "ko": "무료 10개, Plus 30개 알림",
-   "en": "10 free alerts, 30 with Plus",
-   "desc": {
-    "ko": "내 알림에서 무료와 Plus 혜택을 한눈에 확인하세요. Plus는 아이템 알림 30개와 급매 대시보드·할인율 차트를 제공해요. 결제는 준비 중이에요.",
-    "en": "See Free and Plus side by side in My alerts. Plus includes 30 item alerts, the deal dashboard and a discount chart. Payments are coming soon."
-   }
-  },
-  {
-   "id": "plus-preview-discount-chart",
-   "version": "0.7.108",
-   "level": "minor",
-   "date": "2026-11-30",
-   "path": "/plus/",
-   "ko": "내 알림에서 만나는 Plus 급매 미리보기",
-   "en": "Discover Plus deals from My alerts",
-   "desc": {
-    "ko": "내 알림에서 급매 미리보기로 바로 이동하세요. Plus에서는 실제 매물의 할인율 분포와 판매자·상점 위치를 함께 볼 수 있어요.",
-    "en": "Open the deal preview directly from My alerts. Plus members get the live discount chart, sellers and shop locations in one dashboard."
-   }
-  },
-  {
-   "id": "direct-payment-preparation",
-   "version": "0.7.107",
-   "level": "patch",
-   "date": "2026-11-30",
-   "path": "/subscribe/",
-   "ko": "Plus 결제 준비와 이용권 관리 안내",
-   "en": "Plus payment setup and membership details",
-   "desc": {
-    "ko": "페이앱·PayPal 결제 연결을 준비하고 있어요. 결제용 정보와 환불 안내를 정리했으며, 결제가 열리기 전에는 청구되지 않아요.",
-    "en": "PayApp and PayPal checkout are being connected. Payment details and refund terms are now explained together. No charges are made before checkout opens."
-   }
-  },
-  {
    "id": "compact-alert-bell",
    "version": "0.7.106",
    "level": "patch",
@@ -353,19 +249,6 @@
    "desc": {
     "ko": "상단 알림 종을 줄이고 배경을 정리했어요. 금색 종에서 내 알림을 바로 여세요.",
     "en": "The gold alerts bell now fits the other header controls. Open your alerts from the bell."
-   }
-  },
-  {
-   "id": "plus-dashboard-preview",
-   "version": "0.7.105",
-   "level": "minor",
-   "date": "2026-11-30",
-   "path": "/plus/",
-   "ko": "저렴한 매물을 모은 Plus 대시보드",
-   "en": "A new dashboard for lower-priced listings",
-   "desc": {
-    "ko": "같은 아이템과 옵션의 호가보다 20% 이상 저렴한 매물을 모아요. 월 2,900원 구독 화면을 열었고 결제는 가맹점 연결 후 시작해요. 알림 종도 골드 아이콘으로 바꿨어요.",
-    "en": "Find listings at least 20% below matching asking prices. Explore the ₩2,900 monthly plan; payments open after merchant setup. The alerts bell now has a sculpted gold finish."
    }
   },
   {

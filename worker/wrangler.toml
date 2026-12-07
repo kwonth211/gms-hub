@@ -115,6 +115,11 @@ class_name = "Presence"
 name = "SUPPORT"
 class_name = "Support"
 
+# Free accounts' Discord shop alerts wait five minutes here (src/discord-alerts.js), as the site's listings do.
+[[durable_objects.bindings]]
+name = "ALERT_DELAY"
+class_name = "AlertDelay"
+
 [[migrations]]
 tag = "presence-v1"
 new_sqlite_classes = ["Presence"]
@@ -122,6 +127,10 @@ new_sqlite_classes = ["Presence"]
 [[migrations]]
 tag = "support-v1"
 new_sqlite_classes = ["Support"]
+
+[[migrations]]
+tag = "alert-delay-v1"
+new_sqlite_classes = ["AlertDelay"]
 
 # Per-IP rate limits (src/index.js): public writes (votes, price reports, shop uploads, free megaphones, the dashboard
 # login) and reads. A flood from one address is answered 429 before any database work.

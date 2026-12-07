@@ -42,7 +42,7 @@ import { validRoom } from '../../assets/place.js';
 import { handleShopLink } from './shop-preview.js';
 import { trendsToDiscord, marketToDiscord, newsToDiscord, freeMegaToDiscord, freeMegaGoneFromDiscord } from './discord.js';
 import { discordInteractions } from './discord-bot.js';
-import { notifyMegaphones, notifyListings, notifyTradeRequest } from './discord-alerts.js';
+import { notifyMegaphones, notifyListings, notifyTradeRequest, AlertDelay } from './discord-alerts.js';
 import { oauthStart, oauthCallback } from './discord-oauth.js';
 import { postMegaphones, listMegaphones, partyMegas, pruneMegaphones, megaphoneAsks, megaphoneStats } from './megaphone.js';
 import { listFreeMegas, postFreeMega, deleteFreeMega, reportFreeMega, pruneFreeMegas, requestTrade } from './free-mega.js';
@@ -57,7 +57,7 @@ import { LIVE_DELAY_MS, plusViewer } from './plus-access.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
 import { recordScamMegaphones, scamList, postScamReport, postScamAppeal, handleScamAdmin, refreshProfiles } from './scam.js';
-export { Presence, Support };
+export { Presence, Support, AlertDelay };
 const ALLOWED_ORIGINS = ['https://gms-hub.com', 'https://www.gms-hub.com', 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
 // Paths that carry their own credential (collector tokens, Discord signatures) and are not rate limited per IP.

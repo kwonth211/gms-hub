@@ -1,5 +1,5 @@
 import {markAlertDelivery,unlinkAlertJourney} from './journey-metrics.js';
-import {alertLimit} from './plus-access.js';
+import {alertLimit, LIVE_DELAY_MS} from './plus-access.js';
 import { failedOnly } from '../../assets/price-basis.js';
 // What the Discord bot does with its own token (DISCORD_BOT_TOKEN, a worker secret; without it these are no-ops):
 // megaphone and price alerts by DM (/alert) and feedback relayed into the GMS Hub server's feedback channel (/feedback).
@@ -92,7 +92,9 @@ function due(a, price) {
 }
 const marketUrl = (a) => `https://gms-hub.com/${a.locale === 'ko' ? 'ko' : 'en'}/tools/market/?item=${a.item}&utm_source=discord&utm_medium=alert`;
 async function alertsFor(env, ids, where = '') {
-  return (await env.DB.prepare(`SELECT user_id, item, intent, locale, dm_channel, price, sent_at, sent_price FROM discord_alerts a WHERE item IN (SELECT value FROM json_each(?)) AND dm_channel IS NOT NULL${where} AND (EXISTS(SELECT 1 FROM plus_orders o WHERE o.user_id=a.user_id AND o.status='paid' AND o.test=0 AND o.period_start<=? AND o.period_end>?) OR (SELECT COUNT(*) FROM discord_alerts b WHERE b.user_id=a.user_id AND (b.created_at<a.created_at OR (b.created_at=a.created_at AND b.item<a.item)))<10)`).bind(JSON.stringify(ids),Date.now(),Date.now()).all()).results;
+  // plus: the owner has paid Plus now. Free accounts get only their first 10 alerts.
+  const paid = "EXISTS(SELECT 1 FROM plus_orders o WHERE o.user_id=a.user_id AND o.status='paid' AND o.test=0 AND o.period_start<=?2 AND o.period_end>?2)";
+  return (await env.DB.prepare(`SELECT user_id, item, intent, locale, dm_channel, price, sent_at, sent_price, ${paid} AS plus FROM discord_alerts a WHERE item IN (SELECT value FROM json_each(?1)) AND dm_channel IS NOT NULL${where} AND (${paid} OR (SELECT COUNT(*) FROM discord_alerts b WHERE b.user_id=a.user_id AND (b.created_at<a.created_at OR (b.created_at=a.created_at AND b.item<a.item)))<10)`).bind(JSON.stringify(ids),Date.now()).all()).results;
 }
 async function deliver(env, a, content, price) {
   if (!(await sendDm(env, a.dm_channel, content))) return false;
@@ -124,21 +126,56 @@ export async function notifyMegaphones(env, rows, nameOf) {
 
 // Called with the shop listings a collector run (or a site scan) just stored: item, price, seller, channel, room.
 // Only price alerts on the selling side react, with the cheapest new listing of the item.
-export async function notifyListings(env, rows, nameOf) {
+// Free visitors see a listing on the site five minutes late (LIVE_DELAY_MS), so free accounts' shop alerts wait as long:
+// who = 'plus' (the upload) sends Plus alerts at once and hands the rows that matter to free alerts to the AlertDelay
+// object, which runs who = 'free' five minutes later. Megaphone alerts stay instant: every player sees megaphones in game.
+export async function notifyListings(env, rows, nameOf, who = 'plus') {
   const priced = rows.filter((r) => r.item && r.price > 0 && !r.sold && !failedOnly(r.item, r.opts));
   if (!env.DISCORD_BOT_TOKEN || !priced.length) return 0;
   const results = await alertsFor(env, [...new Set(priced.map((r) => r.item))], " AND price IS NOT NULL AND intent != 'buy'");
   let sent = 0;
+  const later = new Set();
   for (const a of results) {
-    if (sent >= 10) break;
     const row = priced.filter((r) => r.item === a.item && r.price <= a.price).sort((x, y) => x.price - y.price)[0];
-    if (!row || !due(a, row.price)) continue;
+    if (!row) continue;
+    if (who === 'plus' && !a.plus) { later.add(a.item); continue; }
+    if (who === 'free' && a.plus) continue;
+    if (sent >= 10 || !due(a, row.price)) continue;
     const ko = a.locale === 'ko', name = nameOf(a.item, a.locale) || `#${a.item}`;
     const content = `🔔 **${name}** ${ko ? '상점 매물' : 'in a shop for'} **${short(row.price)}** (${ko ? '알림' : 'alert'} ${priceLabel(a.price, a.intent, ko)})\n`
       + `${ko ? '자유시장' : 'Free Market'} CH ${row.channel}${row.room != null ? ` · ${ko ? `${row.room}번 방` : `room ${row.room}`}` : ''} · ${ko ? '판매자' : 'seller'} **${row.seller}**\n<${marketUrl(a)}>`;
     if (await deliver(env, a, content, row.price)) sent++;
   }
+  if (later.size && env.ALERT_DELAY) {
+    // Only the rows of items a free alert waits for, cheapest first, at most 60; names travel along for the message.
+    const keep = priced.filter((r) => later.has(r.item)).sort((x, y) => x.price - y.price).slice(0, 60)
+      .map(({ item, price, sold, seller, channel, room, opts }) => ({ item, price, sold, seller, channel, room, opts }));
+    const names = Object.fromEntries([...later].map((id) => [id, { ko: nameOf(id, 'ko') || null, en: nameOf(id, 'en') || null }]));
+    const stub = env.ALERT_DELAY.get(env.ALERT_DELAY.idFromName('main'));
+    await stub.fetch('https://alert-delay/queue', { method: 'POST', body: JSON.stringify({ rows: keep, names }) }).catch(() => null);
+  }
   return sent;
+}
+
+// Holds free accounts' shop-alert rows for LIVE_DELAY_MS, then sends them. SQLite-backed, one instance ("main").
+export class AlertDelay {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(req) {
+    const body = await req.json().catch(() => null);
+    if (!body?.rows?.length) return new Response('empty');
+    const at = Date.now() + LIVE_DELAY_MS, queue = ((await this.state.storage.get('queue')) || []).slice(-200);
+    queue.push({ at, rows: body.rows, names: body.names || {} });
+    await this.state.storage.put('queue', queue);
+    if (!(await this.state.storage.getAlarm())) await this.state.storage.setAlarm(at);
+    return new Response('queued');
+  }
+  async alarm() {
+    const queue = (await this.state.storage.get('queue')) || [], now = Date.now() + 1000;
+    const ready = queue.filter((b) => b.at <= now), rest = queue.filter((b) => b.at > now);
+    await this.state.storage.put('queue', rest);
+    if (rest.length) await this.state.storage.setAlarm(Math.min(...rest.map((b) => b.at)));
+    for (const b of ready) await notifyListings(this.env, b.rows, (id, lang) => b.names[id]?.[lang === 'ko' ? 'ko' : 'en'], 'free').catch(() => 0);
+  }
 }
 
 // One piece of feedback a minute per user, per isolate: enough to stop a held-down key, not a determined spammer

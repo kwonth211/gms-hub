@@ -35,9 +35,9 @@ test('authenticated alert save and successful matching DM count; confirmation an
   assert.equal((await create(token)).status,409);
   e.DISCORD_BOT_TOKEN='test-only';e.sqlite.prepare("UPDATE discord_alerts SET dm_channel='fixture'").run();
   const rows=[{item:2040804,price:50,seller:'Fixture',channel:1,room:1}];
-  globalThis.fetch=async()=>new Response('{}',{status:403});assert.equal(await notifyListings(e,rows,()=> 'Fixture'),0);assert.equal(e.sqlite.prepare('SELECT delivered FROM journey_sessions').get().delivered,0);
+  globalThis.fetch=async()=>new Response('{}',{status:403});assert.equal(await notifyListings(e,rows,()=> 'Fixture','free'),0);assert.equal(e.sqlite.prepare('SELECT delivered FROM journey_sessions').get().delivered,0);
   e.sqlite.prepare("UPDATE discord_alerts SET dm_channel='fixture'").run();globalThis.fetch=async()=>new Response('{}');
-  assert.equal(await notifyListings(e,rows,()=> 'Fixture'),1);assert.ok(e.sqlite.prepare('SELECT delivered FROM journey_sessions').get().delivered>0);
+  assert.equal(await notifyListings(e,rows,()=> 'Fixture','free'),1);assert.ok(e.sqlite.prepare('SELECT delivered FROM journey_sessions').get().delivered>0);
   const report=await journeyMetrics(e,e.sqlite.prepare('SELECT day FROM journey_sessions').get().day);assert.equal(report.stages.started_saved,1);assert.equal(report.stages.saved_delivered,1);
   await removeAlert(e,user,2040804);assert.equal(e.sqlite.prepare('SELECT COUNT(*) n FROM alert_journeys').get().n,0);
  }finally{globalThis.fetch=oldFetch;e.sqlite.close();}

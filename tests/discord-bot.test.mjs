@@ -142,11 +142,19 @@ test('/alert add with a price: a cheaper shop listing or megaphone notifies, the
     assert.match((await cmd(env, 'alert', 'add', [{ name: 'item', value: '2070005' }, { name: 'price', value: 'cheap' }])).data.content, /가격을 알아보지 못했어요/);
     calls.length = 0;
     const shop = (price, seller = 'Shop') => ({ item: 2070005, price, seller, channel: 4, room: 12 });
-    assert.equal(await notifyListings(env, [shop(3500000)], () => 'Steely'), 0, 'too expensive');
-    assert.equal(await notifyListings(env, [shop(3500000), shop(2800000, 'Cheap'), shop(2900000)], () => 'Steely'), 1);
+    // At upload a free account's alert is not sent; the matching rows go to the five-minute queue instead.
+    const queued = [];
+    env.ALERT_DELAY = { idFromName: (n) => n, get: () => ({ fetch: async (_u, init) => { queued.push(JSON.parse(init.body)); return new Response('queued'); } }) };
+    assert.equal(await notifyListings(env, [shop(2800000, 'Cheap')], () => 'Steely'), 0, 'free alerts wait');
+    assert.equal(calls.length, 0);
+    assert.deepEqual(queued.map((q) => q.rows.map((r) => r.seller)), [['Cheap']]);
+    assert.equal(queued[0].names[2070005].ko, 'Steely');
+    delete env.ALERT_DELAY;
+    assert.equal(await notifyListings(env, [shop(3500000)], () => 'Steely', 'free'), 0, 'too expensive');
+    assert.equal(await notifyListings(env, [shop(3500000), shop(2800000, 'Cheap'), shop(2900000)], () => 'Steely', 'free'), 1);
     assert.match(calls[0].body.content, /Steely\*\* 상점 매물 \*\*2\.8M\*\* \(알림 3M 이하\)[\s\S]*CH 4 · 12번 방 · 판매자 \*\*Cheap\*\*/);
-    assert.equal(await notifyListings(env, [shop(2800000, 'Cheap')], () => 'Steely'), 0, 'same price again is quiet');
-    assert.equal(await notifyListings(env, [shop(2500000, 'Cheaper')], () => 'Steely'), 1, 'a lower price is news');
+    assert.equal(await notifyListings(env, [shop(2800000, 'Cheap')], () => 'Steely', 'free'), 0, 'same price again is quiet');
+    assert.equal(await notifyListings(env, [shop(2500000, 'Cheaper')], () => 'Steely', 'free'), 1, 'a lower price is news');
     // Megaphones: only a selling megaphone with a price under the alert counts.
     const mega = { item: 2070005, intent: 'sell', nick: 'Eugy', channel: 3, text: 'S> steely 2m' };
     assert.equal(await notifyMegaphones(env, [{ ...mega, price: null }, { ...mega, intent: 'buy', price: 1000000 }], () => 'Steely'), 0);
@@ -160,7 +168,7 @@ test('a buy alert with a price waits for a buyer offering at least that much', a
   await withDiscord(async () => {
     await cmd(env, 'alert', 'add', [{ name: 'item', value: '2070005' }, { name: 'when', value: 'buy' }, { name: 'price', value: '5m' }]);
     const mega = { item: 2070005, intent: 'buy', nick: 'B', channel: 1, text: 'B> steely' };
-    assert.equal(await notifyListings(env, [{ item: 2070005, price: 100, seller: 'S', channel: 1, room: 1 }], () => 'Steely'), 0);
+    assert.equal(await notifyListings(env, [{ item: 2070005, price: 100, seller: 'S', channel: 1, room: 1 }], () => 'Steely', 'free'), 0);
     assert.equal(await notifyMegaphones(env, [{ ...mega, price: 4000000 }, { ...mega, intent: 'sell', price: 6000000 }], () => 'Steely'), 0);
     assert.equal(await notifyMegaphones(env, [{ ...mega, price: 5500000 }], () => 'Steely'), 1);
   });
