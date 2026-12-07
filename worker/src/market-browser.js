@@ -4,6 +4,9 @@ import { priceRows } from '../../assets/price-basis.js';
 // Browsable market data. Asking listings, retained observations and anonymous price reports are distinct datasets.
 const DAY = 86400000;
 const COUNT_LIMIT = 10000;
+// The owner's own collectors. Only their listings reach free visitors late (LIVE_DELAY_MS); players' scans show at once.
+export const OWN_COLLECTORS = "('collector:shop','batch:market')";
+const own = (r) => r.reporter === 'collector:shop' || r.reporter === 'batch:market';
 const stamp = (n) => new Date(n).toISOString().slice(0, 19).replace("T", " ");
 const median = (xs) => {
   if (!xs.length) return null;
@@ -246,10 +249,11 @@ export async function browseListings(env, p, delay = 0) {
     where.push("sold=0", "last_seen < ?");
     args.push(stamp(now - DAY));
   }
-  // Listings first seen less than `delay` ago stay hidden (free visitors: LIVE_DELAY_MS in plus-access.js).
+  // The collectors' listings first seen less than `delay` ago stay hidden (free visitors: LIVE_DELAY_MS in plus-access.js).
+  const cutoff = stamp(now - delay);
   if (delay > 0) {
-    where.push("first_seen <= ?");
-    args.push(stamp(now - delay));
+    where.push(`(first_seen <= ? OR reporter NOT IN ${OWN_COLLECTORS})`);
+    args.push(cutoff);
   }
   for (const [key, max] of [
     ["channel", 40],
@@ -345,7 +349,7 @@ export async function browseListings(env, p, delay = 0) {
   }
   const fetched = await all(
     env,
-    "SELECT id,item,price,qty,sold,seller,channel,room,first_seen AS firstSeen,last_seen AS seen,opts,gone_n AS goneN,gone_at AS goneAt FROM listings " +
+    "SELECT id,item,price,qty,sold,seller,channel,room,first_seen AS firstSeen,last_seen AS seen,opts,gone_n AS goneN,gone_at AS goneAt,reporter FROM listings " +
       // Newest first walks the first_seen index from the top and stops after one page; with an item filter the item index is cheaper.
       (sort === "recent" && !p.get("item") && !p.get("ids") && sellerAt < 0 ? "INDEXED BY listings_first " : "") +
       "WHERE " +
@@ -365,7 +369,10 @@ export async function browseListings(env, p, delay = 0) {
     asOf: new Date(now).toISOString(),
     // Equipment options (item-options.js) as an object, only on rows that have them.
     // "팔렸어요" reports count only while no later sighting replaced them (last_seen after the last report = back on sale).
-    rows: rows.map(({ opts, goneN, goneAt, ...r }) => {
+    // Free visitors read the collectors' part of the market as it was `delay` ago: a listing the collector saw again just
+    // now (first seen hours ago) shows that sighting no later than that, so its newest pass never shows up live.
+    rows: rows.map(({ opts, goneN, goneAt, reporter, ...r }) => {
+      if (delay > 0 && r.seen > cutoff && own({ reporter })) r = { ...r, seen: cutoff };
       const out = opts ? { ...r, opts: parseOptions(opts) } : r;
       return goneN && goneAt && goneAt >= r.seen ? { ...out, goneN, goneAt } : out;
     }),
@@ -469,7 +476,7 @@ export function dailyPoints(rows, now, days, span = DAY) {
   }
   return out;
 }
-export async function marketHistory(env, p) {
+export async function marketHistory(env, p, delay = 0) {
   const item = integer(p, "id", 1000000, 9999999, null);
   if (!item) throw Error("bad item");
   const conditions = [], values = [];
@@ -494,18 +501,21 @@ export async function marketHistory(env, p) {
     end = stamp(Date.now()),
     limit = 5000;
   const now = Date.now();
+  // Free visitors (delay = LIVE_DELAY_MS): listings first seen in the last five minutes stay out, and a sighting is
+  // shown no later than five minutes ago, as in browseListings.
+  const cutoff = stamp(now - delay), late = ({ reporter, ...r }) => (delay > 0 && r.seen > cutoff && own({ reporter }) ? { ...r, seen: cutoff } : r);
   const listed = await all(
     env,
-    "SELECT price,qty,sold,seller,channel,room,first_seen,last_seen AS seen,opts FROM listings WHERE item=? AND last_seen>=? AND first_seen<=?" + clause,
-    [item, filtered ? stamp(now - 30 * DAY) : since, end, ...values],
+    "SELECT price,qty,sold,seller,channel,room,first_seen,last_seen AS seen,opts,reporter FROM listings WHERE item=? AND last_seen>=? AND (first_seen<=? OR reporter NOT IN " + OWN_COLLECTORS + ")" + clause,
+    [item, filtered ? stamp(now - 30 * DAY) : since, cutoff, ...values],
   );
   const rows = dailyPoints(listed, now, 7)
-    .map(({ first_seen, opts, ...r }) => opts ? {...r, opts:parseOptions(opts)} : r)
+    .map(({ first_seen, opts, ...r }) => late(opts ? {...r, opts:parseOptions(opts)} : r))
     .sort((a, b) => (a.seen < b.seen ? 1 : a.seen > b.seen ? -1 : a.seller < b.seller ? -1 : a.seller > b.seller ? 1 : a.price - b.price));
   const current = await all(
     env,
-    "SELECT price,qty,sold,seller,channel,room,last_seen AS seen,opts FROM listings WHERE item=? AND sold=0 AND last_seen>=? AND last_seen<=?" + clause + " ORDER BY price ASC,id ASC LIMIT 10001",
-    [item, stamp(now - DAY), end, ...values],
+    "SELECT price,qty,sold,seller,channel,room,last_seen AS seen,opts,reporter FROM listings WHERE item=? AND sold=0 AND last_seen>=? AND last_seen<=? AND (first_seen<=? OR reporter NOT IN " + OWN_COLLECTORS + ")" + clause + " ORDER BY price ASC,id ASC LIMIT 10001",
+    [item, stamp(now - DAY), end, cutoff, ...values],
   );
   // Aggregate only retained, option-bearing listings. Item-wide daily rollups
   // cannot be separated by options and must never fill a filtered chart.
@@ -525,7 +535,7 @@ export async function marketHistory(env, p) {
     rows: rows.slice(0, limit),
     daily: filtered ? [...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,rs])=>({...dayRow(item,day,rs,false),typical:null})) : await dailyHistory(env, item),
     // Listing options ride along so the depth bars can show the stat range in each price band.
-    profile: current.slice(0, 10000).map(({ opts, ...r }) => (opts ? { ...r, opts: parseOptions(opts) } : r)),
+    profile: current.slice(0, 10000).map(({ opts, ...r }) => late(opts ? { ...r, opts: parseOptions(opts) } : r)),
     truncated: rows.length > limit,
     profileTruncated: current.length > 10000,
     limit,

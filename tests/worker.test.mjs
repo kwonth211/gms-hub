@@ -188,6 +188,8 @@ test('the 7-day line counts a listing on every day between its first and last si
   // First seen two days ago, still listed now at the same price: on sale on all three days.
   env.sqlite.exec("UPDATE listings SET first_seen = datetime('now','-2 days','-1 hour')");
   await send(env, '/listings', { items: [{ ...row, seller: 'Other', price: 80 }] });
+  // Ten minutes old, so the free history (five minutes late) shows it too.
+  env.sqlite.exec("UPDATE listings SET first_seen = datetime('now','-10 minutes') WHERE seller = 'Other'");
   const data = await (await worker.fetch(new Request('https://test.invalid/market/top', { headers: { Origin: 'https://gms-hub.com' } }), env)).json();
   const spark = data.items[0].spark;
   assert.deepEqual(spark.slice(-3), [100, 100, 90]);

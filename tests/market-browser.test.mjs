@@ -436,6 +436,7 @@ test('unfiltered count cache does not leak into item-list or location filters', 
 test('free visitors see a listing five minutes after it is first seen; delay 0 shows it at once', async () => {
   const e = env();
   const old = add(e, { price: 100, seller: 'Old' }), fresh = add(e, { price: 50, seller: 'Fresh' });
+  e.sqlite.prepare("UPDATE listings SET reporter='collector:shop'").run();
   e.sqlite.prepare('UPDATE listings SET first_seen=? WHERE id=?').run(stamp(Date.now() - 6 * 60000), old);
   e.sqlite.prepare('UPDATE listings SET first_seen=? WHERE id=?').run(stamp(Date.now() - 60000), fresh);
   const free = await browseListings(e, p({}), 5 * 60000), plus = await browseListings(e, p({}), 0);
@@ -443,4 +444,23 @@ test('free visitors see a listing five minutes after it is first seen; delay 0 s
   assert.equal(free.delayMin, 5);
   assert.deepEqual(plus.rows.map((r) => r.seller).sort(), ['Fresh', 'Old']);
   assert.equal(plus.delayMin, 0);
+});
+test('a listing first seen long ago and seen again just now shows that sighting five minutes late to free visitors', async () => {
+  const e = env();
+  const id = add(e, { price: 100, seller: 'Again', age: 30000 });
+  e.sqlite.prepare("UPDATE listings SET reporter='collector:shop', first_seen=? WHERE id=?").run(stamp(Date.now() - 13 * 3600000), id);
+  const free = await browseListings(e, p({}), 5 * 60000), plus = await browseListings(e, p({}), 0);
+  const age = (s) => Date.now() - Date.parse(s.replace(' ', 'T') + 'Z');
+  assert.equal(free.rows.length, 1);
+  assert.ok(age(free.rows[0].seen) >= 5 * 60000 - 2000, 'free sees the sighting no later than five minutes ago');
+  assert.ok(age(plus.rows[0].seen) < 60000, 'Plus sees the real sighting');
+});
+test("only the owner's collectors are late: a player's fresh scan shows at once to free visitors", async () => {
+  const e = env();
+  const player = add(e, { price: 100, seller: 'Player' }), shop = add(e, { price: 90, seller: 'Collector' });
+  e.sqlite.prepare("UPDATE listings SET reporter='collector:shop', first_seen=? WHERE id=?").run(stamp(Date.now() - 60000), shop);
+  e.sqlite.prepare("UPDATE listings SET reporter='abc123', first_seen=? WHERE id=?").run(stamp(Date.now() - 60000), player);
+  const free = await browseListings(e, p({}), 5 * 60000);
+  assert.deepEqual(free.rows.map((r) => r.seller), ['Player']);
+  assert.equal(free.rows[0].reporter, undefined, 'reporter never leaves the worker');
 });

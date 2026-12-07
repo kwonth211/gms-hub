@@ -31,7 +31,7 @@ import { handleMarketBatch, getCollectionStatus, collectorView, handleMarketBoos
 import { handleShopScan } from './shop-scan.js';
 import { parseOptions } from './item-options.js';
 import { priceRows } from '../../assets/price-basis.js';
-import { marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
+import { OWN_COLLECTORS, marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
 import { Presence, handlePresence, handlePresencePeak } from './presence.js';
@@ -333,7 +333,7 @@ async function freshSnapshot(env, key, minutes) {
 // where-to-buy list), and its ranking-style summary.
 async function itemDetail(env, item) {
   const { results } = await env.DB.prepare(
-    `SELECT price, qty, sold, seller, channel, room, last_seen AS seen FROM listings WHERE item = ? AND last_seen >= datetime('now', '-7 days') AND first_seen <= datetime('now', '-5 minutes')
+    `SELECT price, qty, sold, seller, channel, room, CASE WHEN reporter IN ${OWN_COLLECTORS} THEN MIN(last_seen, datetime('now', '-5 minutes')) ELSE last_seen END AS seen FROM listings WHERE item = ? AND last_seen >= datetime('now', '-7 days') AND (first_seen <= datetime('now', '-5 minutes') OR reporter NOT IN ${OWN_COLLECTORS})
      ORDER BY last_seen DESC, id DESC LIMIT 401`
   )
     .bind(item)
@@ -788,7 +788,7 @@ const api = {
           data = await browseListings(env, url.searchParams, live ? 0 : LIVE_DELAY_MS);
         }
         else if (url.pathname === '/market/reports') data = await browseReports(env, url.searchParams);
-        else data = await marketHistory(env, url.searchParams);
+        else data = await marketHistory(env, url.searchParams, LIVE_DELAY_MS);
         // Edge cache: data changes about hourly, so a minute (catalog five) saves repeat reads without visible lag.
         // The catalog itself is recomputed at most every 15 minutes (the collector uploads about that often), since each
         // recomputation reads the whole 7-day listings window.
@@ -934,11 +934,12 @@ const api = {
 
     if (url.pathname === '/listings/recent' && req.method === 'GET') {
       const { results } = await env.DB.prepare(
-        "SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings WHERE first_seen <= datetime('now', '-5 minutes') ORDER BY last_seen DESC, id DESC LIMIT ?"
+        `SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings WHERE last_seen <= datetime('now', '-5 minutes') OR reporter NOT IN ${OWN_COLLECTORS} ORDER BY last_seen DESC, id DESC LIMIT ?`
       )
         .bind(Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 30)))
         .all();
-      // Options (when the shop reader sent them) go out parsed, so the home feed can show them.
+      // The collectors' part of the feed is the market as of five minutes ago (free visitors' delay): nothing they saw in
+      // the last five minutes, new or seen again. Players' own scans show at once. Options (when the shop reader sent them) go out parsed, so the home feed can show them.
       return json(results.map(({ opts, ...r }) => (opts ? { ...r, opts: parseOptions(opts) } : r)), cors, 200, 'public, max-age=20');
     }
 
@@ -1090,7 +1091,7 @@ const api = {
       if (changed.length && ctx?.waitUntil) ctx.waitUntil(recordContribution(env, req, 'scan', changed.length, reporter, changed.map((r) => r.seller)).catch(() => null));
       if (changed.length) {
         await refreshItemMarket(env, changed.map((r) => r.item)).catch(() => null);
-        if (ctx?.waitUntil) ctx.waitUntil(itemLabel().then((nameOf) => notifyListings(env, changed, nameOf)).catch(() => null));
+        if (ctx?.waitUntil) ctx.waitUntil(itemLabel().then((nameOf) => notifyListings(env, changed, nameOf, 'all')).catch(() => null)); // a player's scan: every alert at once
       }
       // Skipped rows count as received: the page must not resend them.
       return json(skip.size ? { stored: ok.length, skipped: skip.size } : { stored: ok.length }, cors);

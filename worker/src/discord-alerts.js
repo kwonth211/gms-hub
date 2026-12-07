@@ -127,6 +127,7 @@ export async function notifyMegaphones(env, rows, nameOf) {
 // Called with the shop listings a collector run (or a site scan) just stored: item, price, seller, channel, room.
 // Only price alerts on the selling side react, with the cheapest new listing of the item.
 // Free visitors see a listing on the site five minutes late (LIVE_DELAY_MS), so free accounts' shop alerts wait as long:
+// who = 'all' (a player's own scan, shown at once on the site too) sends every alert now. For the owner's collectors
 // who = 'plus' (the upload) sends Plus alerts at once and hands the rows that matter to free alerts to the AlertDelay
 // object, which runs who = 'free' five minutes later. Megaphone alerts stay instant: every player sees megaphones in game.
 export async function notifyListings(env, rows, nameOf, who = 'plus') {
