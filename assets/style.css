@@ -5335,7 +5335,7 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 .plus-plan-card li { position: relative; padding: 7px 0 7px 26px; font-size: 0.92rem; line-height: 1.45; }
 .plus-plan-card li::before { content: "✓"; position: absolute; left: 2px; top: 7px; font-weight: 900; color: #b08423; }
 .plus-plan-card li.off { color: var(--muted); }
-.plus-plan-card li.off::before { content: "–"; color: var(--muted); }
+.plus-plan-card li.off::before { content: "✕"; font-size: .8rem; top: 8px; left: 3px; color: #c0564b; }
 .plus-plan-now { display: block; padding: 13px; border-radius: 12px; text-align: center; font-weight: 700; font-size: 0.9rem; color: var(--muted); background: var(--panel-2); }
 .plus-plan-card.is-plus { border: 2px solid #e2b44c; background: linear-gradient(170deg, #fff8e2, var(--bg) 55%); box-shadow: 0 14px 34px rgb(190 140 30 / 0.16); }
 .plus-plan-card.is-plus h2 { color: #9a6d12; }
