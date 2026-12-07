@@ -134,6 +134,27 @@ function livePlus() {
   return plusLive;
 }
 addEventListener("gms-account-change", () => { plusLive = null; apiCache.clear(); });
+// "Plus로 아낄 수 있어요" (owner 2026-12-08): each item's best current deal from the public /plus/summary (discount and
+// mesos saved only). Free visitors see it on the item and as a chip in the price list; members see nothing extra.
+let plusTop = null, plusTopMap = null;
+function plusSummary() {
+  return plusTop || (plusTop = fetch(`${D.api}/plus/summary`).then((r) => (r.ok ? r.json() : null))
+    .then((d) => (plusTopMap = new Map((d?.top || []).map(([i, discount, saving]) => [i, { discount, saving }]))))
+    .catch(() => (plusTopMap = new Map())));
+}
+async function fillPlusSave(id) {
+  const el = $("mb-plus-save");
+  if (!el) return;
+  const [live, top] = await Promise.all([livePlus(), plusSummary()]);
+  if (live || selected !== id || !$("mb-plus-save")) return;
+  const d = top.get(id), href = `/${D.lang === "ko" ? "ko" : "en"}/plus/?from=market`;
+  el.innerHTML = d
+    ? `<span class="mb-ps-ico" aria-hidden="true">💰</span><div><b>${tr(`지금 이 아이템, 시세보다 ${d.discount}% 싼 매물이 있어요`, `This item has a listing ${d.discount}% under the going price right now`)}</b><span>${tr(`사면 ${money(d.saving)} 메소를 아껴요`, `Buying it saves ${money(d.saving)} mesos`)}${id < 2000000 ? tr(" · 같은 옵션 기준", " · same options") : ""} · ${tr("Plus는 그 상점 위치를 바로 보여 줘요", "Plus shows you the shop")}</span></div><a href="${href}" data-plus-click="click" data-plus-source="market">${tr("Plus로 보기", "See with Plus")} →</a>`
+    : `<span class="mb-ps-ico" aria-hidden="true">⚡</span><div><b>${tr("새 매물은 Plus에 5분 먼저 보여요", "Plus shows new listings 5 minutes sooner")}</b><span>${tr("싸게 올라온 매물을 남보다 먼저 잡으세요 · 월 2,900원", "Catch the cheap ones first · ₩2,900/month")}</span></div><a href="${href}" data-plus-click="click" data-plus-source="market">${tr("Plus 보기", "See Plus")} →</a>`;
+  el.classList.toggle("is-deal", !!d);
+  el.hidden = false;
+}
+
 function delayNote(data) {
   if (!data?.delayMin) return null;
   const el = document.createElement("span");
@@ -420,6 +441,7 @@ function closeItem() {
   renderDirectory();
 }
 function renderDirectory() {
+  if (!plusTopMap && !plusTop) livePlus().then((live) => { if (!live) plusSummary().then((m) => { if (m.size) renderDirectory(); }); });
   if (view !== "items" || !catalog) return;
   const rows = catalogRows(items, catalog.items, {
     query: searchText(),
@@ -440,7 +462,7 @@ function renderDirectory() {
         .slice(start, start + 40)
         .map(
           (r) =>
-            `<tr class="${r.id === selected ? "selected" : ""}"><td>${starButton(r.id)}</td><td>${itemLink(r.id)}<small>${categories[r.category]}${r.reports ? ` · ${tr("가격 제보", "Reports")} ${r.reports}` : ""}${npcSell(r.id) ? ` · NPC ${money(npcSell(r.id))}` : ""}${npcBetter(npcSell(r.id), refPrice(r)) ? ` <span class="mb-npc-tag" title="${esc(npcNote(r.id, refPrice(r)))}">${tr("NPC 이득", "NPC pays more")}</span>` : ""}</small></td><td class="mb-src">${dropIcons(r.id)}</td><td class="num">${r.median == null && r.typical ? `${money(r.typical)}<small>${tr("대표 시세", "Typical")}</small>` : `${money(r.median)}<small>${tr("최저", "Low")} ${money(r.low)}</small>`}</td><td class="mb-move-cell">${moveBadge(r.typicalDay)}</td><td><strong>${r.open}</strong><small>${r.sales ? `${tr("거래", "Traded")} ${money(r.sales)}` : `${tr("기록", "Records")} ${r.records || 0}`}</small></td><td>${r.last ? newMark(r.last) : ""}${when(r.last)}</td></tr>`,
+            `<tr class="${r.id === selected ? "selected" : ""}"><td>${starButton(r.id)}</td><td>${itemLink(r.id)}${plusTopMap?.has(r.id) ? `<b class="mb-deal-chip" title="${tr("시세보다 싼 급매가 있어요", "A deal under the going price")}">${tr("급매", "Deal")} −${plusTopMap.get(r.id).discount}%</b>` : ""}<small>${categories[r.category]}${r.reports ? ` · ${tr("가격 제보", "Reports")} ${r.reports}` : ""}${npcSell(r.id) ? ` · NPC ${money(npcSell(r.id))}` : ""}${npcBetter(npcSell(r.id), refPrice(r)) ? ` <span class="mb-npc-tag" title="${esc(npcNote(r.id, refPrice(r)))}">${tr("NPC 이득", "NPC pays more")}</span>` : ""}</small></td><td class="mb-src">${dropIcons(r.id)}</td><td class="num">${r.median == null && r.typical ? `${money(r.typical)}<small>${tr("대표 시세", "Typical")}</small>` : `${money(r.median)}<small>${tr("최저", "Low")} ${money(r.low)}</small>`}</td><td class="mb-move-cell">${moveBadge(r.typicalDay)}</td><td><strong>${r.open}</strong><small>${r.sales ? `${tr("거래", "Traded")} ${money(r.sales)}` : `${tr("기록", "Records")} ${r.records || 0}`}</small></td><td>${r.last ? newMark(r.last) : ""}${when(r.last)}</td></tr>`,
         )
         .join("")}</tbody></table></div>`
     : filterRecovery() || categoryMiss() || `<div class="market-empty"><strong>${tr("표시할 아이템이 없어요.", "No matching items.")}</strong><p>${$("mb-favorites").checked ? favorites.size ? tr("저장한 아이템 중 현재 검색·필터에 맞는 항목이 없어요.", "None of your saved items match these filters.") : tr("아이템의 ‘관심 저장’을 누르면 여기에 모여요. 이 브라우저에서 다음에도 시세를 바로 확인할 수 있어요.", "Choose Save item on an item to keep it here and check its price next time in this browser.") : T.noMatches}</p>${$("mb-favorites").checked ? `<p><a class="btn ghost small-btn" href="/${D.lang}/tools/market/">${tr("아이템 찾아 저장하기", "Find items to save")}</a></p>` : ""}${$("mk-q").value.trim() && document.body.dataset.discordUrl ? `<p><a href="${document.body.dataset.discordUrl}" target="_blank" rel="noopener" data-discord="market-empty">${tr("찾는 아이템 시세를 디스코드에서 물어보기", "Ask for this item's price on Discord")}</a></p>` : ""}${$("mk-q").value.trim() ? `<p><button type="button" class="btn ghost small-btn" data-clear-search>${tr("검색어 지우기", "Clear search")}</button> <button type="button" class="btn ghost small-btn" data-view="listings">${tr("전체 매물에서 찾기", "Search all listings instead")}</button></p>` : ""}</div>`;
@@ -837,10 +859,11 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
   panelWait();
   $("mk-detail").innerHTML =
     `<header class="mk-head">${icon(id, 36)}<div><h2>${esc(it.name)}</h2><small>${esc(it.en)}</small></div>${starButton(id, "mb-star-detail")}${pageLink}${D.sellUrl ? `<a class="btn ghost small-btn mb-sell-link" href="${esc(D.sellUrl)}?item=${id}" title="${tr("이 값에 올리면 팔릴지 보기", "See what price sells")}">${tr("팔릴 값", "What sells")}</a>` : ""}<button class="btn ghost small-btn" data-share-item="${id}" title="${tr("이 아이템 링크 복사", "Copy a link to this item")}">${tr("링크 복사", "Copy link")}</button><button class="btn ghost small-btn" data-close-item aria-label="${tr("상세 닫기", "Close details")}">×</button></header><p class="share-status mb-share-status" id="mb-share-status" role="status" aria-live="polite"></p><div class="mb-wait" aria-hidden="true">${SK.history()}${SK.facts()}${SK.offers()}</div><section class="mb-alert" id="mb-alert" hidden></section><section class="mb-history" id="mb-history" aria-label="${tr("가격 한눈에 보기", "Price at a glance")}" aria-busy="true">${SK.history()}</section>${stats}<section class="mb-info mb-facts" id="mb-facts">${SK.facts()}</section>${changed || reset ? visitNote(id) : ""}
- ${studyLink}<div class="mb-tabs" role="tablist" aria-label="${tr("아이템 상세", "Item details")}"><button data-detail-tab="listings" role="tab" aria-selected="${detailTab === "listings"}" aria-controls="mb-detail-listings">${tr("판매 매물", "Shop listings")}</button><button data-detail-tab="charts" role="tab" aria-selected="${detailTab === "charts"}" aria-controls="mb-detail-charts">${tr("가격 추이·매물대", "Trends & depth")}</button></div>
+ ${studyLink}<div class="mb-plus-save" id="mb-plus-save" hidden></div><div class="mb-tabs" role="tablist" aria-label="${tr("아이템 상세", "Item details")}"><button data-detail-tab="listings" role="tab" aria-selected="${detailTab === "listings"}" aria-controls="mb-detail-listings">${tr("판매 매물", "Shop listings")}</button><button data-detail-tab="charts" role="tab" aria-selected="${detailTab === "charts"}" aria-controls="mb-detail-charts">${tr("가격 추이·매물대", "Trends & depth")}</button></div>
  <div id="mb-detail-listings" role="tabpanel" aria-label="${tr("판매 매물", "Shop listings")}"><p class="muted note">${T.whereNote}</p><div id="md-exact-filter" class="mb-exact-filter" hidden></div><div class="mb-detail-filters"><label id="md-scroll-wrap" hidden>${tr("작", "Scrolls")}<select id="md-scroll"></select></label><label id="md-gte-wrap" hidden>${tr("능력치", "Stat")}<select id="md-gte"></select></label><label id="md-opt-wrap" hidden>${tr("주 능력치", "Main stat")}<select id="md-opt"></select></label><label>${tr("정렬", "Sort")}<select id="md-sort"><option value="price">${T.sortPrice}</option><option value="recent">${T.sortRecent}</option><option value="high">${tr("높은 가격순", "Highest price")}</option></select></label><label>${tr("상태", "Status")}<select id="md-state"><option value="open">${tr("판매 중 · 24h", "Asking · 24h")}</option><option value="all">${tr("전체 기록 · 7일", "All records · 7d")}</option><option value="sold">${tr("판매 완료 표시", "Marked sold")}</option><option value="stale">${tr("24시간 경과", "Over 24h old")}</option></select></label></div><div class="price-band-filter" id="md-price-band" hidden><span></span><button class="btn ghost small-btn" data-clear-band>${tr("가격대 해제", "Clear price band")}</button></div><p id="md-count" class="muted note" role="status"></p><div id="md-rows">${SK.offers()}</div><div id="md-pages" class="mb-pagination"></div></div>
  <div id="mb-detail-charts" role="tabpanel" aria-label="${tr("가격 추이와 매물대", "Trends and depth")}"><div id="mk-charts">${SK.block(260)}</div></div>
  <section class="mb-info" id="mb-info" aria-live="polite">${SK.block(90)}</section><section class="mb-megas" id="mb-megas" hidden></section>`;
+  fillPlusSave(id);
   $("md-sort").value = detailState.sort;
   $("md-state").value = detailState.state;
   discordResult(id);

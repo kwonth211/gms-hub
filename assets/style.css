@@ -5401,3 +5401,19 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 .plus-showcase-foot p span { color: var(--text-2); }
 .plus-showcase-foot .plus-primary { margin-top: 4px; padding: 14px 28px; }
 @media (max-width: 480px) { .plus-showcase-foot { margin-top: -120px; padding-top: 100px; } .plus-showcase-foot p b { font-size: 1.12rem; } .plus-demo-lock { font-size: .78rem; padding: 7px 10px; } }
+
+/* Market "Plus로 아낄 수 있어요" (owner 2026-12-08): free visitors see the item's best current deal, members see nothing */
+.mb-plus-save { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid #ecc864; background: linear-gradient(100deg, #fff6d8, #fffaf0 70%); }
+.mb-plus-save[hidden] { display: none; }
+.mb-plus-save.is-deal { border-color: #e0a92a; background: linear-gradient(100deg, #ffefb8, #fff8e6 70%); box-shadow: 0 6px 18px rgb(200 150 30 / .15); }
+.mb-ps-ico { font-size: 1.5rem; flex: none; }
+.mb-plus-save > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mb-plus-save b { font-size: .95rem; color: #5a3d00; }
+.mb-plus-save.is-deal b { color: #b4261a; }
+.mb-plus-save span { font-size: .8rem; color: #6b5420; }
+.mb-plus-save a { flex: none; padding: 9px 13px; border-radius: 10px; font-size: .85rem; font-weight: 800; text-decoration: none; color: #2b2210; background: linear-gradient(#f7da88, #ebc160); white-space: nowrap; }
+:root[data-theme="dark"] .mb-plus-save { background: rgb(240 190 60 / .1); border-color: rgb(240 190 60 / .4); }
+:root[data-theme="dark"] .mb-plus-save b { color: #ffd36a; }
+:root[data-theme="dark"] .mb-plus-save span { color: #e6d6a8; }
+@media (max-width: 520px) { .mb-plus-save { flex-wrap: wrap; } .mb-plus-save a { margin-left: auto; } }
+.mb-deal-chip { display: inline-block; margin: 0 0 0 6px; padding: 1px 7px; border-radius: 999px; font-size: .7rem; font-weight: 800; color: #fff; background: #e0533d; vertical-align: 1px; white-space: nowrap; }

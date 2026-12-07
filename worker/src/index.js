@@ -660,7 +660,10 @@ const api = {
     // so the 20k-row deals scan behind it runs at most once per 5 minutes per location, like /plus/dashboard's own cache.
     if (url.pathname === '/plus/summary' && req.method === 'GET') {
       const d = await loadDeals(env).catch(() => null);
-      return d ? json({ at: d.at, count: d.count, items: d.items, maxDiscount: d.maxDiscount }, cors, 200, 'public, max-age=300') : json({ error: 'unavailable' }, cors, 503);
+      // top: each item's best current deal (discount and mesos saved only, no seller or spot) for the "Plus로 아낄 수 있어요" cards.
+      const best = new Map();
+      for (const x of d?.deals || []) { const b = best.get(x.item); if (!b || x.saving > b[2]) best.set(x.item, [x.item, x.discount, x.saving]); }
+      return d ? json({ at: d.at, count: d.count, items: d.items, maxDiscount: d.maxDiscount, top: [...best.values()] }, cors, 200, 'public, max-age=300') : json({ error: 'unavailable' }, cors, 503);
     }
     if (url.pathname.startsWith('/billing/') || url.pathname === '/plus/dashboard') {
       if(req.method==='POST' && !['/billing/webhook','/billing/paypal/webhook','/billing/payapp/webhook'].includes(url.pathname) && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);
