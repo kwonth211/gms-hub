@@ -37,7 +37,9 @@ async function payapp(e,body) {
  const params=new URLSearchParams({...body,userid:e.PAYAPP_USER_ID,linkkey:e.PAYAPP_LINK_KEY,requestdate,hash:await paymentHash(e.PAYAPP_USER_ID+requestdate+e.PAYAPP_REQUEST_KEY)});
  const res=await fetcher(e)('https://api.payapp.kr/oapi/v2',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params.toString(),signal:AbortSignal.timeout(15000)});
  const data=Object.fromEntries(new URLSearchParams(await res.text()));
- if(!res.ok||data.state!=='1')fail('provider');
+ // The reason PayApp gives (errorMessage / errno) goes to the worker log so a refused request can be diagnosed.
+ if(!res.ok||data.state!=='1'){console.log('payapp refused',JSON.stringify({cmd:body.cmd,http:res.status,state:data.state,errno:data.errno,errorMessage:data.errorMessage}));fail('provider');}
+ if(!/^https:/.test(data.payurl||''))console.log('payapp payurl not https',String(data.payurl||'').slice(0,80));
  return data;
 }
 async function paypal(e,path,body,id) {
