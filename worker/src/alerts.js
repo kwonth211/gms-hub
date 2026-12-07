@@ -1,3 +1,4 @@
+import { OWN_COLLECTORS } from './market-browser.js';
 // Price alerts by Web Push. A visitor's browser subscribes (its push endpoint) and watches an item below a price. Every
 // scheduled run looks for open listings at or under each watched price, records the hits and sends an empty push signed
 // with the site's VAPID key; the service worker (assets/sw.js) then fetches its unseen hits and shows them. Sending no
@@ -63,13 +64,15 @@ async function vapidHeader(env, endpoint) {
   return `vapid t=${head}.${body}.${b64url(sig)}, k=${env.VAPID_PUBLIC}`;
 }
 
-// Scheduled: match watched prices against listings seen in the last 30 minutes.
+// Scheduled: match watched prices against listings seen in the last 30 minutes. Browser alerts are free, so the
+// collectors' new finds wait five minutes here as they do on the site (LIVE_DELAY_MS).
 export async function checkAlerts(env) {
   if (!env.VAPID_PRIVATE_JWK || !env.VAPID_PUBLIC) return { sent: 0 };
   // With no alerts registered (the feature is off) the listings join is never run.
   if (!(await env.DB.prepare('SELECT 1 FROM alerts LIMIT 1').first())) return { sent: 0 };
   const { results } = await env.DB.prepare(`SELECT a.id, a.endpoint, a.item, a.name, a.price AS want, a.lang, l.price, l.channel, l.room, l.seller
     FROM alerts a JOIN listings l ON l.item = a.item AND l.sold = 0 AND l.last_seen >= datetime('now', '-30 minutes') AND l.price <= a.price
+      AND (l.first_seen <= datetime('now', '-5 minutes') OR l.reporter NOT IN ${OWN_COLLECTORS})
       AND NOT (l.item < 2000000 AND COALESCE(json_extract(l.opts, '$.ups'), 0) = 0 AND json_extract(l.opts, '$.used') > 0)
     WHERE a.fired_at IS NULL OR a.fired_at < datetime('now', '${REST}')
     ORDER BY a.id, l.price ASC`).all();
