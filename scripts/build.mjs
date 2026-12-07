@@ -1382,8 +1382,11 @@ function hhPromo(lang) {
 }
 
 function heroNew(lang) {
+  // One quiet line (owner 2026-12-08: "NEW 쪽 더 심플하게"): the newest update and a link to the rest.
   const ko = lang === 'ko';
-  return `<p class="hero-new"><span class="hero-new-tag">NEW</span>${UPDATES.filter((u) => u.path !== '/').slice(0, 3).map((u) => `<a href="${href(langPath(lang, u.path))}">${esc((ko ? u.ko : u.en).split(' — ')[0])}</a>`).join('')}<a class="hero-new-all" href="${href(langPath(lang, '/updates/'))}">${ko ? '업데이트 소식' : "What's new"}</a></p>`;
+  const u = UPDATES.find((x) => x.path !== '/');
+  if (!u) return '';
+  return `<p class="hero-new"><span class="hero-new-tag">NEW</span><a class="hero-new-link" href="${href(langPath(lang, u.path))}">${esc((ko ? u.ko : u.en).split(' — ')[0])}</a><a class="hero-new-all" href="${href(langPath(lang, '/updates/'))}">${ko ? '전체 보기' : 'All updates'} →</a></p>`;
 }
 // Home: every update, newest first, eight to a page (assets/updates-pager.js turns the pages; without scripts the whole list
 // shows). Each opens its entry on the patch notes page (/updates/). Anything from the last three days (KST, rebuilt

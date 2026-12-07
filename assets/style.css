@@ -2080,15 +2080,16 @@ html[data-charm='off'] .charm-leaves { display: none; }
 .mb-suggest small { color: var(--muted); }
 
 /* New-feature shortcuts under the home search. */
-.hero-new { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 12px 0 0; font-size: 0.85rem; }
+.hero-new { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 0.85rem; min-width: 0; }
 .home-shortcuts { display:flex; flex-wrap:wrap; gap:6px 10px; margin:12px 0 0; }
 .home-shortcuts a { display:inline-flex; align-items:center; min-height:40px; padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text); font-size:.875rem; font-weight:600; line-height:1.4; text-decoration:none; }
 .home-shortcuts a:hover { border-color:var(--accent); background:var(--accent-soft); }
 .home-shortcuts a:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 #my-char { scroll-margin-top:90px; }
-.hero-new-tag { font-size: 0.68rem; font-weight: 800; padding: 1px 6px; border-radius: 4px; background: var(--danger); color: var(--panel); }
-.hero-new a { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--text); text-decoration: none; font-weight: 700; }
-.hero-new a:hover { border-color: var(--accent); }
+.hero-new-tag { flex: none; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; color: var(--danger); }
+.hero-new a { color: var(--text-2); text-decoration: none; font-weight: 600; }
+.hero-new .hero-new-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-new a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .hero-new a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .mg-ai { margin: 2px 0 0; font-size: 0.86rem; color: var(--text-2); }
@@ -2845,7 +2846,7 @@ body.exp-running .exp-stop { display: inline-flex; }
 .gq-list-group.gq-route-jane, .gq-list-group.gq-route-bonus { margin-top: 16px; padding-top: 10px; border-top: 2px dashed var(--line-strong); }
 @media (max-width: 860px) { .gq-routes { grid-template-columns: 1fr; } .gq-route-card dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Home: what's new. */
-.hero-new .hero-new-all { background: none; border-style: dashed; }
+.hero-new .hero-new-all { flex: none; margin-left: auto; color: var(--muted); font-weight: 600; }
 .home-updates { margin-top: 18px; margin-bottom: 18px; }
 .home-updates-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
 .home-updates-head h2 { margin: 0; font-size: 1.15rem; }
@@ -3920,7 +3921,7 @@ html:not(:lang(ko)) .tool-caret { display: none; }
 .gn-maint-note { flex-basis: 100%; color: var(--text-2); font-size: 0.84rem; }
 
 /* Keep the discovery shortcuts separate from the update strip, including wrapped mobile rows. */
-.hero .home-shortcuts + .hero-new { margin-top: 18px; }
+.hero .home-shortcuts + .hero-new { margin-top: 16px; }
 .listing-price-badge { margin-inline-start: 8px; white-space: nowrap; vertical-align: middle; }
 .listing-price-badge.pricey { color: #fff; background: #b04d27; }
 .recent-list .price .listing-price-badge { display: inline-block; margin: 0 6px 0 0; }
@@ -5315,3 +5316,4 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 .plus-unlock-perks { justify-content: center; margin: 4px 0 14px; }
 :root[data-theme="dark"] .plus-perks:not(.on) li { color: #ffe3a0; background: rgb(255 200 80 / 0.1); border-color: rgb(255 200 80 / 0.35); }
 :root[data-theme="dark"] .plus-perks:not(.on) li::before { color: #ffcf5a; }
+.home-plus + .hero-new { margin-top: 14px; }
