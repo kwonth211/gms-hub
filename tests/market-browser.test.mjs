@@ -433,3 +433,14 @@ test('unfiltered count cache does not leak into item-list or location filters', 
     assert.equal(r.hasMore, expected > 1);
   }
 });
+test('free visitors see a listing five minutes after it is first seen; delay 0 shows it at once', async () => {
+  const e = env();
+  const old = add(e, { price: 100, seller: 'Old' }), fresh = add(e, { price: 50, seller: 'Fresh' });
+  e.sqlite.prepare('UPDATE listings SET first_seen=? WHERE id=?').run(stamp(Date.now() - 6 * 60000), old);
+  e.sqlite.prepare('UPDATE listings SET first_seen=? WHERE id=?').run(stamp(Date.now() - 60000), fresh);
+  const free = await browseListings(e, p({}), 5 * 60000), plus = await browseListings(e, p({}), 0);
+  assert.deepEqual(free.rows.map((r) => r.seller), ['Old']);
+  assert.equal(free.delayMin, 5);
+  assert.deepEqual(plus.rows.map((r) => r.seller).sort(), ['Fresh', 'Old']);
+  assert.equal(plus.delayMin, 0);
+});

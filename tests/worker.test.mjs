@@ -145,7 +145,8 @@ test('rankings publish a median with an explicit sold/asking basis and matching 
 
 test('item details disclose truncation and return the latest 400 observations deterministically', async () => {
   const env = environment();
-  const insert = env.sqlite.prepare("INSERT INTO listings (item, price, seller, channel, room, reporter) VALUES (4000000, ?, 'Test', 1, 1, 'test')");
+  // First seen ten minutes ago: free visitors see a listing only five minutes after it first appears.
+  const insert = env.sqlite.prepare("INSERT INTO listings (item, price, seller, channel, room, reporter, first_seen) VALUES (4000000, ?, 'Test', 1, 1, 'test', datetime('now', '-10 minutes'))");
   for (let i = 1; i <= 401; i++) insert.run(i);
   const get = async () => (await worker.fetch(new Request('https://test.invalid/market/item?id=4000000', { headers: { Origin: 'https://gms-hub.com' } }), env)).json();
   const data = await get();

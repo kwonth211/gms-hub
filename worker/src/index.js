@@ -53,6 +53,7 @@ import { bodyTooLarge, sameSecret } from './secure.js';
 import { handlePlus, renewPlus } from './plus-billing.js';
 import { loadDeals } from './plus-deals.js';
 import { handleAccount, handleAccountAlerts, readSession } from './account.js';
+import { LIVE_DELAY_MS, plusViewer } from './plus-access.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
 import { recordScamMegaphones, scamList, postScamReport, postScamAppeal, handleScamAdmin, refreshProfiles } from './scam.js';
@@ -332,7 +333,7 @@ async function freshSnapshot(env, key, minutes) {
 // where-to-buy list), and its ranking-style summary.
 async function itemDetail(env, item) {
   const { results } = await env.DB.prepare(
-    `SELECT price, qty, sold, seller, channel, room, last_seen AS seen FROM listings WHERE item = ? AND last_seen >= datetime('now', '-7 days')
+    `SELECT price, qty, sold, seller, channel, room, last_seen AS seen FROM listings WHERE item = ? AND last_seen >= datetime('now', '-7 days') AND first_seen <= datetime('now', '-5 minutes')
      ORDER BY last_seen DESC, id DESC LIMIT 401`
   )
     .bind(item)
@@ -777,18 +778,22 @@ const api = {
 
     if (req.method === 'GET' && ['/market/catalog', '/market/listings', '/market/reports', '/market/history'].includes(url.pathname)) {
       try {
-        let data;
+        let data, live = false;
         if (url.pathname === '/market/catalog') {
           const cached = await freshSnapshot(env, 'market-catalog', 15);
           data = cached || { ...(await marketCatalog(env)), version: await dataVersion(env) };
           if (!cached) await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('market-catalog',?,datetime('now'))").bind(JSON.stringify(data)).run();
-        } else if (url.pathname === '/market/listings') data = await browseListings(env, url.searchParams);
+        } else if (url.pathname === '/market/listings') {
+          live = await plusViewer(env, req, readSession);
+          data = await browseListings(env, url.searchParams, live ? 0 : LIVE_DELAY_MS);
+        }
         else if (url.pathname === '/market/reports') data = await browseReports(env, url.searchParams);
         else data = await marketHistory(env, url.searchParams);
         // Edge cache: data changes about hourly, so a minute (catalog five) saves repeat reads without visible lag.
         // The catalog itself is recomputed at most every 15 minutes (the collector uploads about that often), since each
         // recomputation reads the whole 7-day listings window.
-        return json(data, cors, 200, ['/market/catalog', '/market/history'].includes(url.pathname) && !data.filtered ? 'public, max-age=300' : 'public, max-age=60');
+        // A Plus member's undelayed list is theirs alone: never stored in a shared cache.
+        return json(data, cors, 200, live ? 'private, no-store' : ['/market/catalog', '/market/history'].includes(url.pathname) && !data.filtered ? 'public, max-age=300' : 'public, max-age=60');
       } catch (e) {
         const invalid = e.message?.startsWith('bad ');
         if (!invalid) noteError(req, e);
@@ -929,7 +934,7 @@ const api = {
 
     if (url.pathname === '/listings/recent' && req.method === 'GET') {
       const { results } = await env.DB.prepare(
-        'SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings ORDER BY last_seen DESC, id DESC LIMIT ?'
+        "SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings WHERE first_seen <= datetime('now', '-5 minutes') ORDER BY last_seen DESC, id DESC LIMIT ?"
       )
         .bind(Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 30)))
         .all();

@@ -124,10 +124,27 @@ const categories = {
 // API answers are kept for a minute and shared, so an item opened again (or prefetched on hover) shows at once. The
 // API answers from the US, so every saved round trip is half a second or more.
 const apiCache = new Map();
+// Shop listings reach free visitors five minutes after they are first seen; a Plus member's request carries the login
+// so the worker sends them at once. Membership is asked once per page and again after a login change.
+let plusLive = null;
+function livePlus() {
+  if (plusLive) return plusLive;
+  const t = acctToken();
+  plusLive = !t ? Promise.resolve(false) : fetch(`${D.api}/billing/status`, { headers: { Authorization: `Bearer ${t}` } }).then((r) => (r.ok ? r.json() : null)).then((d) => d?.access?.active === true).catch(() => false);
+  return plusLive;
+}
+addEventListener("gms-account-change", () => { plusLive = null; apiCache.clear(); });
+function delayNote(data) {
+  if (!data?.delayMin) return null;
+  const el = document.createElement("span");
+  el.className = "mb-delay";
+  el.innerHTML = `${tr(`새 매물은 ${data.delayMin}분 뒤에 보여요.`, `New listings show after ${data.delayMin} min.`)} <a href="/${D.lang === "ko" ? "ko" : "en"}/plus/?from=market" data-plus-click="link" data-plus-source="market">${tr("Plus는 바로 보여요", "Plus sees them at once")}</a>`;
+  return el;
+}
 function get(path, signal) {
   const hit = apiCache.get(path);
   if (hit && Date.now() - hit.t < 60000) return hit.p;
-  const p = fetch(D.api + path, { signal }).then((r) => {
+  const p = (path.startsWith("/market/listings") ? livePlus() : Promise.resolve(false)).then((on) => fetch(D.api + path, { signal, headers: on ? { Authorization: `Bearer ${acctToken()}` } : undefined })).then((r) => {
     if (!r.ok) throw Error("HTTP " + r.status);
     return r.json();
   });
@@ -665,6 +682,8 @@ async function renderRecords() {
       data.total ? tr(`${first}–${last}건 표시`, `showing ${first}–${last}`) : "",
       ko ? `${ago(data.asOf)} 기준` : `${tx("as of")} ${ago(data.asOf)}`,
     ].filter(Boolean).join(" · ");
+    const delay = target === "reports" ? null : delayNote(data);
+    if (delay) $("mb-count").append(" · ", delay);
     listFetchedAt = Date.now();
     document.querySelector("[data-refresh-list]")?.classList.remove("is-busy");
     paintFetched();
@@ -1039,6 +1058,8 @@ async function loadDetailRows() {
     }
     detailFetchedAt = Date.now();
     $("md-count").innerHTML = `<span>${listingTotal(data, true)}</span><span class="mb-fetched" id="md-at">${fetchedLabel(detailFetchedAt)}</span><button type="button" class="mb-reload" data-refresh-detail>${RELOAD_ICON}${tr("새로고침", "Refresh")}</button>`;
+    const delay = delayNote(data);
+    if (delay) $("md-count").append(delay);
     $("md-rows").innerHTML = exact && !data.rows.length
       ? `<p class="market-empty">${tr("같은 옵션으로 확인된 매물이 없어요. 다른 옵션도 보려면 위의 옵션 필터를 해제해 주세요.", "No listings with these observed options. Clear the option filter above to see other options.")}</p>`
       : offerCards(data.rows, Boolean(priceBand || detailState.channel || detailState.room || detailState.seller || detailState.opt != null || detailState.scroll || detailState.gte || detailState.state !== "open"));

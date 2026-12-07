@@ -211,7 +211,7 @@ function integer(p, key, min, max, fallback) {
   if (!Number.isInteger(n) || n < min || n > max) throw new Error("bad " + key);
   return n;
 }
-export async function browseListings(env, p) {
+export async function browseListings(env, p, delay = 0) {
   const now = Date.now(),
     days = integer(p, "days", 1, 30, 7),
     limit = integer(p, "limit", 1, 100, 50),
@@ -245,6 +245,11 @@ export async function browseListings(env, p) {
   if (state === "stale") {
     where.push("sold=0", "last_seen < ?");
     args.push(stamp(now - DAY));
+  }
+  // Listings first seen less than `delay` ago stay hidden (free visitors: LIVE_DELAY_MS in plus-access.js).
+  if (delay > 0) {
+    where.push("first_seen <= ?");
+    args.push(stamp(now - delay));
   }
   for (const [key, max] of [
     ["channel", 40],
@@ -322,7 +327,7 @@ export async function browseListings(env, p) {
   // 10,001 matches; larger results expose a lower bound and one extra row keeps Next working.
   // Cache only genuinely unfiltered views: ids/channel/room must not share a global count.
   const plain = !['since', 'seller', 'min', 'max', 'item', 'ids', 'channel', 'room', 'stat', 'opts', 'scroll', 'gte'].some(key => p.has(key));
-  const countKey = `listings-count-v2:${state}:${days}`;
+  const countKey = `listings-count-v2:${state}:${days}${delay ? "" : ":live"}`;
   const countSql = () => `SELECT COUNT(*) AS n FROM (SELECT 1 FROM listings WHERE ${sqlWhere} LIMIT ${COUNT_LIMIT + 1})`;
   let count = null;
   if (plain) {
@@ -372,6 +377,7 @@ export async function browseListings(env, p) {
     pages: Math.ceil(total / limit),
     state,
     days,
+    delayMin: Math.round(delay / 60000),
   };
 }
 export async function browseReports(env, p) {
