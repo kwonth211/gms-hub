@@ -30,7 +30,7 @@ import { handleEmail, handleSendMail } from './inbox.js';
 import { handleMarketBatch, getCollectionStatus, collectorView, handleMarketBoost } from './market-batch.js';
 import { handleShopScan } from './shop-scan.js';
 import { parseOptions } from './item-options.js';
-import { priceRows } from '../../assets/price-basis.js';
+import { priceRows, isEquip, scrollState, MIN_CLEAN } from '../../assets/price-basis.js';
 import { OWN_COLLECTORS, marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
@@ -346,14 +346,32 @@ async function itemDetail(env, item) {
 // Price summaries for a list of items (14 days of shop scans and reports, with reference and megaphone fallbacks).
 async function pricesFor(env, ids) {
   // Player reports and scanned shops feed the same summary: a sold slot is a sale, an open slot an asking price.
-  const { results } = await env.DB.prepare(
-    `SELECT item, price, kind, created_at, NULL AS opts FROM prices WHERE item IN (SELECT value FROM json_each(?1)) AND created_at >= ${WINDOW}
+  // Read in two steps (2026-12-07: this query was 39% of database time, 145M rows a day, and "D1 overloaded" errors
+  // came when several ran together): one day first, which settles every busy item (recentSummary would pick its
+  // 24-hour window anyway), then the full 14 days only for the quiet items left. The answer is the same either way.
+  const now = Date.now(), at = (t) => new Date(t).toISOString().slice(0, 19).replace('T', ' ');
+  const read = async (list, since) => (await env.DB.prepare(
+    `SELECT item, price, kind, created_at, NULL AS opts FROM prices WHERE item IN (SELECT value FROM json_each(?1)) AND created_at >= ?2
      UNION ALL
-     SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END, last_seen, opts FROM listings WHERE item IN (SELECT value FROM json_each(?1)) AND last_seen >= ${WINDOW}
+     SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END, last_seen, opts FROM listings WHERE item IN (SELECT value FROM json_each(?1)) AND last_seen >= ?2
      ORDER BY created_at DESC`
-  )
-    .bind(JSON.stringify(ids))
-    .all();
+  ).bind(JSON.stringify(list), since).all()).results;
+  const summaries = new Map();
+  const day = await read(ids, at(now - DAY));
+  for (const id of ids) {
+    const rows = day.filter((r) => r.item === id);
+    // Equipment is priced from clean copies only when the whole 14 days hold MIN_CLEAN of them; a day holding that many
+    // already makes the 14-day choice the same.
+    if (isEquip(id) && rows.filter((r) => scrollState(r.opts) === 'clean').length < MIN_CLEAN) continue;
+    const pr = priceRows(id, rows), n = (k) => pr.filter((r) => r.kind === k).length;
+    if (n('sold') >= SOLD_HEADLINE_MIN || n('selling') >= SOLD_HEADLINE_MIN) summaries.set(id, recentSummary(pr, now));
+  }
+  const rest = ids.filter((id) => !summaries.has(id));
+  const results = rest.length ? await read(rest, at(now - 14 * DAY)) : [];
+  for (const id of rest) {
+    const pr = priceRows(id, results.filter((r) => r.item === id));
+    if (pr.length) summaries.set(id, recentSummary(pr, now));
+  }
   // Items nobody has scanned or reported yet fall back to the source site's reference price (basis 'typical').
   const { results: refs } = await env.DB.prepare(`SELECT item, typical, day, week, sales, at FROM item_summary WHERE item IN (SELECT value FROM json_each(?))`)
     .bind(JSON.stringify(ids)).all().catch(() => ({ results: [] }));
@@ -364,11 +382,10 @@ async function pricesFor(env, ids) {
   const out = {};
   for (const id of ids) {
     // Equipment: clean copies only, so a +5 or a piece of failed scrolls never moves the price of the item.
-    const rows = priceRows(id, results.filter((r) => r.item === id));
     const t = ref.get(id);
     const typical = t ? { price: t.typical, day: t.day, week: t.week, sales: t.sales, at: t.at } : null;
     const mega = cats.get(id) !== 'Equip' && asks[id]?.n >= 5 && asks[id].p75 <= asks[id].p25 * 2 ? asks[id] : null;
-    if (rows.length) out[id] = { ...recentSummary(rows), typical, mega };
+    if (summaries.has(id)) out[id] = { ...summaries.get(id), typical, mega };
     else if (mega) out[id] = { n: 0, median: mega.median, basis: 'mega', low: mega.p25, high: mega.p75, last: null, sold: null, selling: null, buying: null, typical, mega };
     else if (t) out[id] = { n: 0, median: t.typical, basis: 'typical', low: null, high: null, last: t.at, sold: null, selling: null, buying: null, typical, mega: null };
   }
@@ -793,7 +810,9 @@ const api = {
         // The catalog itself is recomputed at most every 15 minutes (the collector uploads about that often), since each
         // recomputation reads the whole 7-day listings window.
         // A Plus member's undelayed list is theirs alone: never stored in a shared cache.
-        return json(data, cors, 200, live ? 'private, no-store' : ['/market/catalog', '/market/history'].includes(url.pathname) && !data.filtered ? 'public, max-age=300' : 'public, max-age=60');
+        // Option-filtered history (megaphone and item hovers ask it for one stat value) reads 30 days of the item: kept
+        // 30 minutes, it was 30% of database time at one minute (2026-12-07).
+        return json(data, cors, 200, live ? 'private, no-store' : url.pathname === '/market/history' && data.filtered ? 'public, max-age=1800' : ['/market/catalog', '/market/history'].includes(url.pathname) ? 'public, max-age=300' : 'public, max-age=60');
       } catch (e) {
         const invalid = e.message?.startsWith('bad ');
         if (!invalid) noteError(req, e);

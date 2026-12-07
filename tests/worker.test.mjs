@@ -273,7 +273,7 @@ test('price summaries are cached per item, so overlapping id lists only read the
   try {
     const listingReads = [];
     const prepare = env.DB.prepare.bind(env.DB);
-    env.DB.prepare = (sql, args) => { if (args && sql.includes('FROM listings')) listingReads.push(sql); return prepare(sql, args); };
+    env.DB.prepare = (sql, args) => { if (args && sql.includes('FROM listings')) listingReads.push(JSON.parse(args[0])); return prepare(sql, args); };
     const get = async (ids) => (await worker.fetch(new Request('https://test.invalid/prices?ids=' + ids, { headers: { Origin: 'https://gms-hub.com' } }), env)).json();
     const a = await get('4000000');
     assert.equal(a['4000000'].median, 110);
@@ -282,9 +282,10 @@ test('price summaries are cached per item, so overlapping id lists only read the
     assert.equal(b['4000000'].median, 110);
     assert.equal(b['4000001'].median, 110);
     assert.equal(b['4999999'], undefined);
-    assert.equal(listingReads.length, 2, 'only the uncached items were read');
+    // One day first for both new items, then 14 days only for the one with nothing today; 4000000 is never read again.
+    assert.deepEqual(listingReads.slice(1), [[4000001, 4999999], [4999999]], 'only the uncached items were read');
     await get('4999999,4000001');
-    assert.equal(listingReads.length, 2, 'items with nothing to show are cached too');
+    assert.equal(listingReads.length, 3, 'items with nothing to show are cached too');
   } finally { delete globalThis.caches; }
 });
 
@@ -331,4 +332,31 @@ test('late options enrich only the exact original megaphone and push its existin
   assert.deepEqual(pushes.at(-1).rows[0].opts,{...opts,stats:{PAD:11,CRT:2}});
   assert.equal((await post({...row,opts:{stats:{PAD:99,LUK:7}}})).updated,undefined);
   assert.deepEqual(JSON.parse(env.sqlite.prepare('SELECT opts FROM megaphones WHERE id=?').get(id).opts),{...opts,stats:{PAD:11,CRT:2}});
+});
+
+test('/prices reads one day first and gives the same summary as reading all 14 days', async () => {
+  const env = environment();
+  const { recentSummary } = await import('../worker/src/index.js');
+  const { priceRows } = await import('../assets/price-basis.js');
+  const ins = env.sqlite.prepare("INSERT INTO listings (item, price, sold, seller, channel, room, reporter, first_seen, last_seen, opts) VALUES (?, ?, ?, ?, 1, 1, 'collector:shop', datetime('now', ?), datetime('now', ?), ?)");
+  let n = 0;
+  const add = (item, price, sold, ago, opts = null) => ins.run(item, price, sold ? 1 : 0, 'S' + (++n), ago, ago, opts);
+  // busy: plenty today. quiet: only older rows. thin equip: today has 2 clean copies, older days more clean ones.
+  for (let i = 0; i < 6; i++) add(4000000, 100 + i, i % 2, `-${i} hours`);
+  for (let i = 0; i < 4; i++) add(4000000, 300, 0, `-${5 + i} days`);
+  for (let i = 0; i < 4; i++) add(4000001, 50 + i, 0, `-${2 + i} days`);
+  const clean = JSON.stringify({ used: 0, ups: 0, slots: 7 }), scrolled = JSON.stringify({ used: 2, ups: 2, slots: 5 });
+  add(1302000, 1000, 0, '-1 hours', clean); add(1302000, 1100, 0, '-2 hours', clean);
+  for (let i = 0; i < 4; i++) add(1302000, 9000, 0, `-${i + 1} hours`, scrolled);
+  for (let i = 0; i < 3; i++) add(1302000, 1200 + i, 0, `-${3 + i} days`, clean);
+  globalThis.fetch = async () => Response.json([[4000000, '', 'A'], [4000001, '', 'B'], [1302000, '', 'C']]);
+  const ids = [4000000, 4000001, 1302000];
+  const got = await (await worker.fetch(new Request('https://test.invalid/prices?ids=' + ids.join(','), { headers: { Origin: 'https://gms-hub.com' } }), env)).json();
+  const all = env.sqlite.prepare("SELECT item, price, CASE WHEN sold THEN 'sold' ELSE 'selling' END AS kind, last_seen AS created_at, opts FROM listings WHERE last_seen >= datetime('now', '-14 days') ORDER BY last_seen DESC").all();
+  for (const id of ids) {
+    const want = recentSummary(priceRows(id, all.filter((r) => r.item === id)));
+    const { typical, mega, ...mine } = got[id];
+    assert.deepEqual(mine, JSON.parse(JSON.stringify(want)), 'item ' + id);
+  }
+  globalThis.fetch = async () => Response.json([[4000000, '', 'Test item']]);
 });
