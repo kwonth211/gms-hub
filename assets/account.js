@@ -202,14 +202,15 @@ function render() {
   const u = s ? { id: s.id, name: s.name, avatar: s.avatar } : null;
   if (s && plus?.tk !== s.token.slice(-16)) plus = plusCached(s);
   const btn = box.querySelector('.acct-btn');
-  const isPlus = !!(u && plus?.active);
+  const isPlus = !!(u && plus?.active), isFree = !!(u && plus && !plus.active);
   btn.classList.toggle('is-plus', isPlus);
-  btn.innerHTML = u ? `<img class="acct-avatar" src="${avatarUrl(u)}" alt="" width="24" height="24"><span class="acct-label">${esc(u.name || T.account)}</span>${isPlus ? '<span class="acct-plus" aria-label="Plus">PLUS</span>' : ''}`
+  btn.innerHTML = u ? `<img class="acct-avatar" src="${avatarUrl(u)}" alt="" width="24" height="24"><span class="acct-label">${esc(u.name || T.account)}</span>${isPlus ? '<span class="acct-plus" aria-label="Plus">PLUS</span>' : isFree ? '<span class="acct-plus acct-free" aria-label="Free">FREE</span>' : ''}`
     : `${box.dataset.icon || ''}<span class="acct-label">${T.login}</span>`;
   btn.setAttribute('aria-label', u ? T.account : T.loginLong);
   const pop = box.querySelector('.acct-pop');
   pop.innerHTML = (msg ? `<p class="acct-msg">${esc(msg)}</p>` : '') + (u
     ? `<div class="acct-me"><img class="acct-avatar big" src="${avatarUrl(u)}" alt="" width="40" height="40"><div><b>${esc(u.name || '')}</b><small>${state.busy ? T.syncing : state.error ? T.offline : state.at ? `${T.saved(state.count)} · ${T.synced}` : T.saved(state.count)}</small></div></div>
+       ${isFree ? `<a class="acct-plusrow acct-freerow" href="/${lang === 'ko' ? 'ko' : 'en'}/plus/?from=account" data-plus-click="link" data-plus-source="account"><b>FREE</b><span>${lang === 'ko' ? 'Plus로 새 매물을 5분 먼저 보고 광고를 끄세요' : 'Plus shows new listings 5 minutes sooner, with no ads'}</span></a>` : ''}
        ${isPlus ? `<a class="acct-plusrow" href="/${lang === 'ko' ? 'ko' : 'en'}/plus/"><b>✦ PLUS</b><span>${lang === 'ko' ? `${new Date(plus.until).toLocaleDateString('ko-KR')}까지 · 급매 대시보드 열기` : `Until ${new Date(plus.until).toLocaleDateString('en-US')} · Open the deals dashboard`}</span></a>` : ''}
        <p class="acct-note">${T.on}</p>
        <div class="acct-actions"><a class="btn ghost" href="${esc(box.dataset.alertsHref)}">${{ ko: '내 알림', en: 'My alerts', ja: 'マイ通知', zh: '我的通知' }[lang] || 'My alerts'}</a><button type="button" class="btn" data-acct-out>${T.out}</button><button type="button" class="acct-link" data-acct-wipe>${T.wipe}</button></div>`

@@ -1,5 +1,5 @@
 const EVENTS={click:'click',impression:'impression',preview:'preview',pricing:'pricing',compare:'compare',checkout:'checkout',error:'error',limit:'limit_hit',shop:'shop'};
-const SOURCES=['alerts','limit','comparison','hero','locked_chart','locked_deals','navigation','market','today','item','home','menu','direct'];
+const SOURCES=['plans','sticky','account','alerts','limit','comparison','hero','locked_chart','locked_deals','navigation','market','today','item','home','menu','direct'];
 const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9-]{20,48}$/.test(id);
 export async function handlePlusEvent(req,env){
  if(/bot|crawl|spider|headless|lighthouse/i.test(req.headers.get('User-Agent')||''))return;

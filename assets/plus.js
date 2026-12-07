@@ -9,6 +9,7 @@ if(root){
  const ko=document.documentElement.lang==='ko',lang=ko?'ko':'en',t=(a,b)=>ko?a:b,api=document.body.dataset.priceApi,checkout=root.dataset.checkout==='true';
  const q=s=>root.querySelector(s),token=()=>{try{return JSON.parse(localStorage.getItem('gms-account'))?.token||'';}catch{return '';}};
  const money=n=>Number(n).toLocaleString(lang==='ko'?'ko-KR':'en-US'),date=n=>new Date(n).toLocaleString(ko?'ko-KR':'en-US');
+ try{root.classList.toggle('is-member',!checkout&&+localStorage.getItem('gms-plus')>Date.now());}catch{}
  let generation=0,loadedToken='',deals=[],watched=new Set(),billing,selected='',busy=false,widgets;
  const savePlus=a=>{try{const tk=token();if(tk&&a)sessionStorage.setItem('gms-plus-v1',JSON.stringify({tk:tk.slice(-16),at:Date.now(),active:!!a.active,until:a.until||0}));}catch{}};
  async function call(path,body){const auth=token(),r=await fetch(api+path,{method:body?'POST':'GET',headers:{...(auth?{Authorization:`Bearer ${auth}`} :{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});const data=await r.json();if(auth!==token())throw Error('changed');if(!r.ok)throw Error(data.error||'unavailable');return data;}
@@ -28,7 +29,7 @@ if(root){
  }
  async function dashboard(){const n=++generation;loadedToken=token();deals=[];q('[data-plus-status]').textContent='';q('[data-deals]').innerHTML='';q('[data-plus-chart]').innerHTML='';q('[data-watch-only]').disabled=true;q('[data-deal-sort]').disabled=true;const data=await call('/plus/dashboard?lang='+lang);if(n!==generation)return;savePlus(data.access);
   q('[data-deal-count]').textContent=money(data.count);q('[data-deal-items]').textContent=money(data.items);q('[data-deal-discount]').textContent=data.maxDiscount?`−${data.maxDiscount}%`:'—';q('[data-deal-updated]').textContent=t('업데이트 · ','Updated · ')+date(data.at);
-  if(data.access.active){q('.plus-hero-link').textContent=t('내 Plus 이용권 관리','Manage your Plus membership');deals=data.deals;q('[data-chart-label]').textContent=t('Plus 전용','Plus members');q('[data-plus-chart]').innerHTML=distributionChart(data.chart,ko);q('[data-deal-sort]').disabled=false;renderDeals();try{const a=await call('/account/alerts');if(n!==generation)return;watched=new Set(a.alerts.map(r=>r.item));q('[data-watch-only]').disabled=false;}catch{}}else locked();
+  root.classList.toggle('is-member',!!data.access.active);if(data.access.active){q('.plus-hero-link').textContent=t('내 Plus 이용권 관리','Manage your Plus membership');deals=data.deals;q('[data-chart-label]').textContent=t('Plus 전용','Plus members');q('[data-plus-chart]').innerHTML=distributionChart(data.chart,ko);q('[data-deal-sort]').disabled=false;renderDeals();try{const a=await call('/account/alerts');if(n!==generation)return;watched=new Set(a.alerts.map(r=>r.item));q('[data-watch-only]').disabled=false;}catch{}}else locked();
  }
 
  // 상점 보기 (owner 2026-12-08): the seller's whole shop opens in a dialog on this page, live for members (no delay).
