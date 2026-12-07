@@ -42,7 +42,7 @@ jobs:
         working-directory: scripts/market-batch
 
   build:
-    needs: verify
+    # Runs alongside verify (owner 2026-12-08: deploys took too long); deploy still waits for both.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,7 +86,7 @@ jobs:
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
