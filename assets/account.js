@@ -142,6 +142,42 @@ function nudge(place) {
 }
 globalThis.gmsLoginNudge = nudge;
 
+// ---- Plus membership (owner 2026-12-08): a gold mark on the header button and on [data-plus-only] spots ----
+// /billing/status is asked once per 10 minutes per tab (sessionStorage), only for logged-in visitors.
+const PLUS_KEY = 'gms-plus-v1';
+let plus = null;
+function plusCached(s) {
+  try { const c = JSON.parse(sessionStorage.getItem(PLUS_KEY) || 'null'); if (c && c.tk === s.token.slice(-16) && Date.now() - c.at < (c.active ? 600000 : 120000)) return c; } catch (e) {}
+  return null;
+}
+async function checkPlus() {
+  const s = session();
+  if (!s) { plus = null; return; }
+  const c = plusCached(s);
+  if (c) { plus = c; return; }
+  try {
+    const r = await fetch(`${api}/billing/status`, { headers: { Authorization: `Bearer ${s.token}` } });
+    const d = r.ok ? await r.json() : null;
+    if (!d || session()?.token !== s.token) return;
+    plus = { tk: s.token.slice(-16), at: Date.now(), active: !!d.access?.active, until: d.access?.until || 0 };
+    try { rawSet.call(sessionStorage, PLUS_KEY, JSON.stringify(plus)); } catch (e) {}
+  } catch (e) {}
+}
+function showPlus() {
+  const on = !!(session() && plus?.active);
+  document.documentElement.toggleAttribute('data-plus', on);
+  document.querySelectorAll('[data-plus-only]').forEach((el) => { el.hidden = !on; });
+  document.querySelectorAll('[data-plus-name]').forEach((el) => { el.textContent = session()?.name || ''; });
+  const count = document.querySelectorAll('[data-plus-count]');
+  if (on && count.length && !showPlus.asked) {
+    showPlus.asked = true;
+    fetch(`${api}/plus/summary`).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (d?.count != null) count.forEach((el) => { el.textContent = Number(d.count).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US'); });
+    }).catch(() => {});
+  }
+}
+globalThis.gmsPlusActive = () => !!(session() && plus?.active);
+
 // ---- header button and panel ----
 const box = document.querySelector('[data-acct]');
 let msg = '';
@@ -151,13 +187,17 @@ function render() {
   const s = session();
   box.hidden = false;
   const u = s ? { id: s.id, name: s.name, avatar: s.avatar } : null;
+  if (s && plus?.tk !== s.token.slice(-16)) plus = plusCached(s);
   const btn = box.querySelector('.acct-btn');
-  btn.innerHTML = u ? `<img class="acct-avatar" src="${avatarUrl(u)}" alt="" width="24" height="24"><span class="acct-label">${esc(u.name || T.account)}</span>`
+  const isPlus = !!(u && plus?.active);
+  btn.classList.toggle('is-plus', isPlus);
+  btn.innerHTML = u ? `<img class="acct-avatar" src="${avatarUrl(u)}" alt="" width="24" height="24"><span class="acct-label">${esc(u.name || T.account)}</span>${isPlus ? '<span class="acct-plus" aria-label="Plus">PLUS</span>' : ''}`
     : `${box.dataset.icon || ''}<span class="acct-label">${T.login}</span>`;
   btn.setAttribute('aria-label', u ? T.account : T.loginLong);
   const pop = box.querySelector('.acct-pop');
   pop.innerHTML = (msg ? `<p class="acct-msg">${esc(msg)}</p>` : '') + (u
     ? `<div class="acct-me"><img class="acct-avatar big" src="${avatarUrl(u)}" alt="" width="40" height="40"><div><b>${esc(u.name || '')}</b><small>${state.busy ? T.syncing : state.error ? T.offline : state.at ? `${T.saved(state.count)} · ${T.synced}` : T.saved(state.count)}</small></div></div>
+       ${isPlus ? `<a class="acct-plusrow" href="/${lang === 'ko' ? 'ko' : 'en'}/plus/"><b>✦ PLUS</b><span>${lang === 'ko' ? `${new Date(plus.until).toLocaleDateString('ko-KR')}까지 · 급매 대시보드 열기` : `Until ${new Date(plus.until).toLocaleDateString('en-US')} · Open the deals dashboard`}</span></a>` : ''}
        <p class="acct-note">${T.on}</p>
        <div class="acct-actions"><a class="btn ghost" href="${esc(box.dataset.alertsHref)}">${{ ko: '내 알림', en: 'My alerts', ja: 'マイ通知', zh: '我的通知' }[lang] || 'My alerts'}</a><button type="button" class="btn" data-acct-out>${T.out}</button><button type="button" class="acct-link" data-acct-wipe>${T.wipe}</button></div>`
     : `<p class="acct-title"><b>${T.title}</b></p><p class="acct-note">${T.pitch}</p>
@@ -166,7 +206,10 @@ function render() {
   if (renderedToken !== (s?.token || '')) {
     renderedToken = s?.token || '';
     window.dispatchEvent(new Event('gms-account-change'));
+    if (!s) plus = null;
+    else checkPlus().then(() => { if (renderedToken === (session()?.token || '')) render(); });
   }
+  showPlus();
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const loginHref = () => `${api}/discord/oauth/start?${new URLSearchParams({ intent: 'login', lang, ret: location.pathname + location.search })}`;

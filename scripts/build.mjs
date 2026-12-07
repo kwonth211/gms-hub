@@ -1576,6 +1576,7 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 <a href="${href(langPath(lang, '/tools/exp/'))}" data-discover="home_exp" data-discover-place="home-search">${lang === 'ko' ? '내 시간당 경험치 측정' : 'Measure my EXP/hour'}</a>
 <a class="home-scan" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="home-hero" data-discover="home_scan" data-discover-place="home-search">${lang === 'ko' ? '내 상점 스캔' : 'Scan my shop'}</a>
 </nav>
+<a class="home-plus" href="${href(langPath(lang, '/plus/'))}" data-plus-only hidden><span class="home-plus-badge">✦ PLUS</span><span class="home-plus-text"><b>${lang === 'ko' ? '<span data-plus-name></span>님은 Plus 회원이에요' : 'You are a Plus member, <span data-plus-name></span>'}</b><small>${lang === 'ko' ? '지금 시세보다 20% 이상 싼 매물 <span data-plus-count>–</span>개 · 새 매물이 바로 보여요' : '<span data-plus-count>–</span> listings 20%+ under market right now · new listings show at once'}</small></span><span class="home-plus-go">${lang === 'ko' ? '급매 보기' : 'See deals'} →</span></a>
 ${heroNew(lang)}
 <dl class="hero-stats"><div data-market-stat="listings"><dt>${lang === 'ko' ? '24시간 매물' : 'Listings, 24h'}</dt><dd>–</dd></div><div data-market-stat="shops"><dt>${lang === 'ko' ? '24시간 확인한 상점' : 'Shops checked, 24h'}</dt><dd>–</dd></div>${lang === 'ko'
   ? `<div><dt>몬스터</dt><dd>${MONSTERS.monsters.filter((m) => m.status !== 'unplaced').length}</dd></div><div><dt>퀘스트</dt><dd>${QUESTS.length}</dd></div>`
