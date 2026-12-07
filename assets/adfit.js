@@ -1,5 +1,14 @@
 // Choose one layout before the official SDK sees the ad units. Never refresh ads on a timer or resize.
 (() => {
+  // Plus members see no ads (owner, 2026-12-08). <html data-noads> is set in the head from the gms-plus key that
+  // assets/account.js keeps, so the units are dropped before the SDK ever loads; gmsHideAds also runs when Plus is
+  // confirmed while a page is already open.
+  const hideAll = () => {
+    for (const el of document.querySelectorAll('[data-ad-placement], .ad-rails, ins.kakao_ad_area')) el.remove();
+    delete document.body.dataset.rails;
+  };
+  globalThis.gmsHideAds = () => { document.documentElement.dataset.noads = '1'; hideAll(); };
+  if (document.documentElement.dataset.noads) { hideAll(); return; }
   const candidates = [...document.querySelectorAll('ins.kakao_ad_area[data-min]')];
   const placements = [...document.querySelectorAll('[data-ad-placement]')];
   const width = document.documentElement.clientWidth;

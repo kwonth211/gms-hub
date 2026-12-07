@@ -864,6 +864,10 @@ body[data-rails] { --content: 1200px; }
 .ad-rail-left { right: calc(50% + var(--content, 1200px) / 2 + 8px); }
 .ad-rail-right { left: calc(50% + var(--content, 1200px) / 2 + 8px); }
 @media (max-width: 1339px) { .ad-rails { display: none; } }
+/* Plus members: no ads (data-noads from the head script; assets/adfit.js also removes the units). */
+html[data-noads] [data-ad-placement], html[data-noads] .ad-rails, html[data-noads] .ad-slot { display: none !important; }
+html[data-noads] body[data-rails] { --content: 1200px; }
+html[data-noads] body[data-rails] main .wrap, html[data-noads] body[data-rails] main .ad-slot { max-width: 1200px; }
 @media (min-width: 1340px) and (max-width: 1599px) {
   body[data-rails] { --content: calc(100vw - 2 * (160px + 8px + 16px)); }
   body[data-rails] main .wrap, body[data-rails] main .ad-slot { max-width: var(--content); }

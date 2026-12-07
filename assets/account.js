@@ -112,8 +112,18 @@ if (ls) {
 }
 addEventListener('pagehide', () => { if (Object.keys(dirty).length) flush(); });
 
+// Plus hides the site's ads (owner, 2026-12-08). checkPlus below asks /billing/status; the head
+// script reads gms-plus (until when, ms) on the next page so ads never flash. Never synced (NEVER list).
+function plusState(plus) {
+  if (!plus) return;
+  if (plus.active && plus.until > Date.now()) {
+    write('gms-plus', String(plus.until));
+    if (globalThis.gmsHideAds) globalThis.gmsHideAds(); else document.documentElement.dataset.noads = '1';
+  } else write('gms-plus', null);
+}
+
 function logout(silent) {
-  write(ACC, null); write(META, null);
+  write(ACC, null); write(META, null); write('gms-plus', null);
   if (!silent) track('account_logout', {});
   render();
 }
@@ -161,6 +171,7 @@ async function checkPlus() {
     if (!d || session()?.token !== s.token) return;
     plus = { tk: s.token.slice(-16), at: Date.now(), active: !!d.access?.active, until: d.access?.until || 0 };
     try { rawSet.call(sessionStorage, PLUS_KEY, JSON.stringify(plus)); } catch (e) {}
+    plusState(plus);
   } catch (e) {}
 }
 function showPlus() {
