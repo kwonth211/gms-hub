@@ -48,12 +48,15 @@ async function goneDeals(env,deals,now){
   const keep=(prev?.gone||[]).filter(g=>g.t>=now-864e5), known=new Set(keep.map(g=>g.id)), live=new Set(deals.map(d=>d.id));
   const dropped=(prev?.deals||[]).filter(d=>!live.has(d.id)&&!known.has(d.id));
   if(!dropped.length)return keep;
-  const {results}=await env.DB.prepare('SELECT id,sold,gone_at,first_seen FROM listings WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(dropped.map(d=>d.id))).all();
+  const {results}=await env.DB.prepare('SELECT id,sold,gone_at,first_seen,last_seen FROM listings WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(dropped.map(d=>d.id))).all();
   const byId=new Map((results||[]).map(r=>[r.id,r]));
-  for(const d of dropped){const r=byId.get(d.id);if(!r||!(r.sold||r.gone_at))continue;const m=minutesListed(r.first_seen,r.gone_at||stamp(now));if(m==null)continue;keep.push({id:d.id,item:d.item,discount:d.discount,min:m,t:now});}
+  // Gone = sold, reported gone, or no longer seen by the collectors (deals need a sighting within 2 h). A deal that only
+  // fell out of the top 60 while still listed is not counted. Minutes are kept only when the end time is known.
+  const stale=stamp(now-2*36e5);
+  for(const d of dropped){const r=byId.get(d.id);if(!r||!(r.sold||r.gone_at||r.last_seen<stale))continue;const m=r.gone_at?minutesListed(r.first_seen,r.gone_at):null;keep.push({id:d.id,item:d.item,discount:d.discount,min:m,t:now});}
   return keep.slice(-300);
 }
-export function goneSummary(gone){const ms=(gone||[]).map(g=>g.min).filter(Number.isFinite);return ms.length?{n:ms.length,medianMin:Math.round(median(ms)),within30:ms.filter(m=>m<=30).length}:null;}
+export function goneSummary(gone){const all=gone||[],ms=all.map(g=>g.min).filter(Number.isFinite);return all.length?{n:all.length,medianMin:ms.length>=3?Math.round(median(ms)):null,within30:ms.filter(m=>m<=30).length}:null;}
 export async function loadDeals(env,now=Date.now()){
   const cached=await env.DB.prepare("SELECT json,at FROM snapshots WHERE key='plus-deals-v1'").first();
   if(cached)return JSON.parse(cached.json);

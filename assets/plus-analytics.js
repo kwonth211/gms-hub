@@ -44,7 +44,7 @@
    if(line)line.innerHTML=ko?`지금 시세보다 20% 이상 싼 매물 <em>${n}</em> · 최대 <em>${Number(d.maxDiscount)}%</em> 할인`:`<em>${n}</em> listings 20%+ under the going price · up to <em>${Number(d.maxDiscount)}%</em> off`;
    // What the 5-minute delay costs: deals that vanished in the last 24 h and how fast (shown once there are a few).
    const g=d.gone;
-   if(sub)sub.textContent=g&&g.n>=3?(ko?`최근 24시간 급매 ${Number(g.n)}개가 사라졌어요 · 절반은 올라오고 ${Number(g.medianMin)}분 안에 · 무료는 5분 늦게 봐요`:`${Number(g.n)} deals vanished in 24 h · half within ${Number(g.medianMin)} min of listing · free view is 5 min late`):(ko?`아이템 ${Number(d.items)}종 · 5분마다 새로 골라요`:`${Number(d.items)} items · picked again every 5 minutes`);
+   if(sub)sub.textContent=g&&g.n>=3?(ko?`최근 24시간 급매 ${Number(g.n)}개가 이미 팔리거나 내려갔어요${g.medianMin!=null?` · 절반은 ${Number(g.medianMin)}분 안에`:''} · 무료는 5분 늦게 봐요`:`${Number(g.n)} deals already sold or pulled in 24 h${g.medianMin!=null?` · half within ${Number(g.medianMin)} min`:''} · free view is 5 min late`):(ko?`아이템 ${Number(d.items)}종 · 5분마다 새로 골라요`:`${Number(d.items)} items · picked again every 5 minutes`);
   }
  }).catch(()=>{});
  if(document.querySelector('[data-plus]'))event(document.querySelector('[data-plus]').dataset.checkout==='true'?'pricing':'preview');
