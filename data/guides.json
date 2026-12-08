@@ -665,11 +665,11 @@
     {
       "slug": "ice-lightning",
       "lang": "ko",
-      "title": "글클메 썬콜 가이드: 콜드 빔 스킬트리와 30~70 사냥터",
-      "h1": "썬콜 30~70레벨: 콜드 빔부터, 썬더 볼트는 나중에",
-      "desc": "썬콜 30~70 스킬트리와 사냥터: 콜드 빔 40 마스터, 썬더 볼트는 언제, 파이어보어·카파 드레이크·골렘·레드 드레이크 레벨별 정리.",
+      "title": "글클메 썬콜 사냥터·스킬트리: 30~70 레벨별 얼음 약점 사냥터",
+      "h1": "썬콜 사냥터와 스킬트리 30~70: 콜드 빔부터, 썬더 볼트는 나중에",
+      "desc": "35 썬콜 사냥터는 불탄 땅 파이어보어, 40부터 위험한 골짜기, 46 뜨거운 모래, 55 골렘의 사원, 58 레드 드레이크. 콜드 빔 40 마스터, 썬더 볼트는 언제 찍나까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -685,7 +685,8 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "il-guide-30-70"
-      ]
+      ],
+      "spots": "35 불탄 땅 파이어보어 → 40 위험한 골짜기 → 46 뜨거운 모래 → 55 골렘의 사원 → 58 레드 드레이크"
     },
     {
       "slug": "thief-build",
@@ -1139,11 +1140,11 @@
     {
       "slug": "spearman",
       "lang": "ko",
-      "title": "글클메 스피어맨 가이드: 창 vs 폴암, 흡수 파이널 어택, 스킬트리와 30~70 사냥터",
-      "h1": "스피어맨 30~70레벨: 포션 덜 쓰고 흑자 사냥",
-      "desc": "스피어맨은 49까지 폴암, SP는 돌진1→마스터리5→부스터1→마스터리20→파이널 어택30(47). HP 흡수 쓰는 법, 창·폴암 시세, 50~70 사냥터 경험치까지.",
+      "title": "글클메 스피어맨(창맨) 사냥터·스킬트리: 30~70 레벨별, 창 vs 폴암",
+      "h1": "스피어맨(창맨) 사냥터와 스킬트리 30~70: 포션 덜 쓰고 흑자 사냥",
+      "desc": "52 스피어맨 사냥터는 드레이크 사냥터·위험한 골짜기, 55부터 유적의 무덤 III, 63부터 군영 I. 창맨 SP 순서, HP 흡수 파이널 어택, 창·폴암 시세까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1159,16 +1160,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "spearman-guide-30-70"
-      ]
+      ],
+      "spots": "35 이블아이의 동굴 → 40 리게이터 → 45 커즈아이 구역 → 50 드레이크 사냥터·위험한 골짜기 → 55 유적의 무덤 III → 63 군영 I"
     },
     {
       "slug": "spearman",
       "lang": "en",
-      "title": "Spearman Guide: Spear vs Polearm, Healing Final Attack, Skill Build & Training 30–70",
-      "h1": "Spearman, levels 30–70: fewer potions, profitable grinding",
-      "desc": "Spearman build: polearm to 49, then Rush, Mastery, Booster and the healing Final Attack by 47. Spear vs polearm prices and EXP per minute at spots 30–70.",
+      "title": "Spearman Training Spots by Level 30–70 & Skill Build: Spear vs Polearm",
+      "h1": "Spearman training spots and skill build, 30–70: fewer potions, profitable grinding",
+      "desc": "Spearman training spots by level: Cave of Evil Eye at 35, Curse Eye at 45, Drakes at 50, the tombs at 55, Camp 1 at 63. Skill order, healing Final Attack, spear vs polearm prices.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1184,16 +1186,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "spearman-guide-30-70"
-      ]
+      ],
+      "spots": "35 Cave of Evil Eye → 40 Ligators → 45 Curse Eye area → 50 Drake Hunting Ground or Dangerous Valley → 55 Remains Tomb III → 63 Camp 1"
     },
     {
       "slug": "page",
       "lang": "ko",
-      "title": "글클메 페이지 가이드: 둔기 vs 검, 위협 쓰는 법, 스킬트리와 30~70 사냥터",
-      "h1": "페이지 30~70레벨: 위협을 제대로 쓰면 덜 맞아요",
-      "desc": "페이지는 50까지 양손검, 50부터 골든 모울. 레벨별 2차 SP 순서 두 갈래, 위협으로 몬스터 끌어오는 법, 둔기·검 시세, 30~70 사냥터를 정리했어요.",
+      "title": "글클메 페이지 사냥터·스킬트리: 30~70 레벨별, 둔기 vs 검, 위협",
+      "h1": "페이지 사냥터와 스킬트리 30~70: 위협을 제대로 쓰면 덜 맞아요",
+      "desc": "40 페이지 사냥터는 커즈아이 굴, 45 불탄 땅 파이어보어, 50 머미독·드레이크, 54 포가튼 할로우. 양손검→골든 모울, 2차 SP 순서, 위협 쓰는 법까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1209,16 +1212,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "page-guide-30-70"
-      ]
+      ],
+      "spots": "30 절망의 늪 리게이터 → 39 이블아이의 동굴 → 40 커즈아이 굴 → 45 불탄 땅 → 50 머미독·드레이크 사냥터 → 54 포가튼 할로우"
     },
     {
       "slug": "page",
       "lang": "en",
-      "title": "Page Guide: Blunt vs Sword, Using Threaten, Skill Build & Training 30–70",
-      "h1": "Page, levels 30–70: Threaten well and take fewer hits",
-      "desc": "Page build: two-handed sword to 50, then Golden Mole. Skill order by level, how to pull monsters with Threaten, blunt vs sword prices, training 30–70.",
+      "title": "Page Training Spots by Level 30–70 & Skill Build: Blunt vs Sword, Threaten",
+      "h1": "Page training spots and skill build, 30–70: Threaten well and take fewer hits",
+      "desc": "Page training spots by level: Evil Eye at 39, Curse Eye at 40, Fire Boars at 45, Mummydogs and Drakes at 50, Forgotten Hollow at 54. Sword then Golden Mole, skill order, Threaten.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1234,16 +1238,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "page-guide-30-70"
-      ]
+      ],
+      "spots": "30 Ligators in the Swamp of Despair → 39 Cave of Evil Eye → 40 Curse Eye cave → 45 Fire Boars in The Burnt Land → 50 Mummydogs or Drakes → 54 Forgotten Hollow"
     },
     {
       "slug": "fighter",
       "lang": "ko",
-      "title": "글클메 파이터 가이드: 도끼 vs 검, 분노, 스킬트리와 30~70 사냥터",
-      "h1": "파이터 30~70레벨: 도끼로 가면 무기 걱정이 없어요",
-      "desc": "파이터 스킬트리: 돌진1→분노1→액스 마스터리5→부스터1→파이널 어택1→마스터리20(38)→분노30(48). 도끼·검 시세, 분노 쓰는 법, 레벨별 사냥터까지.",
+      "title": "글클메 파이터 사냥터·스킬트리: 30~70 레벨별, 도끼 vs 검, 분노",
+      "h1": "파이터 사냥터와 스킬트리 30~70: 도끼로 가면 무기 걱정이 없어요",
+      "desc": "45 파이터 사냥터는 원숭이 숲, 48 로랑과 클랑, 50 드레이크 사냥터, 56 골렘의 사원. 돌진→분노→액스 마스터리 SP 순서, 도끼·검 시세, 분노 쓰는 법까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1259,16 +1264,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "fighter-guide-30-70"
-      ]
+      ],
+      "spots": "37 이블아이의 동굴 → 40 불탄 땅·커즈아이 → 45 원숭이 숲 → 48 로랑과 클랑 → 50 드레이크 사냥터 → 56 골렘의 사원"
     },
     {
       "slug": "fighter",
       "lang": "en",
-      "title": "Fighter Guide: Axe vs Sword, Rage, Skill Build & Training 30–70",
-      "h1": "Fighter, levels 30–70: go axe and never worry about weapons",
-      "desc": "Fighter skill build by level: Rush, Rage, Axe Mastery, Booster, Final Attack. Axe vs sword prices, how to use Rage, and where to train from 30 to 70.",
+      "title": "Fighter Training Spots by Level 30–70 & Skill Build: Axe vs Sword, Rage",
+      "h1": "Fighter training spots and skill build, 30–70: go axe and never worry about weapons",
+      "desc": "Fighter training spots by level: Evil Eye at 37, Fire Boars and Curse Eye at 40, Monkey Forest at 45, Drakes at 50, Golem's Temple at 56. Skill order, axe vs sword prices, Rage.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1284,7 +1290,8 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "fighter-guide-30-70"
-      ]
+      ],
+      "spots": "37 Cave of Evil Eye → 40 Burnt Land or Curse Eye → 45 Monkey Forest → 48 Lorang and Clang → 50 Drake Hunting Ground → 56 Golem's Temple"
     },
     {
       "slug": "archer-build",
@@ -1323,11 +1330,11 @@
     {
       "slug": "crossbowman",
       "lang": "ko",
-      "title": "글클메 사수 가이드: 아이언 애로우 관통, 스킬트리, 석궁 고르기, 30~70 사냥터",
-      "h1": "사수 30~70레벨: 한 줄로 세워 아이언 애로우로 관통하기",
-      "desc": "글클메 사수 스킬트리를 레벨별로 정리했어요. 아이언 애로우 순서, 석궁 STR·시세, 긴 발판 위주 30~70 사냥터와 필요 명중, 군영·포가튼 레벨까지.",
+      "title": "글클메 사수(석궁) 사냥터·스킬트리: 30~70 레벨별, 아이언 애로우",
+      "h1": "사수(석궁) 사냥터와 스킬트리 30~70: 한 줄로 세워 관통하기",
+      "desc": "35 석궁 사냥터는 1호선 2구역 주니어 레이스, 43 로랑·콜드아이·드레이크, 48 로랑과 클랑, 50대 레이스. 사수 스킬트리, 필요 명중, 석궁 STR·시세까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "클메CM",
@@ -1343,16 +1350,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "crossbowman-guide-30-70"
-      ]
+      ],
+      "spots": "30 스티지·버블링 → 35 1호선 2구역 주니어 레이스 → 43 로랑·콜드아이·위험한 골짜기 → 48 로랑과 클랑 → 50대 레이스"
     },
     {
       "slug": "crossbowman",
       "lang": "en",
-      "title": "Crossbowman Guide: Iron Arrow Piercing, Skill Build, Choosing a Crossbow & Training 30–70",
-      "h1": "Crossbowman, levels 30–70: line them up and pierce",
-      "desc": "Crossbowman skill build by level, crossbow STR and live prices, and flat-platform training spots for 30–70 with the accuracy each map needs.",
+      "title": "Crossbowman Training Spots by Level 30–70 & Iron Arrow Skill Build",
+      "h1": "Crossbowman training spots and skill build, 30–70: line them up and pierce",
+      "desc": "Crossbowman training spots by level: Jr. Wraith at 35, Lorang, Cold Eye and Drakes at 43, Clang at 48, Wraith in the 50s. Accuracy needed, skill order, crossbow prices.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "클메CM",
@@ -1368,16 +1376,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "crossbowman-guide-30-70"
-      ]
+      ],
+      "spots": "30 Stirges or Bubblings → 35 Jr. Wraith in Line 1 Area 2 → 43 Lorang, Cold Eye or Dangerous Valley → 48 Lorang and Clang → 50s Wraith"
     },
     {
       "slug": "hunter",
       "lang": "ko",
-      "title": "글클메 헌터 가이드: 애로우 봄 스킬트리, 활 고르기, 30~70 사냥터",
-      "h1": "헌터 30~70레벨: 애로우 봄으로 모아서 터뜨리기",
-      "desc": "글클메 헌터 스킬트리를 레벨별로 정리했어요. 애로우 봄 순서, 활 STR·시세, 30~70 사냥터별 HP·경험치·필요 명중, 포가튼 할로우 레벨까지.",
+      "title": "글클메 헌터 사냥터·스킬트리: 30~70 레벨별, 애로우 봄, 활 고르기",
+      "h1": "헌터 사냥터와 스킬트리 30~70: 애로우 봄으로 모아서 터뜨리기",
+      "desc": "35 헌터 사냥터는 깊은 개미 터널·주니어 레이스, 43 로랑·콜드아이·드레이크, 48 레이스, 54 포가튼 할로우. 궁수 2차 스킬트리, 필요 명중, 활 시세까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "클메CM",
@@ -1393,16 +1402,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "hunter-guide-30-70"
-      ]
+      ],
+      "spots": "30 절망의 늪 리게이터 → 35 깊은 개미 터널·주니어 레이스 → 43 로랑·콜드아이·위험한 골짜기 → 48 레이스 → 54 포가튼 할로우"
     },
     {
       "slug": "hunter",
       "lang": "en",
-      "title": "Hunter Guide: Arrow Bomb Skill Build, Choosing a Bow & Training 30–70",
-      "h1": "Hunter, levels 30–70: gather them and Arrow Bomb",
-      "desc": "Hunter skill build by level, bow STR and live prices, and 30–70 training spots with monster HP, EXP and accuracy needed, up to Forgotten Hollow.",
+      "title": "Hunter Training Spots by Level 30–70 & Arrow Bomb Skill Build, Choosing a Bow",
+      "h1": "Hunter training spots and skill build, 30–70: gather them and Arrow Bomb",
+      "desc": "Hunter training spots by level: Ligators at 30, Deep Ant Tunnel and Jr. Wraith at 35, Lorang, Cold Eye and Drakes at 43, Wraith at 48. Accuracy needed, skill order, bow prices.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "클메CM",
@@ -1418,7 +1428,8 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "hunter-guide-30-70"
-      ]
+      ],
+      "spots": "30 Ligators in the Swamp of Despair → 35 Deep Ant Tunnel or Jr. Wraith → 43 Lorang, Cold Eye or Dangerous Valley → 48 Wraith → 54 Forgotten Hollow"
     },
     {
       "slug": "mage-build",
@@ -1462,11 +1473,11 @@
     {
       "slug": "cleric",
       "lang": "ko",
-      "title": "글클메 클레릭 가이드: 홀리 애로우 스킬트리, 힐 사냥, 언데드 사냥터 30~70",
-      "h1": "클레릭 30~70레벨: 홀리 애로우로 언데드 사냥터 잇기",
-      "desc": "클레릭 30~70 스킬트리와 사냥터: 홀리 애로우 41 마스터, 솔로·파티 빌드, 힐 사냥법, 주니어 레이스부터 군영까지 레벨별 언데드 맵.",
+      "title": "글클메 클레릭 사냥터·스킬트리: 30~70 레벨별 언데드 사냥터, 힐 사냥",
+      "h1": "클레릭 사냥터와 스킬트리 30~70: 홀리 애로우로 언데드 맵 잇기",
+      "desc": "클레릭 45 사냥터는 커즈아이 굴·좀비 루팡, 48부터 레이스, 52 유적의 무덤 III, 58 군영. 홀리 애로우 41 마스터, 솔로·파티 빌드, 힐 사냥법까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1482,16 +1493,18 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "cleric-guide-30-70"
-      ]
+      ],
+      "spots": "35 주니어 레이스 → 40 커즈아이 굴·좀비 루팡 → 48 레이스 → 52 유적의 무덤 III → 58 군영",
+      "spotsInLead": true
     },
     {
       "slug": "cleric",
       "lang": "en",
-      "title": "Cleric Guide: Holy Arrow Skill Build, Heal Hunting & Undead Training 30–70",
-      "h1": "Cleric, levels 30–70: Holy Arrow through the undead maps",
-      "desc": "Cleric 30–70: Holy Arrow by 41, solo and party builds, how Heal hunting works, and undead training spots by level from Jr. Wraith to the camp.",
+      "title": "Cleric Training Spots by Level 30–70 & Skill Build: Holy Arrow, Heal Hunting",
+      "h1": "Cleric training spots and skill build, 30–70: Holy Arrow through the undead maps",
+      "desc": "Cleric training spots by level: Jr. Wraith at 35, Curse Eye and Zombie Lupin in the 40s, Wraith at 48, the tombs at 52, the camp at 58. Holy Arrow by 41, solo and party builds, Heal hunting.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1507,16 +1520,18 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "cleric-guide-30-70"
-      ]
+      ],
+      "spots": "35 Jr. Wraith → 40 Curse Eye and Zombie Lupin → 48 Wraith → 52 Remains Tomb III → 58 Camp 1",
+      "spotsInLead": true
     },
     {
       "slug": "fire-poison",
       "lang": "ko",
-      "title": "글클메 불독 가이드: 스킬트리, 불 약점 사냥터 30~70, 완드",
-      "h1": "불독 30~70레벨: 파이어 애로우로 불 약점 몬스터 따라가기",
-      "desc": "불독 30~70 스킬트리와 사냥터: 파이어 애로우 40 마스터 후 메디·텔포 순서, 불 약점 몬스터 레벨별 맵, 완드·주문서 시세, 자주 묻는 질문.",
+      "title": "글클메 불독 사냥터·스킬트리: 30~70 레벨별 불 약점 사냥터, 완드",
+      "h1": "불독 사냥터와 스킬트리 30~70: 파이어 애로우로 불 약점 몬스터 따라가기",
+      "desc": "35 불독 사냥터는 다크 엑스텀프·주니어 레이스, 38 콜드아이, 48 레이스, 50 크로코, 54 포가튼 할로우 뮤우드. 파이어 애로우 40 마스터 후 스킬 순서, 완드 시세까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1532,16 +1547,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "fire-poison-guide-30-70"
-      ]
+      ],
+      "spots": "35 다크 엑스텀프·주니어 레이스 → 38 콜드아이 → 48 레이스 → 50 크로코 → 54 포가튼 할로우 뮤우드"
     },
     {
       "slug": "fire-poison",
       "lang": "en",
-      "title": "Fire/Poison Guide: Skill Build, Fire-Weak Training 30–70 and Wands",
-      "h1": "Fire/Poison, levels 30–70: follow the fire-weak monsters",
-      "desc": "Fire/Poison 30–70: skill order by level, fire-weak training spots from Jr. Wraith to Forgotten Hollow, wand and scroll prices, and FAQ.",
+      "title": "Fire/Poison Training Spots by Level 30–70 & Skill Build: Fire-Weak Maps, Wands",
+      "h1": "Fire/Poison training spots and skill build, 30–70: follow the fire-weak monsters",
+      "desc": "Fire/Poison training spots by level: Dark Axe Stump and Jr. Wraith at 35, Cold Eye at 38, Wraith at 48, Croco at 50, Myewood in Forgotten Hollow at 54. Skill order, wand and scroll prices.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1557,16 +1573,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "fire-poison-guide-30-70"
-      ]
+      ],
+      "spots": "35 Dark Axe Stump and Jr. Wraith → 38 Cold Eye → 48 Wraith → 50 Croco → 54 Myewood in Forgotten Hollow"
     },
     {
       "slug": "ice-lightning",
       "lang": "en",
-      "title": "Ice/Lightning Guide: Cold Beam Skill Build & Training 30–70",
-      "h1": "Ice/Lightning Wizard, levels 30–70: Cold Beam first, Thunder Bolt later",
-      "desc": "Ice/Lightning 30–70: Cold Beam first, when to take Thunder Bolt, and ice-weak training spots by level from Fire Boar to Red Drake, with prices.",
+      "title": "Ice/Lightning Training Spots by Level 30–70 & Cold Beam Skill Build",
+      "h1": "Ice/Lightning training spots and skill build, 30–70: Cold Beam first, Thunder Bolt later",
+      "desc": "Ice/Lightning training spots by level: Fire Boars at 35, Dangerous Valley at 40, Hot Sand at 46, Golem's Temple at 55, Red Drake at 58. Cold Beam first and when to take Thunder Bolt.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1582,7 +1599,8 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "il-guide-30-70"
-      ]
+      ],
+      "spots": "35 Fire Boars in The Burnt Land → 40 Dangerous Valley → 46 Hot Sand → 55 Golem's Temple → 58 Red Drake"
     },
     {
       "slug": "thief-build",
@@ -1631,11 +1649,11 @@
     {
       "slug": "bandit",
       "lang": "ko",
-      "title": "글클메 시프 가이드: 대거 마스터리 먼저, 새비지 블로우, 단검·사냥터",
-      "h1": "시프 30~70레벨: 스틸도 새비지도 아닌 마스터리 먼저",
-      "desc": "글클메 시프 스킬트리: 대거 마스터리 먼저, 새비지 블로우 44레벨 6타. 단검 라인별 속도·시세, STR·DEX 스탯, 한 방 조건 표, 30~70 사냥터와 스틸 사냥.",
+      "title": "글클메 시프(단도) 사냥터·스킬트리: 30~70 레벨별, 새비지 블로우, 단검",
+      "h1": "시프(단도) 사냥터와 스킬트리 30~70: 스틸도 새비지도 아닌 마스터리 먼저",
+      "desc": "40 시프 사냥터는 커즈아이 굴, 45 원숭이 숲 루팡·포가튼 할로우, 53 골렘의 사원. 대거 마스터리 먼저, 새비지 블로우 한 방 조건 표, 단검 시세까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "클메CM",
@@ -1651,16 +1669,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "bandit-guide-30-70"
-      ]
+      ],
+      "spots": "30 개미굴 버섯 파티 → 37 이블아이의 동굴 → 40 커즈아이 굴 → 45 원숭이 숲 루팡·포가튼 할로우 → 53 골렘의 사원 → 58 레드 드레이크"
     },
     {
       "slug": "bandit",
       "lang": "en",
-      "title": "Bandit Guide: Mastery First, Savage Blow, Daggers & Training 30–70",
-      "h1": "Bandit, levels 30–70: Mastery first, not Steal or Savage",
-      "desc": "MapleStory Classic World Bandit build: Dagger Mastery first, Savage Blow six hits at 44. Dagger lines, speed and live prices, one-hit table, level 30–70 maps.",
+      "title": "Bandit Training Spots by Level 30–70 & Skill Build: Savage Blow, Daggers",
+      "h1": "Bandit training spots and skill build, 30–70: Mastery first, not Steal or Savage",
+      "desc": "Bandit training spots by level: Evil Eye at 37, Curse Eye at 40, Lupins and Forgotten Hollow at 45, Golem's Temple at 53. Dagger Mastery first, one-hit table, dagger prices.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "클메CM",
@@ -1676,16 +1695,17 @@
       "evidenceKind": "conditional-guide",
       "evidenceRefs": [
         "bandit-guide-30-70"
-      ]
+      ],
+      "spots": "30 Ant Tunnel mushroom party → 37 Cave of Evil Eye → 40 Curse Eye cave → 45 Lupins in Monkey Forest or Forgotten Hollow → 53 Golem's Temple → 58 Red Drake"
     },
     {
       "slug": "assassin",
       "lang": "ko",
-      "title": "글클메 어쌔신 가이드: 럭키 세븐 중심 스킬트리, 아대·표창, 30~70 사냥터",
-      "h1": "어쌔신 30~70레벨: 럭키 세븐 하나로 70까지",
-      "desc": "글클메 어쌔신 스킬트리 레벨별 순서(121포인트), LUK·DEX 스탯, 필요 명중 표, 30~70 사냥터, 메바·스틸 슬레인·표창 실시간 시세와 자주 묻는 질문.",
+      "title": "글클메 어쌔신(표도) 사냥터·스킬트리: 30~70 레벨별, 아대·표창",
+      "h1": "어쌔신(표도) 사냥터와 스킬트리 30~70: 럭키 세븐 하나로 70까지",
+      "desc": "35 표도 사냥터는 어두컴컴한 늪 II·불타버린 땅, 40대 로랑·콜드아이, 49 레이스, 55 골렘의 사원, 57 군영. 표도 스킬트리(121포인트), 필요 명중, 아대·표창 시세까지.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1721,16 +1741,17 @@
         "omer-assassin-35-40",
         "cm3-36-70",
         "chueok-thief-tier"
-      ]
+      ],
+      "spots": "25 스티지 → 35 어두컴컴한 늪 II·불타버린 땅 → 40 로랑·콜드아이 → 49 레이스 → 55 골렘의 사원 → 57 군영"
     },
     {
       "slug": "assassin",
       "lang": "en",
-      "title": "Assassin Guide: Lucky Seven Skill Build, Claws, Stars & Training 30–70",
-      "h1": "Assassin, levels 30–70: Lucky Seven all the way",
-      "desc": "MapleStory Classic World Assassin build: skill order by level (121 points), LUK/DEX stats, accuracy table, level 30–70 maps, live claw and star prices.",
+      "title": "Assassin Training Spots by Level 30–70 & Skill Build: Claws and Stars",
+      "h1": "Assassin training spots and skill build, 30–70: Lucky Seven all the way",
+      "desc": "Assassin training spots by level: Murky Swamp and Burnt Land at 35, Lorang and Cold Eye in the 40s, Wraith at 49, Golem's Temple at 55, Camp 1 at 57. Skill order, accuracy, live claw and star prices.",
       "published": "2026-11-11",
-      "updated": "2026-11-26",
+      "updated": "2026-12-08",
       "sources": [
         {
           "title": "자동사냥",
@@ -1766,7 +1787,8 @@
         "omer-assassin-35-40",
         "cm3-36-70",
         "chueok-thief-tier"
-      ]
+      ],
+      "spots": "25 Stirges → 35 Murky Swamp II or Burnt Land → 40 Lorang and Cold Eye → 49 Wraith → 55 Golem's Temple → 57 Excavation Camp 1"
     }
   ]
 }

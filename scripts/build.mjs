@@ -146,10 +146,10 @@ const T = {
     faqHeading: '자주 묻는 질문',
     sourcesLabel: '출처',
 
-    trTitle: "글클메 사냥터 추천·정리: 레벨별·직업별 사냥터와 물약 비용 | GMS Hub",
-    trDesc: "직업과 레벨에 맞는 사냥터의 진입 조건, 위치, 층별 동선, 물약 비용, 다음에 옮길 시점과 대체 장소를 알려 줘요.",
-    trH1: "사냥터 추천",
-    trLead: "내 직업과 레벨에 맞춰, 무리 없이 잡히는 다음 사냥터를 찾아보세요.",
+    trTitle: "글클메 사냥터 추천·정리: 레벨별·직업별 (표도·창맨·썬콜·클레릭) | GMS Hub",
+    trDesc: "35 표도, 45 클레릭, 52 스피어맨처럼 레벨과 직업을 고르면 갈 사냥터가 나와요. 진입 조건, 층별 동선, 물약 비용, 다음에 옮길 레벨까지 알려 줘요.",
+    trH1: "레벨별·직업별 사냥터 추천",
+    trLead: "내 직업과 레벨에 맞춰 무리 없이 잡히는 다음 사냥터를 찾아요. 표도·창맨·썬콜·불독·클레릭 같은 2차 직업별 레벨 동선은 아래 표에 있어요.",
     level: '내 레벨',
     showSpots: '찾기',
     trResultTitle: '{lv}레벨 추천 사냥터',
@@ -165,10 +165,12 @@ const T = {
     caution: '주의',
     trSourcesHeading: '출처',
     trBandNav: "레벨별 사냥 동선",
-    trBandTitle: "글클메 {a}~{b}레벨 사냥터 · 조건과 동선 | GMS Hub",
-    trBandDesc: "{a}~{b}레벨에 비교할 사냥 경로 {n}개. 직업별 처치 타수, 물약 비용, 이동 동선과 대체 사냥터를 정리했어요.",
-    trBandH1: "{a}~{b}레벨 사냥 동선",
-    trBandLead: "이 구간에서 비교할 경로 {n}개예요. 같은 레벨이어도 직업과 장비에 따라 이동 시점이 달라져요.",
+    trBandTitle: "글클메 {a}~{b}레벨 사냥터 추천 · 조건과 동선 | GMS Hub",
+    trBandTitleClass: "글클메 {a}~{b}레벨 사냥터 추천: {mid} 표도·창맨·썬콜·클레릭 직업별 | GMS Hub",
+    trBandDesc: "{who}{a}~{b}레벨에 갈 수 있는 사냥터 {n}곳의 진입 조건, 직업별 처치 타수, 물약 비용, 동선을 정리했어요.",
+    trBandH1: "{a}~{b}레벨 사냥터 추천",
+    trBandH1Class: "{a}~{b}레벨 사냥터 추천 (직업별)",
+    trBandLead: "{a}~{b}레벨에 갈 수 있는 사냥터 {n}곳이에요. 같은 레벨이어도 직업과 장비에 따라 옮기는 시점이 달라져요.",
     trBandFinder: "내 조건으로 사냥터 찾기",
     noDate: '날짜 표기 없음',
 
@@ -383,9 +385,9 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     sourcesLabel: 'Sources',
 
     trTitle: "MapleStory Classic World Training Spots by Level & Class: Where to Grind | GMS Hub",
-    trDesc: "Where to train in MapleStory Classic World: enter your level and class to see spots with the monsters, what each spot needs, potion costs and where to move next.",
-    trH1: "Training Routes",
-    trLead: "Find a manageable next route for your class, equipment and level.",
+    trDesc: "Where to train in MapleStory Classic World by level and class: Assassin at 35, Cleric at 45, Spearman at 52. Each spot with its monsters, what it needs, potion costs and where to move next.",
+    trH1: "Training Spots by Level and Class",
+    trLead: "Find a manageable next spot for your class, gear and level. The table below lists where each second job goes, level by level.",
     level: 'My level',
     showSpots: 'Find',
     trResultTitle: 'Training spots for level {lv}',
@@ -402,9 +404,11 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     trSourcesHeading: 'Sources',
     trBandNav: "Routes by level",
     trBandTitle: "MapleStory Classic World Level {a}–{b} Training Spots: Where to Grind | GMS Hub",
-    trBandDesc: "Where to train at level {a}–{b} in MapleStory Classic World: {n} spots compared by class, with the monsters, what each spot needs and potion costs.",
-    trBandH1: "Level {a}–{b} Training Routes",
-    trBandLead: "{n} routes in this band. Read the class, gear and supply requirements before moving.",
+    trBandTitleClass: "MapleStory Classic World Level {a}–{b} Training Spots by Class: Where to Grind | GMS Hub",
+    trBandDesc: "{who}Where to train at level {a}–{b} in MapleStory Classic World: {n} spots by class, with the monsters, what each spot needs and potion costs.",
+    trBandH1: "Level {a}–{b} Training Spots",
+    trBandH1Class: "Level {a}–{b} Training Spots by Class",
+    trBandLead: "{n} spots in this band. Read the class, gear and supply requirements before moving.",
     trBandFinder: "Find routes for your setup",
     noDate: 'undated',
 
@@ -1326,7 +1330,7 @@ function liveMarket(lang) {
   return `<section class="wrap market" id="live-market" aria-labelledby="live-title"
  data-api="${esc(config.voteApi)}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-price="${esc(href(langPath(lang, '/tools/market/')))}"
  data-text="${esc(JSON.stringify(t))}">
-<header class="market-head"><span class="live-dot" aria-hidden="true"></span><h2 id="live-title">${t.title}</h2><p>${t.sub}</p><small id="live-updated"></small><small class="live-fresh" id="live-fresh" role="status" hidden></small><a class="btn small-btn market-scan" href="${href(langPath(lang, '/tools/scan/'))}">● ${t.scan}</a><strong class="market-preview" id="market-preview" hidden>${t.preview}</strong></header>
+<header class="market-head"><span class="live-dot" aria-hidden="true"></span><h2 id="live-title">${t.title}</h2><p>${t.sub} · <a href="${esc(href(langPath(lang, '/tools/market/')))}">${lang === 'ko' ? '글클메 시세' : 'All market prices'}</a></p><small id="live-updated"></small><small class="live-fresh" id="live-fresh" role="status" hidden></small><a class="btn small-btn market-scan" href="${href(langPath(lang, '/tools/scan/'))}">● ${t.scan}</a><strong class="market-preview" id="market-preview" hidden>${t.preview}</strong></header>
 ${collectionStatus(lang)}
 <section class="panel mega-trends" data-mega-trends="compact" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-megaphone="${esc(href(langPath(lang, '/megaphone/')))}" hidden aria-label="${lang === 'ko' ? '지금 뜨는 아이템' : 'Trending in megaphones'}"></section>
 <div id="live-mine" class="live-mine" hidden aria-label="${esc(t.mine)}"></div>
@@ -1620,6 +1624,40 @@ ${faq}
 // ---------- training ----------
 
 const bandSpots = (band) => selectRoutes(training.routes, { band, advanced: true });
+// Per-class answer tables (owner question type "35 표도 사냥터 어디감", "클레릭 렙45 어디감"): the level-by-level spots
+// written in each class guide (guides.json "spots"), as plain HTML on /tools/training/ and on the level-band pages.
+const SPOT_CLASSES = ['fighter', 'page', 'spearman', 'hunter', 'crossbowman', 'fire-poison', 'ice-lightning', 'cleric', 'assassin', 'bandit'];
+const classSpots = (lang) => SPOT_CLASSES.map((slug) => publishedGuides.find((g) => g.slug === slug && g.lang === lang && g.spots)).filter(Boolean)
+  .map((g) => ({ g, nick: SPOT_NICK[lang][g.slug], steps: parseSpots(g.spots) }));
+// The spot a class stands in at level lv: the last step at or below it.
+const spotAt = (steps, lv) => steps.filter((x) => x.lv <= lv).at(-1);
+// Steps that matter inside a band: where you are when it starts, then every move inside it.
+const bandSteps = (steps, [a, b]) => [spotAt(steps, a), ...steps.filter((x) => x.lv > a && x.lv <= b)].filter(Boolean);
+const SPOT_BAND_FROM = 31; // second job starts at 30; earlier bands are the same for every class.
+function classSpotsTable(lang, band = null) {
+  const ko = lang === 'ko';
+  const rows = classSpots(lang).map((c) => ({ ...c, show: band ? bandSteps(c.steps, band) : c.steps })).filter((c) => c.show.length);
+  if (!rows.length) return '';
+  const step = (x) => `${x.lv} ${esc(x.place)}`;
+  const head = band ? (ko ? `${band[0]}~${band[1]}레벨 직업별 사냥터` : `Level ${band[0]}–${band[1]} training spots by class`) : (ko ? '직업별 레벨 사냥터 (30~70레벨)' : 'Training spots by class and level (30–70)');
+  const intro = band
+    ? (ko ? `숫자는 그 사냥터로 옮기는 레벨이에요. ${band[0]}레벨에 서 있을 곳부터 이 구간 안에서 옮길 곳까지 적었어요.` : `The number is the level to move there. Each row starts where you stand at ${band[0]} and lists every move inside the band.`)
+    : (ko ? '2차 전직 뒤 레벨마다 가는 곳이에요. 숫자는 그 사냥터로 옮기는 레벨이고, 직업 이름을 누르면 스킬트리와 몇 방에 잡히는지가 나와요.' : 'Where each second job goes after the job change. The number is the level to move there; open the class for its skill build and hits per kill.');
+  return `<section class="panel tr-rate-table-wrap tr-class-spots" id="class-spots"><h2>${head}</h2><p class="muted">${intro}</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>${ko ? '직업' : 'Class'}</th><th>${ko ? '레벨별 사냥터' : 'Spots by level'}</th></tr></thead><tbody>${rows.map((c) => `<tr><td><a href="${href(langPath(lang, guidePath(c.g)))}">${esc(c.nick)}</a></td><td>${c.show.map(step).join(' → ')}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+// "35 표도는 …, 창맨은 …" for the level-band meta description.
+function bandSpotsSummary(lang, band) {
+  if (band[0] < SPOT_BAND_FROM) return '';
+  const lv = band[0] + 4;
+  const all = classSpots(lang);
+  const parts = ['assassin', 'spearman', 'cleric', 'ice-lightning'].map((slug) => all.find((c) => c.g.slug === slug)).filter(Boolean).map((c) => ({ c, x: spotAt(c.steps, lv) })).filter((p) => p.x);
+  if (!parts.length) return '';
+  const short = { ko: { assassin: '표도는', spearman: '창맨은', cleric: '클레릭은', 'ice-lightning': '썬콜은' }, en: { assassin: 'Assassins', spearman: 'Spearmen', cleric: 'Clerics', 'ice-lightning': 'Ice/Lightning' } };
+  return lang === 'ko'
+    ? `${lv} ${parts.map((p) => `${short.ko[p.c.g.slug]} ${p.x.place}`).join(', ')}. `
+    : `At ${lv}: ${parts.map((p) => `${short.en[p.c.g.slug]} go to ${p.x.place}`).join(', ')}. `;
+}
 function bandNav(lang, current) {
   const t = T[lang];
   return `<nav class="band-nav" aria-label="${esc(t.trBandNav)}"><h2>${t.trBandNav}</h2><div>${TR_BANDS.map((band) => {
@@ -1670,12 +1708,12 @@ ${''/* Class filter as visible chips at the top (owner 2026-11-22): one list fil
 <p class="tr-filter-help">${tr('표시된 레벨은 이 사냥터로 옮길 만한 구간이에요. 카드의 진입 기준부터 보세요.','The level shown is when a move to this map becomes possible. Read the card’s entry conditions first.')}</p>
 </form><div class="tr-result-head"><h2 id="tr-status" role="status">${tr('20레벨 사냥터','Maps for level 20')} ${initial.length}${tr('곳','')}</h2><div class="tr-result-actions"><button type="button" class="btn ghost small-btn" id="tr-share" data-ok="${tr('조건 링크를 복사했어요','Link copied')}" data-fail="${tr('복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.','Could not copy. Copy the address from the address bar.')}">${tr('이 조건 링크 복사','Copy link to these filters')}</button><span id="tr-share-status" class="share-status" role="status" aria-live="polite"></span><a href="${href(langPath(lang,'/guides/choose-your-job/'))}">${tr('직업별 육성 가이드','Class guides')}</a></div></div>
 <section id="tr-result">${routeCards(initial,lang)}</section><noscript><p>${tr('조건 검색에는 JavaScript가 필요해요. 아래 레벨별 페이지에서 전체 경로를 볼 수 있어요.','Filters require JavaScript. Browse the level-band pages below for all routes.')}</p></noscript>
-${ratesTable(lang)}${bandNav(lang)}${trainingMethod(lang)}</div>${jsonScript('training-data',publicTrainingData(training))}`;
+${classSpotsTable(lang)}${ratesTable(lang)}${bandNav(lang)}${trainingMethod(lang)}</div>${jsonScript('training-data',publicTrainingData(training))}`;
 }
 function trainingBandBody(lang,band) {
   const t=T[lang]; const rows=bandSpots(band); const vars={a:band[0],b:band[1],n:rows.length};
-  return `${pageHead(lang,'sword',fill(t.trBandH1,vars),fill(t.trBandLead,vars))}<div class="wrap tr-page">
-<p class="tr-review-note">${lang==='ko'?'이 레벨대에 갈 수 있는 모든 직업의 사냥터예요. 장비가 갖춰져야 하는 곳도 섞여 있으니 직업과 진입 기준을 같이 보세요.':'Every class’s maps for this level band, including ones that need gear. Read the class and the entry conditions together.'}</p>${routeCards(rows,lang)}
+  return `${pageHead(lang,'sword',fill(band[0] >= SPOT_BAND_FROM ? t.trBandH1Class : t.trBandH1,vars),fill(t.trBandLead,vars))}<div class="wrap tr-page">
+${band[0] >= SPOT_BAND_FROM ? classSpotsTable(lang, band) : ''}<p class="tr-review-note">${lang==='ko'?'이 레벨대에 갈 수 있는 모든 직업의 사냥터예요. 장비가 갖춰져야 하는 곳도 섞여 있으니 직업과 진입 기준을 같이 보세요.':'Every class’s maps for this level band, including ones that need gear. Read the class and the entry conditions together.'}</p>${routeCards(rows,lang)}
 <p><a class="btn" href="${href(langPath(lang,'/tools/training/'))}?lv=${band[0]}">${t.trBandFinder}</a></p>${bandNav(lang,band)}${trainingMethod(lang)}</div>`;
 }
 
@@ -2336,9 +2374,9 @@ ${jsonScript('dm-data', { lang, t: { ...t.i, hits: t.hits, never: t.never, lines
 // and where to buy it now; next to the live top 10 and the scrolling feed of scanned listings.
 const MK = {
   ko: {
-    title: '글클메 자유시장 시세: 실시간 상점 가격·추이·지금 파는 곳 | GMS Hub',
-    desc: '글로벌 메이플스토리 클래식 월드 자유시장 실시간 시세. 유저들이 스캔한 상점 매물로 판매 중·판매 완료 중앙값, 7일 가격 추이, 최근 확인한 매물의 채널·방을 보여 줘요.',
-    h1: '실시간 시세',
+    title: '글클메 시세: 자유시장 실시간 가격·추이·지금 파는 곳 | GMS Hub',
+    desc: '글클메(메이플 클래식 월드) 자유시장 실시간 시세. 유저들이 스캔한 상점 매물로 판매 중·판매 완료 중앙값, 7일 가격 추이, 많이 팔린 아이템 시세, 지금 파는 상점의 채널·방을 보여 줘요.',
+    h1: '글클메 실시간 시세',
     lead: '유저들이 스캔한 자유시장 상점을 모아 아이템별 시세를 보여 줘요. 아이템을 검색해 보세요.',
     placeholder: '아이템 이름 (예: 장갑 공격력, 일비, 메탈 완드)',
     stats: { listings: '24시간 매물', shops: '상점', items: '아이템', sold: '판매 확인' },
@@ -2372,7 +2410,7 @@ const MK = {
   en: {
     title: 'MapleStory Classic World Price Tracker: Live Free Market Prices & Trends | GMS Hub',
     desc: 'Live Free Market prices for MapleStory Classic World from shops players scanned: separate asking and sold medians, 7-day trends and recently observed shops (channel and room) for each item.',
-    h1: 'Live Market',
+    h1: 'Live Market Prices',
     lead: 'Prices from Free Market shops players scanned. Search an item.',
     placeholder: 'Item name (e.g. Gloves Attack, Ilbi, Metal Wand)',
     stats: { listings: 'listings 24h', shops: 'shops', items: 'items', sold: 'seen sold' },
@@ -2448,9 +2486,10 @@ function plusTeaser(lang, from) {
 
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
-  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템별 가격과 판매자·채널·방을 한곳에서 볼 수 있어요.', 'Browse prices, sellers, channels and Free Market rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
+  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('글클메(메이플스토리 클래식 월드) 자유시장 시세를 아이템별로 모았어요. 판매자·채널·방까지 한곳에서 봐요.', 'MapleStory Classic World Free Market prices by item, with sellers, channels and rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
 ${marketBrowser(lang, 0)}
 ${marketSnapshot(lang)}
+${marketSold(lang)}
 ${marketGuide(lang)}`;
 }
 
@@ -2469,6 +2508,25 @@ function marketSnapshot(lang) {
   return `<section class="wrap panel mb-snapshot"><h2>${ko ? '지금 매물이 많은 아이템과 시세' : 'Most listed items and their prices'} <small class="muted" translate="no">${esc(day)}</small></h2>
 <p class="muted small">${ko ? `자유시장에 매물이 가장 많은 아이템 ${rows.length}개의 판매가 중앙값과 최저가예요. 이름을 누르면 그 아이템의 시세·드랍 정보와 최신 매물, 채널·방을 확인할 수 있어요.` : `The ${rows.length} items with the most Free Market listings, with their median and lowest asking price. Open an item to see its prices, drops and live listings with channels and rooms.`} <a href="${href(langPath(lang, '/tools/market/today/'))}">${ko ? '오늘의 시세 · 맥박 보기' : "Today's prices & pulse"}</a></p>
 <ul class="mt-said">${rows.map((r) => `<li><a class="mt-item" href="${ITEM_PAGE_IDS.has(r.i.id) ? href(langPath(lang, itemPath(r.i))) : `${market}?item=${r.i.id}`}"><img src="https://maplestory.io/api/MCW/1.2/item/${r.i.id}/icon" width="28" height="28" alt="" loading="lazy"><span>${esc(ko && r.i.ko ? r.i.ko : r.i.en)}</span></a><small>${ko ? '중앙값' : 'median'} ${mesos(r.median)} · ${ko ? '최저' : 'low'} ${mesos(r.low)} · ${ko ? `매물 ${nf(r.open)}` : `${nf(r.open)} listed`}</small></li>`).join('')}</ul></section>`;
+}
+
+// Most sold items over the price window (item-prices.json "stats": [records, shops, sold, soldMedian, typicalDay]), as a
+// plain table: search engines read the item names and prices for "글클메 시세 / 메이플 클래식 시세" without any script.
+function marketSold(lang) {
+  const st = itemPrices.stats || {};
+  const ko = lang === 'ko', byId = new Map(itemsData.items.map((i) => [i.id, i]));
+  const nf = (n) => Number(n).toLocaleString(ko ? 'ko' : 'en-US');
+  const mesos = (n) => n == null ? '—' : `<span translate="no">${ko ? (n >= 1e8 ? `${+(n / 1e8).toFixed(2)}억` : n >= 1e4 ? `${+(n / 1e4).toFixed(n >= 1e6 ? 0 : 1)}만` : nf(n)) : n >= 1e6 ? `${+(n / 1e6).toFixed(2)}m` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : nf(n)}</span>`;
+  const market = href(langPath(lang, '/tools/market/'));
+  const rows = Object.entries(st).map(([id, a]) => ({ i: byId.get(+id), sold: a[2] || 0, soldMedian: a[3], shops: a[1] || 0, p: itemPrices.prices?.[id] }))
+    .filter((r) => r.i && r.sold >= 3 && r.soldMedian).sort((a, b) => b.sold - a.sold || b.shops - a.shops || a.i.id - b.i.id).slice(0, 20);
+  if (rows.length < 5) return '';
+  const day = String(itemPrices.updated || BUILD_DATE).slice(0, 10);
+  const link = (i) => ITEM_PAGE_IDS.has(i.id) ? href(langPath(lang, itemPath(i))) : `${market}?item=${i.id}`;
+  return `<section class="wrap panel mb-sold" id="most-sold"><h2>${ko ? '많이 팔린 아이템 시세 (최근 7일)' : 'Most sold items and their prices (last 7 days)'} <small class="muted" translate="no">${esc(day)}</small></h2>
+<p class="muted small">${ko ? '글클메 자유시장에서 최근 7일 동안 팔린 것으로 확인된 매물이 많은 순서예요. 팔린 가격은 실제로 팔린 매물의 중앙값이고, 판매 중 가격은 지금 올라와 있는 매물의 중앙값이에요. 팔 때는 팔린 가격에 맞추면 빨리 나가요.' : 'Items with the most listings confirmed sold in the last 7 days. Sold is the median of listings that actually sold; asking is the median of what is up now. Price near the sold figure to sell fast.'}</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>${ko ? '아이템' : 'Item'}</th><th>${ko ? '팔린 가격' : 'Sold'}</th><th>${ko ? '판매 중' : 'Asking'}</th><th>${ko ? '7일 판매' : 'Sold (7d)'}</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${link(r.i)}">${esc(ko && r.i.ko ? r.i.ko : r.i.en)}</a></td><td>${mesos(r.soldMedian)}</td><td>${mesos(r.p?.selling?.median ?? null)}</td><td translate="no">${nf(r.sold)}</td></tr>`).join('')}</tbody></table></div>
+<p class="muted small"><a href="${href(langPath(lang, '/tools/sell/'))}">${ko ? '내 아이템 팔릴 가격 계산하기' : 'Work out a price that sells'}</a> · <a href="${href(langPath(lang, '/tools/market/today/'))}">${ko ? '오늘의 시세 리포트' : "Today's price report"}</a></p></section>`;
 }
 
 // "Drop rate" visitors mostly want to know which monster drops an item (Clarity: half of them went straight back), so the
@@ -2928,6 +2986,20 @@ function adfitRails() {
 </aside>`;
 }
 
+// Class guides carry their level-by-level spots in guides.json ("spots": "35 map → 40 map → …"). Players ask "35 표도
+// 사냥터 어디감", so the answer goes above the article (unless the lead already says it) and feeds the per-class tables on
+// the training pages.
+const SPOT_NICK = { ko: { spearman: '스피어맨(창맨)', assassin: '어쌔신(표도)', 'ice-lightning': '썬콜', 'fire-poison': '불독', hunter: '헌터', crossbowman: '사수(석궁)', bandit: '시프(단도)', page: '페이지', fighter: '파이터', cleric: '클레릭' },
+  en: { spearman: 'Spearman', assassin: 'Assassin', 'ice-lightning': 'Ice/Lightning', 'fire-poison': 'Fire/Poison', hunter: 'Hunter', crossbowman: 'Crossbowman', bandit: 'Bandit', page: 'Page', fighter: 'Fighter', cleric: 'Cleric' } };
+const parseSpots = (line) => String(line || '').split(' → ').map((x) => { const m = x.match(/^(\d+)(?:대|s)?\s+(.+)$/); return m ? { lv: +m[1], place: m[2] } : null; }).filter(Boolean);
+function spotsLead(g, toc) {
+  if (!g.spots || g.spotsInLead) return '';
+  const sec = toc.find((x) => /레벨별 사냥터|Where to train/.test(x.title));
+  const nick = SPOT_NICK[g.lang][g.slug] || '';
+  return g.lang === 'ko'
+    ? `<p class="g-spots"><strong>${esc(nick)} 사냥터</strong>: ${esc(g.spots)}.${sec ? ` 레벨마다 몇 방에 잡히는지와 필요 명중은 <a href="#${sec.id}">레벨별 사냥터</a> 표에 있어요.` : ''}</p>\n`
+    : `<p class="g-spots"><strong>${esc(nick)} training spots</strong>: ${esc(g.spots)}.${sec ? ` Hits per kill and accuracy for each level are in the <a href="#${sec.id}">where to train</a> table.` : ''}</p>\n`;
+}
 function guideBody(g) {
   if (g.status === 'withheld') return `<article class="wrap prose guide-article"><p class="crumbs"><a href="${href(langPath(g.lang, '/guides/'))}">${T[g.lang].navGuides}</a></p><h1>${esc(g.h1)}</h1><section class="panel tr-review-note"><h2>${g.lang === 'ko' ? '자료 재검증 중 · 기존 안내 비공개' : 'Under review · previous advice withheld'}</h2><p>${esc(g.reviewReason)}</p><p>${g.lang === 'ko' ? '잘못된 추천을 계속 노출하지 않도록 기존 본문을 내렸어요. 현재 버전의 원문과 플레이 조건을 확보한 뒤 다시 공개할 예정이에요.' : 'The earlier body has been withheld to avoid presenting unsupported advice. It requires current-version original evidence before republication.'}</p><small>2026-11-10</small></section>${related(g)}</article>`;
 
@@ -2949,7 +3021,7 @@ function guideBody(g) {
 <h1>${esc(g.h1)}</h1>
 <p class="byline">${GUIDE_T[g.lang].byline(g)}</p>
 ${guideToolChips(g)}
-${g.toc !== false && toc.length > 2 ? `<nav class="guide-toc" aria-label="${g.lang==='ko'?'이 글의 순서':'On this page'}"><strong>${g.lang==='ko'?'이 글에서':'On this page'}</strong><ol>${toc.map(t=>`<li><a href="#${t.id}">${t.title}</a></li>`).join('')}</ol></nav>` : ''}
+${spotsLead(g, toc)}${g.toc !== false && toc.length > 2 ? `<nav class="guide-toc" aria-label="${g.lang==='ko'?'이 글의 순서':'On this page'}"><strong>${g.lang==='ko'?'이 글에서':'On this page'}</strong><ol>${toc.map(t=>`<li><a href="#${t.id}">${t.title}</a></li>`).join('')}</ol></nav>` : ''}
 ${body}
 ${guideToolCards(g)}
 ${related(g)}
@@ -3659,10 +3731,10 @@ for (const lang of LANGS) {
 
   const bandDef = (band) => {
     const spots = bandSpots(band);
-    const vars = { a: band[0], b: band[1], n: spots.length, maps: spots.slice(0, 3).map((s) => s.map).join(', ') };
-    const h1 = fill(t.trBandH1, vars);
+    const vars = { a: band[0], b: band[1], n: spots.length, maps: spots.slice(0, 3).map((s) => s.map).join(', '), mid: band[0] + 4, who: bandSpotsSummary(lang, band) };
+    const h1 = fill(band[0] >= SPOT_BAND_FROM ? t.trBandH1Class : t.trBandH1, vars);
     return {
-      title: fill(t.trBandTitle, vars),
+      title: fill(band[0] >= SPOT_BAND_FROM ? t.trBandTitleClass : t.trBandTitle, vars),
       desc: fill(t.trBandDesc, vars),
       body: trainingBandBody(lang, band), modules: ['exp-community.js'],
       noindex: !spots.length,

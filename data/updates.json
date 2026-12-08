@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "class-spots-table",
+   "version": "0.9.1",
+   "level": "patch",
+   "date": "2026-12-08",
+   "path": "/tools/training/",
+   "ko": "직업별 레벨 사냥터 표와 많이 팔린 아이템 시세를 넣었어요",
+   "en": "Training spots by class and level, and most sold item prices",
+   "desc": {
+    "ko": "사냥터 추천과 레벨별 사냥터 페이지에 표도·창맨·썬콜·불독·클레릭 등 2차 직업 10개가 레벨마다 가는 곳을 표로 넣었어요. 직업 가이드 맨 위에도 같은 동선이 나오고, 실시간 시세 페이지에는 최근 7일 많이 팔린 아이템 20개의 팔린 가격이 나와요.",
+    "en": "The training page and the level-band pages now list where each of the ten second jobs goes, level by level. Each class guide opens with the same route, and the market page lists the 20 most sold items of the last 7 days with their sold prices."
+   }
+  },
+  {
    "id": "population-page",
    "version": "0.9.0",
    "level": "minor",
