@@ -5695,6 +5695,7 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 /* Phones: one header row even with the viewer pill and a logged-in account (live 390px wrapped ☰ to a second row, 12/8).
    Below 440px the logo keeps only the mushroom, and gaps tighten. */
 @media (max-width: 440px) {
-  .site-header .brand strong { display: none; }
+  .site-header .brand > span { display: none; }
+  .site-header .brand { flex: none; margin-right: auto; }
   .site-header .header-inner { column-gap: 5px; padding-left: 12px; padding-right: 12px; }
 }
