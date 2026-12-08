@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-08",
- "note": "Drops the 11/10 monster snapshot missed, from a second reference database (permission obtained by the owner, 12/8). Merged by scripts/merge-drop-additions.mjs; added drops are limited.",
+ "note": "Drops the 11/10 monster snapshot missed, from a second reference database (permission obtained by the owner, 12/8). Merged by scripts/merge-drop-additions.mjs; added drops are limited. Myewood (61): Cromi and Steel Slain from a player report on 12/8 (the area opened 11/18, after the snapshot).",
  "monsters": {
   "3": [
    {
@@ -262,6 +262,22 @@
     "en": "Wand Magic Attack Scroll: Intermediate",
     "ko": "완드 Magic Attack 주문서: 중급",
     "cat": "Use"
+   }
+  ],
+  "61": [
+   {
+    "itemId": 1372007,
+    "en": "Cromi",
+    "ko": "크로미",
+    "cat": "Equip",
+    "lv": 50
+   },
+   {
+    "itemId": 1472018,
+    "en": "Steel Slain",
+    "ko": "스틸 슬레인",
+    "cat": "Equip",
+    "lv": 50
    }
   ]
  }

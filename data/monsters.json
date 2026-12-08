@@ -17402,6 +17402,24 @@
           "ko": "하얀 포션",
           "cat": "Use",
           "confidence": "limited"
+        },
+        {
+          "itemId": 1372007,
+          "en": "Cromi",
+          "ko": "크로미",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1472018,
+          "en": "Steel Slain",
+          "ko": "스틸 슬레인",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
