@@ -31,6 +31,7 @@ import { handleMarketBatch, getCollectionStatus, collectorView, handleMarketBoos
 import { handleShopScan } from './shop-scan.js';
 import { parseOptions } from './item-options.js';
 import { priceRows, isEquip, scrollState, MIN_CLEAN } from '../../assets/price-basis.js';
+import { handleSoldSync } from './sold-sync.js';
 import { OWN_COLLECTORS, marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
@@ -61,7 +62,7 @@ export { Presence, Support, AlertDelay };
 const ALLOWED_ORIGINS = ['https://gms-hub.com', 'https://www.gms-hub.com', 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
 // Paths that carry their own credential (collector tokens, Discord signatures) and are not rate limited per IP.
-const TRUSTED = new Set(['/internal/market-batch', '/internal/shop-scan', '/internal/megaphone', '/internal/mail/send', '/internal/presence-peak', '/discord/interactions', '/billing/webhook', '/billing/paypal/webhook', '/billing/payapp/webhook']);
+const TRUSTED = new Set(['/internal/market-batch', '/internal/shop-scan', '/internal/sold-sync', '/internal/megaphone', '/internal/mail/send', '/internal/presence-peak', '/discord/interactions', '/billing/webhook', '/billing/paypal/webhook', '/billing/payapp/webhook']);
 
 function corsHeaders(origin) {
   return {
@@ -615,6 +616,7 @@ const api = {
     if (url.pathname === '/internal/shop-scan') return handleShopScan(req, env, knownItems, (rows) => {
       if (rows.length && ctx?.waitUntil) ctx.waitUntil(itemLabel().then((nameOf) => notifyListings(env, rows, nameOf)).catch(() => null));
     });
+    if (url.pathname === '/internal/sold-sync') return handleSoldSync(req, env, knownItems, ownerOnly(req, env));
     if (url.pathname === '/internal/market-boost') return handleMarketBoost(req, env);
     if (url.pathname === '/internal/mail/send' && req.method === 'POST') return handleSendMail(req, env);
     if (url.pathname === '/internal/presence-peak' && req.method === 'GET') return handlePresencePeak(req, env);
