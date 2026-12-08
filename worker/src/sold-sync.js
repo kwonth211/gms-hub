@@ -24,12 +24,14 @@ export async function handleSoldSync(req, env, known, owner) {
   if (!owner) return reply({ error: 'forbidden' }, 403);
   const sales = validSales(await req.json().catch(() => null), await known());
   if (!sales) return reply({ error: 'bad body' }, 400);
-  const stmt = env.DB.prepare(`UPDATE listings SET sold = 1, last_seen = ?4
+  // INDEXED BY: without it the planner picks listings_item (item, last_seen) and scans every older row of a busy item
+  // (12/8: 500 sales overloaded D1). The unique index finds the row by seller, item and price directly.
+  const stmt = env.DB.prepare(`UPDATE listings INDEXED BY sqlite_autoindex_listings_1 SET sold = 1, last_seen = ?4
     WHERE seller = ?1 AND item = ?2 AND price = ?3 AND sold = 0 AND last_seen < ?4`);
   let changed = 0;
   const items = new Set();
-  for (let i = 0; i < sales.length; i += 50) {
-    const part = sales.slice(i, i + 50);
+  for (let i = 0; i < sales.length; i += 25) {
+    const part = sales.slice(i, i + 25);
     const res = await env.DB.batch(part.map((s) => stmt.bind(s.seller, s.item, s.price, s.seen)));
     res.forEach((r, k) => { const n = r.meta?.changes || 0; changed += n; if (n) items.add(part[k].item); });
   }
