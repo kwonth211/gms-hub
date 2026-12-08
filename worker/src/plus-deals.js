@@ -50,10 +50,9 @@ async function goneDeals(env,deals,now){
   if(!dropped.length)return keep;
   const {results}=await env.DB.prepare('SELECT id,sold,gone_at,first_seen,last_seen FROM listings WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(dropped.map(d=>d.id))).all();
   const byId=new Map((results||[]).map(r=>[r.id,r]));
-  // Gone = sold, reported gone, or no longer seen by the collectors (deals need a sighting within 2 h). A deal that only
-  // fell out of the top 60 while still listed is not counted. Minutes are kept only when the end time is known.
-  const stale=stamp(now-2*36e5);
-  for(const d of dropped){const r=byId.get(d.id);if(!r||!(r.sold||r.gone_at||r.last_seen<stale))continue;const m=r.gone_at?minutesListed(r.first_seen,r.gone_at):null;keep.push({id:d.id,item:d.item,discount:d.discount,min:m,t:now});}
+  // Gone = marked sold or reported gone only. "Not seen for 2 h" is NOT counted: the collectors may simply not have
+  // visited that room again, so it would claim sales that never happened (owner asked, 2026-12-08). Minutes only when known.
+  for(const d of dropped){const r=byId.get(d.id);if(!r||!(r.sold||r.gone_at))continue;const m=r.gone_at?minutesListed(r.first_seen,r.gone_at):null;keep.push({id:d.id,item:d.item,discount:d.discount,min:m,t:now});}
   return keep.slice(-300);
 }
 export function goneSummary(gone){const all=gone||[],ms=all.map(g=>g.min).filter(Number.isFinite);return all.length?{n:all.length,medianMin:ms.length>=3?Math.round(median(ms)):null,within30:ms.filter(m=>m<=30).length}:null;}
