@@ -3770,6 +3770,25 @@ html:not(:lang(ko)) .tool-caret { display: none; }
 .scan-myshop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent-fill) 8%, transparent); }
 .shop-other { margin: 0 0 14px; }
 .shop-other summary { cursor: var(--cur-hand, pointer); font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+.shop-item.has-more { display: flex; flex-direction: column; }
+.shop-item.has-more > a:first-child { flex: 1; height: auto; border-radius: 12px 12px 0 0; }
+.shop-item a.shop-more { display: block; height: auto; padding: 6px 12px; border-top: 0; border-radius: 0 0 12px 12px; background: color-mix(in srgb, var(--danger) 6%, var(--panel)); color: var(--danger); font-size: 0.8rem; font-weight: 700; text-align: right; }
+
+/* "다음에 볼 것 / Next" cards at the end of landing pages (scripts/next-steps.mjs, 2026-12-08). */
+.next-steps { margin: 28px 0 18px; }
+.next-steps h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.next-steps ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.next-steps a { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); text-decoration: none; }
+.next-steps a:hover { border-color: var(--accent-fill); }
+.next-steps a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.next-steps a.is-hot { border-color: color-mix(in srgb, var(--accent-fill) 50%, var(--line)); background: color-mix(in srgb, var(--accent-fill) 9%, var(--panel)); }
+.ns-ico { display: grid; place-items: center; width: 34px; height: 34px; }
+.ns-ico img, .ns-ico svg { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.ns-ico img.nav-ico { image-rendering: auto; }
+.ns-text { display: grid; gap: 2px; min-width: 0; }
+.ns-text strong { font-size: 0.95rem; overflow-wrap: anywhere; }
+.ns-text small { color: var(--muted); font-size: 0.8rem; line-height: 1.35; }
+.ns-go { color: var(--accent-2); font-weight: 800; }
 
 /* Lite YouTube embed (thumbnail until play is pressed) */
 .yt-lite { max-width: 560px; margin: 14px 0 6px; }

@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "next-steps",
+   "version": "0.8.9",
+   "level": "patch",
+   "date": "2026-12-08",
+   "path": "/quests/",
+   "ko": "상점 링크·퀘스트 공략 아래에 다음에 볼 곳을 붙였어요",
+   "en": "Shop links and quest guides now point to where to go next",
+   "desc": {
+    "ko": "공유된 상점 링크에서 물건을 누르면 그 아이템 시세 페이지가 열리고, 시세보다 비싼 물건에는 더 싼 매물 링크가 붙어요. 내 상점 링크 만들기도 바로 아래에 있어요. 퀘스트 공략, 드랍 확률 계산기, 사기꾼 제보, 랭킹 아래에는 보상 시세와 비슷한 레벨 공략 같은 다음 페이지를 모았어요.",
+    "en": "On a shared shop link each item opens its price page, and items priced over the market get a link to cheaper listings, with Make your own shop link right below. Quest guides, the drop-rate calculator, scam reports and rankings end with the pages to open next, like reward prices and guides at a similar level."
+   }
+  },
+  {
    "id": "december-update-confirmed",
    "version": "0.8.8",
    "level": "patch",

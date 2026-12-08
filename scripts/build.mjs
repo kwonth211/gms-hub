@@ -21,6 +21,7 @@ import { EQ_CLASSES, equipPath, collectEquipment, equipmentIndexBody, equipmentC
 import { rankBody } from './rank-page.mjs';
 import { megaphoneBody } from './megaphone-page.mjs';
 import { scamBody } from './scam-page.mjs';
+import { nextSteps } from './next-steps.mjs';
 import { selectRoutes, routeCards, publicTrainingData, publicRates, rateNum, jobNames, validateTraining } from '../assets/training-evidence.js';
 import { loadLocales, loadMemory, entityMatcher, localizePage, clientKeys, TX_RUNTIME } from './i18n.mjs';
 import { SKILLS as DMG_SKILLS, windowRange as dmgWindow, hitRange as dmgHit, hitsToKill as dmgKill, accuracyNeeded as dmgAccNeed } from '../assets/damage-calc.js';
@@ -846,6 +847,9 @@ const NAV_ICONS = new Set(fs.readdirSync(path.join(root, 'assets', 'nav')).filte
 const navIcon = (name, size, lazy = false) => NAV_ICONS.has(name)
   ? `<img class="sprite nav-ico" src="${href(`/assets/nav/${name}.webp?v=${NAV_V}`)}" width="${size}" height="${size}" alt=""${lazy ? ' loading="lazy"' : ''} decoding="async">`
   : spriteSvg(name, size);
+// One card of a "다음에 볼 것 / Next" row (scripts/next-steps.mjs) pointing to a site page: [ko, en] title and line.
+const pageStep = (lang, p, icon, [koTitle, enTitle], [koSub, enSub], id, hot = false) =>
+  ({ href: href(langPath(lang, p)), icon: navIcon(icon, 32, true), title: lang === 'ko' ? koTitle : enTitle, sub: lang === 'ko' ? koSub : enSub, id, hot });
 const logoImg = (size) => `<img class="logo" src="${href(`/assets/logo-256.webp?v=${LOGO_V}`)}" width="${size}" height="${size}" alt="">`;
 const THEME_BOOT = `(function(){try{localStorage.removeItem('gms-theme');var t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;if(+localStorage.getItem('gms-plus')>Date.now())document.documentElement.dataset.noads='1';if(localStorage.getItem('gms-charm')==='off')document.documentElement.dataset.charm='off';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0f1420':'#f6f1e7';}catch(e){}})();`;
 const THEME_ICON = `<svg class="theme-icon" viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><g class="sun"><rect x="6" y="6" width="4" height="4"/><rect x="7" y="1" width="2" height="3"/><rect x="7" y="12" width="2" height="3"/><rect x="1" y="7" width="3" height="2"/><rect x="12" y="7" width="3" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/></g><g class="moon"><rect x="6" y="2" width="5" height="2"/><rect x="4" y="4" width="3" height="2"/><rect x="3" y="6" width="3" height="4"/><rect x="4" y="10" width="3" height="2"/><rect x="6" y="12" width="5" height="2"/><rect x="11" y="10" width="2" height="2"/></g></svg>`;
@@ -2555,6 +2559,11 @@ ${drops.entries.length
 <ul class="notes">${t.formula.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
 </section>
 ${dropGuide(lang)}
+${nextSteps({ lang, place: 'drop-rate', links: [
+  pageStep(lang, '/monsters/', 'slime', ['몬스터 도감', 'Monster database'], ['몬스터마다 드랍 목록과 나오는 맵', 'What each monster drops and where it spawns'], 'monsters'),
+  pageStep(lang, '/tools/meso-farm/', 'coin', ['메소벌이 사냥터', 'Meso farming spots'], ['드랍템 시세로 고른 돈 되는 사냥터', 'Spots ranked by what their drops sell for'], 'meso-farm'),
+  pageStep(lang, '/tools/scroll/', 'scroll', ['주문서 계산기', 'Scroll calculator'], ['주문서 몇 장이면 붙는지, 비용까지', 'How many scrolls until one passes, and the cost'], 'scroll'),
+  pageStep(lang, '/tools/market/', 'shop', ['실시간 시세', 'Live market'], ['노리는 드랍템이 지금 얼마에 팔리는지', 'What the drop you are after sells for now'], 'market')] })}
 </div>
 ${jsonScript('i18n', { lang, times: t.times })}`;
 }
@@ -3701,11 +3710,15 @@ for (const lang of LANGS) {
     write(path.join(lang, 'shop', 'index.html'), page({ lang, pageKey: 'shop', pagePath: '/shop/', noindex: true,
       title: ko ? '내 상점 페이지: 자유시장 상점 매물을 링크 하나로 | GMS Hub' : 'Shop page: share your Free Market shop with one link | GMS Hub',
       desc: ko ? '상점 스캔으로 올린 내 자유시장 상점을 링크 하나로 보여 줘요. 위치, 판매 중인 물건, 시세 대비 가격까지.' : 'Your Free Market shop on one shareable page: where it is, what it sells and how each price compares with the market.',
-      body: `<section class="wrap shop-page" id="shop-page">
+      body: `<section class="wrap shop-page" id="shop-page" data-item-pages="${esc(href(`/assets/item-pages.json?v=${BUILD_DATE}`))}" data-items-base="${esc(href(langPath(lang, '/items/')))}">
 <p class="crumbs"><a href="${href(langPath(lang, '/tools/market/'))}">${ko ? '실시간 시세' : 'Live market'}</a></p>
 <h1>${ko ? '상점 페이지' : 'Shop page'}</h1>
 <p class="lead">${ko ? '상점 스캔으로 올린 상점을 링크 하나로 보여 줘요. 확성기, 디스코드, 커뮤니티에 링크를 붙이면 사려는 사람이 위치와 물건, 가격을 한눈에 봐요.' : 'A shop uploaded with Shop Scan, on one link. Paste it in megaphones, Discord or forums and buyers see where you are, what you sell and the prices at a glance.'}</p>
 <div data-shop-body></div>
+${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : 'After this shop', links: [
+  pageStep(lang, '/tools/scan/', 'shop', ['내 상점 링크 만들기', 'Make your own shop link'], ['상점 스캔으로 내 상점을 올리면 이런 링크가 바로 생겨요.', 'Scan your shop and you get a link like this one.'], 'scan', true),
+  pageStep(lang, '/tools/market/', 'coin', ['실시간 시세', 'Live market'], ['아이템마다 지금 가장 싼 매물과 채널', 'The cheapest listing of every item, with its channel'], 'market'),
+  pageStep(lang, '/scam/', 'megaphone', ['거래 전에 닉네임 검색', 'Search a name before you trade'], ['고확에서 사기꾼으로 불린 닉네임', 'Names called scammers over megaphones'], 'scam')] })}
 </section>`,
       modules: ['shop-page.js'] }));
   }
@@ -3910,14 +3923,21 @@ for (const lang of LANGS) {
       lang, pageKey: 'scam', pagePath: '/scam/', modules: ['scam.js'],
       title: lang === 'ko' ? '글클메 사기꾼 제보: 고확에 올라온 사기 신고 닉네임 검색 | GMS Hub' : 'MapleStory Classic World Scam Reports: Search a Name Before You Trade | GMS Hub',
       desc: lang === 'ko' ? '글로벌 메이플스토리 클래식 월드에서 거래하기 전에 상대 닉네임을 검색하세요. 게임 고확에서 사기꾼으로 불린 닉네임과 외친 말, 자주 나오는 사기 수법과 막는 법을 모았어요.' : 'Search a player before you trade in MapleStory Classic World: names called scammers over megaphones with the words as shouted, the common scams and how to stop each one.',
-      body: scamBody({ lang, megaphoneUrl: href(langPath(lang, '/megaphone/')) }),
+      body: scamBody({ lang, megaphoneUrl: href(langPath(lang, '/megaphone/')) }) + `<div class="wrap">${nextSteps({ lang, place: 'scam', links: [
+        pageStep(lang, '/megaphone/', 'megaphone', ['실시간 확성기', 'Live megaphones'], ['지금 올라오는 팝니다·삽니다와 사기 경고', 'Buying, selling and scam warnings as they are shouted'], 'megaphone'),
+        pageStep(lang, '/tools/market/', 'coin', ['실시간 시세', 'Live market'], ['거래할 물건이 지금 얼마인지 보고 들어가요', 'Know what the item sells for before you meet'], 'market'),
+        pageStep(lang, '/guides/trading-and-mesos/', 'book', ['메소 버는 법', 'How to make mesos'], ['돈 되는 퀘스트·드랍과 자유시장에서 파는 법', 'Quests, drops and selling in the Free Market'], 'trading-guide')] })}</div>`,
       ld: [breadcrumbLd(lang, lang === 'ko' ? '사기꾼 제보' : 'Scam reports', '/scam/')]
     }));
     write(path.join(lang, 'rank', 'index.html'), page({
       lang, pageKey: 'rank', pagePath: '/rank/', modules: ['rank.js'],
       title: lang === 'ko' ? '글클메 랭킹: 레벨 순위·직업별 인원 순위·내 캐릭터 찾기 | GMS Hub' : 'MapleStory Classic World Rankings: Top 1,000, Class Breakdown & Character Lookup | GMS Hub',
       desc: lang === 'ko' ? '윈디아(클래식 월드) 레벨 순위 상위 1,000명, 상위권 직업·레벨 분포, 내 캐릭터 순위 찾기. 찾은 캐릭터의 레벨·직업에 맞는 사냥터와 가이드로 바로 이어져요.' : 'Top 1,000 Windia (MapleStory Classic World) characters by level, which classes they play, and a character lookup that links your rank to training spots and the guide for your class.',
-      body: rankBody({ lang, link, classes: TR_CLASSES, snapshot: readJson('data/rank-snapshot.json') }),
+      body: rankBody({ lang, link, classes: TR_CLASSES, snapshot: readJson('data/rank-snapshot.json') }) + `<div class="wrap">${nextSteps({ lang, place: 'rank', links: [
+        pageStep(lang, '/tools/training/', 'sword', ['경험치 사냥터', 'EXP training spots'], ['내 레벨과 직업에 맞는 사냥터와 동선', 'Spots and routes for your level and class'], 'training'),
+        pageStep(lang, '/equipment/', 'bag', ['직업별 장비', 'Gear by class'], ['레벨마다 낄 장비와 지금 시세', 'What to wear at each level, with prices'], 'equipment'),
+        pageStep(lang, '/guides/leveling-30-70/', 'book', ['30~70레벨 육성', 'Levels 30–70'], ['레벨별 맵, 필요 명중, 직업별 스킬 순서', 'Maps by level, accuracy needed, skill order'], 'leveling-guide'),
+        pageStep(lang, '/guild/', 'crown', ['길드 모집·관리', 'Guilds'], ['길드원을 모으거나 들어갈 길드 찾기', 'Recruit members or find a guild to join'], 'guild')] })}</div>`,
       ld: [breadcrumbLd(lang, lang === 'ko' ? '캐릭터 랭킹' : 'Character rankings', '/rank/')]
     }));
     // Contributor leaderboard (owner, 2026-11-21): shop-scan uploads and sold reports from the site, logged-in visitors by
@@ -3928,12 +3948,28 @@ for (const lang of LANGS) {
       desc: lang === 'ko' ? '사이트에서 상점 스캔을 올리고 팔린 매물을 알려 준 기여자 순위예요. 디스코드로 로그인하면 이름이 올라가요.' : 'The people who upload shop scans and report sold listings on the site. Log in with Discord to get your name on it.',
       body: contributorsBody(lang)
     }));
+    // "다음에 볼 것" under a quest guide: the reward items' price pages, the two guides closest in level, and the quests
+    // ranked by meso. Search landings on the guides read 1.03 pages a visit (2026-12-08).
+    const questNext = (lang, guide, data) => {
+      const ko = lang === 'ko', L = (o) => o?.[ko ? 'ko' : 'en'] || '';
+      const steps = data.chains.flatMap((c) => c.steps);
+      // Only items the quests really give and that are worth selling (10k mesos or more); potions and fruit are left out.
+      const given = new Set(steps.flatMap((s) => s.gets.map((g) => g.id)));
+      const rewardIds = [...new Set([guide.rewardItem, ...(guide.routes || []).flatMap((r) => r.ev || []), ...steps.filter((s) => s.big).flatMap((s) => s.gets.map((g) => g.id)), ...given].filter((id) => given.has(id)))]
+        .map((id) => ITEMS_BY_ID.get(id)).filter((i) => i && ITEM_PAGE_IDS.has(i.id) && shownMedian(i) >= 10000).slice(0, 2);
+      const lv = (g) => Number(String(g.level?.en || '').match(/\d+/)?.[0] || 0);
+      const near = QUEST_GUIDES.map((x) => x.guide).filter((g) => g.slug !== guide.slug).sort((a, b) => Math.abs(lv(a) - lv(guide)) - Math.abs(lv(b) - lv(guide)) || (a.order || 99) - (b.order || 99)).slice(0, 2);
+      return `<div class="wrap">${nextSteps({ lang, place: 'quest-guide', links: [
+        ...rewardIds.map((i) => { const m = shownMedian(i); return { href: link(itemPath(i)), icon: itemIcon(i.id, 32), title: ko ? `${itemSeoName(lang, i)} 시세` : `${itemSeoName(lang, i)} price`, sub: ko ? `이 퀘스트 보상${m ? ` · 시세 ${mesoText(lang, m)} 메소` : ''}` : `Quest reward${m ? ` · ${mesoText(lang, m)} mesos` : ''}`, id: `item-${i.id}` }; }),
+        ...near.map((g) => ({ href: link(`/quests/${g.slug}/`), icon: g.rewardItem ? itemIcon(g.rewardItem, 32) : navIcon('scroll', 32, true), title: L(g.title), sub: `${L(g.level)} · ${L(g.reward)}`, id: g.slug })),
+        pageStep(lang, '/quests/best-meso/', 'coin', ['돈 버는 퀘스트', 'Best meso quests'], ['보상을 팔면 메소가 가장 많이 남는 순서', 'Quests ranked by what their rewards sell for'], 'best-meso')] })}</div>`;
+    };
     for (const { guide, data } of QUEST_GUIDES) {
       const L = (o) => o[lang === 'ko' ? 'ko' : 'en'];
       write(path.join(lang, 'quests', guide.slug, 'index.html'), page({
         lang, pageKey: 'questGuide', pagePath: `/quests/${guide.slug}/`,
         title: L(guide.seoTitle), desc: L(guide.desc),
-        body: questGuideBody({ lang, guide, data, link, mobSprite, mobHref: (m) => link(monsterPath(m)), pageHead, apiBase: config.voteApi }),
+        body: questGuideBody({ lang, guide, data, link, mobSprite, mobHref: (m) => link(monsterPath(m)), pageHead, apiBase: config.voteApi }) + questNext(lang, guide, data),
         modules: ['quest-route.js'],
         ld: [breadcrumbLd(lang, L(guide.title), `/quests/${guide.slug}/`)]
       }));
@@ -4557,6 +4593,8 @@ write('assets/mobs.json', JSON.stringify(MOBS.map((m) => [m.id, m.ko || '', m.en
 write('assets/weapons.json', JSON.stringify(readJson('data/weapons.json').weapons.map((w) => [w.id, w.ko || '', w.en, w.type, w.lv, w.watk || 0, w.matk || 0])));
 // The 7th column is the market median at build time (0 when none), so every search shows a price the moment it renders;
 // pages that need live numbers still ask the worker.
+// Which items have a page (/items/<id>-<name>/), for assets/shop-page.js to link each listing to its price page.
+write('assets/item-pages.json', JSON.stringify(ITEM_PAGES.map((i) => i.id)));
 write('assets/items.json', JSON.stringify(itemsData.items.map((i) => [i.id, i.ko || '', i.en, i.cat, i.sub, i.lv || 0, Math.round(shownMedian(i) || 0), ...(i.cash ? [1] : [])])));
 // Data for the Discord bot (worker/src/discord-bot.js): the item search index built here once, so the worker does not
 // spend its CPU budget indexing 5,000 names, plus the monsters and training routes its commands answer from.

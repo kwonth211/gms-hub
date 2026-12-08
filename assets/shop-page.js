@@ -56,8 +56,17 @@ async function show(name) {
   const here = rows.filter((r) => r.channel === newest.channel && r.room === newest.room);
   const tips = await loadTips();
   const ids = [...new Set(rows.map((r) => r.item))];
-  let prices = {};
-  try { prices = await fetch(`${api}/prices?ids=${ids.slice(0, 100).join(',')}`).then((r) => (r.ok ? r.json() : {})); } catch (e) {}
+  // Prices for the market tags, and which items have a price page (a static list) so each card can open it.
+  const [prices, pages] = await Promise.all([
+    fetch(`${api}/prices?ids=${ids.slice(0, 60).join(',')}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+    fetch(root.dataset.itemPages).then((r) => (r.ok ? r.json() : [])).then((a) => new Set(a)).catch(() => new Set()),
+  ]);
+  // Same slug as scripts/build.mjs itemSlug: <id>-<english name>.
+  const itemPage = (id) => {
+    const en = tips?.items?.[id]?.[1];
+    if (!pages.has(id) || !en) return null;
+    return `${root.dataset.itemsBase}${`${id}-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`.replace(/-$/, '')}/`;
+  };
   const nameOf = (id) => { const t = tips?.items?.[id]; return t ? (ko && t[0] ? t[0] : t[1]) : `#${id}`; };
   // The short link gives chat apps a preview of what is on sale (worker src/shop-preview.js).
   const url = `${location.origin}/s/${encodeURIComponent(name)}${ko ? '' : '?lang=en'}`;
@@ -68,10 +77,13 @@ async function show(name) {
     const tag = diff == null ? '' : diff <= -10 ? `<b class="shop-tag cheap">${tr(`시세보다 ${-diff}% 쌈`, `${-diff}% under market`)}</b>` : diff >= 10 ? `<b class="shop-tag pricey">${tr(`시세보다 ${diff}% 비쌈`, `${diff}% over market`)}</b>` : `<b class="shop-tag fair">${tr('시세 수준', 'At market')}</b>`;
     const opt = r.opts ? optBadge(r.item, r.opts, tips) : null;
     const elsewhere = r.channel !== newest.channel || r.room !== newest.room;
-    return `<li class="shop-item${r.goneN ? ' is-gone' : ''}"><a href="../tools/market/?item=${r.item}" ${itemAttrs(r.item, r.opts || null, 'listing')}>
+    const market = `../tools/market/?item=${r.item}`;
+    // The card opens the item's price page; an ask well over the market gets a second link to the cheaper listings.
+    const more = diff != null && diff >= 10 ? `<a class="shop-more" href="${market}" data-discover="next_step" data-discover-place="shop-item" data-discover-id="cheaper">${tr('더 싼 매물 보기', 'See cheaper listings')} →</a>` : '';
+    return `<li class="shop-item${r.goneN ? ' is-gone' : ''}${more ? ' has-more' : ''}"><a href="${itemPage(r.item) || market}" ${itemAttrs(r.item, r.opts || null, 'listing')}>
 <img src="https://maplestory.io/api/MCW/1.2/item/${r.item}/icon" width="36" height="36" alt="" loading="lazy">
 <span class="shop-name"><strong>${esc(nameOf(r.item))}</strong>${opt ? `<em class="${esc(opt.cls)}">${esc(opt.text)}</em>` : ''}<small>${elsewhere ? `${place(r.channel, r.room)} · ` : ''}${ago(r.seen)}${r.goneN ? ` · ${tr('팔렸다는 신고 있음', 'reported sold')}` : ''}</small></span>
-<span class="shop-price"><strong>${won(r.price)}</strong>${r.qty > 1 ? `<small>×${nf.format(r.qty)}</small>` : ''}${m ? `<small>${tr('시세', 'market')} ${won(m)}</small>` : ''}${tag}</span></a></li>`;
+<span class="shop-price"><strong>${won(r.price)}</strong>${r.qty > 1 ? `<small>×${nf.format(r.qty)}</small>` : ''}${m ? `<small>${tr('시세', 'market')} ${won(m)}</small>` : ''}${tag}</span></a>${more}</li>`;
   };
   // The shop as it stands now first; listings seen at an earlier spot (the seller moved) folded away under it.
   const other = rows.filter((r) => !here.includes(r));
