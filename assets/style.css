@@ -5672,3 +5672,11 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 .sb-tip { position: fixed; z-index: 60; transform: translateY(-50%); padding: 6px 12px 6px 10px; border-radius: 8px; background: var(--panel); color: var(--text);
   border: 1px solid var(--line-strong, var(--line)); box-shadow: 0 6px 18px rgba(0,0,0,.14); font-size: 14px; line-height: 1.3; white-space: nowrap; pointer-events: none; }
 .sb-tip[hidden] { display: none; }
+/* Wide screens: the live megaphone bar sits in the header, right of the search (owner, 2026-12-08). The inline script
+   after the header moves it there before the first paint and back above the header below 1280px. */
+@media (min-width: 1280px) {
+  html:has(.site-header .mg-ticker) { --tk-h: 0px; }
+  html .site-header .mg-ticker { position: relative; top: auto; z-index: auto; order: 1; flex: 1 1 auto; min-width: 0; height: 36px; margin: 0 6px 0 12px; border-radius: 10px; border-bottom: 0; }
+  html .site-header .mg-ticker .mg-tk-label { border-radius: 10px 0 0 10px; }
+  .site-header .hs-open, html[data-sb-closed] .site-header .hs-open { margin: 0 0 0 28px; flex: 0 1 380px; }
+}
