@@ -86,13 +86,12 @@ export function populationView(data, lang) {
 ${tile(n.chars != null ? nf(n.chars) : null, '전체 캐릭터 수', 'Characters', n.windia != null && n.zenith != null ? t(`윈디아 ${nf(n.windia)} · 제니스 ${nf(n.zenith)}`, `Windia ${nf(n.windia)} · Zenith ${nf(n.zenith)}`) : '')}
 ${tile(perDay, '하루에 새로 생기는 캐릭터', 'New characters a day', t('최근 7일 평균', 'last 7 days, average'))}
 ${tile(n.senders24 != null ? nf(n.senders24) : null, '최근 24시간 확성기를 외친 사람', 'Players who sent a megaphone, last 24 hours', n.msgs24 != null ? t(`확성기 ${nf(n.msgs24)}개`, `${nf(n.msgs24)} megaphones`) : '')}
-${tile(n.shops != null ? nf(n.shops) : null, '자유시장에 열린 상점 수', 'Shops open in the Free Market', t('최근 24시간', 'last 24 hours'))}
+
 </dl>`;
 
   const mega = fullMegaDays(data.days);
   const chars = data.days.filter((d) => d.chars != null);
   const top90 = data.days.filter((d) => d.top90 != null);
-  const shops = data.days.filter((d) => d.shops != null);
   const hours = (data.hours || []).filter((h) => h.msgs != null).slice(-72);
   const hourLabel = (h) => { const x = (Number(h.slice(11, 13)) + offset + 24) % 24, dd = new Date(Date.parse(`${h}:00:00Z`) + offset * 3600000).toISOString().slice(0, 10); return `${md(dd)} ${ko ? `${x}시` : `${String(x).padStart(2, '0')}:00`}`; };
   const fig = (h2, chart, cap) => (chart ? `<figure class="panel pop-fig"><h2>${h2}</h2>${chart}<figcaption class="muted small">${cap}</figcaption></figure>` : '');
@@ -112,9 +111,7 @@ ${tile(n.shops != null ? nf(n.shops) : null, '자유시장에 열린 상점 수'
     fig(t('상위 1,000명 중 90레벨 이상', 'Level 90+ among the top 1,000'),
       lineChart({ pts: top90.map((d) => [md(d.day), d.top90]), label: t('상위 1,000명 중 90레벨 이상인 캐릭터 수', 'Level 90+ characters among the top 1,000'), fmt: (v) => t(`${nf(v)}명`, nf(v)) }),
       t('최상위권이 계속 레벨을 올리고 있는지 보여 줘요. 이 선이 오르면 오래 한 사람들도 접지 않고 사냥 중이에요.', 'Shows whether the top players keep levelling. A rising line means veterans are still playing, not quitting.')),
-    shops.length >= 3 ? fig(t('자유시장에 열린 상점 수', 'Shops open in the Free Market'),
-      lineChart({ pts: shops.map((d) => [md(d.day), d.shops]), label: t('자유시장에 열린 상점 수', 'Shops open in the Free Market'), fmt: (v) => t(`${nf(v)}곳`, nf(v)) }),
-      t('그날까지 24시간 동안 자유시장에 상점을 연 캐릭터 수예요.', 'Characters with a shop open in the Free Market over the 24 hours to that day.')) : '',
+
   ].join('');
 
   const rows = [...data.days].reverse().slice(0, 30).map((d) => `<tr><th scope="row">${d.day}</th><td class="num">${d.senders != null ? nf(d.senders) : '–'}</td><td class="num">${d.msgs != null ? nf(d.msgs) : '–'}</td><td class="num">${d.chars != null ? nf(d.chars) : '–'}</td><td class="num">${d.top90 != null ? nf(d.top90) : '–'}</td></tr>`).join('');

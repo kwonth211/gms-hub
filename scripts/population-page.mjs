@@ -22,7 +22,7 @@ export function populationFaq(lang, data) {
     out.push(['글클메 망했나요?', f.trend === 'down'
       ? `사람이 줄고 있어요. 하루에 확성기를 외치는 사람이 지난주보다 ${Math.round(Math.abs(f.change) * 100)}% 적어요.${perDay ? ` 그래도 캐릭터는 하루 ${perDay}개씩 새로 생겨서, 사냥터와 자유시장이 빌 정도는 아니에요.` : ''}`
       : `안 망했어요. 하루에 확성기를 외치는 사람이 ${senders ? `${senders}명 안팎으로 ` : ''}${f.trend === 'up' ? '지난주보다 늘었고' : '주마다 비슷하게 유지되고'}${perDay ? `, 새 캐릭터가 하루 ${perDay}개씩 생겨요.` : ' 있어요.'}`]);
-    out.push(['글클메 동접은 몇 명이에요?', `게임사는 동접 숫자를 공개하지 않아요. 대신 하루에 확성기를 외치는 사람이 ${senders || '수천'}명이에요.${n.shops ? ` 24시간 동안 자유시장에 열린 상점은 ${nf(n.shops)}곳이에요.` : ''} 확성기는 거래하거나 파티를 구하는 사람만 쓰니까, 실제로 접속하는 사람은 이보다 훨씬 많아요.`]);
+    out.push(['글클메 동접은 몇 명이에요?', `게임사는 동접 숫자를 공개하지 않아요. 대신 하루에 확성기를 외치는 사람이 ${senders || '수천'}명이에요. 확성기는 거래하거나 파티를 구하는 사람만 쓰니까, 실제로 접속하는 사람은 이보다 훨씬 많아요.`]);
     if (n.windia && n.zenith) out.push(['윈디아와 제니스 중 어디에 사람이 많아요?', `윈디아 캐릭터가 ${nf(n.windia)}개, 제니스가 ${nf(n.zenith)}개로 윈디아가 훨씬 많아요. 파티와 거래 상대를 쉽게 찾으려면 윈디아에서 시작하세요. 제니스는 늦게 열린 월드라 다들 레벨이 낮아서, 처음부터 같은 출발선에서 하고 싶다면 제니스가 맞아요.`]);
     if (busy) out.push(['몇 시에 사람이 제일 많아요?', `한국 시간 ${hourName(busy.peak[0])}에 확성기가 가장 많이 올라와요(시간당 평균 ${nf(busy.peak[1])}개). 가장 조용한 때는 ${hourName(busy.low[0])}예요.`]);
     if (cut || last) out.push(['지금 시작해도 늦지 않았나요?', `늦지 않았어요.${cut ? ` 상위 1,000명에 들려면 ${cut}레벨이면 돼요.` : ''}${perDay ? ` 새 캐릭터가 매일 ${perDay}개쯤 생겨서 저레벨 사냥터와 파티 모집도 계속 돌아가요.` : ''} 뉴비 가이드부터 보고 시작하세요.`]);
@@ -31,7 +31,7 @@ export function populationFaq(lang, data) {
     out.push(['Is MapleStory Classic World dying?', f.trend === 'down'
       ? `It is shrinking: ${Math.round(Math.abs(f.change) * 100)}% fewer players sent megaphones this week than last.${perDay ? ` About ${perDay} new characters still show up every day, so maps and the Free Market are far from empty.` : ''}`
       : `No. About ${senders || 'the same number of'} players a day send megaphones, ${f.trend === 'up' ? 'more than the week before' : 'steady week to week'}${perDay ? `, and about ${perDay} new characters show up every day.` : '.'}`]);
-    out.push(['How many players does Classic World have?', `The publisher does not share a concurrent player count. What the game shows: about ${senders || 'thousands of'} players a day send megaphones${n.shops ? `, and ${nf(n.shops)} characters opened a Free Market shop in the last 24 hours` : ''}. Only players who trade or look for a party use megaphones, so far more people are online than that.`]);
+    out.push(['How many players does Classic World have?', `The publisher does not share a concurrent player count. What the game shows: about ${senders || 'thousands of'} players a day send megaphones. Only players who trade or look for a party use megaphones, so far more people are online than that.`]);
     if (n.windia && n.zenith) out.push(['Windia or Zenith: which world has more players?', `Windia, by far: ${nf(n.windia)} characters against ${nf(n.zenith)} on Zenith. Start on Windia for parties and buyers; pick Zenith if you want everyone to start from the same low levels.`]);
     if (busy) out.push(['When are the most players online?', `Megaphones peak at ${hourName(busy.peak[0])} (about ${nf(busy.peak[1])} an hour on average) and are quietest at ${hourName(busy.low[0])}.`]);
     if (cut || last) out.push(['Is it too late to start?', `No.${cut ? ` Level ${cut} gets you into the top 1,000.` : ''}${perDay ? ` About ${perDay} new characters a day keep low-level maps and party finders busy.` : ''} Start with the beginner guide.`]);

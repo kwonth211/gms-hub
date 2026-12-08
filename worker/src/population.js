@@ -2,7 +2,7 @@
 // prune, the few numbers that show how many people play:
 // - days: per UTC day, megaphones and the people who sent them (from the daily 'mega-day:*' rollups), characters on
 //   both worlds and the level spread of the top 1,000 (from the 'rank' snapshot / 'rank-day:*' rollups), and the
-//   number of shops open in the Free Market over the last day (the 'market-shops' value, already kept by the catalog).
+//   (no Free Market shop counts: the site never shows how many shops it sees, owner rule).
 // - hours: per UTC hour for the last 14 days, megaphones and people sending them (from 'mega-stats'), plus the shop count.
 // Made by the hourly cron run only (index.js `heavy`, right after megaphone-stats): it reads a handful of snapshot rows,
 // never the megaphones or listings tables. GET /population serves the stored copy.
@@ -46,7 +46,6 @@ export function mergePopulation(kept, { now = Date.now(), megaStats = null, shop
       ...topSpread(rank.rows),
     });
   }
-  if (Number.isFinite(shops) && shops > 0) day(today).shops = shops;
 
   // Hours: whole hours only (the current one is still filling), newest values win.
   const hours = new Map((kept?.hours || []).map((h) => [h.h, { ...h }]));
@@ -54,10 +53,6 @@ export function mergePopulation(kept, { now = Date.now(), megaStats = null, shop
   for (const h of megaStats?.hourly || []) {
     if (h.h >= thisHour) continue;
     hours.set(h.h, { ...(hours.get(h.h) || {}), h: h.h, msgs: h.n, ...(h.nicks != null ? { senders: h.nicks } : {}) });
-  }
-  if (Number.isFinite(shops) && shops > 0) {
-    const prev = new Date(now - 3600000).toISOString().slice(0, 13);
-    hours.set(prev, { ...(hours.get(prev) || { h: prev }), shops });
   }
   const sortedDays = [...days.values()].sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-DAY_KEEP);
   const sortedHours = [...hours.values()].sort((a, b) => (a.h < b.h ? -1 : 1)).slice(-HOUR_KEEP);
@@ -72,7 +67,7 @@ export function mergePopulation(kept, { now = Date.now(), megaStats = null, shop
       highest: rank?.stats?.highest_level ?? kept?.now?.highest ?? null,
       msgs24: megaStats?.today?.n ?? kept?.now?.msgs24 ?? null,
       senders24: megaStats?.today?.nicks ?? kept?.now?.senders24 ?? null,
-      shops: Number.isFinite(shops) && shops > 0 ? shops : kept?.now?.shops ?? null,
+
     },
   };
 }
