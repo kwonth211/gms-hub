@@ -545,45 +545,54 @@ const api = {
     ctx.waitUntil(renewPlus(env).catch(fail('plus-renewal')));
     // Mail the owner about 5xx answers and failed jobs of the window that just closed (traffic.js mailNewErrors).
     ctx.waitUntil(mailNewErrors(env, event?.scheduledTime || Date.now()).catch((err) => console.log('error mail failed', String(err))));
-    // The home top-10 snapshot reads the whole 8-day listings window, so it is remade hourly, not every tick.
-    ctx.waitUntil(freshSnapshot(env, 'market', 50).then((data) => data || refreshSnapshot(env)).catch(fail('market-top')));
     ctx.waitUntil(refreshRank(env).catch(fail('rank')));
     // Official notices (site + followed Discord channel), with Korean for new ones: one row read, one or two writes.
     ctx.waitUntil(refreshNews(env).then((d) => newsToDiscord(env, d)).catch(fail('news')));
-    // Once a day (the 16:00 UTC run, a quiet hour in Korea): old megaphones are dropped by a table scan. The megaphone
-    // trend snapshot is refreshed once an hour. Both are read-heavy, so they are not run on every tick.
     const now = new Date();
-    // The weekly report's daily rollups (yesterday's megaphones, today's ranking) are written before the prune runs.
-    if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15)
-      ctx.waitUntil(storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => pruneParties(env)).then(() => pruneGuilds(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune')));
-    // Retention first, then the safety-net re-summary of everything seen in the last day (one 1-day scan).
-    if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15)
-      ctx.waitUntil(archiveListings(env).catch(fail('archive-listings')).then(() => reconcileItemMarket(env)).catch(fail('reconcile-market')));
-    // Four times a day (00, 06, 12, 18 UTC) the same snapshot also goes to the Discord trends channel.
-    if (now.getUTCMinutes() < 15) ctx.waitUntil(itemNames().catch(() => null).then((names) => megaphoneStats(env, Date.now(), names)).then(async (d) => {
-      await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('mega-stats',?,datetime('now'))").bind(JSON.stringify(d)).run();
-      if (now.getUTCHours() % 6 === 0) await trendsToDiscord(env, d, await itemLabel(), (await freshSnapshot(env, 'market-catalog', 60).catch(() => null)) || (await marketCatalog(env).catch(() => null)));
-    }).catch(fail('megaphone-stats')));
-    // Live price board (pinned card edited twice an hour) and the contributor leaderboard (hourly) in #시세-거래-market.
-    if (now.getUTCMinutes() % 30 < 15) ctx.waitUntil((async () => {
-      const cat = (await freshSnapshot(env, 'market-catalog', 60)) || (await marketCatalog(env));
-      await priceBoardToDiscord(env, cat, await itemLabel());
-    })().catch(fail('discord-price-board')));
     if (now.getUTCMinutes() < 15) ctx.waitUntil(leaderboardToDiscord(env).catch(fail('discord-leaderboard')));
     // Scam report cards: reported characters' level, job and picture, read again every few days (5 names an hour).
     if (now.getUTCMinutes() < 15) ctx.waitUntil(refreshProfiles(env, lookupCharacter).catch(fail('scam-profiles')));
     // Scanned shops' owner pictures (/trade/): a few names on the other three ticks of the hour, kept for a week.
     if (now.getUTCMinutes() >= 15) ctx.waitUntil(refreshFaces(env, lookupCharacter, 10).catch(fail('shop-faces')));
+    ctx.waitUntil(checkAlerts(env).catch(fail('price-alerts')));
+    // HEAVY jobs run ONE AFTER ANOTHER with a pause between them (owner 2026-12-08, D1 overload root cause): D1 has one
+    // resource budget per 10 seconds shared with visitor requests, and these used to start together on the same tick
+    // (e.g. 12/7 04:31 KST prices-all overloaded while the hourly snapshots ran). Never start a heavy job in parallel.
+    const heavy = [];
+    // The home top-10 snapshot reads the whole 8-day listings window, so it is remade hourly, not every tick.
+    heavy.push(['market-top', () => freshSnapshot(env, 'market', 50).then((data) => data || refreshSnapshot(env))]);
+    // Plus deals (~200k rows): built here only, every tick; requests read the stored copy.
+    heavy.push(['plus-deals', () => refreshDeals(env)]);
+    // Once a day (the 16:00 UTC run, a quiet hour in Korea): rollups, prunes, retention, then the one-day re-summary.
+    if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15) {
+      heavy.push(['daily-rollups', () => storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => pruneParties(env)).then(() => pruneGuilds(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune'))]);
+      heavy.push(['archive-listings', () => archiveListings(env).catch(fail('archive-listings')).then(() => reconcileItemMarket(env)).catch(fail('reconcile-market'))]);
+    }
+    // Megaphone trend snapshot hourly; four times a day (00, 06, 12, 18 UTC) it also goes to the Discord trends channel.
+    if (now.getUTCMinutes() < 15) heavy.push(['megaphone-stats', () => itemNames().catch(() => null).then((names) => megaphoneStats(env, Date.now(), names)).then(async (d) => {
+      await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('mega-stats',?,datetime('now'))").bind(JSON.stringify(d)).run();
+      if (now.getUTCHours() % 6 === 0) await trendsToDiscord(env, d, await itemLabel(), (await freshSnapshot(env, 'market-catalog', 60).catch(() => null)) || (await marketCatalog(env).catch(() => null)));
+    })]);
+    // Live price board (pinned card edited twice an hour) in #시세-거래-market.
+    if (now.getUTCMinutes() % 30 < 15) heavy.push(['discord-price-board', async () => {
+      const cat = (await freshSnapshot(env, 'market-catalog', 60)) || (await marketCatalog(env));
+      await priceBoardToDiscord(env, cat, await itemLabel());
+    }]);
     // Daily market summary in #시세-거래-market at 21:00 KST (12:00 UTC run), once a day (snapshot key per KST day).
-    if (now.getUTCHours() === 12 && now.getUTCMinutes() < 15) ctx.waitUntil((async () => {
+    if (now.getUTCHours() === 12 && now.getUTCMinutes() < 15) heavy.push(['discord-market', async () => {
       const key = `discord-market:${new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10)}`;
       if (await env.DB.prepare('SELECT 1 FROM snapshots WHERE key = ?').bind(key).first()) return;
       const cat = (await freshSnapshot(env, 'market-catalog', 60)) || (await marketCatalog(env));
       if (await marketToDiscord(env, cat, await itemLabel())) await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES (?,'1',datetime('now'))").bind(key).run();
-    })().catch(fail('discord-market')));
-    ctx.waitUntil(checkAlerts(env).catch(fail('price-alerts')));
-    // The item pages' price snapshot (/prices/all), four times a day on a tick nothing else heavy runs on.
-    if (now.getUTCHours() % 6 === 1 && now.getUTCMinutes() >= 30 && now.getUTCMinutes() < 45) ctx.waitUntil(refreshPricesAll(env).catch(fail('prices-all')));
+    }]);
+    // The item pages' price snapshot (/prices/all), four times a day.
+    if (now.getUTCHours() % 6 === 1 && now.getUTCMinutes() >= 30 && now.getUTCMinutes() < 45) heavy.push(['prices-all', () => refreshPricesAll(env)]);
+    ctx.waitUntil((async () => {
+      for (const [job, run] of heavy) {
+        await run().catch(fail(job));
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    })());
   },
 
   async fetch(req, env, ctx) {

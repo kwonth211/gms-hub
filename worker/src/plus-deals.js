@@ -29,13 +29,19 @@ export function findDeals(rows, now=Date.now()) {
   }
   return deals.sort((a,b)=>b.discount-a.discount||b.saving-a.saving).slice(0,60);
 }
-export async function loadDeals(env,now=Date.now()){
-  const cached=await env.DB.prepare("SELECT json,at FROM snapshots WHERE key='plus-deals-v1'").first();
-  if(cached && now-Number(cached.at)<5*60e3)return JSON.parse(cached.json);
+// Built only by the cron (refreshDeals, every 15 min): the 24 h listing read is ~200k rows, and running it inside
+// visitor requests let several requests rebuild it at once and overload D1 (owner 2026-12-08). Requests read the
+// stored copy, however old; only a missing copy is built in the request (first run after a fresh database).
+export async function refreshDeals(env,now=Date.now()){
   const {results}=await env.DB.prepare('SELECT id,item,price,sold,seller,channel,room,last_seen AS seen,opts,gone_at FROM listings WHERE last_seen>=? AND last_seen<=? AND sold=0 ORDER BY last_seen DESC LIMIT 20000').bind(stamp(now-864e5),stamp(now)).all();
   const deals=findDeals(results,now), data={at:now,deals,count:deals.length,items:new Set(deals.map(r=>r.item)).size,maxDiscount:deals[0]?.discount??null};
   await env.DB.prepare("INSERT OR REPLACE INTO snapshots(key,json,at) VALUES('plus-deals-v1',?,?)").bind(JSON.stringify(data),String(now)).run();
   return data;
+}
+export async function loadDeals(env,now=Date.now()){
+  const cached=await env.DB.prepare("SELECT json,at FROM snapshots WHERE key='plus-deals-v1'").first();
+  if(cached)return JSON.parse(cached.json);
+  return refreshDeals(env,now);
 }
 
 export function dealDistribution(deals) {
