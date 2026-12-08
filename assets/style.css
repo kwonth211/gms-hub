@@ -5689,3 +5689,11 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .site-header .brand { flex: none; margin-right: auto; }
   .site-header .header-inner { column-gap: 5px; padding-left: 12px; padding-right: 12px; }
 }
+/* The search box starts exactly at the sidebar's right edge (owner 2026-12-08). Header: 12px padding · ☰ 34px · 8px gap ·
+   logo · 8px gap · search; the logo block takes what is left so the search lines up for any sidebar width. */
+@media (min-width: 1280px) {
+  .site-header .brand { box-sizing: border-box; width: calc(var(--sb-w, 232px) - 12px - 34px - 16px); min-width: 0; overflow: hidden; }
+  .site-header .hs-open, html .site-header .hs-open { margin-left: 0; }
+  html[data-sb-closed] .site-header .brand { width: auto; }
+  html[data-sb-closed] .site-header .hs-open { margin-left: 28px; }
+}
