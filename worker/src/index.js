@@ -52,7 +52,7 @@ import { count, flushUsage, isOver, meterDb, usageView } from './usage-guard.js'
 import { createAlert, listAlerts, deleteAlert, takeHits, checkAlerts } from './alerts.js';
 import { bodyTooLarge, sameSecret } from './secure.js';
 import { handlePlus, renewPlus } from './plus-billing.js';
-import { loadDeals } from './plus-deals.js';
+import { loadDeals, refreshDeals } from './plus-deals.js';
 import { handleAccount, handleAccountAlerts, readSession } from './account.js';
 import { LIVE_DELAY_MS, plusViewer } from './plus-access.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
