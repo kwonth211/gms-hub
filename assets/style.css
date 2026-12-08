@@ -5432,4 +5432,4 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 :root[data-theme="dark"] .mb-radar-main b { color: #ffd36a; }
 :root[data-theme="dark"] .mb-radar-main small { color: #e6d6a8; }
 :root[data-theme="dark"] .mb-radar-cta { color: #2b2210; }
-@media (max-width: 560px) { .mb-radar { flex-wrap: wrap; } .mb-radar-cta { margin-left: auto; } }
+@media (max-width: 560px) { .mb-radar { flex-wrap: wrap; } .mb-radar-main { flex: 1 1 calc(100% - 52px); } .mb-radar-cta { flex: 1 1 100%; text-align: center; } }
