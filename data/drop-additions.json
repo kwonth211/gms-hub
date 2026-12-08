@@ -1,0 +1,268 @@
+{
+ "updated": "2026-12-08",
+ "note": "Drops the 11/10 monster snapshot missed, from a second reference database (permission obtained by the owner, 12/8). Merged by scripts/merge-drop-additions.mjs; added drops are limited.",
+ "monsters": {
+  "3": [
+   {
+    "itemId": 1072003,
+    "en": "Blue Rubber Boots",
+    "ko": "파란색 고무 장화",
+    "cat": "Equip"
+   }
+  ],
+  "8": [
+   {
+    "itemId": 4031062,
+    "en": "Omok Piece: Pig",
+    "ko": "돼지 오목알",
+    "cat": "Etc"
+   }
+  ],
+  "17": [
+   {
+    "itemId": 1061040,
+    "en": "Gold Sneak Pants",
+    "ko": "골드 스니클리스 바지",
+    "cat": "Equip",
+    "lv": 25
+   }
+  ],
+  "19": [
+   {
+    "itemId": 2061000,
+    "en": "Arrows for Crossbows",
+    "ko": "석궁전용 화살",
+    "cat": "Use"
+   },
+   {
+    "itemId": 1002014,
+    "en": "Yellow Bandana",
+    "ko": "노란색 두건",
+    "cat": "Equip",
+    "lv": 10
+   }
+  ],
+  "64": [
+   {
+    "itemId": 2000001,
+    "en": "Orange Potion",
+    "ko": "주황 포션",
+    "cat": "Use"
+   }
+  ],
+  "23": [
+   {
+    "itemId": 4031116,
+    "en": "Old Chief Stan's Hammer",
+    "ko": "촌장 스탄의 낡은 망치",
+    "cat": "Etc"
+   },
+   {
+    "itemId": 2002003,
+    "en": "Dexterity Potion",
+    "ko": "Dexterity 포션",
+    "cat": "Use"
+   }
+  ],
+  "29": [
+   {
+    "itemId": 1041026,
+    "en": "Green Lamelle",
+    "ko": "그린 라멜",
+    "cat": "Equip",
+    "lv": 20
+   }
+  ],
+  "30": [
+   {
+    "itemId": 2040502,
+    "en": "Overall Armor DEF Scroll: Greater",
+    "ko": "전신 갑옷 DEF 주문서: 상급",
+    "cat": "Use"
+   }
+  ],
+  "31": [
+   {
+    "itemId": 2060000,
+    "en": "Arrows for Bows",
+    "ko": "활전용 화살",
+    "cat": "Use"
+   },
+   {
+    "itemId": 2061000,
+    "en": "Arrows for Crossbows",
+    "ko": "석궁전용 화살",
+    "cat": "Use"
+   }
+  ],
+  "33": [
+   {
+    "itemId": 1372005,
+    "en": "Wizard Wand",
+    "ko": "위저드 완드",
+    "cat": "Equip",
+    "lv": 35
+   },
+   {
+    "itemId": 2000003,
+    "en": "Blue Potion",
+    "ko": "파란 포션",
+    "cat": "Use"
+   }
+  ],
+  "700007": [
+   {
+    "itemId": 2040815,
+    "en": "Gloves Crit. Rate Scroll: Chaos",
+    "ko": "장갑 Crit. Rate 주문서: 혼돈",
+    "cat": "Use"
+   }
+  ],
+  "54": [
+   {
+    "itemId": 1082058,
+    "en": "Aqua Brace",
+    "ko": "아쿠아 브레이스",
+    "cat": "Equip",
+    "lv": 40
+   },
+   {
+    "itemId": 1051007,
+    "en": "Blue Engrit",
+    "ko": "블루 잉그리트",
+    "cat": "Equip",
+    "lv": 30
+   }
+  ],
+  "55": [
+   {
+    "itemId": 1050019,
+    "en": "Blood Chaos Robe",
+    "ko": "블러드 데빌즈 로브",
+    "cat": "Equip",
+    "lv": 35
+   },
+   {
+    "itemId": 2040805,
+    "en": "Gloves Magic Attack Scroll: Intermediate",
+    "ko": "장갑 Magic Attack 주문서: 중급",
+    "cat": "Use"
+   }
+  ],
+  "700000": [
+   {
+    "itemId": 3000056,
+    "en": "Mushmom Balloon",
+    "ko": "머쉬맘 풍선",
+    "cat": "Setup"
+   }
+  ],
+  "56": [
+   {
+    "itemId": 1051008,
+    "en": "Yellow Engrit",
+    "ko": "옐로우 잉그리트",
+    "cat": "Equip",
+    "lv": 30
+   }
+  ],
+  "58": [
+   {
+    "itemId": 1452007,
+    "en": "Olympus",
+    "ko": "올림푸스",
+    "cat": "Equip",
+    "lv": 50
+   },
+   {
+    "itemId": 1060055,
+    "en": "Blue Piette Pants",
+    "ko": "블루 피에뜨 바지",
+    "cat": "Equip",
+    "lv": 40
+   }
+  ],
+  "60": [
+   {
+    "itemId": 1002171,
+    "en": "Dark Golden Circlet",
+    "ko": "다크 골든 서클릿",
+    "cat": "Equip",
+    "lv": 50
+   },
+   {
+    "itemId": 1051016,
+    "en": "Dark Avenger",
+    "ko": "다크 후르츠",
+    "cat": "Equip",
+    "lv": 35
+   },
+   {
+    "itemId": 1002144,
+    "en": "Dark Guiltian",
+    "ko": "다크 길티언",
+    "cat": "Equip",
+    "lv": 40
+   },
+   {
+    "itemId": 4020005,
+    "en": "Sapphire Ore",
+    "ko": "사파이어의 원석",
+    "cat": "Etc"
+   },
+   {
+    "itemId": 1041065,
+    "en": "Red Jangoon Armor",
+    "ko": "홍진월갑주",
+    "cat": "Equip",
+    "lv": 40
+   },
+   {
+    "itemId": 1061060,
+    "en": "Red Jangoon Skirt",
+    "ko": "홍진월갑주 치마",
+    "cat": "Equip",
+    "lv": 40
+   }
+  ],
+  "62": [
+   {
+    "itemId": 2040800,
+    "en": "Gloves Attack Scroll: Lesser",
+    "ko": "장갑 Attack 주문서: 하급",
+    "cat": "Use"
+   },
+   {
+    "itemId": 1002177,
+    "en": "Blue Sonata",
+    "ko": "청 흑일모자",
+    "cat": "Equip",
+    "lv": 50
+   },
+   {
+    "itemId": 1402008,
+    "en": "Lion's Fang",
+    "ko": "호검",
+    "cat": "Equip",
+    "lv": 50
+   }
+  ],
+  "67": [
+   {
+    "itemId": 1002170,
+    "en": "Orange Golden Circlet",
+    "ko": "오렌지 골든서클릿",
+    "cat": "Equip",
+    "lv": 50
+   }
+  ],
+  "700001": [
+   {
+    "itemId": 2043701,
+    "en": "Wand Magic Attack Scroll: Intermediate",
+    "ko": "완드 Magic Attack 주문서: 중급",
+    "cat": "Use"
+   }
+  ]
+ }
+}

@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "monster-drops-filled",
+   "version": "0.8.7",
+   "level": "patch",
+   "date": "2026-12-08",
+   "path": "/monsters/",
+   "ko": "몬스터 20종에 빠져 있던 드랍 34개를 채웠어요",
+   "en": "34 missing drops added to 20 monsters",
+   "desc": {
+    "ko": "더스크맨더의 다크 후르츠·홍진월갑주, 썩은 버섯의 장갑 공격력 주문서 하급·호검, 에코퍼스의 올림푸스처럼 목록에 없던 드랍을 넣었어요. 몬스터 페이지, 메소 벌이 사냥터, 아이템 드랍처에 같이 나와요.",
+    "en": "Drops that were missing are in: Dark Avenger and Red Jangoon Armor from Duskmander, Gloves Attack Scroll: Lesser and Lion's Fang from Rotten Mushroom, Olympus from Echopus and more. They show on monster pages, Meso farming spots and item drop lists."
+   }
+  },
+  {
    "id": "listings-sold-faster",
    "version": "0.8.6",
    "level": "patch",

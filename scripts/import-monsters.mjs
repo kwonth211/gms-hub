@@ -2,6 +2,7 @@
 // No scheduled scraping, database access, or network requests. See data/editorial/monsters.json.
 import fs from 'node:fs';
 import path from 'node:path';
+import { mergeDropAdditions } from './merge-drop-additions.mjs';
 const input = process.argv[2];
 if (!input) throw new Error('Usage: node scripts/import-monsters.mjs <snapshot-directory>');
 const read = name => JSON.parse(fs.readFileSync(path.join(input, name)));
@@ -58,6 +59,7 @@ const monsters = base.map(m => {
     el: client[m.id].meta.elementalAttributes || '', undead: Boolean(client[m.id].meta.isUndead), boss: Boolean(m.boss),
     status, locations, drops, excludedDrops: dropEvidence.length - drops.length };
 });
+mergeDropAdditions(monsters, JSON.parse(fs.readFileSync('data/drop-additions.json'))); // drops the snapshot missed
 fs.writeFileSync('data/monsters.json', JSON.stringify({ updated, monsters }, null, 2) + '\n');
 fs.writeFileSync('data/editorial/monsters.json', JSON.stringify({ updated,
   scope: '78 existing MCW monsters. Stats compared against rendered current monster table; speed/knockback/elements from MCW client. Map spawn points from rendered location tables; official Korean map/item names from MCW API. Community drop reports are observations, not authoritative server tables or measured rates. Closed/unreleased areas retain their reference reports but are explicitly unavailable.',

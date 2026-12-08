@@ -1096,6 +1096,14 @@
           "ko": "회색 반팔 면티",
           "cat": "Equip",
           "confidence": "limited"
+        },
+        {
+          "itemId": 1072003,
+          "en": "Blue Rubber Boots",
+          "ko": "파란색 고무 장화",
+          "cat": "Equip",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 5
@@ -3684,6 +3692,14 @@
           "cat": "Equip",
           "lv": 15,
           "confidence": "limited"
+        },
+        {
+          "itemId": 4031062,
+          "en": "Omok Piece: Pig",
+          "ko": "돼지 오목알",
+          "cat": "Etc",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -7195,6 +7211,15 @@
           "cat": "Equip",
           "lv": 25,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1061040,
+          "en": "Gold Sneak Pants",
+          "ko": "골드 스니클리스 바지",
+          "cat": "Equip",
+          "lv": 25,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -8184,6 +8209,23 @@
           "cat": "Equip",
           "lv": 15,
           "confidence": "limited"
+        },
+        {
+          "itemId": 2061000,
+          "en": "Arrows for Crossbows",
+          "ko": "석궁전용 화살",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1002014,
+          "en": "Yellow Bandana",
+          "ko": "노란색 두건",
+          "cat": "Equip",
+          "lv": 10,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 4
@@ -9443,6 +9485,14 @@
           "cat": "Equip",
           "lv": 25,
           "confidence": "limited"
+        },
+        {
+          "itemId": 2000001,
+          "en": "Orange Potion",
+          "ko": "주황 포션",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1
@@ -10002,6 +10052,22 @@
           "cat": "Equip",
           "lv": 35,
           "confidence": "limited"
+        },
+        {
+          "itemId": 4031116,
+          "en": "Old Chief Stan's Hammer",
+          "ko": "촌장 스탄의 낡은 망치",
+          "cat": "Etc",
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 2002003,
+          "en": "Dexterity Potion",
+          "ko": "Dexterity 포션",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -10946,6 +11012,15 @@
           "cat": "Equip",
           "lv": 30,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1041026,
+          "en": "Green Lamelle",
+          "ko": "그린 라멜",
+          "cat": "Equip",
+          "lv": 20,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 6
@@ -11397,6 +11472,14 @@
           "cat": "Equip",
           "lv": 30,
           "confidence": "limited"
+        },
+        {
+          "itemId": 2040502,
+          "en": "Overall Armor DEF Scroll: Greater",
+          "ko": "전신 갑옷 DEF 주문서: 상급",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 4
@@ -11767,6 +11850,22 @@
           "cat": "Equip",
           "lv": 35,
           "confidence": "limited"
+        },
+        {
+          "itemId": 2060000,
+          "en": "Arrows for Bows",
+          "ko": "활전용 화살",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 2061000,
+          "en": "Arrows for Crossbows",
+          "ko": "석궁전용 화살",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1
@@ -12185,6 +12284,23 @@
           "cat": "Equip",
           "lv": 35,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1372005,
+          "en": "Wizard Wand",
+          "ko": "위저드 완드",
+          "cat": "Equip",
+          "lv": 35,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 2000003,
+          "en": "Blue Potion",
+          "ko": "파란 포션",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1
@@ -12578,6 +12694,14 @@
           "en": "Stumpy Figure",
           "cat": "Setup",
           "confidence": "limited"
+        },
+        {
+          "itemId": 2040815,
+          "en": "Gloves Crit. Rate Scroll: Chaos",
+          "ko": "장갑 Crit. Rate 주문서: 혼돈",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -13438,6 +13562,24 @@
           "cat": "Equip",
           "lv": 35,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1082058,
+          "en": "Aqua Brace",
+          "ko": "아쿠아 브레이스",
+          "cat": "Equip",
+          "lv": 40,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1051007,
+          "en": "Blue Engrit",
+          "ko": "블루 잉그리트",
+          "cat": "Equip",
+          "lv": 30,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -13602,6 +13744,23 @@
           "cat": "Equip",
           "lv": 35,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1050019,
+          "en": "Blood Chaos Robe",
+          "ko": "블러드 데빌즈 로브",
+          "cat": "Equip",
+          "lv": 35,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 2040805,
+          "en": "Gloves Magic Attack Scroll: Intermediate",
+          "ko": "장갑 Magic Attack 주문서: 중급",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1
@@ -14080,6 +14239,14 @@
           "cat": "Equip",
           "lv": 40,
           "confidence": "limited"
+        },
+        {
+          "itemId": 3000056,
+          "en": "Mushmom Balloon",
+          "ko": "머쉬맘 풍선",
+          "cat": "Setup",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1
@@ -14623,6 +14790,15 @@
           "ko": "파란 포션",
           "cat": "Use",
           "confidence": "limited"
+        },
+        {
+          "itemId": 1051008,
+          "en": "Yellow Engrit",
+          "ko": "옐로우 잉그리트",
+          "cat": "Equip",
+          "lv": 30,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -15155,6 +15331,24 @@
           "cat": "Equip",
           "lv": 40,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1452007,
+          "en": "Olympus",
+          "ko": "올림푸스",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1060055,
+          "en": "Blue Piette Pants",
+          "ko": "블루 피에뜨 바지",
+          "cat": "Equip",
+          "lv": 40,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -16636,6 +16830,59 @@
           "cat": "Equip",
           "lv": 50,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1002171,
+          "en": "Dark Golden Circlet",
+          "ko": "다크 골든 서클릿",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1051016,
+          "en": "Dark Avenger",
+          "ko": "다크 후르츠",
+          "cat": "Equip",
+          "lv": 35,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1002144,
+          "en": "Dark Guiltian",
+          "ko": "다크 길티언",
+          "cat": "Equip",
+          "lv": 40,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 4020005,
+          "en": "Sapphire Ore",
+          "ko": "사파이어의 원석",
+          "cat": "Etc",
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1041065,
+          "en": "Red Jangoon Armor",
+          "ko": "홍진월갑주",
+          "cat": "Equip",
+          "lv": 40,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1061060,
+          "en": "Red Jangoon Skirt",
+          "ko": "홍진월갑주 치마",
+          "cat": "Equip",
+          "lv": 40,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -17703,6 +17950,32 @@
           "cat": "Equip",
           "lv": 42,
           "confidence": "limited"
+        },
+        {
+          "itemId": 2040800,
+          "en": "Gloves Attack Scroll: Lesser",
+          "ko": "장갑 Attack 주문서: 하급",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1002177,
+          "en": "Blue Sonata",
+          "ko": "청 흑일모자",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
+        },
+        {
+          "itemId": 1402008,
+          "en": "Lion's Fang",
+          "ko": "호검",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1
@@ -18177,6 +18450,15 @@
           "cat": "Equip",
           "lv": 50,
           "confidence": "limited"
+        },
+        {
+          "itemId": 1002170,
+          "en": "Orange Golden Circlet",
+          "ko": "오렌지 골든서클릿",
+          "cat": "Equip",
+          "lv": 50,
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 0
@@ -19663,6 +19945,14 @@
           "en": "Jr. Balrog Horn",
           "cat": "Setup",
           "confidence": "limited"
+        },
+        {
+          "itemId": 2043701,
+          "en": "Wand Magic Attack Scroll: Intermediate",
+          "ko": "완드 Magic Attack 주문서: 중급",
+          "cat": "Use",
+          "confidence": "limited",
+          "added": "2026-12-08"
         }
       ],
       "excludedDrops": 1

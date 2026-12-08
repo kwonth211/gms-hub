@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { monsterDetail, monsterIndex } from '../scripts/monster-pages.mjs';
 const data=JSON.parse(fs.readFileSync(new URL('../data/monsters.json',import.meta.url)));
 const evidence=JSON.parse(fs.readFileSync(new URL('../data/editorial/monsters.json',import.meta.url)));
+const additions=JSON.parse(fs.readFileSync(new URL('../data/drop-additions.json',import.meta.url)));
 const url=p=>p;
 const render=m=>monsterDetail({lang:'ko',m,data,url,itemUrl:d=>`/ko/tools/market/?item=${d.itemId}`});
 
@@ -37,6 +38,10 @@ test('drop labels are traceable observations, never invented probabilities or vo
     const source=evidence.monsters.find(e=>e.id===m.id);
     assert.equal(new Set(m.drops.map(d=>d.itemId)).size,m.drops.length);
     for(const d of m.drops){
+      if(d.added){ // a drop the first snapshot missed: it must be in data/drop-additions.json, limited, and not voted down
+        assert.ok(additions.monsters[m.id]?.some(x=>x.itemId===d.itemId));assert.equal(d.confidence,'limited');
+        const vote=source.drops.find(x=>x.itemId===d.itemId);assert.ok(!vote||vote.up>vote.down);continue;
+      }
       const vote=source.drops.find(x=>x.itemId===d.itemId);assert.ok(vote.up>vote.down);
       assert.equal(d.confidence,vote.up>=10&&vote.up>=3*vote.down?'repeated':'limited');
       assert.ok(!('rate' in d));assert.ok(!('probability' in d));
