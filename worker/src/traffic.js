@@ -232,7 +232,7 @@ export async function trafficReport(env, dayParam, now = Date.now()) {
     compare: { yesterday: minus(day, 1), lastWeek: minus(day, 7) },
     hourly: { day: h0, yesterday: h1, lastWeek: h7, koreaAbroad: split },
     countries: countries.map((r) => ({ country: r.dimensions.countryName || '??', visits: r.sum.visits, views: r.count })),
-    pages: [...grouped.values()].sort((a, b) => b.views - a.views).slice(0, 40),
+    pages: [...grouped.values()].sort((a, b) => b.views - a.views).slice(0, 150),
     landings: pageRows.filter((p) => p.landings > 0).sort((a, b) => b.landings - a.landings).slice(0, 20),
     sources: [...sources.entries()].map(([source, visits]) => ({ source, visits })).sort((a, b) => b.visits - a.visits),
     devices: devices.map((r) => ({ device: r.dimensions.deviceType || '?', visits: r.sum.visits, views: r.count })),
