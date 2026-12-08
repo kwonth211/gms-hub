@@ -635,6 +635,7 @@ const api = {
     if (url.pathname === '/internal/presence-peak' && req.method === 'GET') return handlePresencePeak(req, env);
     if (url.pathname === '/internal/overloads' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await overloadTimes(env)) : new Response('forbidden', { status: 403 });
     if (url.pathname === '/internal/adstxt' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await adsTxtReads(env)) : new Response('forbidden', { status: 403 });
+    if (url.pathname === '/internal/gcrawl' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await adsTxtReads(env, Date.now(), 'gcrawl')) : new Response('forbidden', { status: 403 });
     // GA-style people count from every page (assets/analytics.js); a beacon, so the answer carries nothing.
     if (url.pathname === '/hit' && req.method === 'POST') {
       if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: 'forbidden origin' }, cors, 403);
@@ -1213,6 +1214,7 @@ async function joinPresence(req, env) {
 // /megaphones/stats (a summary) stays open.
 const SITE_ONLY = new Set(['/market/listings', '/megaphones']);
 // Paths answered without coming from a page of the site: their own credentials, or links opened directly.
+const GOOGLE_UA = /Mediapartners-Google|AdsBot-Google|Google-adstxt|Google-Display-Ads|Googlebot|Google-InspectionTool|GoogleOther|Google-Site-Verification/;
 const openPath = (path) => path === '/robots.txt' || path.startsWith('/internal/') || TRUSTED.has(path) || path.startsWith('/discord/') || path.startsWith('/og/') || path.startsWith('/s/') || path === '/usage' || path === '/presence' || path === '/chat';
 const paused = () => new Response(JSON.stringify({ error: 'paused: monthly budget reached' }), { status: 503, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
 
@@ -1230,6 +1232,13 @@ export default {
     // need neither an Origin header nor verified-bot status. Keep every other host, path and method protected.
     if (path === '/ads.txt' && new URL(req.url).hostname === 'gms-hub.com' && (req.method === 'GET' || req.method === 'HEAD')) {
       logBlock(env, req, 'adstxt');
+      return fetch(req);
+    }
+    // Site pages (routes gms-hub.com/, /ko/*, /en/*) pass straight through to the static site. Only Google's crawlers
+    // are noted (owner, 2026-12-08): AdSense rejected four times, each 5–6 days after submitting, with no site reason, and
+    // we could not tell whether its crawler (Mediapartners-Google) ever opened a page. GET /internal/gcrawl lists them.
+    if (new URL(req.url).hostname === 'gms-hub.com' && (path === '/' || path.startsWith('/ko/') || path.startsWith('/en/') || path === '/ko' || path === '/en')) {
+      if (GOOGLE_UA.test(req.headers.get('User-Agent') || '')) logBlock(env, req, 'gcrawl');
       return fetch(req);
     }
     // Headless Chrome is refused on the public API, the same as the Cloudflare rule on gms-hub.com ("Block headless
