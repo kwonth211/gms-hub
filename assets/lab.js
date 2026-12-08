@@ -40,7 +40,9 @@ function fill(html) {
 const sprite = (id) => `${document.body.dataset.sprites || '/assets/monsters/'}${id}.gif`;
 async function viewFarm(data) {
   const cat = await get(`${api}/market/catalog`);
-  const price = new Map((cat?.items || []).map((r) => [r.item, { p: r.soldMedian || r.typical || r.median, sold: r.sold || 0, open: r.open || 0 }]));
+  // A price counts only when it rests on sales: the sold median (3+ sales) or the typical price. A bare asking median
+  // from a few odd listings is not a price (12/8 report: Arrows for Crossbows showed 10K from 13 listings, 0 sales).
+  const price = new Map((cat?.items || []).map((r) => [r.item, { p: (r.sold >= 3 && r.soldMedian) || r.typical || 0, sold: r.sold || 0, open: r.open || 0 }]));
   const state = store.get('gmshub_lab_farm', { lv: 40, boss: false });
   fill(`
 <div class="lab-controls"><label>${tr('레벨', 'Level')}<input id="lf-lv" type="number" min="1" max="200" value="${state.lv}"></label><label class="lab-check"><input id="lf-boss" type="checkbox"${state.boss ? ' checked' : ''}>${tr('보스 포함', 'Include bosses')}</label></div><ul id="lf-list" class="lab-farm"></ul>`);

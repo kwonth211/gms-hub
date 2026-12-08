@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "meso-farm-sold-only",
+   "version": "0.8.5",
+   "level": "patch",
+   "date": "2026-12-08",
+   "path": "/tools/meso-farm/",
+   "ko": "메소 벌이 사냥터가 실제로 팔린 드랍만 보여 줘요",
+   "en": "Meso farming spots list only drops that really sell",
+   "desc": {
+    "ko": "팔린 기록 없이 매물 몇 개의 부르는 값만 높던 아이템(석궁용 화살 등)을 뺐어요. 이제 드랍 가격은 최근 3번 이상 팔린 값으로만 매겨요.",
+    "en": "Items with only a few high asking prices and no sales (like Arrows for Crossbows) are gone. Drop prices now come only from items sold at least three times recently."
+   }
+  },
+  {
    "id": "market-npc-price-always",
    "version": "0.8.4",
    "level": "patch",

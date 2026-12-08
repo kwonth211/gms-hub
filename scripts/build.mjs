@@ -3998,7 +3998,7 @@ for (const lang of LANGS) {
         ko ? '글클메 쌀먹 사냥터: 레벨별 돈 되는 몬스터와 드랍 시세 | GMS Hub' : 'MapleStory Classic World Meso Farming: Monsters With the Most Valuable Drops | GMS Hub',
         ko ? '글클메 쌀먹(메소 벌이) 사냥터 찾기. 내 레벨 근처 몬스터를 지금 자유시장 시세로 비싼 드랍이 있는 순서로 보여 줘요. 드랍마다 개당 메소, 많이 나오는 맵까지.' : 'Monsters near your level ranked by what their drops sell for on the Free Market right now, with the price per item and where they spawn.',
         ko ? '메소 벌이 사냥터' : 'Meso farming spots',
-        ko ? '메소 벌이에 좋은 몬스터를 찾는 페이지예요. 레벨을 넣으면 그 근처 몬스터가 떨어뜨리는 아이템 중 지금 시세가 높은 것부터 보여 줘요. 가격은 아이템 1개당 최근 판매 완료 가격(없으면 보통 판매 가격)이고, 드랍 확률은 알 수 없어서 "떨어지면 돈이 되는 것"만 알려 줘요.' : 'Enter a level to see the monsters around it, ranked by the market price of what they drop. Prices are per item (recent sold price, else the typical asking price). Drop rates are unknown, so this shows what is worth money if it drops.']
+        ko ? '메소 벌이에 좋은 몬스터를 찾는 페이지예요. 레벨을 넣으면 그 근처 몬스터가 떨어뜨리는 아이템 중 지금 시세가 높은 것부터 보여 줘요. 가격은 아이템 1개당 최근 판매 완료 가격이고, 실제로 팔린 기록이 있는 아이템만 올려요. 드랍 확률은 알 수 없어서 "떨어지면 돈이 되는 것"만 알려 줘요. 드랍 목록은 플레이어 제보로 만들어서 빠진 아이템이 있으면 버섯 도우미로 알려 주세요.' : 'Enter a level to see the monsters around it, ranked by the market price of what they drop. Prices are per item, from recent sales, and only items that actually sold are listed. Drop rates are unknown, so this shows what is worth money if it drops. Drop lists come from player reports: if a drop is missing, tell us through the mushroom helper.']
     ];
     // What the page says without scripts (2026-11-23, AdSense: the built page had 200 characters of text). A table of the
     // monsters whose drops sell for the most in each level band at build-time prices, then how to read the tool. The tool
@@ -4006,7 +4006,8 @@ for (const lang of LANGS) {
     const farmBands = [[1, 20], [21, 35], [36, 50], [51, 70], [71, 200]];
     // The sold median of the last 7 days, else the usual asking price, and only for items seen at least three times: one
     // absurd listing (a 111m Blue Headband on 11/23) must not top the table.
-    const farmPrice = (id) => { const st = STATS[id]; return st && st[0] >= 3 ? st[3] ?? headline(itemPrices.prices[id])?.median ?? 0 : 0; };
+    // 12/8 report: Arrows for Crossbows showed 10K from a few listings with no sale. Only a sold median from 3+ sales counts now.
+    const farmPrice = (id) => { const st = STATS[id]; return st && st[2] >= 3 && st[3] ? st[3] : 0; };
     const farmRows = MONSTERS.monsters.filter((m) => !m.boss && (m.locations || []).some((l) => l.availability === 'open')).map((m) => {
       const best = m.drops.filter((d) => d.cat !== 'Quest').map((d) => ({ d, p: farmPrice(d.itemId) })).filter((x) => x.p > 0).sort((a, b) => b.p - a.p);
       const open = m.locations.filter((l) => l.availability === 'open').sort((x, y) => y.count - x.count);
@@ -4022,12 +4023,12 @@ for (const lang of LANGS) {
 <div class="table-wrap"><table class="data"><thead><tr><th>${ko ? '몬스터' : 'Monster'}</th><th>${ko ? '레벨' : 'Level'}</th><th>${ko ? '시세 높은 드랍' : 'Priciest drops'}</th><th>${ko ? '많이 나오는 맵' : 'Most common map'}</th></tr></thead><tbody>${rows.map(({ m, best, map }) => `<tr><td><a href="${href(langPath(lang, monsterPath(m)))}">${esc(monsterName(m, lang))}</a></td><td>${m.lv}</td><td>${best.map(({ d, p }) => `${esc(dropName(lang, d))} ${mesoText(lang, p)}`).join('<br>')}</td><td>${esc(ko ? map.ko || map.en : map.en)}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('');
     const farmFaq = ko ? [
-      ['가격은 어떤 값이에요?', '아이템 1개가 자유시장에서 최근에 실제로 팔린 값이에요. 팔린 기록이 없는 아이템은 지금 올라와 있는 매물의 보통 값으로 대신해요. 부르는 값만 높고 안 팔리는 아이템도 있으니, 사냥터를 정하기 전에 실시간 시세에서 그 아이템의 판매 완료 기록을 같이 확인하세요.'],
+      ['가격은 어떤 값이에요?', '아이템 1개가 자유시장에서 최근에 실제로 팔린 값이에요. 부르는 값만 높고 안 팔리는 아이템(화살처럼 상점에서 싸게 사는 것)이 끼지 않게, 팔린 기록이 있는 아이템만 올려요.'],
       ['비싼 드랍이 있는 몬스터가 무조건 돈이 돼요?', '아니에요. 이 표는 "떨어지면 얼마짜리인가"만 알려 줘요. 드랍 확률은 게임에서 공개하지 않아서 넣지 않았어요. 값이 높은 장비나 주문서는 드물게 나오는 편이라, 한 시간 사냥해서 실제로 버는 메소는 물약 값과 잡는 속도에 더 크게 좌우돼요.'],
       ['그럼 사냥터는 어떻게 골라요?', '먼저 내 레벨에서 한두 방에 잡히는 몬스터를 고르고, 그중에서 드랍 시세가 높은 쪽을 고르는 순서가 안전해요. 몇 방에 잡히는지는 몇 방 컷 계산기로, 레벨에 맞는 사냥 동선은 사냥터 추천에서 볼 수 있어요.'],
       ['시세가 표와 다르게 보여요.', '아래 표는 페이지를 만든 날의 시세로 뽑은 목록이에요. 위쪽 검색 도구는 페이지를 열 때마다 최신 시세를 다시 불러와서 순위를 매겨요. 둘이 다르면 위쪽 도구가 더 새 값이에요.']
     ] : [
-      ['What price is shown?', 'What one item last sold for on the Free Market. An item with no recorded sale uses the typical asking price of the listings that are up now. Some items are listed high and never sell, so look the item up on the live price page and check its sold records before you commit to a spot.'],
+      ['What price is shown?', 'What one item recently sold for on the Free Market. Only items with real sales are listed, so things priced high that never sell (like arrows, which NPC shops sell cheap) stay out.'],
       ['Does a pricey drop mean the monster is good money?', 'No. The table only tells you what a drop is worth if it drops. Drop rates are not published by the game, so none are shown. Valuable equipment and scrolls tend to be rare, and what you really earn in an hour depends more on potion costs and how fast you kill.'],
       ['So how do I choose a spot?', 'Pick monsters you can kill in one or two hits at your level first, then choose the one whose drops sell for more. The hits-to-kill calculator answers the first part, and the training routes page lists spots by level.'],
       ['The prices differ from the table.', 'The table below was drawn from prices on the day the page was built. The finder at the top reloads the latest prices every time you open the page and ranks by them. When they disagree, the finder is the newer one.']
