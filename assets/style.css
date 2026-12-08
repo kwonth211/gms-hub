@@ -5680,3 +5680,12 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
   html .site-header .mg-ticker .mg-tk-label { border-radius: 10px 0 0 10px; }
   .site-header .hs-open, html[data-sb-closed] .site-header .hs-open { margin: 0 0 0 28px; flex: 0 1 380px; }
 }
+/* Header pieces keep their size; only the megaphone bar gives way (live site 12/8: the viewer pill squeezed logo and search). */
+@media (min-width: 1280px) {
+  .site-header .brand { flex: none; white-space: nowrap; }
+  .site-header .hs-open, html[data-sb-closed] .site-header .hs-open { flex: 0 0 300px; min-width: 0; }
+  .site-header .presence { order: 2; flex: none; white-space: nowrap; }
+  html .site-header .mg-ticker { order: 1; flex: 1 1 0; }
+  .site-header .acct, .site-header .header-alerts, .site-header .lang-menu { flex: none; }
+}
+@media (min-width: 1280px) and (max-width: 1499px) { .site-header .hs-open, html[data-sb-closed] .site-header .hs-open { flex-basis: 220px; } }
