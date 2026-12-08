@@ -36,7 +36,7 @@ import { OWN_COLLECTORS, marketCatalog, browseListings, browseReports, marketHis
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
 import { Presence, handlePresence, handlePresencePeak } from './presence.js';
-import { adsTxtReads, handleHit, handleToolReport, handleTraffic, logBlock, logError, mailNewErrors, noteError, noteText, wipeShut } from './traffic.js';
+import { adsTxtReads, handleHit, handleToolReport, handleTraffic, logBlock, logError, mailNewErrors, noteError, noteText, wipeShut , overloadTimes } from './traffic.js';
 import { refreshRank, rankSnapshot, lookupCharacter } from './rank.js';
 import { noteScanShops, scanShops, refreshFaces, pruneScanShops } from './scan-shops.js';
 import { validRoom } from '../../assets/place.js';
@@ -620,6 +620,7 @@ const api = {
     if (url.pathname === '/internal/market-boost') return handleMarketBoost(req, env);
     if (url.pathname === '/internal/mail/send' && req.method === 'POST') return handleSendMail(req, env);
     if (url.pathname === '/internal/presence-peak' && req.method === 'GET') return handlePresencePeak(req, env);
+    if (url.pathname === '/internal/overloads' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await overloadTimes(env)) : new Response('forbidden', { status: 403 });
     if (url.pathname === '/internal/adstxt' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await adsTxtReads(env)) : new Response('forbidden', { status: 403 });
     // GA-style people count from every page (assets/analytics.js); a beacon, so the answer carries nothing.
     if (url.pathname === '/hit' && req.method === 'POST') {

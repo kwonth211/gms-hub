@@ -457,6 +457,11 @@ export function logError(env, kind, path, status, { req = null, e = null } = {})
   } catch { /* logging only */ }
 }
 
+// Owner diagnosis (2026-12-08): every D1 'overloaded' error of the last 7 days with its time and path, oldest first.
+export async function overloadTimes(env, now = Date.now()) {
+  const since = Math.floor((now - 7 * 24 * HOUR) / 1000);
+  return aeSql(env, `SELECT toUInt32(timestamp) AS t, blob2 AS path, blob3 AS status FROM ${ERR_SET} WHERE timestamp >= toDateTime(${since}) AND blob5 LIKE '%overloaded%' ORDER BY t`);
+}
 // The last 7 days, one row per job or path and status: count today (KST) and in 7 days, first and last time, newest message.
 export async function errorReport(env, now = Date.now()) {
   const since = now - 7 * 24 * HOUR, todayFrom = utcStart(kstDay(now));
