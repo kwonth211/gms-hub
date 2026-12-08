@@ -2406,7 +2406,7 @@ function marketBrowser(lang, fixed, placeholder) {
   // so they wait in an inert <template>: market.js still finds its controls there, and the page text is the item's own.
   const statusTabs = `<div class="mb-status"><p id="mk-status" role="status" aria-label="${esc(t.loading)}"><span class="skel" style="display:inline-block;width:220px;max-width:60vw;height:12px;vertical-align:middle" aria-hidden="true"></span></p><button id="mk-retry" class="btn ghost small-btn" type="button">${tr('새로고침','Refresh')}</button></div>
 <section class="mk-shops" id="mk-shops" hidden data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section>
-<a class="mb-radar" id="mb-radar" href="${href(langPath(lang, '/plus/'))}?from=market_radar" data-plus-click="click" data-plus-source="market_radar" hidden></a>
+${fixed ? '' : plusTeaser(lang, 'market')}
 <div class="mb-tabs" role="tablist" aria-label="${tr('시장 탐색','Browse market')}"><button id="mb-tab-items" role="tab" aria-selected="true" aria-controls="mb-browser" data-view="items">${tr('아이템 시세','Item prices')}</button><button id="mb-tab-listings" role="tab" aria-selected="false" tabindex="-1" aria-controls="mb-browser" data-view="listings">${tr('전체 매물','All listings')}</button></div>
 `;
   const browser = `<section class="panel mb-browser" id="mb-browser" role="tabpanel" aria-labelledby="mb-tab-items">
@@ -2441,7 +2441,6 @@ function plusTeaser(lang, from) {
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
   return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템별 가격과 판매자·채널·방을 한곳에서 볼 수 있어요.', 'Browse prices, sellers, channels and Free Market rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
-<div class="wrap">${plusTeaser(lang, 'market')}</div>
 ${marketBrowser(lang, 0)}
 ${marketSnapshot(lang)}
 ${marketGuide(lang)}`;
