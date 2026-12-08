@@ -13,7 +13,7 @@ import { collectQuests, questIndex, questBestBody, questMoneyBody, questPath, qu
 import { questGuideData, questGuideBody } from './quest-guide.mjs';
 import { fhBody } from './forgotten-hollow.mjs';
 import { hhBody, hhFaq, HH_OPEN } from './hearth-hollow.mjs';
-import { computeReport, reportBody, weeklyTeaser } from './weekly-report.mjs';
+import { computeReport, reportBody } from './weekly-report.mjs';
 import { skillsBody } from './skill-pages.mjs';
 import { forgeBody } from './forge-page.mjs';
 import { sellBody, scrollProfitBody, tradeBoardBody } from './trade-pages.mjs';
@@ -1335,7 +1335,6 @@ ${collectionStatus(lang)}
 <a class="market-more" href="${href(langPath(lang, '/tools/market/'))}?view=listings">${t.more}</a>
 </div>
 </div>
-${plusTeaser(lang, 'home')}
 <div class="spark-tip" id="spark-tip" role="tooltip" hidden></div>
 </section>`;
 }
@@ -1398,7 +1397,7 @@ function updatesSection(lang) {
   const since = updSince();
   const pages = Math.ceil(UPDATES.length / UPD_PER_PAGE);
   const pager = pages > 1 ? `<nav class="upd-pager" aria-label="${ko ? '업데이트 소식 페이지' : 'Update pages'}" hidden><button type="button" class="upd-prev" data-upd-step="-1">${ko ? '이전' : 'Newer'}</button><span class="upd-pages">${Array.from({ length: pages }, (_, i) => `<button type="button" data-upd-page="${i + 1}"${i === 0 ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}</span><button type="button" class="upd-next" data-upd-step="1">${ko ? '다음' : 'Older'}</button></nav>` : '';
-  return `${weeklyTeaser({ lang, R: WEEKLY, items: itemsData.items, href, langPath })}<section class="wrap home-updates" id="updates"><div class="home-updates-head"><h2>${ko ? '업데이트 소식' : "What's new"}</h2><a class="home-updates-all" href="${href(langPath(lang, '/updates/'))}">${ko ? '패치노트 전체 보기' : 'All patch notes'}</a></div>
+  return `<div class="wrap home-plus-slot">${plusTeaser(lang, 'home')}</div><section class="wrap home-updates" id="updates"><div class="home-updates-head"><h2>${ko ? '업데이트 소식' : "What's new"}</h2><a class="home-updates-all" href="${href(langPath(lang, '/updates/'))}">${ko ? '패치노트 전체 보기' : 'All patch notes'}</a></div>
 <ol class="upd-list" data-per-page="${UPD_PER_PAGE}">${UPDATES.map((u, i) => `<li data-upd-page="${Math.floor(i / UPD_PER_PAGE) + 1}"${u.highlight ? ' class="is-hl"' : ''}><time datetime="${u.date}" translate="no">${updDate(lang, u.date)}</time>${u.date >= since ? '<span class="upd-new" translate="no">NEW</span>' : ''}${u.highlight ? `<span class="upd-hl">${ko ? '중요' : 'Key update'}</span>` : ''}<a href="${href(langPath(lang, `/updates/#${u.id}`))}">${esc(ko ? u.ko : u.en)}</a><span class="upd-ver" translate="no">v${u.version}</span></li>`).join('')}</ol>${pager}</section>`;
 }
 
