@@ -35,9 +35,25 @@ export function findDeals(rows, now=Date.now()) {
 export async function refreshDeals(env,now=Date.now()){
   const {results}=await env.DB.prepare('SELECT id,item,price,sold,seller,channel,room,last_seen AS seen,opts,gone_at FROM listings WHERE last_seen>=? AND last_seen<=? AND sold=0 ORDER BY last_seen DESC LIMIT 20000').bind(stamp(now-864e5),stamp(now)).all();
   const deals=findDeals(results,now), data={at:now,deals,count:deals.length,items:new Set(deals.map(r=>r.item)).size,maxDiscount:deals[0]?.discount??null};
+  data.gone=await goneDeals(env,deals,now).catch(()=>[]);
   await env.DB.prepare("INSERT OR REPLACE INTO snapshots(key,json,at) VALUES('plus-deals-v1',?,?)").bind(JSON.stringify(data),String(now)).run();
   return data;
 }
+// Deals that left the market (owner 2026-12-08: free players did not feel what the 5-minute delay costs). A deal in the
+// previous snapshot that is missing now, and whose listing is sold or gone, is kept for 24 h with how many minutes it
+// stayed listed (first_seen → gone_at). Only the dropped ids are read (≤ 60 rows by primary key), never a scan.
+export function minutesListed(first,gone){const a=Date.parse(String(first).replace(' ','T')+'Z'),b=Date.parse(String(gone).replace(' ','T')+'Z');return Number.isFinite(a)&&Number.isFinite(b)&&b>=a?Math.round((b-a)/6e4):null;}
+async function goneDeals(env,deals,now){
+  const prev=JSON.parse((await env.DB.prepare("SELECT json FROM snapshots WHERE key='plus-deals-v1'").first())?.json||'null');
+  const keep=(prev?.gone||[]).filter(g=>g.t>=now-864e5), known=new Set(keep.map(g=>g.id)), live=new Set(deals.map(d=>d.id));
+  const dropped=(prev?.deals||[]).filter(d=>!live.has(d.id)&&!known.has(d.id));
+  if(!dropped.length)return keep;
+  const {results}=await env.DB.prepare('SELECT id,sold,gone_at,first_seen FROM listings WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(dropped.map(d=>d.id))).all();
+  const byId=new Map((results||[]).map(r=>[r.id,r]));
+  for(const d of dropped){const r=byId.get(d.id);if(!r||!(r.sold||r.gone_at))continue;const m=minutesListed(r.first_seen,r.gone_at||stamp(now));if(m==null)continue;keep.push({id:d.id,item:d.item,discount:d.discount,min:m,t:now});}
+  return keep.slice(-300);
+}
+export function goneSummary(gone){const ms=(gone||[]).map(g=>g.min).filter(Number.isFinite);return ms.length?{n:ms.length,medianMin:Math.round(median(ms)),within30:ms.filter(m=>m<=30).length}:null;}
 export async function loadDeals(env,now=Date.now()){
   const cached=await env.DB.prepare("SELECT json,at FROM snapshots WHERE key='plus-deals-v1'").first();
   if(cached)return JSON.parse(cached.json);

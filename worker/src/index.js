@@ -54,7 +54,7 @@ import { count, flushUsage, isOver, meterDb, usageView } from './usage-guard.js'
 import { createAlert, listAlerts, deleteAlert, takeHits, checkAlerts } from './alerts.js';
 import { bodyTooLarge, sameSecret } from './secure.js';
 import { handlePlus, renewPlus } from './plus-billing.js';
-import { loadDeals, refreshDeals } from './plus-deals.js';
+import { loadDeals, refreshDeals, goneSummary } from './plus-deals.js';
 import { handleAccount, handleAccountAlerts, readSession } from './account.js';
 import { LIVE_DELAY_MS, plusViewer } from './plus-access.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
@@ -680,7 +680,7 @@ const api = {
       // top: each item's best current deal (discount and mesos saved only, no seller or spot) for the "Plus로 아낄 수 있어요" cards.
       const best = new Map();
       for (const x of d?.deals || []) { const b = best.get(x.item); if (!b || x.saving > b[2]) best.set(x.item, [x.item, x.discount, x.saving]); }
-      return d ? json({ at: d.at, count: d.count, items: d.items, maxDiscount: d.maxDiscount, top: [...best.values()] }, cors, 200, 'public, max-age=300') : json({ error: 'unavailable' }, cors, 503);
+      return d ? json({ at: d.at, count: d.count, items: d.items, maxDiscount: d.maxDiscount, top: [...best.values()], gone: goneSummary(d.gone) }, cors, 200, 'public, max-age=300') : json({ error: 'unavailable' }, cors, 503);
     }
     if (url.pathname.startsWith('/billing/') || url.pathname === '/plus/dashboard') {
       if(req.method==='POST' && !['/billing/webhook','/billing/paypal/webhook','/billing/payapp/webhook'].includes(url.pathname) && !ALLOWED_ORIGINS.includes(origin)) return json({error:'origin'},cors,403);

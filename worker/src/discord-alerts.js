@@ -144,7 +144,9 @@ export async function notifyListings(env, rows, nameOf, who = 'plus') {
     if (sent >= 10 || !due(a, row.price)) continue;
     const ko = a.locale === 'ko', name = nameOf(a.item, a.locale) || `#${a.item}`;
     const content = `🔔 **${name}** ${ko ? '상점 매물' : 'in a shop for'} **${short(row.price)}** (${ko ? '알림' : 'alert'} ${priceLabel(a.price, a.intent, ko)})\n`
-      + `${ko ? '자유시장' : 'Free Market'} CH ${row.channel}${row.room != null ? ` · ${ko ? `${row.room}번 방` : `room ${row.room}`}` : ''} · ${ko ? '판매자' : 'seller'} **${row.seller}**\n<${marketUrl(a)}>`;
+      + `${ko ? '자유시장' : 'Free Market'} CH ${row.channel}${row.room != null ? ` · ${ko ? `${row.room}번 방` : `room ${row.room}`}` : ''} · ${ko ? '판매자' : 'seller'} **${row.seller}**\n<${marketUrl(a)}>`
+      // Free alerts leave five minutes after the listing was seen; say so, so the wait is felt (owner, 2026-12-08: Plus lacked a reason).
+      + (who === 'free' ? `\n-# ${ko ? '5분 전에 올라온 매물이에요. 그사이 팔렸을 수 있어요. Plus는 올라오는 즉시 알려 드려요' : 'Listed 5 minutes ago and may be gone. Plus alerts arrive the moment it is listed'}: <https://gms-hub.com/${ko ? 'ko' : 'en'}/plus/>` : '');
     if (await deliver(env, a, content, row.price)) sent++;
   }
   if (later.size && env.ALERT_DELAY) {
