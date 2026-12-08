@@ -5417,3 +5417,19 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 :root[data-theme="dark"] .mb-plus-save span { color: #e6d6a8; }
 @media (max-width: 520px) { .mb-plus-save { flex-wrap: wrap; } .mb-plus-save a { margin-left: auto; } }
 .mb-deal-chip { display: inline-block; margin: 0 0 0 6px; padding: 1px 7px; border-radius: 999px; font-size: .7rem; font-weight: 800; color: #fff; background: #e0533d; vertical-align: 1px; white-space: nowrap; }
+
+/* 급매 레이더 card above the market tabs (owner 2026-12-08) */
+.mb-radar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: #2b2210;
+  border: 1px solid #e0a92a; background: linear-gradient(100deg, #ffefb8, #fff8e6 75%); box-shadow: 0 6px 18px rgb(200 150 30 / .15); }
+.mb-radar[hidden] { display: none; }
+.mb-radar:hover { border-color: #c98f12; }
+.mb-radar-ico { font-size: 1.6rem; flex: none; }
+.mb-radar-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mb-radar-main b { font-size: .98rem; color: #5a3d00; }
+.mb-radar-main small { font-size: .8rem; color: #6b5420; }
+.mb-radar-cta { flex: none; padding: 9px 14px; border-radius: 10px; font-size: .86rem; font-weight: 800; background: linear-gradient(#f7da88, #ebc160); white-space: nowrap; }
+:root[data-theme="dark"] .mb-radar { background: rgb(240 190 60 / .1); border-color: rgb(240 190 60 / .45); color: #f3e3b5; }
+:root[data-theme="dark"] .mb-radar-main b { color: #ffd36a; }
+:root[data-theme="dark"] .mb-radar-main small { color: #e6d6a8; }
+:root[data-theme="dark"] .mb-radar-cta { color: #2b2210; }
+@media (max-width: 560px) { .mb-radar { flex-wrap: wrap; } .mb-radar-cta { margin-left: auto; } }

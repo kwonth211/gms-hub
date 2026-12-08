@@ -136,12 +136,28 @@ function livePlus() {
 addEventListener("gms-account-change", () => { plusLive = null; apiCache.clear(); });
 // "Plus로 아낄 수 있어요" (owner 2026-12-08): each item's best current deal from the public /plus/summary (discount and
 // mesos saved only; savings under 10,000 mesos are left out). Free visitors see it on the item and as a chip in the price list; members see nothing extra.
-let plusTop = null, plusTopMap = null;
+let plusTop = null, plusTopMap = null, plusSum = null;
 function plusSummary() {
   return plusTop || (plusTop = fetch(`${D.api}/plus/summary`).then((r) => (r.ok ? r.json() : null))
-    .then((d) => (plusTopMap = new Map((d?.top || []).filter((x) => x[2] >= 10000).map(([i, discount, saving]) => [i, { discount, saving }]))))
+    .then((d) => (plusSum = d, plusTopMap = new Map((d?.top || []).filter((x) => x[2] >= 10000).map(([i, discount, saving]) => [i, { discount, saving }]))))
     .catch(() => (plusTopMap = new Map())));
 }
+// 급매 레이더 card above the item-price tab (owner 2026-12-08): live deal count for everyone; members go to their
+// dashboard, free visitors to /plus/. Numbers come from the public /plus/summary (no seller or spot).
+async function fillRadar() {
+  const el = $("mb-radar");
+  if (!el) return;
+  const [live] = await Promise.all([livePlus(), plusSummary()]);
+  const d = plusSum;
+  if (!d?.count) return;
+  const best = (d.top || []).reduce((b, x) => (x[2] > (b?.[2] || 0) ? x : b), null);
+  const name = best ? itemName(best[0]) : "";
+  el.innerHTML = `<span class="mb-radar-ico" aria-hidden="true">📡</span><span class="mb-radar-main"><b>${tr(`급매 레이더 · 지금 시세보다 20% 이상 싼 매물 ${money(d.count)}개`, `Deal radar · ${money(d.count)} listings 20%+ under the going price`)}</b><small>${tr(`최대 −${d.maxDiscount}%`, `Up to −${d.maxDiscount}%`)}${best ? tr(` · ${esc(name)} 하나로 ${money(best[2])} 메소 아낌`, ` · ${esc(name)} alone saves ${money(best[2])} mesos`) : ""} · ${tr("장비는 같은 옵션끼리 비교", "equipment compared at the same options")}</small></span><span class="mb-radar-cta">${live ? tr("급매 보기 →", "Open deals →") : tr("🔒 Plus로 위치 보기", "🔒 See spots with Plus")}</span>`;
+  if (live) { el.href = `/${D.lang === "ko" ? "ko" : "en"}/plus/#deals`; el.removeAttribute("data-plus-click"); el.classList.add("is-member"); }
+  el.hidden = false;
+}
+setTimeout(fillRadar, 0);
+addEventListener("gms-account-change", () => setTimeout(fillRadar, 0));
 async function fillPlusSave(id) {
   const el = $("mb-plus-save");
   if (!el) return;
