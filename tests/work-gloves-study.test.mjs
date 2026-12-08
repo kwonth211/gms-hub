@@ -23,7 +23,9 @@ test('different base stats, spare slots and extra stats never enter the finished
 });
 test('published figures reproduce the frozen inputs and bilingual article arithmetic', () => {
   const r = study(JSON.parse(read('data/editorial/work-gloves-2026-11-28.json')));
-  assert.deepEqual(r, JSON.parse(read('assets/research/work-gloves-2026-11-28.json')));
+  // Node versions differ in the last bit of x ** 5 (22 in CI, 24 here), so floats are compared to 12 digits.
+  const round = (v) => JSON.parse(JSON.stringify(v, (k, x) => typeof x === 'number' && !Number.isInteger(x) ? Number(x.toPrecision(12)) : x));
+  assert.deepEqual(round(r), round(JSON.parse(read('assets/research/work-gloves-2026-11-28.json'))));
   assert.equal(r.cost, 9839999); assert.equal(r.lowCost, 8429999);
   assert.equal(r.groups.find(g => g.attack === 6).open.low, 4199999);
   assert.equal(r.lowCost - r.groups.find(g => g.attack === 6).open.low, 4230000);
