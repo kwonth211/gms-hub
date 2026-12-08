@@ -359,33 +359,6 @@ function plusPanel(d){
  <details><summary>결제 수단·기기·언어와 최근 14일</summary><div class="td-table-scroll"><table class="data"><thead><tr><th>결제 수단</th><th>주문 생성</th><th>승인</th><th>대기</th><th>환불</th></tr></thead><tbody>${(p.methods||[]).map(r=>`<tr><td>${esc(r.method)}</td><td>${nf(r.orders)}</td><td>${nf(r.paid)}</td><td>${nf(r.pending)}</td><td>${nf(r.refunded)}</td></tr>`).join('')}</tbody></table></div><div class="td-table-scroll"><table class="data"><thead><tr><th>기기 / 언어</th><th>유입</th><th>요금표</th><th>결제 시작</th></tr></thead><tbody>${p.devices.map(r=>`<tr><td>${esc(r.device)} / ${esc(r.lang)}</td><td>${nf(r.sessions)}</td><td>${nf(r.pricing)}</td><td>${nf(r.checkout)}</td></tr>`).join('')}</tbody></table><table class="data"><thead><tr><th>날짜</th><th>유입</th><th>미리보기</th><th>요금표</th><th>결제 시작</th></tr></thead><tbody>${p.daily.map(r=>`<tr><td>${esc(r.day)}</td><td>${nf(r.sessions)}</td><td>${nf(r.preview)}</td><td>${nf(r.pricing)}</td><td>${nf(r.checkout)}</td></tr>`).join('')}</tbody></table></div></details></section>`;
 }
 
-// Partner banners (2026-12-01): our own click count from /hit kind 'p' + numbers copied from the AdPot and GearUP
-// dashboards into /assets/partner-earnings.json (neither has an API we can call with a read-only key).
-const PARTNER_NAME = { gearup: 'GearUP 가속기', adpot: '애드팟' };
-function partnerPanel(d) {
-  const p = d.people?.partners, e = state.earnings;
-  const won = (n) => `${nf(n || 0)}원`;
-  const today = p?.today || [], week = p?.week || [];
-  const byPartner = (name) => today.filter((r) => r.partner === name).reduce((a, r) => a + r.n, 0);
-  const cards = ['gearup', 'adpot'].map((k) => {
-    const w = week.find((r) => r.partner === k);
-    return `<div class="td-card"><span>${PARTNER_NAME[k]} 클릭</span><b>${nf(byPartner(k))}</b><small>최근 7일 ${nf(w?.n || 0)}번 · ${nf(w?.people || 0)}명</small></div>`;
-  }).join('');
-  const places = today.length ? foldTable('<tr><th>배너</th><th>자리</th><th>언어</th><th>클릭</th><th>사람</th></tr>', today.map((r) => `<tr><td>${esc(PARTNER_NAME[r.partner] || r.partner)}</td><td>${esc(r.place || '-')}</td><td>${esc(r.lang || '-')}</td><td>${nf(r.n)}</td><td>${nf(r.people)}</td></tr>`)) : '<p class="muted small">오늘 배너 클릭은 아직 없어요.</p>';
-  let earn = '<p class="muted small">수익 숫자를 불러오지 못했어요.</p>';
-  if (e) {
-    const cpc = e.adpotCpc?.days || [], cpa = e.adpotCpa?.days || [], g = e.gearup || {};
-    earn = `<table class="data td-who-table"><thead><tr><th>어디</th><th>내용</th><th>수익</th></tr></thead><tbody>
-${cpc.slice(-3).reverse().map((r) => `<tr><td>${esc(e.adpotCpc.label)}</td><td>${esc(r.day)} · 클릭 ${nf(r.clicks)} · 유효 ${nf(r.valid)} · 비유효 ${nf(r.invalid)}</td><td>${won(r.won)}</td></tr>`).join('')}
-${cpa.slice(-3).reverse().map((r) => `<tr><td>${esc(e.adpotCpa.label)}</td><td>${esc(r.day)} · 페이지 ${nf(r.views)} · 신청 ${nf(r.leads)} · 승인 ${nf(r.approved)}</td><td>${won(r.won)}</td></tr>`).join('')}
-<tr><td>${esc(g.label || 'GearUP')}</td><td>결제 ${nf(g.sales || 0)}건 · 출금 가능 $${Number(g.withdrawableUsd || 0).toFixed(2)}</td><td>$${Number(g.totalUsd || 0).toFixed(2)}</td></tr>
-</tbody></table><p class="muted small">${esc(e.updated || '')} 기준 · ${esc(e.note || '')}</p>`;
-  }
-  return `<h2 class="td-part">제휴 배너 <small class="muted">배너 클릭은 직접 센 숫자 · 수익은 애드팟·GearUP 화면 기준</small></h2>
-<div class="td-cards">${cards}</div>
-<section class="panel"><h2>오늘 자리별 클릭</h2>${places}</section>
-<section class="panel"><h2>수익</h2>${earn}</section>`;
-}
 
 function render() {
   const key = store.get();
@@ -414,7 +387,6 @@ function render() {
 ${peoplePanel(d)}
 ${journeyPanel(d)}
 ${plusPanel(d)}
-${partnerPanel(d)}
 <h2 class="td-part">Cloudflare 방문 <small class="muted">표본 추정값 · 새로고침과 주소를 직접 친 새 탭도 방문 1번</small></h2>
 <div class="td-cards">
 <div class="td-card"><span>방문</span><b>${nf(v0)}</b><small>${d.isToday ? '같은 시각 어제' : '전날'} ${nf(v1)} (${pct(v0, v1)}) · 지난주 같은 요일 ${nf(v7)} (${pct(v0, v7)})</small></div>
@@ -456,7 +428,6 @@ function bind() {
 
 async function load() {
   state.loading = true; state.error = ''; render();
-  if (!state.earnings) fetch(`/assets/partner-earnings.json?t=${Date.now()}`).then((r) => r.json()).then((j) => { state.earnings = j; if (state.data) render(); }).catch(() => {});
   try {
     const r = await fetch(`${cfg.api}/internal/traffic`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: store.get(), day: state.day || undefined }) });
     const j = await r.json().catch(() => ({}));
