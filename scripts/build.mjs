@@ -576,7 +576,6 @@ const PAGES = [
   { key: 'training', path: '/tools/training/' },
   { key: 'scroll', path: '/tools/scroll/' },
   { key: 'drop', path: '/tools/drop-rate/' },
-  { key: 'price', path: '/tools/price/' },
   { key: 'scan', path: '/tools/scan/' },
   { key: 'exp', path: '/tools/exp/' },
   { key: 'marketToday', path: '/tools/market/today/' },
@@ -949,6 +948,7 @@ function header(lang, pagePath, only) {
   // One search entry per page: the first label a path appears with.
   const searchPages = [...new Map([...menus.flat(), sitesEntry].map((e) => [e[0], e])).values()];
   return `${megaTicker(lang)}<header class="site-header"><div class="wrap header-inner">
+<button type="button" class="sb-open" data-sb-toggle aria-label="${ko ? '메뉴 열고 닫기' : 'Toggle menu'}" title="${ko ? '메뉴 열고 닫기' : 'Toggle menu'}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <a class="brand" href="${href(langPath(lang, '/'))}">${logoImg(40)}<span><strong>GMS Hub</strong><small>${esc(t.gameName)}</small></span></a>
 <nav class="tabs" aria-label="${esc(t.navLinks)}">${tabHtml}</nav>
 ${presencePill(lang)}
@@ -960,6 +960,107 @@ ${'' /* Site-wide "Log in with Discord" (assets/account.js, owner 2026-11-21): o
 <details class="lang-menu"><summary class="lang-current" aria-label="Language"><span class="lang-full" translate="no">${LANG_NAMES[lang]}</span><span class="lang-code" translate="no" aria-hidden="true">${lang.toUpperCase()}</span></summary><div class="lang-list">${(only ? [lang, ...ALL_LANGS.filter((l) => l !== lang)] : MENU_LANGS(lang)).map((l) => `<a class="lang-opt" href="${href(langPath(l, only && l !== lang ? '/' : pagePath || '/'))}" data-lang="${l}" hreflang="${HREFLANG[l]}" lang="${HREFLANG[l]}"${l === lang ? ' aria-current="true"' : ''}>${LANG_NAMES[l]}</a>`).join('')}</div></details>
 ${moreMenu(lang)}
 </div></header>`;
+}
+
+// Left sidebar (owner, 2026-12-08 "페이지가 너무 많아졌는데 계층형으로"): every page of the site in nine groups, shown on wide
+// screens (≥1280px) in place of the header tabs. Phones and tablets keep the header menus. The group holding the current
+// page opens; the others remember what the visitor left open (assets/common.js would persist it; prototype: all open).
+function sidebar(lang, pagePath) {
+  const ko = lang === 'ko', t = T[lang];
+  // Short labels for long guide titles: the part before ":" without the game name.
+  const short = (x) => String(x || '').split(/[:：]/)[0].replace(/^글클메\s*/, '').replace(/ 사냥터와 스킬트리 30~70$/, '').replace(/ (training|leveling) .*$/i, '').trim();
+  const mine = publishedGuides.filter((g) => g.lang === lang);
+  const SECOND = ['ice-lightning', 'fire-poison', 'cleric', 'spearman', 'page', 'fighter', 'hunter', 'crossbowman', 'assassin', 'bandit'];
+  const MONEY = ['trading-and-mesos', 'scroll-odds', 'throwing-star-budget', 'potion-mp-cost', 'glove-scroll-selling-price', 'work-gloves-buy-or-scroll'];
+  const gl = (list) => list.map((g) => [guidePath(g), short(g.h1 || g.title)]);
+  const second = gl(SECOND.map((sl) => mine.find((g) => g.slug === sl)).filter(Boolean));
+  const money = gl(MONEY.map((sl) => mine.find((g) => g.slug === sl)).filter(Boolean));
+  const start = gl(mine.filter((g) => !SECOND.includes(g.slug) && !MONEY.includes(g.slug) && g.slug !== 'newbie'));
+  const levels = [['1-10', '1~10'], ['11-20', '11~20'], ['21-30', '21~30'], ['31-40', '31~40'], ['41-50', '41~50'], ['51-60', '51~60'], ['61-80', '61~80']]
+    .map(([k, l]) => [`/tools/training/level-${k}/`, ko ? `${l}레벨` : `Level ${l}`]);
+  const classes = [['warrior', '전사', 'Warrior'], ['bowman', '궁수', 'Bowman'], ['magician', '마법사', 'Magician'], ['thief', '도적', 'Thief']]
+    .map(([k, kl, el]) => [`/equipment/${k}/`, ko ? kl : el]);
+  const quests = QUEST_GUIDES.map(({ guide: g }) => [`/quests/${g.slug}/`, guideLabel(g, lang)]);
+  // [path, label, tag, children]
+  const groups = [
+    ['coin', ko ? '시세' : 'Prices', [
+      ['/tools/market/', ko ? '실시간 시세' : 'Live prices'],
+      ['/tools/market/?view=listings', ko ? '모든 매물' : 'All listings'],
+      ['/tools/market/today/', ko ? '오늘의 시세 · 맥박' : "Today's prices"],
+      ['/report/', ko ? '주간 리포트' : 'Weekly report'],
+      ['/alerts/', ko ? '내 가격 알림' : 'My price alerts'],
+      ['/plus/', ko ? '급매 레이더' : 'Deal radar', 'Plus']]],
+    ['shop', ko ? '거래' : 'Trade', [
+      ['/trade/', ko ? '팝니다·삽니다' : 'Buy and sell board'],
+      ['/tools/scan/', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
+      ['/shop/', ko ? '내 상점 페이지' : 'My shop page'],
+      ['/tools/sell/', ko ? '팔릴 가격' : 'Price that sells'],
+      ['/tools/scroll-profit/', ko ? '작 손익' : 'Scroll profit'],
+      ['/tools/scroll/', t.navScroll],
+      ['/tools/forge/', ko ? '작 시뮬레이터' : 'Scroll forge']]],
+    ['megaphone', ko ? '확성기' : 'Megaphones', [
+      ['/megaphone/', ko ? '실시간 확성기' : 'Live megaphones'],
+      ['/scam/', ko ? '사기꾼 제보' : 'Scam reports']]],
+    ['sword', ko ? '사냥' : 'Hunting', [
+      ['/tools/training/', ko ? '경험치 사냥터' : 'EXP training spots', '', levels],
+      ['/tools/meso-farm/', ko ? '메소벌이 사냥터' : 'Meso farming spots'],
+      ['/tools/damage/', DMG[lang].h1],
+      ['/tools/exp/', EXP[lang].nav],
+      ['/tools/drop-rate/', t.navDrop]]],
+    ['slime', ko ? '파티 · 길드' : 'Party & guild', [
+      ['/party/', ko ? '파티 찾기' : 'Find a party'],
+      ['/party/?category=kpq', ko ? '파티퀘스트 모집' : 'Find a PQ party'],
+      ['/guild/', ko ? '길드 모집·관리' : 'Guilds']]],
+    ['scroll', ko ? '퀘스트' : 'Quests', [
+      ['/quests/', ko ? '전체 퀘스트' : 'All quests', '', quests],
+      ['/quests/best-meso/', ko ? '돈 버는 퀘스트' : 'Best meso quests'],
+      ['/quests/best-exp/', ko ? '경험치 퀘스트' : 'Best EXP quests']]],
+    ['book', ko ? '가이드' : 'Guides', [
+      ['/guides/newbie/', ko ? '뉴비 가이드' : 'Beginner guide', '', [['/guides/newbie/glossary/', ko ? '용어 사전' : 'Glossary']]],
+      start.length && ['/guides/', ko ? '시작 · 육성' : 'Getting started', '', start],
+      second.length && ['#guides-30-70', ko ? '직업별 30~70' : 'Classes 30–70', '', second],
+      money.length && ['#guides-money', ko ? '메소 · 아이템' : 'Mesos & items', '', money],
+      ['/skills/', ko ? '스킬트리 정석' : 'Skill builds'],
+      ['/equipment/', ko ? '직업별 장비' : 'Gear by class', '', classes],
+      ['/bosses/', ko ? '보스' : 'Bosses'],
+      ['/hearth-and-hollow/', ko ? '12월 업데이트 정리' : 'December update'],
+      ['/forgotten-hollow/', ko ? '포가튼 할로우' : 'Forgotten Hollow']].filter(Boolean)],
+    ['bag', ko ? '도감 · 정보' : 'Database', [
+      ['/items/', ko ? '아이템 도감' : 'Items'],
+      ['/monsters/', ko ? '몬스터 도감' : 'Monsters'],
+      ['/maps/', ko ? '맵 도감' : 'Maps'],
+      ['/rank/', ko ? '캐릭터 랭킹' : 'Character ranking'],
+      ['/population/', ko ? '인구 · 동접' : 'Player count']]],
+    ['star', 'GMS Hub', [
+      ['/updates/', ko ? '패치노트' : 'Patch notes'],
+      ['/contributors/', ko ? '기여자 순위' : 'Top contributors'],
+      config.discord && [config.discordBotInstall ? '/discord-bot/' : '/contact/', ko ? '디스코드' : 'Discord'],
+      ['/sites/', ko ? '다른 사이트 모음' : 'Other sites'],
+      ['/about/', ko ? '사이트 소개' : 'About'],
+      ['/contact/', ko ? '문의·후원' : 'Contact'],
+      ['/privacy/', ko ? '개인정보처리방침' : 'Privacy'],
+      ['/terms/', ko ? '이용약관' : 'Terms']].filter(Boolean)]
+  ];
+  const flat = (items) => items.flatMap(([p, , , kids]) => [p, ...(kids ? flat(kids) : [])]);
+  const cur = pagePath || '/';
+  const here = flat(groups.flatMap(([, , items]) => items)).filter((p) => { const [b, q] = p.split('?'); return !q && !b.startsWith('#') && cur.startsWith(b); }).sort((a, b) => b.length - a.length)[0];
+  const link = (p, l, tag) => p.startsWith('#') ? `<span class="sb-label">${esc(l)}</span>` : `<a href="${href(langPath(lang, p))}"${p === here ? ' aria-current="page"' : ''} title="${esc(l)}">${esc(l)}${tag ? `<span class="sb-tag">${tag}</span>` : ''}</a>`;
+  const li = ([p, l, tag, kids]) => kids?.length
+    ? `<li class="sb-sub"><details${flat(kids).includes(here) || p === here ? ' open' : ''}><summary>${link(p, l, tag)}<i class="sb-caret" aria-hidden="true"></i></summary><ul>${kids.map(li).join('')}</ul></details></li>`
+    : `<li>${link(p, l, tag)}</li>`;
+  // Open/closed is remembered (gms-sb-closed, synced to the account like other gms- keys); set before the header paints.
+  return `<script>try{var d=document.documentElement;if(localStorage.getItem('gms-sb-closed')==='1')d.setAttribute('data-sb-closed','');var w=+localStorage.getItem('gms-sb-w');if(w>=180&&w<=360)d.style.setProperty('--sb-w',w+'px')}catch(e){}</script>
+<aside class="sb" aria-label="${ko ? '전체 메뉴' : 'All pages'}">
+<a class="sb-home"${cur === '/' ? ' aria-current="page"' : ''} href="${href(langPath(lang, '/'))}">${navIcon('mushroom', 20, true)}<span>${ko ? '홈' : 'Home'}</span></a>
+<details class="sb-group sb-fav" data-sb-fav data-empty open><summary><span class="sb-fav-ico" aria-hidden="true">★</span><span>${ko ? '즐겨찾기' : 'Favorites'}</span><i class="sb-caret" aria-hidden="true"></i></summary><ul data-fav-list></ul><p class="sb-fav-hint">${ko ? '메뉴 옆 ☆을 누르거나 여기로 끌어다 놓으세요' : 'Tap ☆ next to a page or drag it here'}</p></details>
+${groups.map(([icon, label, items]) => {
+    const open = flat(items).includes(here);
+    return `<details class="sb-group" data-sb-key="${icon}"${open || (!here && icon === 'coin') ? ' open' : ''}${open ? ' data-here' : ''}><summary>${navIcon(icon, 20, true)}<span>${esc(label)}</span><i class="sb-caret" aria-hidden="true"></i></summary><ul>${items.map(li).join('')}</ul></details>`;
+  }).join('\n')}
+<script>(()=>{const k='gms-sb',sb=document.currentScript.parentNode;let o;try{o=JSON.parse(localStorage.getItem(k)||'[]')}catch{o=[]}for(const d of sb.querySelectorAll('.sb-group'))if(o.includes(d.dataset.sbKey))d.open=true;sb.addEventListener('click',e=>{const m=e.target.closest('summary'),d=m&&m.parentNode;if(!d||!d.dataset.sbKey||d.hasAttribute('data-here'))return;setTimeout(()=>{const s=new Set(o);d.open?s.add(d.dataset.sbKey):s.delete(d.dataset.sbKey);o=[...s];try{localStorage.setItem(k,JSON.stringify(o))}catch{}})});const c=sb.querySelector('[aria-current="page"]');if(c&&c.getBoundingClientRect().bottom>innerHeight-40)c.scrollIntoView({block:'center'});})()</script>
+<script src="${scriptSrc('sidebar.js')}" defer></script>
+</aside>
+<div class="sb-resize" data-sb-resize role="separator" aria-orientation="vertical" aria-label="${ko ? '메뉴 너비 조절' : 'Resize menu'}" title="${ko ? '끌어서 너비 조절 · 두 번 눌러 원래대로' : 'Drag to resize · double-click to reset'}"></div>`;
 }
 
 // Search from every page (assets/header-search.js): items open their market panel, monsters their page, and the site's
@@ -977,7 +1078,7 @@ function headerSearch(lang, tabs) {
     [ko ? '12월 업데이트 정리 (길드·킹 클랑·해피빌)' : 'December update (guilds, King Clang, Happyville)', href(langPath(lang, '/hearth-and-hollow/'))], [ko ? '길드 만드는 법' : 'How to make a guild', href(langPath(lang, '/hearth-and-hollow/#guild'))], [ko ? '루돌프의 빨간 코 얻는 법 (해피빌)' : 'Rudolph\'s Red Nose (Happyville)', href(langPath(lang, '/hearth-and-hollow/#xmas-torr'))],
     [ko ? '포가튼 할로우 공략' : 'Forgotten Hollow guide', href(langPath(lang, '/forgotten-hollow/'))], [ko ? '패치노트 (업데이트 기록)' : 'Patch notes', href(langPath(lang, '/updates/'))], [ko ? '잊혀진 골짜기 (포가튼 할로우)' : 'Forgotten Hollow maps, quests and boss', href(langPath(lang, '/forgotten-hollow/'))], [ko ? '썩은 머쉬맘 보스 (포가튼 할로우)' : 'Rotten Mushmom boss (Forgotten Hollow)', href(langPath(lang, '/forgotten-hollow/#boss'))],
     [ko ? '문의·협찬·후원' : 'Contact and support', href(langPath(lang, '/contact/'))]];
-  return `<button type="button" class="hs-open" data-hs data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-mobs="${esc(href('/assets/mobs.json'))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-monsters="${esc(href(langPath(lang, '/monsters/')))}" data-pages="${esc(JSON.stringify(pages))}" aria-label="${ko ? '검색' : 'Search'}" title="${ko ? '검색 ( / )' : 'Search ( / )'}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="hs-label">${ko ? '검색' : 'Search'}</span><kbd class="hs-kbd" aria-hidden="true">/</kbd></button>`;
+  return `<button type="button" class="hs-open" data-hs data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-mobs="${esc(href('/assets/mobs.json'))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-monsters="${esc(href(langPath(lang, '/monsters/')))}" data-pages="${esc(JSON.stringify(pages))}" aria-label="${ko ? '검색' : 'Search'}" title="${ko ? '검색 ( / )' : 'Search ( / )'}"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="hs-label">${ko ? '아이템·몬스터·페이지 검색' : 'Search items, monsters, pages'}</span><kbd class="hs-kbd" aria-hidden="true">/</kbd></button>`;
 }
 
 // Pages that are not in the header tabs (the moved tabs, guides, ranking, gear, bosses, databases, shop tools) open from one menu at the end
@@ -1165,6 +1266,7 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
   const rails = ads && (config.adfit?.railLeft || config.adfit?.railRight);
   return `${head({ lang, title, desc, pagePath, ld, only, noindex, adsenseTag: !NO_ADSENSE_PAGES.has(pageKey) })}
 <body data-page="${pageKey}"${rails ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
+${sidebar(lang, pagePath)}
 ${header(lang, pagePath, only)}
 <main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
 ${footer(lang)}
@@ -1514,7 +1616,6 @@ tool('/tools/training/', 'sword', t.navTraining, t.trCardDesc),
 tool('/tools/scroll/', 'scroll', t.navScroll, t.scCardDesc),
 tool('/tools/drop-rate/', 'bag', t.navDrop, t.dropCardDesc),
 tool('/tools/market/', 'coin', t.navMarket, MK[lang].lead),
-tool('/tools/price/', 'coin', t.navPrice, PR[lang].cardDesc),
 tool('/tools/damage/', 'hammer', DMG[lang].h1, DMG[lang].cardDesc),
 tool('/tools/exp/', 'clock', EXP[lang].h1, EXP[lang].cardDesc),
 tool('/tools/scan/', 'megaphone', SCAN[lang].h1, SCAN[lang].cardDesc),
@@ -1538,7 +1639,6 @@ tool('/tools/drop-rate/', 'bag', t.navDrop, t.dropCardDesc),
 tool('/tools/damage/', 'hammer', DMG[lang].h1, DMG[lang].cardDesc),
 tool('/tools/exp/', 'clock', EXP[lang].h1, EXP[lang].cardDesc),
 tool('/tools/scroll/', 'scroll', t.navScroll, t.scCardDesc),
-tool('/tools/price/', 'coin', t.navPrice, PR[lang].cardDesc),
 tool('/tools/scan/', 'megaphone', SCAN[lang].h1, SCAN[lang].cardDesc)
 ]).join('\n')}
 </div>
@@ -2938,7 +3038,8 @@ const guideTool = (lang, key) => {
     sell: ['/tools/sell/', 'coin', lang === 'ko' ? '얼마에 올려야 팔릴까' : 'What price sells?', lang === 'ko' ? '올릴 가격을 넣으면 더 싼 매물 수와 가격대별 판매 완료 비율이 나와요.' : 'Enter a price to see cheaper listings and sold-mark shares by price band.'],
     'drop-rate': ['/tools/drop-rate/', 'bag', t.navDrop, t.dropCardDesc],
     market: ['/tools/market/', 'coin', t.navMarket, MK[lang].lead],
-    price: ['/tools/price/', 'coin', t.navPrice, PR[lang].cardDesc],
+    // The look-up-elsewhere page is gone (owner, 2026-12-08): its chip opens the market.
+    price: ['/tools/market/', 'coin', t.navMarket, MK[lang].lead],
     scan: ['/tools/scan/', 'megaphone', SCAN[lang].h1, SCAN[lang].cardDesc]
   }[key];
 };
@@ -2946,6 +3047,7 @@ const guideToolChips = (g) =>
   (g.tools || []).length
     ? `<p class="guide-tools">${GUIDE_T[g.lang].toolsChip} ${g.tools
         .map((k) => guideTool(g.lang, k))
+        .filter((x, i, all) => x && all.findIndex((y) => y && y[0] === x[0]) === i)
         .map(([p, icon, label]) => `<a href="${href(langPath(g.lang, p))}">${spriteSvg(icon, 18)}${esc(label)}</a>`)
         .join('')}</p>`
     : '';
@@ -4303,6 +4405,10 @@ for (const lang of LANGS) {
 // /tools/my-shop/ was folded into the scan page (its per-item "vs market" column); old links land there.
 for (const lang of LANGS) {
   const url = absUrl(langPath(lang, '/tools/scan/'));
+  { // The "find it on another price site" page was removed (owner, 2026-12-08); old links open the market.
+    const to = absUrl(langPath(lang, '/tools/market/'));
+    write(`${lang}/tools/price/index.html`, `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>GMS Hub</title><meta name="robots" content="noindex"><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0; url=${to}"></head><body><a href="${to}">${to}</a><script>location.replace(${JSON.stringify(langPath(lang, '/tools/market/'))})</script></body></html>`);
+  }
   write(`${lang}/tools/my-shop/index.html`, `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>GMS Hub</title><meta name="robots" content="noindex"><link rel="canonical" href="${url}"><meta http-equiv="refresh" content="0; url=${url}"></head><body><a href="${url}">${url}</a><script>location.replace(${JSON.stringify(langPath(lang, '/tools/scan/'))})</script></body></html>`);
   // Old class pages: canonical to the training page and an instant forward to it with the class already chosen.
   // No noindex, so the ranking the class URLs had passes to the training page (same reasoning as the quest forwards).
