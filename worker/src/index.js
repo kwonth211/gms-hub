@@ -22,6 +22,7 @@ import { handleEmail, handleSendMail } from './inbox.js';
 // POST /internal/megaphone {rows} (Bearer MEGAPHONE_TOKEN)  (admin collector)
 // GET  /rank -> { at, source, stats, rows: [top 1,000 by level] }  (ClassicRank, refreshed hourly by the schedule)
 // GET  /news -> { at, items: [{ id, cat, date, en, ko, url, maint? }] }  (official Classic World notices, edge-cached 10 min; news.js)
+// GET  /population -> { at, days: [{ day, msgs, senders, chars, windia, zenith, top90, top85, shops }], hours: [{ h, msgs, senders, shops }], now }  (hourly cron, population.js)
 // GET  /rank/lookup?name= -> { data: one character }  (ClassicRank, cached an hour)
 // POST /internal/traffic {token, day?} -> owner-only traffic dashboard data from Cloudflare Web Analytics (see traffic.js)
 // GET  /internal/presence-peak (Bearer MAIL_ADMIN_TOKEN) -> { peak, at, now }: record of pages open at once (owner only)
@@ -48,6 +49,7 @@ import { oauthStart, oauthCallback } from './discord-oauth.js';
 import { postMegaphones, listMegaphones, partyMegas, pruneMegaphones, megaphoneAsks, megaphoneStats } from './megaphone.js';
 import { listFreeMegas, postFreeMega, deleteFreeMega, reportFreeMega, pruneFreeMegas, requestTrade } from './free-mega.js';
 import { storeDailyRollups, reportRaw } from './report.js';
+import { refreshPopulation } from './population.js';
 import { count, flushUsage, isOver, meterDb, usageView } from './usage-guard.js';
 import { createAlert, listAlerts, deleteAlert, takeHits, checkAlerts } from './alerts.js';
 import { bodyTooLarge, sameSecret } from './secure.js';
@@ -573,6 +575,8 @@ const api = {
       await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('mega-stats',?,datetime('now'))").bind(JSON.stringify(d)).run();
       if (now.getUTCHours() % 6 === 0) await trendsToDiscord(env, d, await itemLabel(), (await freshSnapshot(env, 'market-catalog', 60).catch(() => null)) || (await marketCatalog(env).catch(() => null)));
     })]);
+    // Population page (/population/): a few snapshot rows merged into 'population' right after the megaphone stats.
+    if (now.getUTCMinutes() < 15) heavy.push(['population', () => refreshPopulation(env)]);
     // Live price board (pinned card edited twice an hour) in #시세-거래-market.
     if (now.getUTCMinutes() % 30 < 15) heavy.push(['discord-price-board', async () => {
       const cat = (await freshSnapshot(env, 'market-catalog', 60)) || (await marketCatalog(env));
@@ -928,6 +932,12 @@ const api = {
       const mp = url.searchParams;
       if (mp.get('party') === '1') return json(await partyMegas(env), cors, 200, 'public, max-age=60');
       return json(await listMegaphones(env, mp), cors, 200, mp.get('item') ? 'public, max-age=120' : mp.get('after') ? 'public, max-age=5' : 'public, max-age=30');
+    }
+
+    // Population page: the hourly cron's stored copy only, never computed here.
+    if (url.pathname === '/population' && req.method === 'GET') {
+      const data = await staleSnapshot(env, 'population');
+      return data ? json(data, cors, 200, 'public, max-age=600') : json({ error: 'population not ready' }, cors, 503);
     }
 
     if (url.pathname === '/rank' && req.method === 'GET') {

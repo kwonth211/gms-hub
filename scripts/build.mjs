@@ -19,6 +19,7 @@ import { forgeBody } from './forge-page.mjs';
 import { sellBody, scrollProfitBody, tradeBoardBody } from './trade-pages.mjs';
 import { EQ_CLASSES, equipPath, collectEquipment, equipmentIndexBody, equipmentClassBody } from './equipment-pages.mjs';
 import { rankBody } from './rank-page.mjs';
+import { populationBody, populationFaq } from './population-page.mjs';
 import { megaphoneBody } from './megaphone-page.mjs';
 import { scamBody } from './scam-page.mjs';
 import { nextSteps } from './next-steps.mjs';
@@ -965,6 +966,7 @@ function headerSearch(lang, tabs) {
     ...publishedGuides.filter((g) => g.lang === lang || (!LANGS.includes(lang) && g.lang === 'en')).map((g) => [g.h1 || g.title, href(langPath(lang, guidePath(g)))]),
     [ko ? '오늘의 시세 리포트' : "Today's price report", href(langPath(lang, '/tools/market/today/'))], [ko ? '상점 스캔' : 'Shop scan', href(langPath(lang, '/tools/scan/'))],
     [ko ? '캐릭터 랭킹' : 'Character ranking', href(langPath(lang, '/rank/'))],
+    [ko ? '글클메 인구수·동접 (망함?)' : 'Player count (is it dying?)', href(langPath(lang, '/population/'))],
     [ko ? '직업별 장비' : 'Gear by class', href(langPath(lang, '/equipment/'))], [ko ? '보스' : 'Bosses', href(langPath(lang, '/bosses/'))],
     ...QUEST_GUIDES.map(({ guide: g }) => [`${guideLabel(g, lang)}${ko ? ' 공략' : ''}`.replace(/ 공략 공략$/, ' 공략'), href(langPath(lang, `/quests/${g.slug}/`))]), [ko ? '경험치 많이 주는 퀘스트' : 'Best EXP quests', href(langPath(lang, '/quests/best-exp/'))], [ko ? '맵 도감' : 'Maps', href(langPath(lang, '/maps/'))],
     [ko ? '스킬트리 정석 (스킬 찍는 순서)' : 'Skill builds (SP order)', href(langPath(lang, '/skills/'))],
@@ -1004,6 +1006,7 @@ function moreMenu(lang) {
     // The site directory is back in this menu at the owner's request (2026-11-17); keep it here.
     ['/sites/', ko ? '다른 사이트 모음' : 'Other Classic World sites'],
     ['/rank/', ko ? '캐릭터 랭킹' : 'Character ranking'],
+    ['/population/', ko ? '글클메 인구·동접' : 'Player count'],
     ['/contributors/', ko ? '기여자 순위' : 'Top contributors'],
     ['/items/', ko ? '아이템 도감' : 'Item database'],
     ['/maps/', ko ? '맵 도감' : 'Map database'],
@@ -1500,6 +1503,7 @@ tool('/monsters/', 'slime', lang === 'ko' ? '몬스터 도감' : 'Monster databa
 tool('/equipment/', 'hammer', lang === 'ko' ? '장비 찾기' : 'Equipment finder', lang === 'ko' ? `직업과 레벨로 지금 얻을 수 있는 장비 ${EQUIPMENT.length}개를 찾고, 떨어뜨리는 몬스터를 봐요.` : `${EQUIPMENT.length} pieces of gear by class and level, with the monsters that drop them and quests that give them.`),
 tool('/megaphone/', 'megaphone', lang === 'ko' ? '실시간 확성기' : 'Live megaphones', lang === 'ko' ? '게임 확성기를 실시간으로 모아 보고, 시세와 비교하고, 귓말을 바로 복사해요.' : 'Game megaphones live, compared with market prices, with a one-tap whisper command.'),
 tool('/rank/', 'crown', lang === 'ko' ? '캐릭터 랭킹' : 'Character rankings', lang === 'ko' ? '레벨 순위 상위 1,000명과 직업 분포, 내 캐릭터 순위를 찾고 맞는 사냥터로 바로 가요.' : 'Top 1,000 by level, the class breakdown, and your own rank with training spots for your level.'),
+tool('/population/', 'mushroom', lang === 'ko' ? '글클메 인구·동접' : 'Player count', lang === 'ko' ? '하루에 확성기를 외치는 사람, 전체 캐릭터 수, 붐비는 시간을 매시간 새 숫자로 봐요.' : 'Players sending megaphones each day, characters on both worlds and the busiest hours, updated hourly.'),
 tool('/quests/glove-attack/', 'scroll', lang === 'ko' ? '장공 퀘스트 공략' : 'Gloves attack scroll quests', lang === 'ko' ? '사우나 가운 → 로웬 저주받은 인형 → 제인의 도전. 동선·재료·시세까지 단계별로.' : 'Sauna Robe → Rowen\'s Cursed Dolls → Jane\'s challenges, step by step with routes, items and prices.'),
 tool('/quests/best-exp/', 'star', lang === 'ko' ? '경험치 퀘스트' : 'Best EXP quests', lang === 'ko' ? '레벨 구간마다 보상 경험치가 큰 퀘스트 10개씩.' : 'The ten biggest EXP quest rewards for each level band.'),
 tool('/tools/training/', 'sword', t.navTraining, t.trCardDesc),
@@ -1518,6 +1522,7 @@ tool('/monsters/', 'slime', lang === 'ko' ? '몬스터 도감' : 'Monster databa
 tool('/equipment/', 'hammer', lang === 'ko' ? '장비 찾기' : 'Equipment finder', lang === 'ko' ? `직업과 레벨로 지금 얻을 수 있는 장비 ${EQUIPMENT.length}개를 찾고, 떨어뜨리는 몬스터를 봐요.` : `${EQUIPMENT.length} pieces of gear by class and level, with the monsters that drop them and quests that give them.`),
 tool('/megaphone/', 'megaphone', lang === 'ko' ? '실시간 확성기' : 'Live megaphones', lang === 'ko' ? '게임 확성기를 실시간으로 모아 보고, 시세와 비교하고, 귓말을 바로 복사해요.' : 'Game megaphones live, compared with market prices, with a one-tap whisper command.'),
 tool('/rank/', 'crown', lang === 'ko' ? '캐릭터 랭킹' : 'Character rankings', lang === 'ko' ? '레벨 순위 상위 1,000명과 직업 분포, 내 캐릭터 순위를 찾고 맞는 사냥터로 바로 가요.' : 'Top 1,000 by level, the class breakdown, and your own rank with training spots for your level.'),
+tool('/population/', 'mushroom', lang === 'ko' ? '글클메 인구·동접' : 'Player count', lang === 'ko' ? '하루에 확성기를 외치는 사람, 전체 캐릭터 수, 붐비는 시간을 매시간 새 숫자로 봐요.' : 'Players sending megaphones each day, characters on both worlds and the busiest hours, updated hourly.'),
 tool('/quests/glove-attack/', 'scroll', lang === 'ko' ? '장공 퀘스트 공략' : 'Gloves attack scroll quests', lang === 'ko' ? '사우나 가운 → 로웬 저주받은 인형 → 제인의 도전. 동선·재료·시세까지 단계별로.' : 'Sauna Robe → Rowen\'s Cursed Dolls → Jane\'s challenges, step by step with routes, items and prices.'),
 tool('/quests/best-exp/', 'star', lang === 'ko' ? '경험치 퀘스트' : 'Best EXP quests', lang === 'ko' ? '레벨 구간마다 보상 경험치가 큰 퀘스트 10개씩.' : 'The ten biggest EXP quest rewards for each level band.'),
 tool('/tools/training/', 'sword', t.navTraining, t.trCardDesc),
@@ -3940,6 +3945,19 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
         pageStep(lang, '/guild/', 'crown', ['길드 모집·관리', 'Guilds'], ['길드원을 모으거나 들어갈 길드 찾기', 'Recruit members or find a guild to join'], 'guild')] })}</div>`,
       ld: [breadcrumbLd(lang, lang === 'ko' ? '캐릭터 랭킹' : 'Character rankings', '/rank/')]
     }));
+    // "글클메 망함? 인구수·동접" (2026-12-08): megaphone senders, characters, busy hours and shops, hourly from the worker's
+    // 'population' snapshot (worker/src/population.js); the build draws data/population-snapshot.json.
+    {
+      const popData = readJson('data/population-snapshot.json');
+      const popName = lang === 'ko' ? '글클메 인구·동접' : 'Classic World player count';
+      write(path.join(lang, 'population', 'index.html'), page({
+        lang, pageKey: 'population', pagePath: '/population/', modules: ['population.js'],
+        title: lang === 'ko' ? '글클메 동접·인구수: 망했나? 매시간 숫자로 보는 클래식 월드 | GMS Hub' : 'MapleStory Classic World Population & Player Count: Is It Dying? | GMS Hub',
+        desc: lang === 'ko' ? '글클메 망함? 하루에 확성기를 외치는 사람 수, 윈디아·제니스 캐릭터 수, 붐비는 시간, 자유시장에 열린 상점 수를 매시간 그래프로 보여 줘요.' : 'Is MapleStory Classic World dying? Players sending megaphones each day, characters on Windia and Zenith, the busiest hours and open Free Market shops, charted hourly.',
+        body: populationBody({ lang, data: popData, link, head: pageHead(lang, 'mushroom', lang === 'ko' ? '글클메 동접·인구수' : 'Classic World population', lang === 'ko' ? '글클메 망했냐는 질문에 게임 안 숫자로 답해요. 확성기를 외치는 사람, 캐릭터 수, 붐비는 시간을 매시간 새로 그려요.' : 'Is Classic World dying? Answered with numbers from inside the game: who sends megaphones, how many characters there are, and when it is busiest, redrawn every hour.') }),
+        ld: [breadcrumbLd(lang, popName, '/population/'), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: populationFaq(lang, popData).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]
+      }));
+    }
     // Contributor leaderboard (owner, 2026-11-21): shop-scan uploads and sold reports from the site, logged-in visitors by
     // Discord name (worker/src/contributors.js, assets/contributors.js). Live data only, so kept out of search.
     write(path.join(lang, 'contributors', 'index.html'), page({
@@ -4403,7 +4421,7 @@ const sitemapUrls = PAGES.filter((p) => !p.band || bandSpots(p.band).length).fla
   )
 ).concat(
   [{path:'/monsters/'}, ...MONSTERS.monsters.filter(m=>m.status!=='unplaced').map(m=>({path:monsterPath(m)}))].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
-  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/guild/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
+  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/population/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/guild/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/bosses/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/quests/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc></url>`)),
   [{path:'/maps/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),

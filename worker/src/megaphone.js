@@ -289,7 +289,7 @@ export async function megaphoneStats(env, now = Date.now(), names = null) {
   const { results } = await env.DB.prepare("SELECT seen_at AS t, nick, item, intent, text FROM megaphones WHERE seen_at >= ?").bind(covered ? dayAgo : twoDays).all();
   // Buying megaphones stored before 2026-11-16 carry the linked item, not the wanted one: read the wanted item again.
   if (names) for (const r of results) if (r.intent === 'buy') r.item = wantedItem(r.text, names, r.item);
-  const items = new Map(), before = new Map(), hours = new Map(), callers = new Map(), nicks = new Set();
+  const items = new Map(), before = new Map(), hours = new Map(), hourNicks = new Map(), callers = new Map(), nicks = new Set();
   const hourItems = {};
   let n = 0, withItem = 0;
   for (const r of results) {
@@ -298,6 +298,7 @@ export async function megaphoneStats(env, now = Date.now(), names = null) {
     n++; nicks.add(r.nick);
     const h = r.t.slice(0, 13).replace(' ', 'T');
     hours.set(h, (hours.get(h) || 0) + 1);
+    (hourNicks.get(h) || hourNicks.set(h, new Set()).get(h)).add(r.nick);
     const c = callers.get(r.nick) || { nick: r.nick, n: 0, set: new Set() };
     c.n++; if (r.item != null) c.set.add(r.item); callers.set(r.nick, c);
     if (r.item == null) continue;
@@ -347,7 +348,7 @@ export async function megaphoneStats(env, now = Date.now(), names = null) {
     // Taken from every item named today, not only the 40 most named: buyers mostly call for cheap, rarely sold things
     // (that cut left just the same two items for days).
     wanted: [...items.values()].filter((r) => r.buy >= 3 && r.buy > r.sell).sort((a, b) => b.buy - a.buy || (b.buy - b.sell) - (a.buy - a.sell) || a.item - b.item).slice(0, 10).map((r) => ({ ...r, before: before.get(r.item) || 0 })),
-    hourly: [...hours].sort((a, b) => a[0].localeCompare(b[0])).map(([h, c]) => ({ h, n: c })),
+    hourly: [...hours].sort((a, b) => a[0].localeCompare(b[0])).map(([h, c]) => ({ h, n: c, nicks: hourNicks.get(h)?.size || 0 })),
     callers: [...callers.values()].sort((a, b) => b.n - a.n).slice(0, 10).map((c) => ({ nick: c.nick, n: c.n, items: c.set.size })),
   };
 }

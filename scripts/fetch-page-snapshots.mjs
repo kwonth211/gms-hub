@@ -29,3 +29,30 @@ try {
   save('mega-snapshot.json', { at: s.at, today: s.today, items: (s.items || []).slice(0, 12) });
   console.log(`megaphone snapshot: ${(s.items || []).length} items`);
 } catch (e) { console.warn(`megaphone snapshot kept: ${e.message}`); }
+
+// Population page (/population/): the worker's 'population' snapshot when it is there; until then (or when it fails) the
+// same numbers put together from the daily rollups, the ranking and the megaphone stats, merged over the committed file
+// so days older than the 15 the rollup route returns are not lost.
+try {
+  const { mergePopulation } = await import('../worker/src/population.js');
+  const file = new URL('../data/population-snapshot.json', import.meta.url);
+  let kept = null;
+  try { kept = JSON.parse(readFileSync(file, 'utf8')); } catch { /* first run */ }
+  let data = await get('/population').catch(() => null);
+  if (data?.days?.length) data = mergeKept(kept, data);
+  else {
+    const [raw, rank, megaStats, cat] = await Promise.all([get('/report/raw'), get('/rank'), get('/megaphones/stats'), get('/market/catalog').catch(() => null)]);
+    data = mergePopulation(kept, { megaStats, rank, shops: Number(cat?.stats?.shops), megaDays: raw.mega || [], rankDays: (raw.rank || []).filter((r) => !r.live) });
+  }
+  save('population-snapshot.json', data);
+  console.log(`population snapshot: ${data.days.length} days, ${data.hours.length} hours`);
+} catch (e) { console.warn(`population snapshot kept: ${e.message}`); }
+
+// The worker copy wins day by day; days only the committed file still has (older than the worker's) stay.
+function mergeKept(kept, live) {
+  const days = new Map((kept?.days || []).map((d) => [d.day, d]));
+  for (const d of live.days) days.set(d.day, { ...(days.get(d.day) || {}), ...d });
+  const hours = new Map((kept?.hours || []).map((h) => [h.h, h]));
+  for (const h of live.hours) hours.set(h.h, { ...(hours.get(h.h) || {}), ...h });
+  return { ...live, days: [...days.values()].sort((a, b) => (a.day < b.day ? -1 : 1)), hours: [...hours.values()].sort((a, b) => (a.h < b.h ? -1 : 1)).slice(-14 * 24) };
+}

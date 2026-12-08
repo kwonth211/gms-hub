@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "population-page",
+   "version": "0.9.0",
+   "level": "minor",
+   "date": "2026-12-08",
+   "path": "/population/",
+   "ko": "글클메 망했나? 인구·동접 페이지를 열었어요",
+   "en": "Is Classic World dying? A player count page",
+   "desc": {
+    "ko": "하루에 확성기를 외치는 사람 수, 윈디아·제니스 캐릭터 수, 붐비는 시간, 상위 1,000명 중 90레벨 이상을 매시간 그래프로 보여 줘요. 맨 위 한 줄에서 지금 사람이 늘고 있는지 줄고 있는지 바로 알 수 있어요.",
+    "en": "Players sending megaphones each day, characters on Windia and Zenith, the busiest hours and level 90+ players in the top 1,000, charted every hour. The first line tells you whether the game is growing or shrinking right now."
+   }
+  },
+  {
    "id": "next-steps",
    "version": "0.8.9",
    "level": "patch",

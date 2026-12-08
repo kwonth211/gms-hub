@@ -1928,6 +1928,43 @@ a.cset-item:focus-visible { outline: 2px solid var(--accent-fill); outline-offse
   .tab-short { display: inline; }
 }
 
+/* Population (/population/) */
+.pop-page { display: grid; gap: 16px; }
+.pop-page > * { min-width: 0; }
+.pop-live { display: grid; gap: 14px; min-width: 0; }
+.pop-answer { margin: 0; padding: 16px 18px; border-radius: var(--radius); background: var(--accent-wash); border-left: var(--edge) solid var(--accent-fill); font-size: 1.15rem; font-weight: 800; line-height: 1.5; color: var(--text); }
+.pop-answer[data-trend="down"] { background: var(--warn-soft); border-left-color: var(--warn); }
+.pop-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.pop-tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pop-tile dt { font-size: 0.8rem; color: var(--muted); }
+.pop-tile dd { margin: 0; font-size: 1.4rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.pop-tile small { color: var(--muted); font-size: 0.75rem; overflow-wrap: anywhere; }
+.pop-at { margin: 0; }
+.pop-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pop-fig { margin: 0; min-width: 0; }
+.pop-fig h2 { font-size: 1rem; margin: 0 0 8px; }
+.pop-fig figcaption { margin-top: 6px; }
+.pop-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.pop-grid line { stroke: var(--line); stroke-width: 1; }
+.pop-y, .pop-x { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pop-line polyline { fill: none; stroke: var(--accent-fill); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pop-dot { fill: var(--accent-fill); stroke: var(--panel); stroke-width: 2; }
+.pop-val { fill: var(--text); font-size: 14px; font-weight: 800; }
+.pop-hit { fill: transparent; }
+.pop-hit:hover { fill: var(--accent-soft); stroke: var(--accent-fill); stroke-width: 1.5; }
+.pop-table summary { cursor: var(--cur-hand, pointer); font-weight: 700; }
+.pop-next ul { margin: 0; padding-left: 20px; }
+.pop-next li { margin: 4px 0; }
+@media (max-width: 760px) {
+  .pop-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pop-figs { grid-template-columns: minmax(0, 1fr); }
+  .pop-answer { font-size: 1.02rem; }
+  .pop-tile dd { font-size: 1.15rem; }
+  .pop-y, .pop-x { font-size: 19px; }
+  .pop-val { font-size: 22px; }
+  .pop-line polyline { stroke-width: 3.5; }
+}
+
 /* Character rankings */
 .rank-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 16px; }
 .rank-stats div { display: flex; flex-direction: column-reverse; }
