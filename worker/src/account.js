@@ -20,7 +20,7 @@ export const MAX_TOTAL = 1024 * 1024; // everything one account keeps
 export const MAX_KEYS = 400;
 // Same rule as the browser (assets/account-sync.js): owner keys, analytics flags and per-tab state never leave the browser.
 const KEY_RE = /^(gms|gmshub|fg-|mk-|cb_lang)[A-Za-z0-9_.\-]{0,80}$/;
-const NEVER = new Set(['gms-journey-v1', 'gms-plus-flow', 'gms-plus', 'gms-cid', 'gms-last', 'gms-day', 'cb_admin_token', 'gms-traffic-key', 'gmshub_internal', 'gms-presence', 'gms-exp-session', 'gms-exp-client',
+const NEVER = new Set(['gms-journey-v1', 'gms-plus-flow', 'gms-plus', 'gms-cid', 'gms-last', 'gms-day', 'gms-born', 'gms-sid', 'gms-spv', 'gms-sland', 'gms-sref', 'gms-seng', 'gms-aday', 'cb_admin_token', 'gms-traffic-key', 'gmshub_internal', 'gms-presence', 'gms-exp-session', 'gms-exp-client',
   'gms-market-catalog', 'gms-market-seen', 'gms-account', 'gms-sync-meta', 'gmshub_voted',
   // Caches the page rewrites by itself (owner 2026-11-26: a logged-in visitor's saves were refused): the header
   // megaphone ticker's last lines, rewritten on every megaphone, and the shop scan's place, rewritten every second.

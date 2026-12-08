@@ -335,11 +335,41 @@ export async function handleHit(req, env) {
     try { env.VISITS?.writeDataPoint({ indexes: [id], blobs: ['p', id, req.cf?.country || '??', device, clip(b.p, 120), clip(b.l, 5), clip(b.x, 20), clip(b.y, 40)], doubles: [1] }); } catch { /* counting only */ }
     return;
   }
-  for (const k of new Set(b.k.filter((x) => x === 'u' || x === 's'))) {
+  const sid = clip(b.s, 40);
+  for (const k of new Set(b.k.filter((x) => x === 'u' || x === 's' || x === 'a' || x === 'g'))) {
+    // 'a' = this session showed a real person (input or a second page; assets/analytics.js), 'g' = one more page in a
+    // real session (2026-12-08). Both carry the session's landing page (blob5), source (blob7), new-today flag (blob8),
+    // session id (blob9) and pages so far (double1). 's' also gets its session id in blob9; older rows have none.
+    const sess = k === 'a' || k === 'g';
+    if (sess && !sid) continue;
+    const pages = sess ? Math.max(1, Math.min(50, Math.floor(Number(b.v) || 1))) : 1;
     try {
-      env.VISITS?.writeDataPoint({ indexes: [id], blobs: [k, id, req.cf?.country || '??', device, clip(b.p, 120), clip(b.l, 5), k === 's' ? clip(b.r, 60) : '', b.n ? '1' : '0'], doubles: [1] });
+      env.VISITS?.writeDataPoint({ indexes: [id], blobs: [k, id, req.cf?.country || '??', device, clip(sess ? b.sp : b.p, 120), clip(b.l, 5), k === 's' ? clip(b.r, 60) : sess ? clip(b.sr, 60) : '', (sess ? b.nr : b.n) ? '1' : '0', k === 's' || sess ? sid : ''], doubles: [pages] });
     } catch { /* counting only */ }
   }
+}
+
+// Bounce and pages per session for the last 7 days, from the real sessions only (assets/analytics.js 'a'/'g', from
+// 2026-12-08). A session is one id (rows of one session can split if its landing or source differed; the most pages win).
+// bounce = real sessions that saw one page. all = every session that landed there, scrapers included.
+export function landingReport(realRows, allRows = []) {
+  const sessions = new Map();
+  for (const r of realRows) {
+    const pages = Number(r.pages) || 1, had = sessions.get(r.sid);
+    if (!had || pages > had.pages) sessions.set(r.sid, { land: r.land || '', source: sourceOf(r.ref || ''), pages });
+  }
+  const pageOf = (p) => String(p || '/').replace(/^\/(ko|en|zh|ja)(?=\/|$)/, '') || '/';
+  const add = (map, key, extra, s) => { const v = map.get(key) || { ...extra, sessions: 0, bounces: 0, pages: 0, all: 0 }; if (s) { v.sessions++; v.pages += s.pages; if (s.pages === 1) v.bounces++; } map.set(key, v); return v; };
+  const byPage = new Map(), bySource = new Map(), byPageSource = new Map(), total = { sessions: 0, bounces: 0, pages: 0 };
+  for (const s of sessions.values()) {
+    const page = pageOf(s.land);
+    add(byPage, page, { page }, s); add(bySource, s.source, { source: s.source }, s); add(byPageSource, `${page} ${s.source}`, { page, source: s.source }, s);
+    total.sessions++; total.pages += s.pages; if (s.pages === 1) total.bounces++;
+  }
+  let all = 0;
+  for (const r of allRows) { const n = Number(r.n) || 0; all += n; add(byPage, pageOf(r.land), { page: pageOf(r.land) }).all += n; }
+  const top = (map, n) => [...map.values()].sort((a, b) => b.sessions - a.sessions || b.all - a.all).slice(0, n);
+  return { total: { ...total, all }, pages: top(byPage, 40), sources: top(bySource, 15), pageSources: top(byPageSource, 40).filter((r) => r.sessions) };
 }
 
 async function aeSql(env, q) {
@@ -357,32 +387,40 @@ export async function peopleReport(env, day, now = Date.now()) {
   const win = (back) => `timestamp >= toDateTime(${Math.floor((from - back) / 1000)}) AND timestamp < toDateTime(${Math.floor((from - back + span) / 1000)})`;
   const sums = (back) => aeSql(env, `SELECT blob1 AS k, blob3 = 'KR' AS kr, blob8 AS nu, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(back)} GROUP BY k, kr, nu`);
   const pack = (rows) => {
-    const o = { people: 0, kr: 0, newPeople: 0, sessions: 0, krSessions: 0 };
+    // real* = ids that showed a real person ('a', from 2026-12-08); people/newPeople = every id, scrapers included.
+    const o = { people: 0, kr: 0, newPeople: 0, sessions: 0, krSessions: 0, real: 0, realKr: 0, realNew: 0 };
     for (const r of rows) {
       const people = Number(r.people), n = Number(r.n), kr = Number(r.kr) === 1;
       if (r.k === 'u') { o.people += people; if (kr) o.kr += people; if (r.nu === '1') o.newPeople += people; }
+      if (r.k === 'a') { o.real += people; if (kr) o.realKr += people; if (r.nu === '1') o.realNew += people; }
       if (r.k === 's') { o.sessions += n; if (kr) o.krSessions += n; }
     }
     return o;
   };
   try {
-    const [d0, d1, d7, hours, src, days, pToday, pWeek] = await Promise.all([
+    const week = `timestamp >= toDateTime(${Math.floor((from - 6 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + span) / 1000)})`;
+    const [d0, d1, d7, hours, src, days, pToday, pWeek, realRows, allLand] = await Promise.all([
       sums(0), sums(24 * HOUR), sums(7 * 24 * HOUR),
       aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 3600) % 24 AS h, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} AND blob1 IN ('u', 's') GROUP BY h, k ORDER BY h`),
       aeSql(env, `SELECT blob7 AS ref, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} AND blob1 = 's' GROUP BY ref ORDER BY n DESC LIMIT 30`),
-      aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 86400) AS d, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 13 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) AND blob1 IN ('u', 's') GROUP BY d, k ORDER BY d`),
+      aeSql(env, `SELECT intDiv(toUInt32(timestamp) + 32400, 86400) AS d, blob1 AS k, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 13 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) AND blob1 IN ('u', 's', 'a') GROUP BY d, k ORDER BY d`),
       aeSql(env, `SELECT blob7 AS partner, blob8 AS place, blob6 AS lang, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${win(0)} AND blob1 = 'p' GROUP BY partner, place, lang ORDER BY n DESC`),
-      aeSql(env, `SELECT blob7 AS partner, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 6 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) AND blob1 = 'p' GROUP BY partner`)
+      aeSql(env, `SELECT blob7 AS partner, count(DISTINCT blob2) AS people, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE timestamp >= toDateTime(${Math.floor((from - 6 * 24 * HOUR) / 1000)}) AND timestamp < toDateTime(${Math.floor((from + 24 * HOUR) / 1000)}) AND blob1 = 'p' GROUP BY partner`),
+      // Real sessions of the last 7 days: one row per session (and kind), with its landing page, source and most pages.
+      aeSql(env, `SELECT blob9 AS sid, blob5 AS land, blob7 AS ref, max(double1) AS pages FROM ${VISIT_SET} WHERE ${week} AND blob1 IN ('a', 'g') AND blob9 != '' GROUP BY sid, land, ref LIMIT 50000`),
+      // Every session by landing page, scrapers included (the old count), to set the real share beside it.
+      aeSql(env, `SELECT blob5 AS land, sum(_sample_interval) AS n FROM ${VISIT_SET} WHERE ${week} AND blob1 = 's' GROUP BY land ORDER BY n DESC LIMIT 3000`)
     ]);
     const hourly = Array.from({ length: 24 }, () => [0, 0]); // [people first seen that hour, sessions started]
     for (const r of hours) hourly[Number(r.h)][r.k === 'u' ? 0 : 1] += r.k === 'u' ? Number(r.people) : Number(r.n);
     const daily = new Map();
     for (const r of days) {
-      const d = new Date(Number(r.d) * 86400000).toISOString().slice(0, 10), v = daily.get(d) || { day: d, people: 0, sessions: 0 };
-      if (r.k === 'u') v.people += Number(r.people); else v.sessions += Number(r.n);
+      const d = new Date(Number(r.d) * 86400000).toISOString().slice(0, 10), v = daily.get(d) || { day: d, people: 0, sessions: 0, real: 0 };
+      if (r.k === 'u') v.people += Number(r.people); else if (r.k === 'a') v.real += Number(r.people); else v.sessions += Number(r.n);
       daily.set(d, v);
     }
     return { today: pack(d0), yesterday: pack(d1), lastWeek: pack(d7), hourly, sources: src.map((r) => ({ source: sourceOf(r.ref || ''), host: r.ref || '', n: Number(r.n) })), daily: [...daily.values()].sort((a, b) => a.day.localeCompare(b.day)),
+      landings: landingReport(realRows, allLand),
       partners: { today: pToday.map((r) => ({ partner: r.partner, place: r.place, lang: r.lang, people: Number(r.people), n: Number(r.n) })), week: pWeek.map((r) => ({ partner: r.partner, people: Number(r.people), n: Number(r.n) })) } };
   } catch (e) {
     if (/unable to find|does not exist|unknown table/i.test(String(e.message))) return { empty: true };

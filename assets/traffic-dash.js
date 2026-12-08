@@ -280,15 +280,55 @@ function peoplePanel(d) {
   const groupedSources = new Map();
   for (const row of p.sources || []) groupedSources.set(row.source, (groupedSources.get(row.source) || 0) + Number(row.n || 0));
   const src = [...groupedSources].map(([source,n]) => ({source,n})).sort((a,b) => b.n-a.n).slice(0,8);
+  // Real people (from 2026-12-08): ids that touched the page or opened a second page. Before that day there is no number.
+  const hasReal = (t.real || 0) + (y.real || 0) + (w.real || 0) > 0;
+  const realCards = hasReal ? `<div class="td-card"><span>진짜 사람</span><b>${nf(t.real)}</b><small>${cmp(t.real, y.real, w.real)} · 아래 '사람'의 ${t.people ? Math.round((t.real / t.people) * 100) : 0}%</small></div>
+<div class="td-card"><span>진짜 처음 온 사람</span><b>${nf(t.realNew)}</b><small>${when} ${nf(y.realNew)} · 지난주 같은 요일 ${nf(w.realNew)}</small></div>
+<div class="td-card"><span>진짜 한국 / 해외</span><b>${nf(t.realKr)} / ${nf(t.real - t.realKr)}</b><small>${when} ${nf(y.realKr)} / ${nf(y.real - y.realKr)}</small></div>`
+    : '<div class="td-card"><span>진짜 사람</span><b>–</b><small>새 집계를 배포한 날부터 세요</small></div>';
+  const days = (p.daily || []).slice(-14).reverse();
+  const dayRows = days.map((r) => `<tr><td>${esc(r.day)}</td><td class="num"><b>${r.real ? nf(r.real) : '–'}</b></td><td class="num">${nf(r.people)}</td><td class="num">${r.real && r.people ? `${Math.round((r.real / r.people) * 100)}%` : '–'}</td><td class="num">${nf(r.sessions)}</td></tr>`);
   return `<section class="panel td-people"><h2>사람 수 <small class="muted">GA와 같은 규칙으로 직접 센 숫자 · 새로고침·새 탭은 안 늘어요</small></h2>
+<div class="td-cards">
+${realCards}
+</div>
+<h3 class="td-sub">예전 방식 <small class="muted">페이지를 연 브라우저는 모두 셈 · 12/5부터 스크래퍼가 섞여 부풀었어요</small></h3>
 <div class="td-cards">
 <div class="td-card"><span>사람</span><b>${nf(t.people)}</b><small>${cmp(t.people, y.people, w.people)}</small></div>
 <div class="td-card"><span>세션</span><b>${nf(t.sessions)}</b><small>${cmp(t.sessions, y.sessions, w.sessions)} · 1명당 ${t.people ? (t.sessions / t.people).toFixed(1) : '–'}번</small></div>
 <div class="td-card"><span>처음 온 사람</span><b>${nf(t.newPeople)}</b><small>오늘 사람의 ${t.people ? Math.round((t.newPeople / t.people) * 100) : 0}% · ${when} ${nf(y.newPeople)}</small></div>
 <div class="td-card"><span>한국 / 해외 사람</span><b>${nf(t.kr)} / ${nf(t.people - t.kr)}</b><small>${when} ${nf(y.kr)} / ${nf(y.people - y.kr)}</small></div>
 </div>
+${dayRows.length ? `<details class="td-more"><summary>최근 14일 진짜 사람과 예전 방식 비교</summary>${foldTable('<tr><th>날짜</th><th class="num">진짜 사람</th><th class="num">예전 방식 사람</th><th class="num">진짜 비율</th><th class="num">세션(예전)</th></tr>', dayRows, 'data')}</details>` : ''}
 ${src.length ? `<h3 class="td-sub">세션이 들어온 경로</h3>${bars(src, { label: (s) => esc(SOURCE[s.source] || s.source), value: (s) => s.n, accent: true })}` : ''}
-<p class="muted small">사람 = 이 브라우저에 남긴 익명 번호 하나 · 세션 = 30분 넘게 쉬었다 오면 1번 더 · 운영자 브라우저(?internal=1)와 자동 브라우저는 빼요 · 광고 차단기 쓰는 사람도 세져서 GA보다 조금 많을 수 있어요</p></section>`;
+<p class="muted small">사람 = 이 브라우저에 남긴 익명 번호 하나 · 진짜 사람 = 그중 화면을 눌렀거나·스크롤했거나·마우스를 움직였거나·키를 쳤거나, 다른 페이지로 한 번 더 넘어간 사람 (페이지만 열고 아무것도 안 하는 스크래퍼는 빠져요) · 세션 = 30분 넘게 쉬었다 오면 1번 더 · 운영자 브라우저(?internal=1)와 자동 브라우저는 빼요</p></section>`;
+}
+
+// Bounce and pages per session by landing page, last 7 days (worker landingReport, from 2026-12-08). Only real sessions
+// (input or a second page) count, so scrapers do not drown the bounce rate; "전체 세션" keeps the old count beside it.
+function landingPanel(d) {
+  const x = d.people?.landings;
+  if (!x) return '';
+  const title = '<h2>처음 들어온 페이지별 이탈 <small class="muted">최근 7일 · 진짜 사람 세션만</small></h2>';
+  if (!x.total.sessions) return `<section class="panel">${title}<p class="muted">아직 기록이 없어요. 새 집계를 배포한 뒤부터 쌓여요.</p></section>`;
+  const rate = (r) => (r.sessions ? `${Math.round((r.bounces / r.sessions) * 100)}%` : '–');
+  const per = (r) => (r.sessions ? (r.pages / r.sessions).toFixed(1) : '–');
+  const t = x.total;
+  const pageRows = x.pages.filter((r) => r.sessions || r.all >= 5).map((r) => `<tr><td><code>${esc(r.page)}</code></td><td class="num"><b>${nf(r.sessions)}</b></td><td class="num">${rate(r)}</td><td class="num">${per(r)}</td><td class="num">${nf(r.all)}</td><td class="num">${r.all ? `${Math.min(100, Math.round((r.sessions / r.all) * 100))}%` : '–'}</td></tr>`);
+  const srcRows = x.sources.map((r) => `<tr><td>${esc(SOURCE[r.source] || r.source)}</td><td class="num"><b>${nf(r.sessions)}</b></td><td class="num">${rate(r)}</td><td class="num">${per(r)}</td></tr>`);
+  const bothRows = x.pageSources.map((r) => `<tr><td><code>${esc(r.page)}</code></td><td>${esc(SOURCE[r.source] || r.source)}</td><td class="num"><b>${nf(r.sessions)}</b></td><td class="num">${rate(r)}</td><td class="num">${per(r)}</td></tr>`);
+  return `<section class="panel">${title}
+<div class="td-cards">
+<div class="td-card"><span>진짜 세션</span><b>${nf(t.sessions)}</b><small>같은 기간 전체 세션 ${nf(t.all)} (스크래퍼 포함)</small></div>
+<div class="td-card"><span>한 페이지만 보고 나감</span><b>${rate(t)}</b><small>${nf(t.bounces)}세션</small></div>
+<div class="td-card"><span>세션당 페이지</span><b>${per(t)}</b><small>한 세션에서 본 페이지 수 평균</small></div>
+</div>
+<h3 class="td-sub">처음 들어온 페이지</h3>
+${foldTable('<tr><th>페이지</th><th class="num">진짜 세션</th><th class="num">한 페이지만</th><th class="num">세션당 페이지</th><th class="num">전체 세션</th><th class="num">진짜 비율</th></tr>', pageRows, 'data td-who-table')}
+<h3 class="td-sub">들어온 경로</h3>
+${foldTable('<tr><th>경로</th><th class="num">진짜 세션</th><th class="num">한 페이지만</th><th class="num">세션당 페이지</th></tr>', srcRows, 'data')}
+${bothRows.length ? `<details class="td-more"><summary>페이지 × 경로 (많은 순 ${nf(bothRows.length)}줄)</summary>${foldTable('<tr><th>페이지</th><th>경로</th><th class="num">진짜 세션</th><th class="num">한 페이지만</th><th class="num">세션당 페이지</th></tr>', bothRows, 'data td-who-table')}</details>` : ''}
+<p class="muted small">한 페이지만 = 진짜 사람인데 첫 페이지만 보고 나간 세션 · 세션당 페이지는 새로고침도 1쪽으로 세요 (최대 50) · 언어(/ko, /en)는 합쳐서 보여요 · 진짜 비율이 낮은 페이지는 스크래퍼가 많이 여는 곳이에요 · 배포 전 7일은 진짜 세션이 없어서 진짜 비율이 낮게 나와요</p></section>`;
 }
 
 // API and cron errors of the last 7 days (worker traffic.js errorReport, from 2026-11-27): one row per endpoint or job and
@@ -385,6 +425,7 @@ function render() {
 <div class="td-body${state.loading ? ' busy' : ''}">
 <p class="muted small">${esc(cutNote)} · ${esc(new Date(d.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }))} 기준</p>
 ${peoplePanel(d)}
+${landingPanel(d)}
 ${journeyPanel(d)}
 ${plusPanel(d)}
 <h2 class="td-part">Cloudflare 방문 <small class="muted">표본 추정값 · 새로고침과 주소를 직접 친 새 탭도 방문 1번</small></h2>
