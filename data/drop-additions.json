@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-08",
- "note": "Drops the 11/10 monster snapshot missed, from a second reference database (permission obtained by the owner, 12/8). Merged by scripts/merge-drop-additions.mjs; added drops are limited. Myewood (61): Cromi and Steel Slain from a player report on 12/8 (the area opened 11/18, after the snapshot).",
+ "note": "Drops the 11/10 monster snapshot missed. 12/8 morning: a second reference database (permission obtained by the owner). 12/8 evening: the player-voted drop lists re-read for all monsters in the owner's browser (owner's go); those entries carry up/down and get the same confidence rule as the snapshot (repeated: up >= 10 and up >= 3*down). Merged by scripts/merge-drop-additions.mjs.",
  "monsters": {
   "3": [
    {
@@ -16,6 +16,15 @@
     "en": "Omok Piece: Pig",
     "ko": "돼지 오목알",
     "cat": "Etc"
+   },
+   {
+    "itemId": 1062003,
+    "en": "Brown Hard Leather Pants",
+    "ko": "갈색 하드래더 바지",
+    "cat": "Equip",
+    "lv": 20,
+    "up": 2.0,
+    "down": 0.0
    }
   ],
   "17": [
@@ -40,6 +49,24 @@
     "ko": "노란색 두건",
     "cat": "Equip",
     "lv": 10
+   },
+   {
+    "itemId": 1040006,
+    "en": "Blue Training Shirt",
+    "ko": "파란색 수련복",
+    "cat": "Equip",
+    "lv": 10,
+    "up": 7.0,
+    "down": 3.0
+   },
+   {
+    "itemId": 1041039,
+    "en": "Red Shark",
+    "ko": "레드 샤크",
+    "cat": "Equip",
+    "lv": 25,
+    "up": 4.0,
+    "down": 3.0
    }
   ],
   "64": [
@@ -48,6 +75,24 @@
     "en": "Orange Potion",
     "ko": "주황 포션",
     "cat": "Use"
+   },
+   {
+    "itemId": 1302021,
+    "en": "Newspaper Sword",
+    "ko": "신문지 칼",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 6.5,
+    "down": 0.0
+   },
+   {
+    "itemId": 1442002,
+    "en": "Studded Polearm",
+    "ko": "팬텀",
+    "cat": "Equip",
+    "lv": 20,
+    "up": 4.0,
+    "down": 1.0
    }
   ],
   "23": [
@@ -71,6 +116,22 @@
     "ko": "그린 라멜",
     "cat": "Equip",
     "lv": 20
+   },
+   {
+    "itemId": 2060000,
+    "en": "Arrows for Bows",
+    "ko": "활전용 화살",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2061000,
+    "en": "Arrows for Crossbows",
+    "ko": "석궁전용 화살",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
    }
   ],
   "30": [
@@ -108,6 +169,22 @@
     "en": "Blue Potion",
     "ko": "파란 포션",
     "cat": "Use"
+   },
+   {
+    "itemId": 4000063,
+    "en": "Fragment of Magic",
+    "ko": "마법의 조각",
+    "cat": "Etc",
+    "up": 10.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040801,
+    "en": "Gloves Attack Scroll: Intermediate",
+    "ko": "장갑 Attack 주문서: 중급",
+    "cat": "Use",
+    "up": 68.0,
+    "down": 32.25
    }
   ],
   "700007": [
@@ -132,6 +209,111 @@
     "ko": "블루 잉그리트",
     "cat": "Equip",
     "lv": 30
+   },
+   {
+    "itemId": 2040305,
+    "en": "Earring DEX Scroll: Intermediate",
+    "ko": "귀고리 DEX 주문서: 중급",
+    "cat": "Use",
+    "up": 21.75,
+    "down": 1.0
+   },
+   {
+    "itemId": 2044002,
+    "en": "Two-handed Sword Attack Scroll: Greater",
+    "ko": "양손검 Attack 주문서: 상급",
+    "cat": "Use",
+    "up": 9.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2061000,
+    "en": "Arrows for Crossbows",
+    "ko": "석궁전용 화살",
+    "cat": "Use",
+    "up": 4.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1050012,
+    "en": "Blue Wizard Robe",
+    "ko": "파란색 사제의 로브",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 16.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1442006,
+    "en": "Crescent Polearm",
+    "ko": "크레센트",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 15.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1322013,
+    "en": "War Hammer",
+    "ko": "워해머",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 12.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002132,
+    "en": "Dark Matty",
+    "ko": "다크 매티",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 10.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040050,
+    "en": "Blue Sky",
+    "ko": "창천의",
+    "cat": "Equip",
+    "lv": 32,
+    "up": 9.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1072101,
+    "en": "Blue Moon Shoes",
+    "ko": "블루 문슈즈",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 7.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002159,
+    "en": "Blue Duke",
+    "ko": "블루 듀크",
+    "cat": "Equip",
+    "lv": 42,
+    "up": 5.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040044,
+    "en": "Red Hunter's Armor",
+    "ko": "레드 헌터스 아머",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 5.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002130,
+    "en": "Red Matty",
+    "ko": "레드 매티",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 4.0,
+    "down": 0.0
    }
   ],
   "55": [
@@ -147,6 +329,76 @@
     "en": "Gloves Magic Attack Scroll: Intermediate",
     "ko": "장갑 Magic Attack 주문서: 중급",
     "cat": "Use"
+   },
+   {
+    "itemId": 4010005,
+    "en": "Orihalcon Ore",
+    "ko": "오리할콘의 원석",
+    "cat": "Etc",
+    "up": 5.5,
+    "down": 1.0
+   },
+   {
+    "itemId": 2044702,
+    "en": "Claw Attack Scroll: Greater",
+    "ko": "클로 Attack 주문서: 상급",
+    "cat": "Use",
+    "up": 34.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1072106,
+    "en": "Red Pierre Shoes",
+    "ko": "레드 피에르슈즈",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 23.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1452006,
+    "en": "Vaulter 2000",
+    "ko": "발터2000",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 26.0,
+    "down": 3.0
+   },
+   {
+    "itemId": 1002157,
+    "en": "Red Duke",
+    "ko": "레드 듀크",
+    "cat": "Equip",
+    "lv": 42,
+    "up": 21.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040068,
+    "en": "Blue Dragon",
+    "ko": "청룡의",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 20.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040044,
+    "en": "Red Hunter's Armor",
+    "ko": "레드 헌터스 아머",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 19.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1302020,
+    "en": "Bamboo Sword",
+    "ko": "죽도",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 18.25,
+    "down": 0.0
    }
   ],
   "700000": [
@@ -164,6 +416,84 @@
     "ko": "옐로우 잉그리트",
     "cat": "Equip",
     "lv": 30
+   },
+   {
+    "itemId": 4000063,
+    "en": "Fragment of Magic",
+    "ko": "마법의 조각",
+    "cat": "Etc",
+    "up": 4.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2041021,
+    "en": "Cape LUK Scroll: Intermediate",
+    "ko": "망토 LUK 주문서: 중급",
+    "cat": "Use",
+    "up": 28.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040706,
+    "en": "Shoes Speed Scroll: Greater",
+    "ko": "신발 Speed 주문서: 상급",
+    "cat": "Use",
+    "up": 6.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1422007,
+    "en": "Golden Mole",
+    "ko": "골든 모울",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 13.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1032010,
+    "en": "Cat's Eye",
+    "ko": "캣츠아이",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 12.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040069,
+    "en": "Gold Dragon",
+    "ko": "금룡의",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 9.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1072111,
+    "en": "Black Yellow-Lined Shoes",
+    "ko": "옐로우 하프슈즈",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 9.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1302012,
+    "en": "Traus",
+    "ko": "트라우스",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 7.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002158,
+    "en": "Yellow Duke",
+    "ko": "옐로우 듀크",
+    "cat": "Equip",
+    "lv": 42,
+    "up": 6.25,
+    "down": 0.0
    }
   ],
   "58": [
@@ -180,6 +510,67 @@
     "ko": "블루 피에뜨 바지",
     "cat": "Equip",
     "lv": 40
+   },
+   {
+    "itemId": 4020003,
+    "en": "Emerald Ore",
+    "ko": "에메랄드의 원석",
+    "cat": "Etc",
+    "up": 26.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2041014,
+    "en": "Cape DEX Scroll: Greater",
+    "ko": "망토 DEX 주문서: 상급",
+    "cat": "Use",
+    "up": 26.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002131,
+    "en": "Blue Matty",
+    "ko": "블루 매티",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 43.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1072107,
+    "en": "Blue Pierre Shoes",
+    "ko": "블루 피에르슈즈",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 41.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1050033,
+    "en": "Red-Lined Kismet",
+    "ko": "적선백궁",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 41.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1032012,
+    "en": "Pansy Earrings",
+    "ko": "펜지 이어링",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 40.75,
+    "down": 1.0
+   },
+   {
+    "itemId": 1312011,
+    "en": "Green Paint Brush",
+    "ko": "초록색 붓",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 29.0,
+    "down": 0.0
    }
   ],
   "60": [
@@ -223,6 +614,58 @@
     "ko": "홍진월갑주 치마",
     "cat": "Equip",
     "lv": 40
+   },
+   {
+    "itemId": 2040513,
+    "en": "Overall Armor INT Scroll: Intermediate",
+    "ko": "전신 갑옷 INT 주문서: 중급",
+    "cat": "Use",
+    "up": 53.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040505,
+    "en": "Overall Armor STR Scroll: Intermediate",
+    "ko": "전신 갑옷 STR 주문서: 중급",
+    "cat": "Use",
+    "up": 33.25,
+    "down": 1.0
+   },
+   {
+    "itemId": 1402011,
+    "en": "Blade of Harmony",
+    "ko": "다이와 칼",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 30.5,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040070,
+    "en": "Umber Shouldermail",
+    "ko": "엄버 숄더메일",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 24.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1060060,
+    "en": "Umber Shouldermail Pants",
+    "ko": "엄버 숄더메일 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 23.5,
+    "down": 0.0
+   },
+   {
+    "itemId": 1061073,
+    "en": "Blue Moon Pants",
+    "ko": "청월 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 3.0,
+    "down": 0.0
    }
   ],
   "62": [
@@ -245,6 +688,67 @@
     "ko": "호검",
     "cat": "Equip",
     "lv": 50
+   },
+   {
+    "itemId": 2040609,
+    "en": "Bottomwear MP Scroll: Intermediate",
+    "ko": "하의 MP 주문서: 중급",
+    "cat": "Use",
+    "up": 17.5,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040804,
+    "en": "Gloves Magic Attack Scroll: Lesser",
+    "ko": "장갑 Magic Attack 주문서: 하급",
+    "cat": "Use",
+    "up": 12.0,
+    "down": 3.0
+   },
+   {
+    "itemId": 1051028,
+    "en": "Blue Lumati",
+    "ko": "블루 루이마리",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 21.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1462006,
+    "en": "Silver Crow",
+    "ko": "실버 크로우",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 21.25,
+    "down": 1.0
+   },
+   {
+    "itemId": 1061070,
+    "en": "Ivory Shouldermail Pants",
+    "ko": "아이보리 숄더메일 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 14.75,
+    "down": 0.0
+   },
+   {
+    "itemId": 1060064,
+    "en": "Blue China Pants",
+    "ko": "청일 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 12.75,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002175,
+    "en": "Black Maro",
+    "ko": "흑마로",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 11.25,
+    "down": 0.0
    }
   ],
   "67": [
@@ -254,6 +758,14 @@
     "ko": "오렌지 골든서클릿",
     "cat": "Equip",
     "lv": 50
+   },
+   {
+    "itemId": 2040306,
+    "en": "Earring DEX Scroll: Greater",
+    "ko": "귀고리 DEX 주문서: 상급",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
    }
   ],
   "700001": [
@@ -262,6 +774,14 @@
     "en": "Wand Magic Attack Scroll: Intermediate",
     "ko": "완드 Magic Attack 주문서: 중급",
     "cat": "Use"
+   },
+   {
+    "itemId": 2043301,
+    "en": "Dagger Attack Scroll: Intermediate",
+    "ko": "단검 Attack 주문서: 중급",
+    "cat": "Use",
+    "up": 2.0,
+    "down": 0.0
    }
   ],
   "61": [
@@ -270,14 +790,638 @@
     "en": "Cromi",
     "ko": "크로미",
     "cat": "Equip",
-    "lv": 50
+    "lv": 50,
+    "up": 52,
+    "down": 7
    },
    {
     "itemId": 1472018,
     "en": "Steel Slain",
     "ko": "스틸 슬레인",
     "cat": "Equip",
-    "lv": 50
+    "lv": 50,
+    "up": 45.5,
+    "down": 4.25
+   },
+   {
+    "itemId": 4020003,
+    "en": "Emerald Ore",
+    "ko": "에메랄드의 원석",
+    "cat": "Etc",
+    "up": 15.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040301,
+    "en": "Earring STR Scroll: Intermediate",
+    "ko": "귀고리 STR 주문서: 중급",
+    "cat": "Use",
+    "up": 13.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040514,
+    "en": "Overall Armor INT Scroll: Greater",
+    "ko": "전신 갑옷 INT 주문서: 상급",
+    "cat": "Use",
+    "up": 13.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2000003,
+    "en": "Blue Potion",
+    "ko": "파란 포션",
+    "cat": "Use",
+    "up": 12.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1432005,
+    "en": "Zeco",
+    "ko": "제코",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 28.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1051015,
+    "en": "Purple Avenger",
+    "ko": "퍼플 후르츠",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 27.0,
+    "down": 1.0
+   },
+   {
+    "itemId": 1002146,
+    "en": "Brown Guiltian",
+    "ko": "브라운 길티언",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 22.75,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040064,
+    "en": "White Piette",
+    "ko": "화이트 피에뜨",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 21.25,
+    "down": 1.0
+   },
+   {
+    "itemId": 1041068,
+    "en": "White Piettra",
+    "ko": "화이트 피에르타",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 19.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002172,
+    "en": "Green Maro",
+    "ko": "녹마로",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 16.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1060057,
+    "en": "Khaki Shadow Pants",
+    "ko": "카키 쉐도우 바지",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 14.25,
+    "down": 0.0
+   }
+  ],
+  "14": [
+   {
+    "itemId": 2048000,
+    "en": "Pet Equip Speed Scroll: Lesser",
+    "ko": "펫 장비 Speed 주문서: 하급",
+    "cat": "Use",
+    "up": 3.25,
+    "down": 1.0
+   }
+  ],
+  "18": [
+   {
+    "itemId": 2060000,
+    "en": "Arrows for Bows",
+    "ko": "활전용 화살",
+    "cat": "Use",
+    "up": 3.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 2061000,
+    "en": "Arrows for Crossbows",
+    "ko": "석궁전용 화살",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040518,
+    "en": "Overall Armor LUK Scroll: Greater",
+    "ko": "전신 갑옷 LUK 주문서: 상급",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
+   }
+  ],
+  "20": [
+   {
+    "itemId": 1060043,
+    "en": "Green Legolier Pants",
+    "ko": "그린 레골러 바지",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 2.0,
+    "down": 1.0
+   }
+  ],
+  "22": [
+   {
+    "itemId": 1002106,
+    "en": "Brown Jester",
+    "ko": "브라운 핀터",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 2.0,
+    "down": 1.0
+   }
+  ],
+  "26": [
+   {
+    "itemId": 1372004,
+    "en": "Mithril Wand",
+    "ko": "미스릴 완드",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 2.0,
+    "down": 1.0
+   }
+  ],
+  "27": [
+   {
+    "itemId": 1372004,
+    "en": "Mithril Wand",
+    "ko": "미스릴 완드",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 2.25,
+    "down": 1.0
+   }
+  ],
+  "28": [
+   {
+    "itemId": 4000063,
+    "en": "Fragment of Magic",
+    "ko": "마법의 조각",
+    "cat": "Etc",
+    "up": 5.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 4020002,
+    "en": "Aquamarine Ore",
+    "ko": "아쿠아마린의 원석",
+    "cat": "Etc",
+    "up": 3.0,
+    "down": 0.0
+   }
+  ],
+  "34": [
+   {
+    "itemId": 2040801,
+    "en": "Gloves Attack Scroll: Intermediate",
+    "ko": "장갑 Attack 주문서: 중급",
+    "cat": "Use",
+    "up": 16.0,
+    "down": 15.0
+   }
+  ],
+  "35": [],
+  "36": [
+   {
+    "itemId": 1322018,
+    "en": "Blue Flowery Tube",
+    "ko": "파란색 꽃무늬 튜브",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 10.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1061062,
+    "en": "Black Jangoon Skirt",
+    "ko": "흑진월갑주 치마",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 2.0,
+    "down": 0.0
+   }
+  ],
+  "41": [
+   {
+    "itemId": 1452013,
+    "en": "Magical Destruction Bow",
+    "ko": "마법 파괴 활",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 8.0,
+    "down": 2.0
+   }
+  ],
+  "57": [
+   {
+    "itemId": 2040306,
+    "en": "Earring DEX Scroll: Greater",
+    "ko": "귀고리 DEX 주문서: 상급",
+    "cat": "Use",
+    "up": 13.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040310,
+    "en": "Earring INT Scroll: Greater",
+    "ko": "귀고리 INT 주문서: 상급",
+    "cat": "Use",
+    "up": 10.0,
+    "down": 0.25
+   },
+   {
+    "itemId": 1472014,
+    "en": "Steel Avarice",
+    "ko": "스틸 보닌",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 20.25,
+    "down": 1.0
+   },
+   {
+    "itemId": 1072109,
+    "en": "Black Blue-Lined Shoes",
+    "ko": "검은 파란 라인 신발",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 15.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1051010,
+    "en": "Sapphire Fitted Mail",
+    "ko": "사파이어 메일",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 14.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1051014,
+    "en": "Blue Avenger",
+    "ko": "블루 후르츠",
+    "cat": "Equip",
+    "lv": 35,
+    "up": 13.0,
+    "down": 1.0
+   },
+   {
+    "itemId": 1061073,
+    "en": "Blue Moon Pants",
+    "ko": "청월 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 10.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1041078,
+    "en": "Blue Moon",
+    "ko": "청월",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 8.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040060,
+    "en": "Blue Jangoon Armor",
+    "ko": "청진일갑주",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 3.0,
+    "down": 0.0
+   }
+  ],
+  "59": [
+   {
+    "itemId": 2040509,
+    "en": "Overall Armor DEX Scroll: Intermediate",
+    "ko": "전신 갑옷 DEX 주문서: 중급",
+    "cat": "Use",
+    "up": 32.5,
+    "down": 1.0
+   },
+   {
+    "itemId": 1302015,
+    "en": "Jeweled Katar",
+    "ko": "쥬얼 쿠아다라",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 35.0,
+    "down": 1.0
+   },
+   {
+    "itemId": 1060054,
+    "en": "Brown Piette Pants",
+    "ko": "브라운 피에뜨 바지",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 27.25,
+    "down": 1.0
+   },
+   {
+    "itemId": 1412006,
+    "en": "Sabretooth",
+    "ko": "버드빌",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 20.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1061063,
+    "en": "Brown Piettra Skirt",
+    "ko": "브라운 피에르타 치마",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 19.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1041069,
+    "en": "Brown Piettra",
+    "ko": "브라운 피에르타",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 18.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1432009,
+    "en": "Bamboo Spear",
+    "ko": "죽창",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 16.5,
+    "down": 0.0
+   },
+   {
+    "itemId": 1002149,
+    "en": "Red Distinction",
+    "ko": "레드 크라페",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 15.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1040062,
+    "en": "Brown Piette",
+    "ko": "브라운 피에뜨",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 15.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1051008,
+    "en": "Yellow Engrit",
+    "ko": "옐로우 잉그리트",
+    "cat": "Equip",
+    "lv": 30,
+    "up": 6.0,
+    "down": 0.0
+   }
+  ],
+  "63": [
+   {
+    "itemId": 2041013,
+    "en": "Cape DEX Scroll: Intermediate",
+    "ko": "망토 DEX 주문서: 중급",
+    "cat": "Use",
+    "up": 9.0,
+    "down": 1.0
+   },
+   {
+    "itemId": 2040901,
+    "en": "Shield DEF Scroll: Intermediate",
+    "ko": "방패 DEF 주문서: 중급",
+    "cat": "Use",
+    "up": 7.0,
+    "down": 1.0
+   },
+   {
+    "itemId": 1402008,
+    "en": "Lion's Fang",
+    "ko": "호검",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 16.25,
+    "down": 1.0
+   },
+   {
+    "itemId": 1050028,
+    "en": "Red Calas",
+    "ko": "레드 칼라스",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 7.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1061069,
+    "en": "Red Shouldermail Pants",
+    "ko": "레드 숄더메일 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 7.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1060062,
+    "en": "Oaker Shouldermail Pants",
+    "ko": "오우커 숄더메일 바지",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 6.5,
+    "down": 0.0
+   },
+   {
+    "itemId": 1051022,
+    "en": "Red Calaf",
+    "ko": "레드 칼라프",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 6.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 1041074,
+    "en": "Red Shouldermail",
+    "ko": "레드 숄더메일",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 6.0,
+    "down": 0.0
+   }
+  ],
+  "65": [
+   {
+    "itemId": 1061063,
+    "en": "Brown Piettra Skirt",
+    "ko": "브라운 피에르타 치마",
+    "cat": "Equip",
+    "lv": 40,
+    "up": 2.0,
+    "down": 0.0
+   }
+  ],
+  "66": [
+   {
+    "itemId": 2040505,
+    "en": "Overall Armor STR Scroll: Intermediate",
+    "ko": "전신 갑옷 STR 주문서: 중급",
+    "cat": "Use",
+    "up": 16.25,
+    "down": 8.25
+   },
+   {
+    "itemId": 1442011,
+    "en": "White Mop",
+    "ko": "흰색 대걸레",
+    "cat": "Equip",
+    "lv": 45,
+    "up": 9.0,
+    "down": 1.0
+   }
+  ],
+  "68": [
+   {
+    "itemId": 2040306,
+    "en": "Earring DEX Scroll: Greater",
+    "ko": "귀고리 DEX 주문서: 상급",
+    "cat": "Use",
+    "up": 3.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2041013,
+    "en": "Cape DEX Scroll: Intermediate",
+    "ko": "망토 DEX 주문서: 중급",
+    "cat": "Use",
+    "up": 2.0,
+    "down": 1.0
+   }
+  ],
+  "700003": [
+   {
+    "itemId": 4130003,
+    "en": "Scroll Crafting Catalyst",
+    "ko": "주문서 제작 촉매제",
+    "cat": "Etc",
+    "up": 6.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 4130002,
+    "en": "Armor Crafting Catalyst",
+    "ko": "갑옷 제작 촉매제",
+    "cat": "Etc",
+    "up": 1.25,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040813,
+    "en": "Gloves Crit. Rate Scroll: Intermediate",
+    "ko": "장갑 Crit. Rate 주문서: 중급",
+    "cat": "Use",
+    "up": 2.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040009,
+    "en": "Hat MP Scroll: Intermediate",
+    "ko": "모자 MP 주문서: 중급",
+    "cat": "Use",
+    "up": 2.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040710,
+    "en": "Shoes Evasion Scroll: Greater",
+    "ko": "신발 Evasion 주문서: 상급",
+    "cat": "Use",
+    "up": 2.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040609,
+    "en": "Bottomwear MP Scroll: Intermediate",
+    "ko": "하의 MP 주문서: 중급",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2040514,
+    "en": "Overall Armor INT Scroll: Greater",
+    "ko": "전신 갑옷 INT 주문서: 상급",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 1102005,
+    "en": "Blue Napoleon",
+    "ko": "파란색 모험가의 망토",
+    "cat": "Equip",
+    "lv": 50,
+    "up": 4.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 3000061,
+    "en": "Painting of Rotten Mushmom",
+    "ko": "썩은 머쉬맘 그림",
+    "cat": "Setup",
+    "up": 2.0,
+    "down": 0.0
+   }
+  ],
+  "700006": [
+   {
+    "itemId": 2041001,
+    "en": "Cape Weapon Def. Scroll: Intermediate",
+    "ko": "망토 Weapon Def. 주문서: 중급",
+    "cat": "Use",
+    "up": 2.0,
+    "down": 0.0
+   },
+   {
+    "itemId": 2041021,
+    "en": "Cape LUK Scroll: Intermediate",
+    "ko": "망토 LUK 주문서: 중급",
+    "cat": "Use",
+    "up": 1.0,
+    "down": 0.0
    }
   ]
  }
