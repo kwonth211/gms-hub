@@ -5438,3 +5438,8 @@ body[data-page="myAlerts"] .charm-leaves { display: none; }
 :root[data-theme="dark"] .plus-teaser .pt-main small { color: #e6d6a8; }
 :root[data-theme="dark"] .plus-teaser .pt-badge { background: rgb(240 190 60 / .15); }
 :root[data-theme="dark"] .plus-teaser .pt-perks li { color: #ffe3a0; background: rgb(255 200 80 / 0.1); border-color: rgb(255 200 80 / 0.35); }
+/* Perk chips on the gold card: dark chips so they stand out from the gold (owner 2026-12-08) */
+.plus-teaser .pt-perks li { color: #fff3cf; background: #5a3d00; border-color: #5a3d00; }
+.plus-teaser .pt-perks li::before { color: #ffd65c; }
+:root[data-theme="dark"] .plus-teaser .pt-perks li { color: #2b2210; background: #ffd36a; border-color: #ffd36a; }
+:root[data-theme="dark"] .plus-teaser .pt-perks li::before { color: #5a3d00; }
