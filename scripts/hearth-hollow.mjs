@@ -1,27 +1,28 @@
 // /hearth-and-hollow/: the December 2026 "Hearth and Hollow" update on one page (opens 2026-12-09 KST).
 // Facts come from Nexon's preview notice (2026-12-03 KST, id 49181) and its screenshots, the client data (NPC names,
-// item names, which quests exist today) and our ranking snapshot. When the patch notes come out, fill in the PENDING
-// lines (guild fee, King Clang level and drops, prices, job balancing) and turn the matching tags into 'official'.
+// item names, which quests exist today) and our ranking snapshot. 12/8: Nexon's press release (12/3) confirmed the guild
+// fee, King Clang's level, the party quest rules and the event dates; the client data has the four 12/9 Hollow quests.
+// Still PENDING until the patch notes: guild expansion cost, King Clang HP/drops, prices, job balancing, gear stats.
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export const HH_OPEN = '2026-12-09';
-export const HH_UPDATED = '2026-12-03';
+export const HH_OPEN = '2026-12-10'; // maintenance 12/10 00:00–04:00 KST (12/9 7–11 AM PST)
+export const HH_UPDATED = '2026-12-08';
 // Ranking on 2026-12-03 16:29 KST (top 1,000 by level, Windia), the same count the EP23 video used.
 const RANK = { at: '12/3', top1000: { Thief: 528, Magician: 247, Warrior: 151, Bowman: 74 }, top100: { Thief: 56, Magician: 29, Warrior: 11, Bowman: 4 } };
 
 export function hhFaq(lang) {
   const ko = lang === 'ko';
   return ko ? [
-    ['글클메 12월 업데이트는 언제예요?', '12월 9일(수) 정기 점검 때 들어와요. 넥슨이 10월 로드맵에서 발표한 날짜이고, 캐시샵 할인도 12월 9일 점검 때 끝나요.'],
-    ['글클메 길드는 어떻게 만들어요?', '25레벨 이상 캐릭터로 리스항구 길드 본부에 있는 마리엘에게 말을 걸면 만들어요. 20명으로 시작해 최대 200명까지 늘릴 수 있고, 등록비는 패치 노트에서 공개돼요.'],
+    ['글클메 12월 업데이트는 언제예요?', '한국 시간 12월 10일(목) 0시부터 4시까지 점검하고 들어와요(미국 날짜 12월 9일). 게임 버전이 3.0.0이 돼요. 할인 상점 허가증 판매는 점검 시작 때 끝나요.'],
+    ['글클메 길드는 어떻게 만들어요?', '25레벨 이상 캐릭터로 리스항구 길드 본부에 있는 마리엘에게 말을 걸면 만들어요. 등록비는 50만 메소이고, 창고가 아니라 가방에 있어야 해요. 20명으로 시작해 최대 200명까지 늘려요.'],
     ['루돌프의 빨간 코는 어떻게 얻어요?', '해피빌의 토르를 도와 잃어버린 뿔을 찾아 주면 루돌프의 빨간 코와 트리 장식 1개를 줘요. 길 잃은 루돌프를 데려다주면 받는 건 루돌프의 뿔이에요.'],
-    ['포가튼 할로우 파티 퀘스트 조건은?', '41레벨 이상이고 Light for the Road 퀘스트를 끝낸 캐릭터만 들어가요. 이 퀘스트는 아직 게임에 없고 12월 9일 업데이트 때 같이 들어와요.'],
+    ['포가튼 할로우 파티 퀘스트 조건은?', '3명 이상 파티이고, 파티원 모두 41레벨 이상에 Light for the Road 퀘스트를 끝내야 해요. 제한 시간은 45분이에요. Light for the Road는 업데이트 때 같이 들어와요.'],
     ['새해 버프는 뭐예요?', '새해 언덕 특별 상점에서 메소로 사는 Happy New Year! 버프예요. 10분 동안 공격력과 마력이 27 올라요. 같은 상점의 의문의 러브레터는 인기도를 27 올려 줘요.']
   ] : [
-    ['When is the MapleStory Classic World December update?', 'With the December 9 maintenance. That is the date from Nexon\'s October roadmap, and the cash shop sale also ends at the December 9 maintenance.'],
-    ['How do I make a guild in MapleStory Classic World?', 'At level 25 or higher, talk to Mariel in the new Guild Headquarters in Lith Harbor. Guilds start with 20 slots and grow to 200; the fee comes with the patch notes.'],
+    ['When is the MapleStory Classic World December update?', 'With the December 9 maintenance, 7–11 AM PST (December 10, 00:00–04:00 in Korea). The client becomes v.3.0.0, and the Discounted Regular Store Permit stops selling when maintenance starts.'],
+    ['How do I make a guild in MapleStory Classic World?', 'At level 25 or higher, talk to Mariel in the new Guild Headquarters in Lith Harbor. The fee is 500,000 mesos, carried in your inventory (storage does not count). Guilds start with 20 slots and grow to 200.'],
     ['How do I get Rudolph\'s Red Nose?', 'Help Torr in Happyville get his antlers back. He gives Rudolph\'s Red Nose plus one random tree decoration. Bringing the lost Rudolph home gives Rudolph\'s Horn instead.'],
-    ['What do I need for the Forgotten Hollow party quest?', 'Level 41 and the quest Light for the Road done. That quest is not in the game yet; it arrives with the December update.'],
+    ['What do I need for the Forgotten Hollow party quest?', 'A party of 3 or more, everyone level 41+ with Light for the Road done. There is a 45-minute time limit. Light for the Road arrives with the update.'],
     ['What is the New Year buff?', 'The Happy New Year! buff from the New Year Hill special shop, bought with mesos: +27 attack and magic attack for 10 minutes. The same shop sells the Mysterious Loveletter, +27 fame.']
   ];
 }
@@ -58,29 +59,31 @@ ${ROUTE.map(([id, f, pill, t, sub]) => `<li><a href="#${id}"><span class="hh-rou
 <p class="hh-kicker" translate="no">Hearth and Hollow Update</p>
 <h1 id="hh-title">${tr('글클메 12월 업데이트 정리', 'MapleStory Classic World December update')}</h1>
 <p class="hh-hero-lead">${tr('길드, 포가튼 할로우 파티 퀘스트, 새 필드 보스 킹 클랑, 해피빌 크리스마스와 새해 이벤트가 한꺼번에 들어와요. 직업 밸런스 조정도 예고됐어요.', 'Guilds, a Forgotten Hollow party quest, the new field boss King Clang, Christmas in Happyville and a New Year event, all at once. Job balancing is on the list too.')}</p>
-<p class="hh-hero-actions"><a class="btn" href="#guild">${tr('길드 만드는 법', 'Making a guild')}</a><a class="btn ghost" href="#prep">${tr('9일 전에 할 일', 'Before the 9th')}</a></p>
-<p class="hh-dday">${tr('12월 9일(수) 점검 때', 'With the December 9 maintenance')}, <b>${dday}</b></p>
+<p class="hh-hero-actions"><a class="btn" href="#guild">${tr('길드 만드는 법', 'Making a guild')}</a><a class="btn ghost" href="#prep">${tr('점검 전에 할 일', 'Before maintenance')}</a><a class="btn ghost" href="#new-quests">${tr('새 퀘스트 4개', 'Four new quests')}</a></p>
+<p class="hh-dday">${tr('12월 10일(목) 0~4시 점검 후 (한국 시간)', 'After the December 9 maintenance, 7–11 AM PST')}, <b>${dday}</b></p>
 </div>
 ${route}
 </div>
 </section>`;
 
   const legend = `<section class="hh-legend wrap" aria-label="${tr('정보 표시', 'How sure each fact is')}">
-<p>${tr('넥슨 미리보기 기준이에요. 문장마다 어디서 확인한 정보인지 붙여 뒀어요.', 'Based on Nexon\'s preview. Every fact says how we know it.')}</p>
+<p>${tr('넥슨 공지와 보도자료 기준이에요. 문장마다 어디서 확인한 정보인지 붙여 뒀어요.', 'Based on Nexon\'s notices and press release. Every fact says how we know it.')}</p>
 <ul>${['official', 'data', 'pending'].map((st) => `<li>${tag(st)}<span>${{ official: tr('넥슨 공지', 'Nexon\'s notice'), data: tr('게임 클라이언트 데이터', 'Client data'), pending: tr('발표 전, 패치 노트가 나오면 채워요', 'Not announced; filled in from the patch notes') }[st]}</span></li>`).join('')}</ul>
 </section>`;
 
   const prep = `<section class="hh-sec wrap" id="prep">
-<h2>${tr('9일 전에 해 둘 일', 'Do these before December 9')}</h2>
+<h2>${tr('점검 전에 해 둘 일', 'Do these before the maintenance')}</h2>
 <ol class="hh-prep">
 <li><span class="hh-prep-n">1</span><div><b>${tr('길드장은 25레벨', 'Guild leader: level 25')}</b><p>${tr('길드를 만들 캐릭터를 25레벨까지 올리고, 같이 들어올 사람을 미리 모아 두세요. 처음엔 20명까지 들어와요.', 'Get the founder to level 25 and line up your members. A guild starts with 20 slots.')}</p></div></li>
 <li><span class="hh-prep-n">2</span><div><b>${tr('파티 퀘스트는 41레벨', 'Party quest: level 41')}</b><p>${tr(`41레벨이 안 되면 할로우 파티 퀘스트에 못 들어가요. 39레벨부터 <a href="${link('/forgotten-hollow/#zone-entry')}">할로우 입구 구역</a>에서 올리면 돼요.`, `Under 41 you cannot enter the party quest. From 39, level up in the <a href="${link('/forgotten-hollow/#zone-entry')}">Hollow entrance zone</a>.`)}</p></div></li>
-<li><span class="hh-prep-n">3</span><div><b>${tr('메소 남겨 두기', 'Keep mesos')}</b><p>${tr('길드 등록비, 새해 언덕 상점(공격력 +27 버프, 인기도 +27 러브레터)을 전부 메소로 사요.', 'The guild fee and the New Year Hill shop (+27 attack buff, +27 fame letter) are all paid in mesos.')}</p></div></li>
+<li><span class="hh-prep-n">3</span><div><b>${tr('가방에 50만 메소', '500,000 mesos in your inventory')}</b><p>${tr('길드 등록비 50만 메소는 가방에 있어야 해요. 창고에 둔 메소로는 못 만들어요. 새해 언덕 상점(공격력 +27 버프, 인기도 +27 러브레터)도 메소로 사요.', 'The 500,000 meso guild fee must be in your inventory; storage does not count. The New Year Hill shop (+27 attack buff, +27 fame letter) takes mesos too.')}</p></div></li>
+<li><span class="hh-prep-n">4</span><div><b>${tr('저주받은 인형 30개, 더스크맨더의 꼬리 20개', '30 Cursed Dolls, 20 Duskmander Tails')}</b><p>${tr(`새 할로우 퀘스트(50레벨)에 필요해요. <a href="${link('/items/4000033-cursed-doll/')}">저주받은 인형 시세</a>, <a href="${link('/items/4000057-duskmander-tail/')}">더스크맨더의 꼬리 시세</a>`, `Needed for the new level 50 Hollow quest. <a href="${link('/items/4000033-cursed-doll/')}">Cursed Doll price</a>, <a href="${link('/items/4000057-duskmander-tail/')}">Duskmander Tail price</a>`)}</p></div></li>
+<li><span class="hh-prep-n">5</span><div><b>${tr('할인 상점 허가증은 점검 전까지', 'Discounted Store Permit ends at maintenance')}</b><p>${tr('캐시샵의 할인 상점 허가증 판매가 점검 시작 때 끝나요.', 'The cash shop stops selling the Discounted Regular Store Permit when maintenance starts.')}</p></div></li>
 </ol>
 </section>`;
 
   const toc = `<nav class="hh-toc wrap" aria-label="${tr('이 페이지', 'On this page')}">${[
-    ['prep', tr('미리 준비', 'Prepare')], ['guild', tr('길드', 'Guilds')], ['king-clang', tr('킹 클랑', 'King Clang')], ['party-quest', tr('파티 퀘스트', 'Party quest')], ['christmas', tr('크리스마스', 'Christmas')],
+    ['prep', tr('미리 준비', 'Prepare')], ['guild', tr('길드', 'Guilds')], ['king-clang', tr('킹 클랑', 'King Clang')], ['party-quest', tr('파티 퀘스트', 'Party quest')], ['new-quests', tr('새 퀘스트', 'New quests')], ['christmas', tr('크리스마스', 'Christmas')],
     ['furniture', tr('가구', 'Furniture')], ['new-year', tr('새해', 'New Year')], ['winter-box', tr('겨울 상자', 'Winter Box')], ['balance', tr('직업 밸런스·새 장비', 'Balancing & gear')], ['faq', tr('자주 묻는 질문', 'FAQ')]
   ].map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav>`;
 
@@ -94,7 +97,7 @@ ${route}
 <article class="hh-card"><h3>${tr('만들기·가입', 'Create or join')}</h3>
 <ol class="hh-steps">
 <li><img class="hh-npc" src="${img('npc-113.png')}" alt="" width="40" height="60" loading="lazy"><span>${tr('리스항구 길드 본부의 <b>마리엘</b>에게 말을 걸어요. 길드장이 될 캐릭터는 <b>25레벨 이상</b>이어야 해요.', 'Talk to <b>Mariel</b> in the Lith Harbor Guild Headquarters. The founder needs <b>level 25</b> or higher.')}</span></li>
-<li><span>${tr('길드 계약서에 길드 이름을 적고 등록비를 내요. 금액은 패치 노트에서 나와요.', 'Sign the Guild Contract with your guild name and pay the registration fee. The amount comes with the patch notes.')} ${tag('pending')}</span></li>
+<li><span>${tr('길드 계약서에 길드 이름을 적고 등록비 <b>50만 메소</b>를 내요. 메소는 가방에 있어야 해요.', 'Sign the Guild Contract with your guild name and pay the <b>500,000 meso</b> registration fee from your inventory.')} ${tag('official')}</span></li>
 <li><span>${tr('들어갈 때는 길드원이 보낸 초대를 받으면 돼요. 25레벨 조건은 만드는 사람 기준이고, 미리보기 화면에는 11레벨 길드원도 있어요.', 'To join, accept an invite from a member. Level 25 is the founder\'s rule; the preview shows a level 11 member.')}</span></li>
 <li><img class="hh-npc" src="${img('npc-114.png')}" alt="" width="40" height="60" loading="lazy"><span>${tr('<b>잉키</b>에게 가서 길드 마크를 만들어요. 테두리와 무늬, 각각의 색을 골라요. 마크와 길드 이름이 캐릭터 이름 아래 길드 태그로 붙어요.', 'Visit <b>Inky</b> for the emblem: pick a frame, a symbol and their colours. The emblem and guild name show under your character name as a Guild Tag.')}</span></li>
 </ol></article>
@@ -110,8 +113,8 @@ ${route}
 <p>${tr('직급 이름은 바꿀 수 있고, 직급마다 권한 6가지를 따로 켜고 꺼요. 아래는 미리보기 화면에 켜져 있던 그대로예요. 초대는 길드원까지 맡기고, 추방과 마크는 간부만 하게 하는 식으로 나눠요.', 'Every rank can be renamed and each has six switches. Below is how the preview screen had them set: members can invite, only officers can expel or change the emblem.')}</p>
 <div class="hh-table-wrap"><table class="hh-table"><thead><tr><th scope="col">${tr('권한', 'Permission')}</th>${RANKS.map((r, i) => `<th scope="col"><span translate="no">${r}</span><small>${tr(`${i + 1}등급`, `Rank ${i + 1}`)}</small></th>`).join('')}</tr></thead>
 <tbody>${PERMS.map(([p, row]) => `<tr><th scope="row">${p}</th>${row.map((v) => `<td>${v ? '<span class="hh-yes" aria-label="on">✔</span>' : '<span class="hh-no" aria-label="off">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<p class="hh-note">${tr('사냥터 자리는 이제 길드 단위로 맡게 돼요. 인기 사냥터를 혼자 다닌다면 9일 전에 들어갈 길드를 정해 두는 게 편해요.', 'Expect popular maps to be held guild by guild. If you hunt alone in busy spots, pick a guild before the 9th.')}</p>
-<p class="hh-note"><b>${tr('길드원을 지금 모으세요.', 'Start recruiting now.')}</b> ${tr(`<a href="${link('/guild/')}">길드 모집·관리</a>에서 길드를 미리 만들고 가입 신청을 받아 두면, 9일에 게임에서 길드를 만들자마자 바로 초대할 수 있어요. 직급·공지·일정과 참석 체크도 거기서 해요.`, `Set up your guild on <a href="${link('/guild/')}">Guilds</a> and take applications now, so you can invite everyone the moment the guild exists in game on the 9th. Ranks, notices, events and RSVPs live there too.`)}</p>
+<p class="hh-note">${tr('사냥터 자리는 이제 길드 단위로 맡게 돼요. 인기 사냥터를 혼자 다닌다면 업데이트 전에 들어갈 길드를 정해 두는 게 편해요.', 'Expect popular maps to be held guild by guild. If you hunt alone in busy spots, pick a guild before the 9th.')}</p>
+<p class="hh-note"><b>${tr('길드원을 지금 모으세요.', 'Start recruiting now.')}</b> ${tr(`<a href="${link('/guild/')}">길드 모집·관리</a>에서 길드를 미리 만들고 가입 신청을 받아 두면, 업데이트 날 게임에서 길드를 만들자마자 바로 초대할 수 있어요. 직급·공지·일정과 참석 체크도 거기서 해요.`, `Set up your guild on <a href="${link('/guild/')}">Guilds</a> and take applications now, so you can invite everyone the moment the guild exists in game on the 9th. Ranks, notices, events and RSVPs live there too.`)}</p>
 </section>`;
 
   // ---------- King Clang ----------
@@ -121,7 +124,7 @@ ${route}
 <img class="hh-boss-img" src="${img('kingclang.gif')}" alt="${tr('킹 클랑', 'King Clang')}" width="237" height="194" loading="lazy">
 <div>
 <p class="hh-lead">${tr('플로리나 비치 바닷가에 새 필드 보스 킹 클랑이 나와요. 넥슨이 "가장 강한 동료를 모아 오라"고 소개한 보스라 파티로 잡는 보스예요.', 'King Clang lands on the shores of Florina Beach. Nexon\'s own line is to rally your strongest allies, so bring a party.')} ${tag('official')}</p>
-<p>${tr(`플로리나 비치의 일반 몬스터 <a href="${link('/monsters/44/')}">클랑</a>(49레벨)의 보스판이에요. 옛 메이플에서 킹 클랑은 55레벨 보스였어요. 레벨, 체력, 드랍은 패치 노트에서 나와요.`, `It is the boss version of <a href="${link('/monsters/44/')}">Clang</a> (level 49), already on Florina Beach. In old MapleStory King Clang was a level 55 boss. Level, HP and drops come with the patch notes.`)} ${tag('pending')}</p>
+<p>${tr(`플로리나 비치의 일반 몬스터 <a href="${link('/monsters/44/')}">클랑</a>(49레벨)의 보스판이에요. 레벨은 <b>50</b>이에요. 체력과 드랍은 패치 노트에서 나와요.`, `It is the boss version of <a href="${link('/monsters/44/')}">Clang</a> (level 49), already on Florina Beach. It is a <b>level 50</b> boss. HP and drops come with the patch notes.`)} ${tag('pending')}</p>
 <p>${tr(`지금 클랑이 나오는 맵은 플로리나 로드의 <a href="${link('/maps/10007030/')}">로랑과 클랑</a>, <a href="${link('/maps/10007040/')}">뜨거운 모래</a>예요. 업데이트 전에 이 길을 한 번 걸어 두면 당일에 헤매지 않아요.`, `Clangs live on <a href="${link('/maps/10007030/')}">Lorang and Clang</a> and <a href="${link('/maps/10007040/')}">Hot Sand</a> on Florina Road. Walk the road once before the update so you know the way on the day.`)}</p>
 <p class="hh-note">${tr(`지금 있는 필드 보스도 정해진 사람들이 젠 시간마다 지키고 있어요. 킹 클랑을 처음 보고 싶다면 업데이트 당일 채널을 돌며 찾는 쪽이 빨라요. <a href="${link('/bosses/')}">보스 목록</a>`, `Field bosses here are already camped at every spawn. To see King Clang early, channel-hop on update day. <a href="${link('/bosses/')}">All bosses</a>`)}</p>
 </div></div>
@@ -135,8 +138,10 @@ ${route}
 <article class="hh-card">
 <h3>${tr('들어가는 조건', 'To enter')}</h3>
 <ul class="hh-list">
-<li><b>${tr('41레벨 이상', 'Level 41+')}</b></li>
-<li><b>${tr('Light for the Road 퀘스트 완료', '"Light for the Road" done')}</b> ${tr('— 이 퀘스트는 지금 게임 데이터에 없어요. 12월 9일에 같이 들어와요.', '— not in the game data today; it comes with the update.')} ${tag('data')}</li>
+<li><b>${tr('3명 이상 파티', 'A party of 3 or more')}</b></li>
+<li><b>${tr('파티원 모두 41레벨 이상', 'Everyone level 41+')}</b></li>
+<li><b>${tr('제한 시간 45분', '45-minute time limit')}</b></li>
+<li><b>${tr('파티원 모두 Light for the Road 퀘스트 완료', 'Everyone has "Light for the Road" done')}</b> ${tr('— 이 퀘스트는 업데이트 때 같이 들어와요.', '— it comes with the update.')}</li>
 </ul>
 <h3>${tr('보상', 'Rewards')}</h3>
 <ul class="hh-list">
@@ -186,7 +191,8 @@ ${route}
 <ul class="hh-gets">${e.get.map(([f, t]) => `<li>${f ? icon(f) : '<span class="hh-dot" aria-hidden="true"></span>'}<span>${t}</span></li>`).join('')}</ul>
 </div>
 </article>`).join('\n')}</div>
-<p class="hh-note">${tr('빨간 코와 뿔의 능력치, 이벤트 기간, 보상 전체 목록은 패치 노트에서 나와요.', 'Stats for the nose and horn, event dates and the full reward lists come with the patch notes.')} ${tag('pending')}</p>
+<p class="hh-note"><b>${tr('해피빌은 12월 9일부터 1월 5일까지 열려요.', 'Happyville is open December 9 – January 5.')}</b> ${tr('토르의 뿔과 맛있는 눈덩이는 10레벨 이상 몬스터를 잡으면 모여요.', 'Torr\'s Horn and the Tasty Snowball count level 10+ monsters.')} ${tag('official')}</p>
+<p class="hh-note">${tr('빨간 코와 뿔의 능력치는 패치 노트에서 나와요.', 'Stats for the nose and horn come with the patch notes.')} ${tag('pending')}</p>
 </section>`;
 
   const FURN = [
@@ -203,7 +209,7 @@ ${route}
   // ---------- New Year + Winter Box ----------
   const newYear = `<section class="hh-sec wrap" id="new-year">
 <h2><span class="hh-pill hh-pill-gold">${tr('새해', 'New Year')}</span>${tr('새해 언덕: 공격력 +27 버프와 인기도 +27 러브레터', 'New Year Hill: the +27 attack buff and the +27 fame letter')}</h2>
-<p class="hh-lead">${tr('2027년 새해를 다 같이 맞는 새해 언덕이 열려요. 작은 폭죽·큰 폭죽을 터뜨리고, 특별 상점에서 기념 아이템을 메소로 사요.', 'New Year Hill opens to ring in 2027: set off Small and Big Fireworks and buy keepsakes for mesos at the Special Shop.')} ${tag('official')}</p>
+<p class="hh-lead"><b>${tr('12월 31일 ~ 1월 1일', 'December 31 – January 1')}</b>. ${tr('2027년 새해를 다 같이 맞는 새해 언덕이 열려요. 작은 폭죽·큰 폭죽을 터뜨리고, 특별 상점에서 기념 아이템을 메소로 사요.', 'New Year Hill opens to ring in 2027: set off Small and Big Fireworks and buy keepsakes for mesos at the Special Shop.')} ${tag('official')}</p>
 <figure class="hh-fig hh-wide">${pic('new-year-hill.webp', tr('새해 언덕', 'New Year Hill'), 1100, 486)}</figure>
 <div class="hh-two">
 <article class="hh-card hh-buy">${icon('happy-new-year-buff.png')}<div><h3 translate="no">Happy New Year! ${tr('버프', 'Buff')}</h3>
@@ -219,10 +225,25 @@ ${route}
 <div class="hh-boss">
 <img class="hh-boss-img hh-poch" src="${img('polar-bear-poch.gif')}" alt="${tr('북극곰 포치', 'Polar Bear Poch')}" width="65" height="80" loading="lazy">
 <div>
-<p class="hh-lead">${tr('새해가 지나면 시작해요. 헤네시스, 커닝시티, 해피빌의 북극곰 포치에게 말을 건 뒤 사냥을 나가면 몬스터가 겨울 상자를 떨어뜨려요.', 'Starts after New Year. Talk to Polar Bear Poch in Henesys, Kerning City or Happyville, then go hunting: monsters drop Winter Boxes.')} ${tag('official')}</p>
+<p class="hh-lead"><b>${tr('1월 6일 ~ 1월 19일', 'January 6 – January 19')}</b>. ${tr('새해가 지나면 시작해요. 헤네시스, 커닝시티, 해피빌의 북극곰 포치에게 말을 건 뒤 사냥을 나가면 몬스터가 겨울 상자를 떨어뜨려요.', 'Starts after New Year. Talk to Polar Bear Poch in Henesys, Kerning City or Happyville, then go hunting: monsters drop Winter Boxes.')} ${tag('official')}</p>
 <p>${tr('상자를 열면 스노보드나 겨울 간식, 다른 소비 아이템이 나와요. 스노보드는 색을 고르는 게 아니라 상자에서 무작위로 나와요.', 'A box gives a snowboard, winter snacks or other consumables. The snowboard colour is random.')}</p>
 <ul class="hh-boards">${[['sky', tr('스카이 스노보드', 'Sky Snowboard')], ['aqua', tr('아쿠아 스노보드', 'Aqua Snowboard')], ['silver', tr('실버 스노보드', 'Silver Snowboard')]].map(([k, t]) => `<li><img src="${img(`${k}-snowboard-gif.gif`)}" alt="" width="80" height="69" loading="lazy"><span>${t}</span></li>`).join('')}</ul>
 </div></div>
+</section>`;
+
+  // ---------- four Forgotten Hollow quests that start on 12/9 (client data: data/quests-raw.json 10617–10620) ----------
+  const NQ = [
+    [10617, 'Matters of the Heart', 45, tr('니로스', 'Nyroth'), tr('그을린 두루마리를 연금술사에게 전해요.', 'Take the scorched scroll to the alchemist.'), '10,400'],
+    [10618, 'A Memory of Iron', 45, tr('연금술사', 'the alchemist'), tr(`<a href="${link('/monsters/58/')}">에코퍼스</a> 50마리를 잡아요.`, `Defeat 50 <a href="${link('/monsters/58/')}">Echopus</a>.`), '10,400'],
+    [10619, 'A Heart of Stillness and Wood', 50, tr('요정 중재자', 'the fairy mediator'), tr(`<a href="${link('/items/4000033-cursed-doll/')}">저주받은 인형</a> 30개, <a href="${link('/items/4000057-duskmander-tail/')}">더스크맨더의 꼬리</a> 20개를 모아요.`, `Gather 30 <a href="${link('/items/4000033-cursed-doll/')}">Cursed Dolls</a> and 20 <a href="${link('/items/4000057-duskmander-tail/')}">Duskmander Tails</a>.`), '12,900'],
+    [10620, "The Sage's Burden", 50, tr('요정 중재자', 'the fairy mediator'), tr('땅 위로 올라가 현자에게 알려요.', 'Go back up and warn the sage.'), '12,900']
+  ];
+  const newQuests = `<section class="hh-sec wrap" id="new-quests">
+<h2><span class="hh-pill">${tr('45레벨+', 'Lv 45+')}</span>${tr('업데이트로 열리는 할로우 퀘스트 4개', 'Four Hollow quests that open with the update')}</h2>
+<p class="hh-lead">${tr('게임 데이터에 업데이트 날부터 받을 수 있는 포가튼 할로우 퀘스트가 4개 들어 있어요. 이어지는 퀘스트라 순서대로 깨요. 세계수를 갉아먹는 악의의 정체 <b>칼리고</b>가 처음 나와요.', 'The game data has four Forgotten Hollow quests that unlock with the update. They chain, so do them in order. They introduce <b>Caligo</b>, the malice eating the World Tree.')} ${tag('data')}</p>
+<div class="hh-table-wrap"><table class="hh-table"><thead><tr><th scope="col">${tr('퀘스트', 'Quest')}</th><th scope="col">${tr('레벨', 'Level')}</th><th scope="col">${tr('할 일', 'What to do')}</th><th scope="col">${tr('경험치', 'EXP')}</th></tr></thead>
+<tbody>${NQ.map(([id, n, lv, , what, exp]) => `<tr><th scope="row"><span translate="no">${n}</span></th><td>${lv}</td><td>${what}</td><td>${exp}</td></tr>`).join('')}</tbody></table></div>
+<p class="hh-note">${tr('인형과 꼬리는 지금 시장에서 싸게 살 수 있어요. 업데이트 뒤엔 찾는 사람이 몰려요.', 'Dolls and tails are cheap on the market now; demand jumps after the update.')}</p>
 </section>`;
 
   // ---------- balancing, gear, quests ----------
@@ -245,8 +266,8 @@ ${route}
 </section>`;
 
   const pending = [
-    tr('길드 등록비와 인원 늘리는 비용', 'Guild fee and expansion cost'), tr('킹 클랑 레벨·체력·드랍', 'King Clang level, HP and drops'), tr('Light for the Road 퀘스트 받는 곳', 'Where Light for the Road starts'),
-    tr('새해 언덕 상점 가격', 'New Year Hill shop prices'), tr('크리스마스 이벤트 기간과 보상 전체 목록', 'Christmas event dates and full rewards'), tr('직업 밸런스 실제 내용', 'The actual class changes'), tr('새 장비 능력치', 'New gear stats')
+    tr('길드 인원 늘리는 비용', 'Guild expansion cost'), tr('킹 클랑 체력·드랍', 'King Clang HP and drops'), tr('Light for the Road 퀘스트 받는 곳', 'Where Light for the Road starts'),
+    tr('새해 언덕 상점 가격', 'New Year Hill shop prices'), tr('크리스마스 보상 전체 목록', 'Full Christmas reward lists'), tr('직업 밸런스 실제 내용', 'The actual class changes'), tr('새 장비 능력치', 'New gear stats')
   ];
   const faq = `<section class="hh-sec wrap" id="faq">
 <h2>${tr('자주 묻는 질문', 'FAQ')}</h2>
@@ -257,5 +278,5 @@ ${route}
 </section>`;
 
   return `<link rel="stylesheet" href="__HH_CSS__">
-<div class="hh">${hero}${toc}${legend}${prep}${guild}${clang}${pq}${christmas}${furniture}${newYear}${winter}${balance}${faq}</div>`;
+<div class="hh">${hero}${toc}${legend}${prep}${guild}${clang}${pq}${newQuests}${christmas}${furniture}${newYear}${winter}${balance}${faq}</div>`;
 }

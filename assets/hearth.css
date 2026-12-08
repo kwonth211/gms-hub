@@ -214,3 +214,8 @@
   .hh-furn { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hh-sec { padding-top: 32px; }
 }
+/* New quests table: quest names wrap, the task column reads left-aligned; fits a 390px phone without sideways scroll. */
+#new-quests .hh-table { min-width: 0; }
+#new-quests .hh-table th[scope="row"] { text-align: left; white-space: normal; width: 34%; }
+#new-quests .hh-table td:nth-child(3) { text-align: left; }
+@media (max-width: 600px) { #new-quests .hh-table th, #new-quests .hh-table td { padding: 8px 6px; font-size: 13px; } }

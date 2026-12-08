@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "december-update-confirmed",
+   "version": "0.8.8",
+   "level": "patch",
+   "date": "2026-12-08",
+   "path": "/hearth-and-hollow/",
+   "ko": "12월 업데이트 정리에 확정 숫자와 새 퀘스트 4개를 넣었어요",
+   "en": "December update guide: confirmed numbers and four new quests",
+   "desc": {
+    "ko": "길드 등록비 50만 메소(가방에 있어야 해요), 킹 클랑 50레벨, 파티 퀘스트 3명 이상·45분, 해피빌 12/9~1/5 같은 확정 내용을 채웠어요. 업데이트로 열리는 할로우 퀘스트 4개와 필요한 재료(저주받은 인형 30개, 더스크맨더의 꼬리 20개)도 정리했어요.",
+    "en": "Filled in what Nexon confirmed: a 500,000 meso guild fee carried in your inventory, level 50 King Clang, party quest for 3+ players with a 45-minute limit, Happyville December 9 – January 5. The four Hollow quests that open with the update and what they need (30 Cursed Dolls, 20 Duskmander Tails) are listed too."
+   }
+  },
+  {
    "id": "monster-drops-filled",
    "version": "0.8.7",
    "level": "patch",
