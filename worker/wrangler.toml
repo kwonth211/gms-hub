@@ -14,8 +14,8 @@ BILLING_MODE = "live"
 BILLING_LAUNCH_CHECK = "off"
 PAYPAL_ENV = "live"
 BILLING_CARD = "off"
-BILLING_TOSSPAY = "on"
-BILLING_KAKAOPAY = "on"
+BILLING_TOSSPAY = "off"
+BILLING_KAKAOPAY = "off"
 BILLING_PAYPAL = "on"
 # Every public API path answers pages of gms-hub.com only (owner 2026-11-25: "모든 api는 우리 사이트 외의 요청은 막히게").
 # Still open: verified crawlers, /internal/ and Discord paths, share cards, the build (X-Gms-Key = READ_KEY) and the shop
