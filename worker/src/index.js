@@ -404,7 +404,7 @@ const PRICE_TTL = 1800; // 30 min (the headline is now a 24-hour median, still f
 async function itemCard(req, env, ctx) {
   const m = new URL(req.url).pathname.match(/^\/og\/item\/(\d{7})-(ko|en)\.png$/);
   if (!m) return new Response('not found', { status: 404 });
-  return storedCard(req, env, ctx, 72, async () => {
+  return storedCard(req, env, ctx, 720, async () => {
   const id = Number(m[1]), ko = m[2] === 'ko';
   const nameOf = await itemLabel();
   const [prices, hist, meta] = await Promise.all([
@@ -443,7 +443,7 @@ async function itemCard(req, env, ctx) {
 async function pageCard(req, env, ctx) {
   const m = new URL(req.url).pathname.match(/^\/og\/(monster|quest)\/([a-z0-9-]+?)-(ko|en)\.png$/);
   if (!m) return new Response('not found', { status: 404 });
-  return storedCard(req, env, ctx, 168, async () => {
+  return storedCard(req, env, ctx, 2160, async () => {
   const [, kind, id, lang] = m, ko = lang === 'ko';
   const data = await fetch('https://gms-hub.com/assets/og-cards.json', { cf: { cacheTtl: 3600, cacheEverything: true } }).then((r) => r.json()).catch(() => null);
   const nf = (n) => Number(n).toLocaleString('en-US');
@@ -478,7 +478,7 @@ async function pageCard(req, env, ctx) {
 // Share cards are drawn once and kept in R2 (CARDS) for every data centre. Drawing one costs about 1.4 s of CPU, and the
 // per-colo cache alone redrew the same card in each colo every 6 hours with a new ?d= each build day: Meta's crawler walks
 // every item page, and on 2026-12-06 Worker CPU reached the paid plan's included 30M ms a month.
-// The query is ignored; item cards are redrawn after three days, monster and quest cards after a week. Meta's crawler
+// The query is ignored; item cards are redrawn after 30 days, monster and quest cards after 90 days. Meta's crawler
 // never causes a drawing: it gets the stored card at any age, or the plain site card (owner 2026-12-06: no extra charges).
 // CARD_DESIGN goes in the key, so a new look is not hidden behind stored old cards. A failed draw (a redirect to the plain card) is not stored.
 const CARD_DESIGN = 3;
@@ -496,7 +496,9 @@ async function storedCard(req, env, ctx, maxAgeH, draw) {
   const old = obj ? { body: await obj.arrayBuffer(), age: (Date.now() - obj.uploaded.getTime()) / 1000 } : null;
   if (old && old.age < maxAge) return send(old.body, old.age);
   const ua = req.headers.get('User-Agent') || '', org = String(req.cf?.asOrganization || '');
-  if (/meta-externalagent|facebookexternalhit|facebookcatalog/i.test(ua) || /^(Meta Platforms|Facebook)/i.test(org)) {
+  // Only chat apps showing a link preview may cause a drawing (owner 2026-12-09: cards are settled, cut CPU). Crawlers
+  // (Meta, Huawei/Petal, Amazon, search bots) and anything else get the stored card at any age, or the plain site card.
+  if (!/Discordbot|kakaotalk-scrap|TelegramBot|Slackbot|WhatsApp|Twitterbot|LinkedInBot|Line\//i.test(ua) || /^(Meta Platforms|Facebook)/i.test(org)) {
     if (old) return send(old.body, maxAge - 600);
     return Response.redirect(`https://gms-hub.com/assets/og-${url.pathname.startsWith('/og/item/') ? 'market-' : ''}${url.pathname.endsWith('-ko.png') ? 'ko' : 'en'}.png`, 302);
   }
