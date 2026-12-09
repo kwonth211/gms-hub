@@ -1050,7 +1050,7 @@ function sidebar(lang, pagePath) {
     : `<li>${link(p, l, tag)}</li>`;
   // Open/closed is remembered (gms-sb-closed, synced to the account like other gms- keys); set before the header paints.
   return `<script>try{var d=document.documentElement;if(localStorage.getItem('gms-sb-closed')==='1')d.setAttribute('data-sb-closed','');var w=+localStorage.getItem('gms-sb-w');if(w>=180&&w<=360)d.style.setProperty('--sb-w',w+'px')}catch(e){}</script>
-<aside class="sb" aria-label="${ko ? '전체 메뉴' : 'All pages'}">
+<aside class="sb" data-no-track aria-label="${ko ? '전체 메뉴' : 'All pages'}">
 <a class="sb-home"${cur === '/' ? ' aria-current="page"' : ''} href="${href(langPath(lang, '/'))}">${navIcon('mushroom', 20, true)}<span>${ko ? '홈' : 'Home'}</span></a>
 <details class="sb-group sb-fav" data-sb-fav data-empty open><summary><span class="sb-fav-ico" aria-hidden="true">★</span><span>${ko ? '즐겨찾기' : 'Favorites'}</span><i class="sb-caret" aria-hidden="true"></i></summary><ul data-fav-list></ul><p class="sb-fav-hint">${ko ? '메뉴 옆 ☆을 누르거나 여기로 끌어다 놓으세요' : 'Tap ☆ next to a page or drag it here'}</p></details>
 ${groups.map(([icon, label, items]) => {

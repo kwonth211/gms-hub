@@ -1,11 +1,16 @@
 // Sidebar favorites (owner, 2026-12-08: "노션처럼 즐겨찾는 메뉴만 모아서"): a ☆ beside every page adds it; pages are dragged
 // in from the menu and reordered by dragging. Kept in localStorage 'gms-sb-fav' (follows a logged-in visitor's account).
+// Sidebar actions go to GA as one event 'sidebar' (owner 2026-12-09: count what people do per menu).
+// ui_value = action, ui_area = menu group (or fav / top / header), ui_label = row label, link_url = page.
+const sbLog = (action, area = '', label = '', href = '') => {
+  try { window.track?.('sidebar', { ui_value: action, ui_area: area, ui_label: String(label).replace(/\s+/g, ' ').trim().slice(0, 60), link_url: href, page_type: document.body?.dataset.page || location.pathname.split('/').filter(Boolean).slice(1, 3).join('/') || 'home' }); } catch {}
+};
 (() => {
   // Open / close (wide screens). Remembered in gms-sb-closed; a logged-in visitor's account carries it to other devices.
   for (const b of document.querySelectorAll('[data-sb-toggle]')) b.addEventListener('click', () => {
     const closed = !document.documentElement.hasAttribute('data-sb-closed');
     document.documentElement.toggleAttribute('data-sb-closed', closed);
-    try { localStorage.setItem('gms-sb-closed', closed ? '1' : '0'); } catch {}
+    try { localStorage.setItem('gms-sb-closed', closed ? '1' : '0'); } catch {} sbLog(closed ? 'sidebar_close' : 'sidebar_open', 'header');
   });
   // Width: drag the handle on the right edge (180–360px), saved on release; double-click goes back to 232px.
   const grip = document.querySelector('[data-sb-resize]'), root = document.documentElement;
@@ -14,10 +19,10 @@
     grip.addEventListener('pointerdown', (e) => {
       e.preventDefault(); grip.setPointerCapture(e.pointerId); root.setAttribute('data-sb-resizing', '');
       const move = (ev) => setW(ev.clientX);
-      const up = () => { grip.removeEventListener('pointermove', move); root.removeAttribute('data-sb-resizing'); try { localStorage.setItem('gms-sb-w', String(parseInt(getComputedStyle(root).getPropertyValue('--sb-w')) || 232)); } catch {} };
+      const up = () => { grip.removeEventListener('pointermove', move); root.removeAttribute('data-sb-resizing'); const w = parseInt(getComputedStyle(root).getPropertyValue('--sb-w')) || 232; try { localStorage.setItem('gms-sb-w', String(w)); } catch {} sbLog('resize', 'top', String(w)); };
       grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up, { once: true }); grip.addEventListener('pointercancel', up, { once: true });
     });
-    grip.addEventListener('dblclick', () => { root.style.removeProperty('--sb-w'); try { localStorage.removeItem('gms-sb-w'); } catch {} });
+    grip.addEventListener('dblclick', () => { root.style.removeProperty('--sb-w'); try { localStorage.removeItem('gms-sb-w'); } catch {} sbLog('resize_reset', 'top'); });
   }
   addEventListener('storage', (e) => { if (e.key === 'gms-sb-w') { const w = +e.newValue; if (w >= 180 && w <= 360) root.style.setProperty('--sb-w', w + 'px'); else root.style.removeProperty('--sb-w'); }
     if (e.key === 'gms-sb-closed') document.documentElement.toggleAttribute('data-sb-closed', e.newValue === '1'); });
@@ -74,8 +79,8 @@
   box.addEventListener('drop', (e) => {
     e.preventDefault(); box.classList.remove('is-over', 'is-target'); const i = slot(e);
     const mv = e.dataTransfer.getData('text/x-sb-move');
-    if (mv !== '') { const f = +mv, [it] = favs.splice(f, 1); favs.splice(i > f ? i - 1 : i, 0, it); save(); return; }
-    try { const d = JSON.parse(e.dataTransfer.getData('text/x-sb')); if (d && d.h) add(d.h, d.l, i); } catch {}
+    if (mv !== '') { const f = +mv, [it] = favs.splice(f, 1); favs.splice(i > f ? i - 1 : i, 0, it); save(); sbLog('fav_reorder', 'fav', it?.l, it?.h); return; }
+    try { const d = JSON.parse(e.dataTransfer.getData('text/x-sb')); if (d && d.h) { add(d.h, d.l, i); sbLog('fav_add_drag', 'fav', d.l, d.h); } } catch {}
   });
   addEventListener('storage', (e) => { if (e.key === KEY) { favs = load(); render(); } });
   render();
@@ -106,4 +111,22 @@
   sb.addEventListener('mouseout', (e) => { if (cur && !cur.contains(e.relatedTarget)) hide(); });
   sb.addEventListener('scroll', hide, { passive: true });
   addEventListener('blur', hide);
+})();
+
+// Clicks inside the sidebar: open a page, open/close a group, star/unstar, remove a favourite. Runs in the capture
+// phase so the state before the click (open group, lit star) is read before the other handlers change it.
+(() => {
+  const sb = document.querySelector('aside.sb');
+  if (!sb) return;
+  sb.addEventListener('click', (e) => {
+    const t = e.target, group = t.closest('.sb-group'), area = group?.classList.contains('sb-fav') ? 'fav' : (group?.dataset.sbKey || 'top');
+    const star = t.closest('.sb-star');
+    if (star) { const a = star.parentElement.querySelector('a') || star.closest('summary')?.querySelector('a'); return sbLog(star.classList.contains('on') ? 'star_remove' : 'star_add', area, a?.title || a?.textContent, star.dataset.h); }
+    const x = t.closest('.sb-x');
+    if (x) { const a = x.closest('li')?.querySelector('a'); return sbLog('fav_remove', 'fav', a?.textContent, a?.getAttribute('href')); }
+    const a = t.closest('a');
+    if (a) return sbLog(area === 'fav' ? 'open_fav' : (a.closest('.sb-sub ul') ? 'open_sub' : 'open'), area, a.title || a.textContent, a.getAttribute('href'));
+    const s = t.closest('summary');
+    if (s) { const d = s.parentElement, sub = d.parentElement?.classList.contains('sb-sub'); return sbLog((sub ? 'sub_' : 'group_') + (d.open ? 'close' : 'open'), area, (s.querySelector(':scope > a, :scope > .sb-label, :scope > span') || s).textContent); }
+  }, true);
 })();

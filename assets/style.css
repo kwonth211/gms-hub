@@ -5697,3 +5697,7 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   html[data-sb-closed] .site-header .brand { width: auto; }
   html[data-sb-closed] .site-header .hs-open { margin-left: 28px; }
 }
+/* Live-viewer pill at the right, next to the account controls (owner 2026-12-09). */
+@media (min-width: 1280px) {
+  .site-header .presence { margin: 0 4px 0 auto; }
+}
