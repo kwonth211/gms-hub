@@ -7,21 +7,23 @@
 
 // Weapon type → primary/secondary stats and the multiplier a basic attack uses (60% swing / 40% stab mix for melee, the
 // projectile multiplier for bows, crossbows and claws). These are the numbers behind the range in the stat window.
+// 2026-12-10 patch: one-handed sword 1.8 → 2.0, one-handed axe/blunt swing 2.4 → 2.6 and stab 1.2 → 1.4, crossbow 2.5 → 2.7,
+// wand/staff 1.8 → 2.0; Lucky Seven 140 → 130, Cold Beam 170 → 180, Holy Arrow 160 → 170, Page Final Attack 360 → 370.
 export const WEAPONS = {
-  '1h_sword': { job: 'warrior', mult: 1.8 },
+  '1h_sword': { job: 'warrior', mult: 2.0 },
   '2h_sword': { job: 'warrior', mult: 2.5 },
-  '1h_axe': { job: 'warrior', mult: 1.92 },
-  '1h_blunt': { job: 'warrior', mult: 1.92 },
+  '1h_axe': { job: 'warrior', mult: 2.12 },
+  '1h_blunt': { job: 'warrior', mult: 2.12 },
   '2h_axe': { job: 'warrior', mult: 2.6 },
   '2h_blunt': { job: 'warrior', mult: 2.6 },
   spear: { job: 'warrior', mult: 2.3 },
   polearm: { job: 'warrior', mult: 2.7 },
   bow: { job: 'archer', mult: 2.5 },
-  crossbow: { job: 'archer', mult: 2.5 },
+  crossbow: { job: 'archer', mult: 2.7 },
   claw: { job: 'thief', mult: 2.5 },
   dagger: { job: 'thief', mult: 1.4 },
-  wand: { job: 'mage', mult: 1.8 },
-  staff: { job: 'mage', mult: 1.8 }
+  wand: { job: 'mage', mult: 2.0 },
+  staff: { job: 'mage', mult: 2.0 }
 };
 
 export function statsFor(weapon, s) {
@@ -44,7 +46,7 @@ export const SKILLS = [
   { id: 'slash_blast', jobs: ['warrior'], power: 130, lines: 1, mobs: 6 },
   { id: 'rush', jobs: ['warrior'], second: ['fighter', 'page', 'spearman'], power: 80, lines: 1, mobs: 6 },
   { id: 'fa_fighter', jobs: ['warrior'], second: ['fighter'], power: 200, lines: 1, mobs: 3 },
-  { id: 'fa_page', jobs: ['warrior'], second: ['page'], power: 360, lines: 1, mobs: 1 },
+  { id: 'fa_page', jobs: ['warrior'], second: ['page'], power: 370, lines: 1, mobs: 1 },
   { id: 'fa_spear', jobs: ['warrior'], second: ['spearman'], power: 350, lines: 1, mobs: 1 },
   { id: 'arrow_blow', jobs: ['archer'], power: 240, lines: 1, mobs: 1 },
   { id: 'double_shot', jobs: ['archer'], power: 120, lines: 2, mobs: 1 },
@@ -52,7 +54,7 @@ export const SKILLS = [
   { id: 'fa_bow', jobs: ['archer'], second: ['hunter'], power: 120, lines: 1, mobs: 3 },
   { id: 'iron_arrow', jobs: ['archer'], second: ['crossbowman'], power: 180, lines: 1, mobs: 6 },
   { id: 'fa_crossbow', jobs: ['archer'], second: ['crossbowman'], power: 360, lines: 1, mobs: 1 },
-  { id: 'lucky_seven', jobs: ['thief'], weapons: ['claw'], power: 140, lines: 2, mobs: 1, mult: 3.0, m: 0.5 },
+  { id: 'lucky_seven', jobs: ['thief'], weapons: ['claw'], power: 130, lines: 2, mobs: 1, mult: 3.0, m: 0.5 },
   { id: 'drain', jobs: ['thief'], second: ['assassin'], weapons: ['claw'], power: 240, lines: 1, mobs: 1, mult: 2.5 },
   { id: 'double_stab', jobs: ['thief'], weapons: ['dagger'], power: 160, lines: 2, mobs: 1 },
   { id: 'savage_blow', jobs: ['thief'], second: ['bandit'], weapons: ['dagger'], power: 75, lines: 6, mobs: 1 },
@@ -61,9 +63,9 @@ export const SKILLS = [
   { id: 'magic_claw', jobs: ['mage'], power: 65, lines: 2, mobs: 1, magic: true },
   { id: 'fire_arrow', jobs: ['mage'], second: ['fp'], power: 180, lines: 1, mobs: 1, magic: true, el: 'F' },
   { id: 'poison_breath', jobs: ['mage'], second: ['fp'], power: 90, lines: 1, mobs: 6, magic: true, el: 'S' },
-  { id: 'cold_beam', jobs: ['mage'], second: ['il'], power: 170, lines: 1, mobs: 1, magic: true, el: 'I' },
+  { id: 'cold_beam', jobs: ['mage'], second: ['il'], power: 180, lines: 1, mobs: 1, magic: true, el: 'I' },
   { id: 'thunder_bolt', jobs: ['mage'], second: ['il'], power: 80, lines: 1, mobs: 6, magic: true, el: 'L' },
-  { id: 'holy_arrow', jobs: ['mage'], second: ['cleric'], power: 160, lines: 1, mobs: 1, magic: true, el: 'H' }
+  { id: 'holy_arrow', jobs: ['mage'], second: ['cleric'], power: 170, lines: 1, mobs: 1, magic: true, el: 'H' }
 ];
 
 export const SECOND_JOBS = {

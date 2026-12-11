@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "damage-patch-1210",
+   "version": "0.10.4",
+   "level": "patch",
+   "date": "2026-12-11",
+   "path": "/tools/damage/",
+   "ko": "몇 방 컷 — 12월 10일 패치 수치 반영",
+   "en": "Hits to kill — updated for the December 10 patch",
+   "desc": {
+    "ko": "한손검·한손도끼·한손둔기·석궁 배율 상향과 럭키 세븐 130%, 콜드 빔 180, 홀리 애로우 170, 페이지 파이널 어택 370%를 넣었어요. 직업 가이드의 스킬 수치도 같이 고쳤어요.",
+    "en": "Higher one-handed sword, axe, blunt and crossbow multipliers, Lucky Seven 130%, Cold Beam 180, Holy Arrow 170 and Page Final Attack 370% are in. Class guides show the new skill numbers too."
+   }
+  },
+  {
    "id": "home-winter",
    "version": "0.10.3",
    "level": "minor",

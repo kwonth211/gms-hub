@@ -2769,7 +2769,7 @@ function damageGuide(lang) {
     ? `<section class="wrap prose guide">
 <h2>몇 방 컷 모델 계산 예시</h2><p>아래 수치는 입력 조건에 따른 계산 예시예요. 현재 패치에서의 사냥 실측이나 추천 레벨이 아니에요.</p>
 <h3>스탯창 공격력 범위가 출발점이에요</h3>
-<p>스탯창에 보이는 공격력 범위(예: 137~172)에는 무기 공격력, 주문서, 장갑, 마스터리가 모두 들어 있어요. 계산기는 이 두 숫자와 주 스탯을 거꾸로 풀어 무기 공격력과 마스터리 레벨을 구하고, 그 값으로 모든 스킬의 데미지를 다시 계산해요. 그래서 장비를 하나하나 입력하지 않아도 돼요.</p>
+<p>스탯창에 보이는 공격력 범위(예: 147~185)에는 무기 공격력, 주문서, 장갑, 마스터리가 모두 들어 있어요. 계산기는 이 두 숫자와 주 스탯을 거꾸로 풀어 무기 공격력과 마스터리 레벨을 구하고, 그 값으로 모든 스킬의 데미지를 다시 계산해요. 그래서 장비를 하나하나 입력하지 않아도 돼요.</p>
 <h3>예시: 30레벨 전사, STR 132 · DEX 30, 글라디우스(공격력 47)</h3>
 <ul>
 <li>마스터리 0일 때 스탯창 범위는 <strong>${v(Math.trunc(r0.min))}~${v(Math.trunc(r0.max))}</strong>, 소드 마스터리 20(공식상 10레벨)을 찍으면 최소값이 올라가 <strong>${v(Math.trunc(r10.min))}~${v(Math.trunc(r10.max))}</strong>가 돼요.</li>
@@ -2778,15 +2778,16 @@ function damageGuide(lang) {
 <li>30레벨 캐릭터가 ${boarName}를 100% 맞히려면 명중률이 <strong>${acc}</strong> 필요해요. 명중이 모자라면 계산된 횟수보다 더 때리게 돼요.</li>
 </ul>
 <h3>속성은 1.25배, 0.75배, 0배</h3>
-<p>${boarName}는 불에 강하고 얼음에 약해요. INT 200, 마력 150인 법사라면 콜드 빔은 <strong>${v(ice.min)}~${v(ice.max)}</strong>, 파이어 애로우는 <strong>${v(fire.min)}~${v(fire.max)}</strong>예요. 스킬 계수는 파이어 애로우가 더 높은데도 오히려 약해요. 사냥터를 고를 때 몬스터 속성을 꼭 같이 보세요.</p>
+<p>${boarName}는 불에 강하고 얼음에 약해요. INT 200, 마력 150인 법사라면 콜드 빔은 <strong>${v(ice.min)}~${v(ice.max)}</strong>, 파이어 애로우는 <strong>${v(fire.min)}~${v(fire.max)}</strong>예요. 두 스킬의 계수는 같은데 속성 때문에 이만큼 차이가 나요. 사냥터를 고를 때 몬스터 속성을 꼭 같이 보세요.</p>
 <h3>최저값 기준과 평균</h3><p>각각 최소 데미지와 중간값으로 계산한 처치 횟수예요.</p>
 <h3>계산 공식</h3>
 <p>무기 공격은 최대 = 스킬 % × 공격력 × (1 + (주 스탯 × 무기 계수 + 보조 스탯) / 100), 최소는 같은 식에서 주 스탯에 마스터리 계수((마스터리 레벨 / 10 + 0.1) × 0.7)를 곱하고 기본값 0.8을 써요. 마법은 마력 × (1 + INT / 125)가 최대예요. 몬스터 방어력은 100 / (방어력 + 100)을 곱해요. 공개된 커뮤니티 계산 모델을 사용해요.</p>
+<p>12월 10일 패치를 반영했어요. 한손검·한손도끼·한손둔기·석궁·완드·스태프 무기 계수가 올랐고, 럭키 세븐은 130%, 콜드 빔은 180, 홀리 애로우는 170, 페이지 파이널 어택은 370%예요.</p>
 </section>`
     : `<section class="wrap prose guide">
 <h2>Hits-to-kill model examples</h2><p>These are conditional calculations, not live-game measurements or recommended levels.</p>
 <h3>Your stat window range is the starting point</h3>
-<p>The attack range in your stat window (say 137-172) already includes weapon attack, scrolls, gloves and mastery. The calculator solves that range and your main stat backwards for weapon attack and mastery level, then recomputes every skill from them, so you never have to enter your gear piece by piece.</p>
+<p>The attack range in your stat window (say 147-185) already includes weapon attack, scrolls, gloves and mastery. The calculator solves that range and your main stat backwards for weapon attack and mastery level, then recomputes every skill from them, so you never have to enter your gear piece by piece.</p>
 <h3>Example: level 30 warrior, 132 STR, 30 DEX, Gladius (47 attack)</h3>
 <ul>
 <li>With no mastery the stat window shows <strong>${v(Math.trunc(r0.min))}-${v(Math.trunc(r0.max))}</strong>; Sword Mastery 20 (mastery level 10 in the formula) raises the floor to <strong>${v(Math.trunc(r10.min))}-${v(Math.trunc(r10.max))}</strong>.</li>
@@ -2795,10 +2796,11 @@ function damageGuide(lang) {
 <li>Hitting ${boarName} every time at level 30 takes <strong>${acc} accuracy</strong>. Below that you miss and need more swings than the table shows.</li>
 </ul>
 <h3>Elements: ×1.25, ×0.75 or ×0</h3>
-<p>${boarName} resists fire and is weak to ice. A mage with 200 INT and 150 magic hits it for <strong>${v(ice.min)}-${v(ice.max)}</strong> with Cold Beam but only <strong>${v(fire.min)}-${v(fire.max)}</strong> with Fire Arrow, even though Fire Arrow has the higher skill power. Check a map's monster elements before you pick it.</p>
+<p>${boarName} resists fire and is weak to ice. A mage with 200 INT and 150 magic hits it for <strong>${v(ice.min)}-${v(ice.max)}</strong> with Cold Beam but only <strong>${v(fire.min)}-${v(fire.max)}</strong> with Fire Arrow, even though both skills have the same power. Check a map's monster elements before you pick it.</p>
 <h3>Minimum rolls and average</h3><p>These use the model’s minimum or midpoint damage. Misses, movement, crits and extra attacks can change actual kill counts and time. Neither establishes hourly EXP or profitability.</p>
 <h3>The formulas</h3>
 <p>Weapon attacks: max = skill % × attack × (1 + (main stat × weapon multiplier + secondary stat) / 100); the min uses 0.8 as the base and multiplies the main stat by the mastery factor ((mastery level / 10 + 0.1) × 0.7). Spells max out at magic × (1 + INT / 125). Monster defence multiplies by 100 / (defence + 100). These use a published community model. Tests check calculations against an example; they do not validate every skill and live-game situation.</p>
+<p>Updated for the December 10 patch: higher weapon multipliers for one-handed swords, axes and blunt weapons, crossbows, wands and staves; Lucky Seven 130%, Cold Beam 180, Holy Arrow 170 and Page Final Attack 370%.</p>
 </section>`;
 }
 
