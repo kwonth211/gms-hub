@@ -5786,9 +5786,11 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .home-news-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 18px; margin-bottom: 18px; }
 .home-news-row > .wrap, .home-news-row > section { max-width: none; width: auto; margin: 0; padding: 0; }
 .home-news-row .home-plus-slot { grid-column: 1 / -1; order: 3; }
-.home-news-row .home-updates > .upd-list > li:nth-child(n+6), .home-news-row .gn-list > li:nth-child(n+6) { display: none !important; }
+/* Owner 2026-12-11: titles were cut off. Full titles wrap, and each box scrolls inside instead of growing the page. */
 .home-news-row .upd-pager { display: none !important; }
-.home-news-row .upd-list a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.home-news-row .home-updates > .upd-list > li[hidden] { display: flex !important; }
+.home-news-row .upd-list { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.home-news-row .upd-list a, .home-news-row .gn-title { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
 @media (max-width: 900px) { .home-news-row { grid-template-columns: minmax(0, 1fr); } }
 /* Owner 2026-12-11: "그림은 기존처럼 다 보이되" — the card goes back to the left at its old size so the whole scene shows on
    the right; the cleaner search, shortcuts and small links stay. */
