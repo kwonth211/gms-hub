@@ -344,11 +344,11 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     navGuides: 'Guides',
     switchLang: '한국어',
     homeTitle: 'GMS Hub: MapleStory Classic World (MSCW) Drops, Live Prices & Training Spots',
-    homeDesc: `MapleStory Classic World database and tools: who drops what, live Free Market prices, training spots for your class and level, quests, maps and bosses. Training routes come from Korean and English player guides. Plus ${SITE_COUNT} useful MSCW sites in one list.`,
+    homeDesc: `MapleStory Classic World database and tools: who drops what, live Free Market prices, training spots for your class and level, quests, maps and bosses. Training routes come from Korean and English player guides.`,
     heroKicker: 'MapleStory Classic World database',
     heroTitle: 'Who drops it, what it sells for, <br>where to train',
     heroSub: 'Search any item or monster for drops and live prices, or pick your class and level to see where to train.',
-    searchPlaceholder: 'Search items, monsters and sites (press / anywhere)',
+    searchPlaceholder: 'Search items, monsters and pages (press / anywhere)',
     statSites: 'Sites',
     statCats: 'Categories',
     purposeHeading: 'What do you need?',
@@ -920,8 +920,7 @@ function header(lang, pagePath, only) {
     ['/quests/best-exp/', 'star', ko ? '경험치 퀘스트' : 'Best EXP quests']
   ];
   const menus = [marketItems, tradeItems, megaItems, huntItems, questItems, guideItems];
-  // The site directory left the tabs (owner, 2026-11-15); the header search and the "more" menu still find it.
-  const sitesEntry = ['/sites/', 'star', lang === 'ko' ? '사이트 모음' : 'Other Classic World sites'];
+  // The site directory (/sites/) was removed from the site on 2026-12-11 (owner, AdSense review): no links to it anywhere.
   // The newest entries carry a small N so returning visitors notice them: every menu entry announced in the same
   // release day as the newest announced one (two tools shipped together both get it).
   const bare = (p) => p.split(/[?#]/)[0];
@@ -946,7 +945,7 @@ function header(lang, pagePath, only) {
     dropMenu(guideItems, 'book', ko ? '가이드' : t.navGuides, 'Guides')
   ].join('');
   // One search entry per page: the first label a path appears with.
-  const searchPages = [...new Map([...menus.flat(), sitesEntry].map((e) => [e[0], e])).values()];
+  const searchPages = [...new Map([...menus.flat()].map((e) => [e[0], e])).values()];
   return `${megaTicker(lang)}<header class="site-header"><div class="wrap header-inner">
 <button type="button" class="sb-open" data-sb-toggle aria-label="${ko ? '메뉴 열고 닫기' : 'Toggle menu'}" title="${ko ? '메뉴 열고 닫기' : 'Toggle menu'}"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <a class="brand" href="${href(langPath(lang, '/'))}">${logoImg(40)}<span><strong>GMS Hub</strong><small>${esc(t.gameName)}</small></span></a>
@@ -1035,7 +1034,6 @@ function sidebar(lang, pagePath) {
       ['/updates/', ko ? '패치노트' : 'Patch notes'],
       ['/contributors/', ko ? '기여자 순위' : 'Top contributors'],
       config.discord && [config.discordBotInstall ? '/discord-bot/' : '/contact/', ko ? '디스코드' : 'Discord'],
-      ['/sites/', ko ? '다른 사이트 모음' : 'Other sites'],
       ['/about/', ko ? '사이트 소개' : 'About'],
       ['/contact/', ko ? '문의·후원' : 'Contact'],
       ['/privacy/', ko ? '개인정보처리방침' : 'Privacy'],
@@ -1108,8 +1106,6 @@ function moreMenu(lang) {
     ['/plus/', ko ? '급매 대시보드 · Plus' : 'Deal dashboard · Plus'],
     config.discord && [config.discordBotInstall ? '/discord-bot/' : '/contact/', ko ? '디스코드 안내' : 'Discord guide'],
     ['/updates/', ko ? '패치노트' : 'Patch notes'],
-    // The site directory is back in this menu at the owner's request (2026-11-17); keep it here.
-    ['/sites/', ko ? '다른 사이트 모음' : 'Other Classic World sites'],
     ['/rank/', ko ? '캐릭터 랭킹' : 'Character ranking'],
     ['/population/', ko ? '글클메 인구·동접' : 'Player count'],
     ['/contributors/', ko ? '기여자 순위' : 'Top contributors'],
@@ -1644,12 +1640,8 @@ tool('/tools/scan/', 'megaphone', SCAN[lang].h1, SCAN[lang].cardDesc)
 </div>
 </section>
 `;
-  // The site directory has its own page (/sites/, noindex) since 2026-11-15; few visitors left for other sites (about 2% on
-  // 11-14). The home keeps a link to it and the site list as data, so the home search still finds sites by name.
-  const directoryBlock = `<section class="wrap dir-link"><a class="dir-link-card" href="${href(langPath(lang, '/sites/'))}" data-dir-link><span class="dir-fold-title">${lang === 'ko' ? `다른 사이트 모음 <b>${SITE_COUNT}곳</b>` : `Other Classic World sites <b>${SITE_COUNT}</b>`}</span><span class="dir-fold-sub">${lang === 'ko' ? '공식 채널, 커뮤니티, DB·위키, 시세 사이트를 용도별로 모았어요.' : 'Official channels, communities, databases and price sites, grouped by purpose.'}</span><span class="dir-fold-btn" aria-hidden="true">${lang === 'ko' ? '보기' : 'Open'}</span></a></section>
-${jsonScript('home-sites', { ids: cats.map((c) => c.id), sites: cats.flatMap((c) => c.sites.map((st) => ({ id: siteId(st.url), name: st.name, url: st.url, cat: c.name[lang],
-  search: `${st.name} ${st.nameEn || ''} ${host(st.url)} ${st.desc.ko} ${st.desc.en} ${st.features.ko.join(' ')} ${st.features.en.join(' ')}`.toLowerCase() }))) })}
-`;
+  // The site directory and its home link were removed on 2026-12-11 (owner).
+  const directoryBlock = '';
   const guidesBlock = guides.some((g) => g.lang === lang)
   ? `<section class="wrap">
 <h2>${t.navGuides}</h2>
@@ -4210,12 +4202,8 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
         ld: [breadcrumbLd(lang, ko ? '12월 업데이트 정리' : 'December update', '/hearth-and-hollow/'), faqLd]
       }));
     }
-    write(path.join(lang, 'sites', 'index.html'), page({
-      lang, pageKey: 'sites', pagePath: '/sites/', modules: ['directory.js'], noindex: true,
-      title: lang === 'ko' ? '글클메 다른 사이트 모음 | GMS Hub' : 'Other MapleStory Classic World sites | GMS Hub',
-      desc: lang === 'ko' ? '글로벌 메이플스토리 클래식 월드 공식 채널, 커뮤니티, DB·위키, 시세 사이트를 용도별로 모았어요.' : 'MapleStory Classic World official channels, communities, databases and price sites, grouped by purpose.',
-      body: directoryBody(lang)
-    }));
+    // /sites/ was removed on 2026-12-11 (owner): old bookmarks get a plain redirect to the home.
+    write(path.join(lang, 'sites', 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${href(langPath(lang, '/'))}"><link rel="canonical" href="${href(langPath(lang, '/'))}"><title>GMS Hub</title>`);
     // Meso farming spots and the market pulse (built unlisted as a lab on 2026-11-17, public since the owner's OK the same
     // day). Data for the farm: assets/lab-data.json (written once below). The farm draws in assets/lab.js (the pulse board too, embedded in the daily price page); the static
     // text here is what search engines and no-JS visitors read.

@@ -255,13 +255,10 @@ test('site review fixes: localized route links, unique monster titles, honest pr
   assert.ok(!/<p class="item-headline-label">[^<]*거래가/.test(ear));
   const home=read('dist/ko/index.html');
   assert.ok(home.includes('id="home-routes"')&&home.includes('route-sleepy2'));
-  assert.ok(home.indexOf('home-tools')<home.indexOf('data-dir-link'),'tools come before the link to the site directory');
-  // The site directory has its own page since 2026-11-15, out of search; the home keeps the site list for its search box.
-  const sitesPage=read('dist/ko/sites/index.html');
-  assert.ok(sitesPage.includes('<meta name="robots" content="noindex">')&&sitesPage.includes('purposes-wrap')&&sitesPage.includes('class="site-card"'));
+  // The site directory was removed on 2026-12-11 (owner): no links on the home, /sites/ only redirects home.
+  assert.ok(!home.includes('data-dir-link')&&!home.includes('/ko/sites/'));
+  assert.ok(read('dist/ko/sites/index.html').includes('http-equiv="refresh"'));
   assert.ok(!read('dist/sitemap.xml').includes('/sites/'));
-  assert.ok(home.includes('id="home-sites"')&&!home.includes('class="site-card"'));
-  assert.ok(read('dist/en/sites/index.html').includes('DCInside: Global'));
   assert.ok(/\.item-grid \{ display: grid; grid-template-columns: minmax\(0,1\.2fr\)/.test(read('assets/style.css')));
   assert.ok(read('assets/style.css').includes('.item-page { display: grid; grid-template-columns: minmax(0, 1fr);'));
 });
@@ -342,11 +339,11 @@ test('bosses page lists every field boss with its spawn map and says respawn tim
   assert.match(ko,/<strong>마노<\/strong><small>Mano<\/small>/);
   assert.match(read('dist/sitemap.xml'),/\/en\/bosses\//);
 });
-test('every home uses the Korean section order: live market, my character, tools, guides, then the site directory link',()=>{
+test('every home uses the Korean section order: live market, my character, tools, guides',()=>{
   const en=read('dist/en/index.html'), ko=read('dist/ko/index.html');
   for (const h of [en,ko]) {
     const at=(m)=>h.indexOf(m);
-    assert.ok(at('id="live-market"')<at('id="my-char"')&&at('id="my-char"')<at('home-tools')&&at('home-tools')<at('data-dir-link'));
+    assert.ok(at('id="live-market"')<at('id="my-char"')&&at('id="my-char"')<at('home-tools')&&at('home-tools')>0);
   }
   assert.match(en,/<title>GMS Hub: MapleStory Classic World \(MSCW\) Drops/);
 });
@@ -429,8 +426,8 @@ test('header exposes the alert bell and moves the Discord guide into More (owner
   }
 });
 
-test('the More menu links the site directory (owner request)', () => {
-  for (const lang of ['ko', 'en']) assert.ok(read(`dist/${lang}/index.html`).match(/class="more-menu"[\s\S]*?href="\/[a-z]{2}\/sites\/"/), `${lang} more menu lacks /sites/`);
+test('no page links the removed site directory', () => {
+  for (const lang of ['ko', 'en']) assert.ok(!/href="\/[a-z]{2}\/sites\/"/.test(read(`dist/${lang}/index.html`)), `${lang} home still links /sites/`);
 });
 
 test('every page has the optional Discord login button and loads the account script (owner, 2026-11-21)', () => {
