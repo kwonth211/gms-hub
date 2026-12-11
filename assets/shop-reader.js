@@ -673,7 +673,10 @@ export function findChannel(img) {
         if (x - start >= 55 && x - start <= 75) {
           // Sample each neighbour cell near its right end, where the "CH.n" label never reaches.
           const px = x - 8;
-          const cell = (cx, cy) => inside(cx, cy) && isCell(pix(img, cx, cy));
+          // A real cell has the grid's thin white gap on both sides; a grey window right beside the Change Channel window
+          // (the SOLD ITEMS log, 2026-12-11) has none, and counting it made the row nine cells long, so the channel never read.
+          const white = (x0, x1, cy) => { for (let gx = x0; gx <= x1; gx++) if (inside(gx, cy) && Math.min(...pix(img, gx, cy)) >= 228) return true; return false; };
+          const cell = (cx, cy) => inside(cx, cy) && isCell(pix(img, cx, cy)) && white(Math.round(cx - 64), Math.round(cx - 56), cy) && white(Math.round(cx + 7), Math.round(cx + 13), cy);
           let col = 0;
           while (col < CH_COLS && cell(px - (col + 1) * CH_DX, y)) col++;
           let right = 0;
