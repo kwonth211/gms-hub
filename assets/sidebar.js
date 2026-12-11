@@ -7,7 +7,33 @@ const sbLog = (action, area = '', label = '', href = '') => {
 };
 (() => {
   // Open / close (wide screens). Remembered in gms-sb-closed; a logged-in visitor's account carries it to other devices.
+  // Phones and tablets (<1280px, owner 2026-12-11): the same ☰ opens the sidebar as a drawer over the page instead.
+  const narrow = matchMedia('(max-width: 1279px)'), sbEl = document.querySelector('.sb'), html = document.documentElement;
+  let opener = null;
+  const drawer = (open, how = '') => {
+    if (!sbEl || open === html.hasAttribute('data-sb-drawer')) return;
+    html.toggleAttribute('data-sb-drawer', open);
+    if (open) { opener = document.activeElement; sbEl.querySelector('.sb-dclose')?.focus({ preventScroll: true }); (sbEl.querySelector('[aria-current="page"]') || sbEl.querySelector('.sb-home'))?.scrollIntoView({ block: 'center' }); }
+    else opener?.focus?.({ preventScroll: true });
+    sbLog(open ? 'drawer_open' : 'drawer_close', how || 'header');
+  };
+  if (sbEl) {
+    const ko = html.lang === 'ko', home = sbEl.querySelector('.sb-home');
+    const head = document.createElement('div');
+    head.className = 'sb-dhead';
+    head.innerHTML = `<a href="${home ? home.getAttribute('href') : '/'}"><img src="/assets/logo-256.webp?v=b1" width="30" height="30" alt="">GMS Hub</a><button type="button" class="sb-dclose" aria-label="${ko ? '메뉴 닫기' : 'Close menu'}">×</button>`;
+    sbEl.prepend(head);
+    head.querySelector('.sb-dclose').addEventListener('click', () => drawer(false, 'close'));
+    const scrim = document.createElement('div');
+    scrim.className = 'sb-scrim'; scrim.addEventListener('click', () => drawer(false, 'scrim'));
+    sbEl.after(scrim);
+    sbEl.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && narrow.matches && !e.target.closest('.sb-star')) html.removeAttribute('data-sb-drawer'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && html.hasAttribute('data-sb-drawer')) drawer(false, 'esc'); }, true);
+    narrow.addEventListener?.('change', () => { if (!narrow.matches) html.removeAttribute('data-sb-drawer'); });
+    addEventListener('pageshow', (e) => { if (e.persisted) html.removeAttribute('data-sb-drawer'); });
+  }
   for (const b of document.querySelectorAll('[data-sb-toggle]')) b.addEventListener('click', () => {
+    if (narrow.matches) { drawer(!html.hasAttribute('data-sb-drawer')); return; }
     const closed = !document.documentElement.hasAttribute('data-sb-closed');
     document.documentElement.toggleAttribute('data-sb-closed', closed);
     try { localStorage.setItem('gms-sb-closed', closed ? '1' : '0'); } catch {} sbLog(closed ? 'sidebar_close' : 'sidebar_open', 'header');

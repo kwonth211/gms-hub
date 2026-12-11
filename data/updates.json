@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "mobile-menu",
+   "version": "0.10.2",
+   "level": "patch",
+   "date": "2026-12-11",
+   "path": "/",
+   "ko": "휴대폰 메뉴 — ☰ 버튼으로 전체 메뉴와 즐겨찾기를 열어요",
+   "en": "Phone menu — the ☰ button opens the full menu and favorites",
+   "desc": {
+    "ko": "휴대폰과 태블릿에서도 PC 왼쪽 메뉴를 그대로 써요. 왼쪽 위 ☰ 버튼을 누르면 모든 페이지와 즐겨찾기가 열려요.",
+    "en": "Phones and tablets now get the same left menu as PC. Tap ☰ at the top left to open every page and your favorites."
+   }
+  },
+  {
    "id": "scan-scale-fix",
    "version": "0.10.1",
    "level": "patch",
