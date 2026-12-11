@@ -5811,3 +5811,10 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .hero-search .home-quick a { font-size: .8rem; padding: 9px 2px 8px; }
 @media (max-width: 760px) { .hero.hero-search { min-height: 0; } .hero-search .hero-inner { padding-top: 12px; padding-bottom: 14px; } }
 .home-news-row .upd-list { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; } .home-news-row .upd-list > li { min-width: 0; max-width: 100%; }
+
+/* Listings from shops their owners uploaded with Shop Scan (market.js scanBadge). */
+.mb-scan-badge { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-size: .72rem; font-weight: 700; line-height: 1.5; white-space: nowrap; color: #0b5d3b; background: #d6f5e3; border: 1px solid #8fd9b0; vertical-align: middle; }
+:root[data-theme="dark"] .mb-scan-badge { color: #b8f0cf; background: #123826; border-color: #2c6e4b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb-scan-badge { color: #b8f0cf; background: #123826; border-color: #2c6e4b; } }
+.scan-perks h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.scan-perks ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }

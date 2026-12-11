@@ -2310,6 +2310,12 @@ function scanBody(lang) {
 <div class="wrap scan">
 <div class="panel scan-device-note" id="scan-device-note" hidden role="note"><strong>${lang === 'ko' ? '상점 스캔은 PC 크롬·엣지에서만 돼요.' : 'Shop scanning works only in Chrome or Edge on a computer.'}</strong><p>${lang === 'ko' ? '휴대폰·태블릿 브라우저는 게임 화면 공유를 지원하지 않아요. 이 페이지 주소를 PC에서 열어 주세요. 시세는 휴대폰에서도 실시간 시세 메뉴로 볼 수 있어요.' : 'Phone and tablet browsers cannot share a game window. Open this page on a computer; prices are still available on Live Market from any device.'}</p><p><button type="button" class="btn small-btn" id="scan-copy-link">${lang === 'ko' ? '이 페이지 링크 복사' : 'Copy this page link'}</button> <a class="btn ghost small-btn" href="${href(langPath(lang, '/tools/market/'))}">${lang === 'ko' ? '실시간 시세 보기' : 'Open Live Market'}</a> <span class="share-status" id="scan-copy-status" role="status"></span></p></div>
 <ol class="scan-steps">${steps}</ol>
+<section class="panel scan-perks"><h2>${lang === 'ko' ? '올리면 내 상점이 이렇게 보여요' : 'What you get for scanning'}</h2><ul>
+<li>${lang === 'ko' ? `<a href="${href(langPath(lang, '/tools/market/'))}">실시간 시세</a> 맨 위와 <a href="${href(langPath(lang, '/trade/'))}">팝니다·삽니다</a>에 24시간 동안 내 상점 간판이 떠요. 누르면 물건과 값이 한 창에 나와요.` : `Your booth shows for 24 hours at the top of <a href="${href(langPath(lang, '/tools/market/'))}">live prices</a> and on the <a href="${href(langPath(lang, '/trade/'))}">buy and sell board</a>. One tap opens your goods and prices.`}</li>
+<li>${lang === 'ko' ? '아이템 시세의 매물 목록에서 내 매물 옆에 <b>직접 스캔</b> 표시가 붙어요. 상점 주인이 직접 올린 매물이라는 뜻이에요.' : 'Your listings carry an <b>Owner scan</b> badge in every item\'s listing table, so buyers know the goods are really there.'}</li>
+<li>${lang === 'ko' ? '내 상점 링크가 생겨요. 확성기나 디스코드에 붙이면 위치·물건·값이 한눈에 보여요.' : 'You get your own shop link to paste in megaphones or Discord.'}</li>
+<li>${lang === 'ko' ? `디스코드로 로그인하고 올리면 <a href="${href(langPath(lang, '/contributors/'))}">기여자 순위</a>에 이름이 올라가요.` : `Log in with Discord and your name goes on the <a href="${href(langPath(lang, '/contributors/'))}">contributor board</a>.`}</li>
+</ul></section>
 <div class="panel scan-panel">
 <fieldset class="scan-location"><legend>${lang === 'ko' ? '현재 상점 위치' : 'Current shop location'}</legend>
 <label>${t.i.channelLabel}<select id="scan-channel">${locationChoices(lang, 'CH')}</select></label>

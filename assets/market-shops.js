@@ -1,6 +1,10 @@
 // "지금 열린 상점" above the market page's tabs (owner 2026-11-27): the Shop Scan shops drawn as the same booths as on
 // /trade/, smaller, in a grid. One row first; "더 보기" adds two rows at a time (no sideways scrolling, owner's call).
-// Each booth opens that shop's window on /trade/ (?shop=<name>). Hidden when no shop has anything left on sale.
+// Each booth opens the shop's window right here (owner 2026-12-11: a modal, not a jump to /trade/); ctrl/cmd-click still
+// opens /trade/?shop=<name> in a new tab. Hidden when no shop has anything left on sale.
+import { optionSummary } from './mega-option-text.js';
+import { itemAttrs } from './item-attrs.js';
+
 const box = document.getElementById('mk-shops');
 if (box) {
   const ko = document.documentElement.lang === 'ko', tr = (k, e) => (ko ? k : e);
@@ -45,21 +49,60 @@ if (box) {
   const load = async () => {
     const d = await fetch(`${box.dataset.api}/market/scan-shops`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     shops = (d?.shops || []).filter((s) => s.items.length).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    window.dispatchEvent(new CustomEvent('gms-scan-shops', { detail: shops.map((x) => `${String(x.seller).toLowerCase()}|${x.ch}|${x.room}`) }));
     if (!shops.length) return;
     box.innerHTML = `<div class="mks-head"><h2>${tr('상점 스캔으로 올라온 상점', 'Shops from Shop Scan')} <small>${tr(`${nf.format(shops.length)}곳 · 최근 24시간`, `${nf.format(shops.length)} · last 24 hours`)}</small></h2><a href="${trade}#tb-shops" data-mks-all>${tr('팝니다·삽니다에서 보기', 'Open the trade board')}</a></div><div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>`;
     box.hidden = false;
     shown = perRow();
     draw();
-    // Sign boards name the first item when the shop has no title: names come from the shared item list.
-    if (shops.some((s) => !s.title)) {
+    // Item names for the sign boards (a shop without a title shows its first item) and the shop window.
+    {
       const url = document.getElementById('mk-data') && JSON.parse(document.getElementById('mk-data').textContent).itemsUrl;
       if (url) fetch(url).then((r) => r.json()).then((j) => { for (const r of j) names.set(r[0], (ko ? r[1] : r[2]) || r[2] || r[1]); draw(); }).catch(() => {});
     }
+  };
+  // The shop window, drawn like the one on /trade/ (same classes, so the same booth colours).
+  let dlg = null;
+  const openShop = (s) => {
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.setAttribute('aria-labelledby', 'mks-dlg-h');
+      document.body.append(dlg);
+      dlg.addEventListener('click', async (e) => {
+        if (e.target === dlg || e.target.closest('[data-close]')) return dlg.close();
+        const w = e.target.closest('[data-whisper]');
+        if (w) {
+          try { await navigator.clipboard.writeText(`/w ${w.dataset.whisper} `); const old = w.textContent; w.textContent = tr('복사됨', 'Copied'); setTimeout(() => (w.textContent = old), 1200); } catch {}
+          window.track?.('market_shop_whisper', { page_type: 'market' });
+        }
+      });
+    }
+    const market = location.pathname;
+    const rows = s.items.map(([id, price, qty, sold, opts]) => {
+      const extra = opts ? optionSummary(opts, ko) : '';
+      return `<li class="trd-si${sold ? ' sold' : ''}"><span class="trd-si-icon"${itemAttrs(id, opts, 'listing')}>${icon(id).replace(/width="18" height="18"/, 'width="32" height="32"')}${qty > 1 ? `<b>${nf.format(qty)}</b>` : ''}</span>
+<span class="trd-si-name"><a href="${market}?item=${id}"${itemAttrs(id, opts, 'listing')}>${esc(names.get(id) || `#${id}`)}</a>${extra ? `<small>${esc(extra)}</small>` : ''}</span>
+<span class="trd-si-price">${sold ? `<em>${tr('판매 완료', 'Sold')}</em>` : `<b>${nf.format(price)}</b><small>${qty > 1 ? tr('개당', 'each') : tr('메소', 'mesos')}</small>`}</span><span class="trd-si-vs"></span></li>`;
+    }).join('');
+    const face = s.face?.photo ? `<img class="trd-shop-face" src="${esc(s.face.photo)}" alt="" width="56" height="56" referrerpolicy="no-referrer">` : `<img class="trd-shop-face dflt" src="${FACE}" alt="" width="56" height="56">`;
+    dlg.className = `trd-shopdlg ${wood(s)}`;
+    dlg.innerHTML = `<div class="trd-shopdlg-head">${face}<div><h2 id="mks-dlg-h">${esc(tr(`${s.seller}의 상점`, `${s.seller}'s shop`))}</h2>
+${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(s.at)}`, `last seen ${ago(s.at)}`)}</p></div>
+<button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
+<ul class="trd-silist">${rows}</ul>
+<div class="trd-shopdlg-foot"><button type="button" class="btn small-btn" data-whisper="${esc(s.seller)}">${tr('귓말 복사', 'Copy whisper')}</button>
+<span class="muted small">${tr('상점 스캔으로 주인이 직접 올린 상점이에요. 아이템을 누르면 그 아이템 시세가 나와요.', 'The owner uploaded this shop with Shop Scan. Tap an item for its market price.')}</span></div>`;
+    if (!dlg.open) dlg.showModal();
+    window.track?.('market_shop_open', { page_type: 'market', items: s.items.filter((i) => !i[3]).length });
   };
   box.addEventListener('click', (e) => {
     if (e.target.closest('.mks-more')) { shown += perRow() * 2; draw(); window.track?.('market_shops_more', { page_type: 'market', shown }); return; }
     const a = e.target.closest('[data-mks],[data-mks-all]');
     if (a) window.track?.('market_shops_click', { page_type: 'market', target: a.hasAttribute('data-mks-all') ? 'all' : 'shop' });
+    if (a?.hasAttribute('data-mks') && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+      const s = shops.find((x) => a.getAttribute('href').endsWith(`?shop=${encodeURIComponent(x.seller)}`));
+      if (s) { e.preventDefault(); openShop(s); }
+    }
   });
   box.addEventListener('error', (e) => { const t = e.target; if (t instanceof HTMLImageElement && t.classList.contains('trd-shop-face') && !t.classList.contains('dflt')) { t.classList.add('dflt'); t.src = FACE; } }, true);
   load();
