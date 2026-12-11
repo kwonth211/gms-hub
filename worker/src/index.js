@@ -58,6 +58,7 @@ import { loadDeals, refreshDeals, goneSummary } from './plus-deals.js';
 import { handleAccount, handleAccountAlerts, readSession } from './account.js';
 import { LIVE_DELAY_MS, plusViewer } from './plus-access.js';
 import { Support, handleSupport, handleSupportAdmin } from './support.js';
+import { handleBankAdmin } from './bank-transfer.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
 import { recordScamMegaphones, scamList, postScamReport, postScamAppeal, handleScamAdmin, refreshProfiles } from './scam.js';
 export { Presence, Support, AlertDelay };
@@ -675,6 +676,7 @@ const api = {
       return handleSupport(req, env, cors);
     }
     if (url.pathname === '/internal/support') return handleSupportAdmin(req, env, ALLOWED_ORIGINS);
+    if (url.pathname === '/internal/bank') return handleBankAdmin(req, env, ALLOWED_ORIGINS);
     // Deal-radar cards on price pages: aggregate counts only, never listing detail. Edge-cached 5 minutes (public-cache),
     // so the 20k-row deals scan behind it runs at most once per 5 minutes per location, like /plus/dashboard's own cache.
     if (url.pathname === '/plus/summary' && req.method === 'GET') {

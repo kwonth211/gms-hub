@@ -5818,3 +5818,17 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mb-scan-badge { color: #b8f0cf; background: #123826; border-color: #2c6e4b; } }
 .scan-perks h2 { margin: 0 0 6px; font-size: 1.05rem; }
 .scan-perks ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+/* Bank transfer box on /subscribe/ (assets/plus.js bankBox). */
+.plus-bank-box { margin-top:18px; padding:16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+.plus-bank-box[hidden] { display:none; }
+.plus-bank-box h3 { margin:0 0 10px; font-size:1rem; }
+.plus-bank-box dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0 0 12px; font-size:.9375rem; }
+.plus-bank-box dt { color:var(--muted); }
+.plus-bank-box dd { margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; word-break:break-all; }
+.plus-bank-box p { margin:0 0 10px; line-height:1.6; font-size:.9375rem; }
+.plus-bank-box .plus-secondary { padding:4px 10px; font-size:.8125rem; }
+.bk-form { display:flex; flex-wrap:wrap; gap:8px; }
+.bk-form input { flex:1 1 140px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--text); font:inherit; }
+.bk-table { width:100%; border-collapse:collapse; font-size:.9375rem; }
+.bk-table th, .bk-table td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.footer-biz { font-size:.75rem; color:var(--muted); line-height:1.6; word-break:keep-all; }

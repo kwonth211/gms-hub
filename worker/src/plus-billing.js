@@ -3,6 +3,7 @@ import {entitlement} from './plus-access.js';
 export {entitlement} from './plus-access.js';
 import { directMethods, createDirectOrder, confirmDirectOrder, cancelDirectRenewal, cancelDirectCheckout, directWebhook } from './direct-payments.js';
 import { readSession } from './account.js';
+import { bankAccount, bankPending, createBankOrder, cancelBankOrder } from './bank-transfer.js';
 import { loadDeals, dealDistribution } from './plus-deals.js';
 const PRICE=2900, USD=2, SITE='https://gms-hub.com';
 export function nextMonth(time){const d=new Date(time),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return +d;}
@@ -94,14 +95,19 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
   if(path==='/billing/status'&&req.method==='GET'){
    const c=session?await first(env,'SELECT renew,next_at FROM plus_customers WHERE user_id=?',session.u):null;
    const history=session?(await env.DB.prepare('SELECT id,method,amount,currency,status,created,period_end,test FROM plus_orders WHERE user_id=? ORDER BY created DESC LIMIT 8').bind(session.u).all()).results:[];
-   return out({access,loggedIn:!!session,renew:!!c?.renew,nextAt:c?.next_at,methods:billingMethods(checkoutEnv),mode:checkoutEnv.BILLING_MODE||'off',backend:env.BILLING_BACKEND||'toss',history},headers);
+   // Bank transfer shows whenever checkout is live and the owner has saved the receiving account.
+   const methods=billingMethods(checkoutEnv);
+   if(env.BILLING_BACKEND==='direct'){const bank=checkoutEnv.BILLING_MODE==='live'&&env.BILLING_BANK==='on'&&!!await bankAccount(env).catch(()=>null);methods.push({id:'bank',provider:'bank',amount:PRICE,currency:'KRW',recurring:false,needsPhone:false,enabled:bank});}
+   const bank=session?await bankPending(env,session.u).catch(()=>null):null;
+   return out({access,loggedIn:!!session,renew:!!c?.renew,nextAt:c?.next_at,methods,bank,mode:checkoutEnv.BILLING_MODE||'off',backend:env.BILLING_BACKEND||'toss',history},headers);
   }
   if(!session)return out({error:'login'},headers,401);
   if(!testAllowed)return out({error:'unavailable'},headers,503);
   if(req.method!=='POST')return out({error:'method'},headers,405);
   let b;try{b=await req.json();}catch{return out({error:'invalid'},headers,400);}
   if(env.BILLING_BACKEND==='direct'){
-   if(path==='/billing/abandon'){await cancelDirectCheckout(env,session.u,b.orderId);return out({ok:true},headers);}
+   if(path==='/billing/bank'){if(env.BILLING_BANK!=='on'||checkoutEnv.BILLING_MODE!=='live')return out({error:'unavailable'},headers,503);const bank=await createBankOrder(env,session.u,b,access,session.n||session.name);try{await attributePlusOrder(env,bank.id,b.funnelId);}catch{}return out({bank},headers);}
+   if(path==='/billing/abandon'){const bk=await first(env,"SELECT method FROM plus_orders WHERE id=? AND user_id=?",b.orderId,session.u);if(bk?.method==='bank'){await cancelBankOrder(env,session.u,b.orderId);return out({ok:true},headers);}await cancelDirectCheckout(env,session.u,b.orderId);return out({ok:true},headers);}
    if(path==='/billing/order'){const order=await createDirectOrder(env,session.u,b,access);try{await attributePlusOrder(env,order.id,b.funnelId);}catch{}return out(order,headers);}
    if(path==='/billing/confirm')return out({...await confirmDirectOrder(env,session.u,b),access:await entitlement(env,session.u)},headers);
    if(path==='/billing/cancel'){await cancelDirectRenewal(env,session.u);return out({ok:true,access},headers);}

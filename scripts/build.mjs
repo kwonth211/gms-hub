@@ -315,13 +315,15 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <p>사이트의 시세·매물·확성기 데이터와 글, 표, 계산 도구를 프로그램으로 자동 수집(크롤링·스크래핑)하거나, 허락 없이 복제·재배포하거나 다른 서비스에 가져다 쓰는 것을 금지해요. 사이트 화면을 거치지 않고 데이터 서버에 직접 요청하는 것도 여기에 들어가요. 이런 접속은 예고 없이 차단할 수 있어요.</p>
 <p>검색엔진이 검색 결과에 보여 주려고 페이지를 읽는 것은 괜찮아요. 데이터를 쓰고 싶다면 먼저 아래 이메일로 문의해 주세요.</p>
 <h2>Plus 이용권</h2>
-<p>Plus는 로그인한 디스코드 계정에서 쓰는 유료 대시보드예요. 국내 가격은 월 2,900원, PayPal 한 달 이용권은 US$2.00예요. 결제 화면에서 이용 기간과 자동갱신 여부를 확인하고 동의한 뒤 결제해요. 카드 자동갱신은 다음 결제 전에 구독 페이지에서 해지할 수 있고, 해지 후에도 결제한 기간은 남아요. 토스페이·카카오페이·PayPal 이용권은 자동갱신되지 않아요.</p>
+<p>Plus는 로그인한 디스코드 계정에서 쓰는 유료 대시보드예요. 국내 가격은 월 2,900원, PayPal 한 달 이용권은 US$2.00예요. 결제 화면에서 이용 기간과 자동갱신 여부를 확인하고 동의한 뒤 결제해요. 카드 자동갱신은 다음 결제 전에 구독 페이지에서 해지할 수 있고, 해지 후에도 결제한 기간은 남아요. 토스페이·카카오페이·PayPal·계좌이체 이용권은 자동갱신되지 않아요. 계좌이체는 입금이 확인된 때부터 한 달이에요. 3일 안에 입금이 확인되지 않은 신청은 자동으로 취소돼요. 현금영수증은 결제·환불 문의로 요청하면 발급해요.</p>
 <p>결제 후 7일 이내 환불 요청은 전액 환불하고, 이후에는 남은 이용 기간을 일할 계산해 환불해요. 환불한 이용권은 종료돼요. 결제·환불 문의는 contact@gms-hub.com으로 보내 주세요. 무료 알림 10개는 Plus 없이도 이용해요.</p>
+<h2>사업자 정보</h2>
+<p>상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · 경기도 용인시 수지구 정평로13번길 20, 101동 1607호 · contact@gms-hub.com</p>
 <h2>8. 약관 변경</h2>
 <p>약관이 바뀌면 이 페이지에 반영하고 시행일을 고쳐 적어요.</p>
 <h2>9. 문의</h2>
 <p>이메일 <a href="mailto:contact@gms-hub.com">contact@gms-hub.com</a> 또는 <a href="{issues}" target="_blank" rel="noopener">GitHub 이슈</a></p>
-<p class="muted">시행일: 2026-11-30</p>`,
+<p class="muted">시행일: 2026-12-11</p>`,
     terms: '이용약관',
     contact: '문의',
     footerDisclaimer: 'GMS Hub는 비공식 팬 사이트이며 넥슨과 관련이 없습니다. MapleStory는 NEXON Korea Corporation의 상표입니다.',
@@ -553,13 +555,15 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <p>Do not collect the site's price, listing and megaphone data, text, tables or calculators with automated tools (crawling, scraping), and do not copy, redistribute or reuse them in another service without permission. Requesting the data server directly, without going through the site's pages, is included. Such access may be blocked without notice.</p>
 <p>Search engines reading pages to show them in search results are welcome. If you would like to use the data, email us first at the address below.</p>
 <h2>Plus membership</h2>
-<p>Plus is a paid dashboard attached to your signed-in Discord account. Domestic access costs ₩2,900 per month; a PayPal one-month pass costs US$2.00. Review and agree to the access period and renewal terms before paying. Cancel card renewal on the membership page before the next charge; your paid period remains available. Toss Pay, Kakao Pay and PayPal passes do not renew automatically.</p>
+<p>Plus is a paid dashboard attached to your signed-in Discord account. Domestic access costs ₩2,900 per month; a PayPal one-month pass costs US$2.00. Review and agree to the access period and renewal terms before paying. Cancel card renewal on the membership page before the next charge; your paid period remains available. Toss Pay, Kakao Pay, PayPal and bank-transfer passes do not renew automatically. A bank-transfer pass runs one month from the confirmed deposit; requests without a deposit within three days are cancelled.</p>
 <p>Request a refund within seven days for a full refund. After seven days, we refund the unused period on a daily prorated basis. Refunding ends the corresponding pass. Email contact@gms-hub.com for payment and refund help. The ten free alerts remain available without Plus.</p>
+<h2>Business information</h2>
+<p>Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · 101-1607, 20 Jeongpyeong-ro 13beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Korea · contact@gms-hub.com</p>
 <h2>8. Changes</h2>
 <p>If these terms change, we update this page and the effective date below.</p>
 <h2>9. Contact</h2>
 <p>Email <a href="mailto:contact@gms-hub.com">contact@gms-hub.com</a> or open a <a href="{issues}" target="_blank" rel="noopener">GitHub issue</a></p>
-<p class="muted">Effective: 2026-11-30</p>`,
+<p class="muted">Effective: 2026-12-11</p>`,
     terms: 'Terms',
     contact: 'Contact',
     footerDisclaimer: 'GMS Hub is an unofficial fan site and is not affiliated with NEXON. MapleStory is a trademark of NEXON Korea Corporation.',
@@ -1151,6 +1155,7 @@ function footer(lang) {
   return `<footer class="site-footer"><div class="charm-walk" aria-hidden="true"><span class="walker w1">${spriteSvg('mushroom', 30)}</span><span class="walker w2">${spriteSvg('slime', 26)}</span></div><div class="wrap">
 <div class="footer-brand">${logoImg(30)}<strong>GMS Hub</strong></div>
 <p>${esc(t.footerDisclaimer)}</p>
+<p class="footer-biz">${lang === 'ko' ? '상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · 경기도 용인시 수지구 정평로13번길 20, 101동 1607호 · contact@gms-hub.com' : 'Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · 101-1607, 20 Jeongpyeong-ro 13beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Korea · contact@gms-hub.com'}</p>
 ${'' /* No-scraping notice on every page (owner, 2026-11-18); the full clause is section 7 of the terms. */}<p class="footer-noscrape">${esc(t.footerNoScrape || T.en.footerNoScrape)} <a href="${href(langPath(lang, '/terms/'))}">${t.terms}</a></p>
 <p><button type="button" class="charm-toggle" data-charm-toggle><span class="charm-on-label">${lang === 'ko' ? '눈 효과 끄기' : 'Turn off snow'}</span><span class="charm-off-label">${lang === 'ko' ? '눈 효과 켜기' : 'Turn on snow'}</span></button></p>
 <p>${guides.some((g) => g.lang === lang) ? `<a href="${href(langPath(lang, '/guides/'))}">${t.navGuides}</a> · ` : ''}<a href="${href(langPath(lang, '/about/'))}">${t.navAbout}</a> · <a href="${href(langPath(lang, '/privacy/'))}">${t.privacy}</a> · <a href="${href(langPath(lang, '/terms/'))}">${t.terms}</a> · <a href="${href(langPath(lang, '/contact/'))}">${lang === 'ko' ? '문의·협찬·후원' : 'Contact and support'}</a> · <a href="${issuesUrl}" target="_blank" rel="noopener">GitHub</a>${config.discord ? ` · <a href="${esc(dcInvite(lang))}" target="_blank" rel="noopener" data-discord="footer">${DISCORD_ICON(14)}${lang === 'ko' ? '디스코드' : 'Discord'}</a> · <a href="${href(langPath(lang, '/discord-bot/'))}">${lang === 'ko' ? '디스코드 봇' : 'Discord bot'}</a>` : ''}${Object.values(config.support || {}).some(Boolean) ? ` · <a href="${href(langPath(lang, '/contact/'))}#support" data-support="footer">${lang === 'ko' ? '서버비 후원' : 'Help cover the server bill'}</a>` : ''}</p>
@@ -4585,6 +4590,18 @@ write(
 <main class="wrap sc-admin" id="support-admin-root"></main>
 ${jsonScript('support-admin-config', { api: config.voteApi })}
 <script src="${scriptSrc('support-admin.js')}" defer></script>
+</body></html>`
+);
+
+// Owner page for Plus bank transfers (assets/bank-admin.js, worker /internal/bank). Same key as the traffic dashboard.
+write(
+  'admin/bank/index.html',
+  `${head({ lang: 'ko', title: '계좌이체 입금 확인 | GMS Hub', desc: 'GMS Hub 계좌이체 입금 확인', noindex: true, bare: true })}
+<body data-page="bank-admin">
+<header class="site-header"><div class="wrap header-inner"><a class="brand" href="${href('/ko/')}">${logoImg(40)}<span><strong>GMS Hub</strong><small>계좌이체 입금 확인</small></span></a></div></header>
+<main class="wrap sc-admin" id="bank-admin-root"></main>
+${jsonScript('bank-admin-config', { api: config.voteApi })}
+<script src="${scriptSrc('bank-admin.js')}" defer></script>
 </body></html>`
 );
 
