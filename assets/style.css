@@ -5789,8 +5789,17 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 /* Owner 2026-12-11: titles were cut off. Full titles wrap, and each box scrolls inside instead of growing the page. */
 .home-news-row .upd-pager { display: none !important; }
 .home-news-row .home-updates > .upd-list > li[hidden] { display: flex !important; }
-.home-news-row .upd-list { max-height: 320px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.home-news-row .upd-list a, .home-news-row .gn-title { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+/* Owner 2026-12-11 ("얼라인이 안맞아서 안이뻐"): both boxes are the same height (five rows each, the rest scrolls), every row
+   is one line of the same height, and the NEW badge has a fixed slot so titles start at the same x with or without it.
+   A cut title shows in full on hover (title attribute on each update link). */
+.home-news-row .upd-list { height: 232px; max-height: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.home-news-row .upd-list > li, .home-news-row .gn-list summary { min-height: 46px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+.home-news-row .gn-list > li { padding: 0; }
+.home-news-row .upd-list a, .home-news-row .gn-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.home-news-row .upd-list a { flex: 1; }
+.home-news-row .upd-new { box-sizing: border-box; width: 40px; text-align: center; }
+.home-news-row .home-updates .upd-list > li:not(:has(.upd-new)) > time { margin-right: 50px; }
+.home-news-row .gn-list summary:not(:has(.upd-new)) .gn-cat { margin-right: 50px; }
 @media (max-width: 900px) { .home-news-row { grid-template-columns: minmax(0, 1fr); } }
 /* Owner 2026-12-11: "그림은 기존처럼 다 보이되" — the card goes back to the left at its old size so the whole scene shows on
    the right; the cleaner search, shortcuts and small links stay. */
@@ -5801,3 +5810,4 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .hero-search .home-quick { gap: 6px; }
 .hero-search .home-quick a { font-size: .8rem; padding: 9px 2px 8px; }
 @media (max-width: 760px) { .hero.hero-search { min-height: 0; } .hero-search .hero-inner { padding-top: 12px; padding-bottom: 14px; } }
+.home-news-row .upd-list { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; } .home-news-row .upd-list > li { min-width: 0; max-width: 100%; }
