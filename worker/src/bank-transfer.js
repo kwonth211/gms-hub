@@ -1,10 +1,10 @@
-// Bank transfer (계좌이체) for Plus: the buyer files a request with the depositor name, the owner sees the deposit in
+// Bank transfer (계좌이체, requests held one day) for Plus: the buyer files a request with the depositor name, the owner sees the deposit in
 // the bank app and confirms it on /admin/bank/. No processor, no fee. The receiving account is typed by the owner on
 // that admin page and kept in D1; it is shown only to a logged-in buyer who has an open request.
 import { sendDm } from './discord-alerts.js';
 import { sameSecret } from './secure.js';
 
-const PRICE = 2900, HOLD = 3 * 864e5;
+const PRICE = 2900, HOLD = 864e5;
 const first = (e, sql, ...a) => e.DB.prepare(sql).bind(...a).first();
 const run = (e, sql, ...a) => e.DB.prepare(sql).bind(...a).run();
 const fail = (code) => { throw Error(code); };

@@ -37,7 +37,7 @@ test('bank transfer stays off until the owner saves an account, then a confirmed
   assert.equal(s.bank,null);assert.equal(s.history[0].status,'paid');
  }finally{e.sqlite.close();}
 });
-test('a buyer can cancel an open bank request and an unconfirmed request expires after three days',async()=>{
+test('a buyer can cancel an open bank request and an unconfirmed request expires after one day',async()=>{
  const {e,t}=await setup();try{
   await admin(e,{action:'account',bank:'국민은행',holder:'훅스',number:'000-00-0000000'});
   const {bank}=await (await handlePlus(req('/billing/bank',t,{depositor:'권구매',consent:'month-pass-v1'}),e,{})).json();

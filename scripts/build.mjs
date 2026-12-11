@@ -315,7 +315,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <p>사이트의 시세·매물·확성기 데이터와 글, 표, 계산 도구를 프로그램으로 자동 수집(크롤링·스크래핑)하거나, 허락 없이 복제·재배포하거나 다른 서비스에 가져다 쓰는 것을 금지해요. 사이트 화면을 거치지 않고 데이터 서버에 직접 요청하는 것도 여기에 들어가요. 이런 접속은 예고 없이 차단할 수 있어요.</p>
 <p>검색엔진이 검색 결과에 보여 주려고 페이지를 읽는 것은 괜찮아요. 데이터를 쓰고 싶다면 먼저 아래 이메일로 문의해 주세요.</p>
 <h2>Plus 이용권</h2>
-<p>Plus는 로그인한 디스코드 계정에서 쓰는 유료 대시보드예요. 국내 가격은 월 2,900원, PayPal 한 달 이용권은 US$2.00예요. 결제 화면에서 이용 기간과 자동갱신 여부를 확인하고 동의한 뒤 결제해요. 카드 자동갱신은 다음 결제 전에 구독 페이지에서 해지할 수 있고, 해지 후에도 결제한 기간은 남아요. 토스페이·카카오페이·PayPal·계좌이체 이용권은 자동갱신되지 않아요. 계좌이체는 입금이 확인된 때부터 한 달이에요. 3일 안에 입금이 확인되지 않은 신청은 자동으로 취소돼요. 현금영수증은 결제·환불 문의로 요청하면 발급해요.</p>
+<p>Plus는 로그인한 디스코드 계정에서 쓰는 유료 대시보드예요. 국내 가격은 월 2,900원, PayPal 한 달 이용권은 US$2.00예요. 결제 화면에서 이용 기간과 자동갱신 여부를 확인하고 동의한 뒤 결제해요. 카드 자동갱신은 다음 결제 전에 구독 페이지에서 해지할 수 있고, 해지 후에도 결제한 기간은 남아요. 토스페이·카카오페이·PayPal·계좌이체 이용권은 자동갱신되지 않아요. 계좌이체는 입금이 확인된 때부터 한 달이에요. 하루 안에 입금이 확인되지 않은 신청은 자동으로 취소돼요. 현금영수증은 결제·환불 문의로 요청하면 발급해요.</p>
 <p>결제 후 7일 이내 환불 요청은 전액 환불하고, 이후에는 남은 이용 기간을 일할 계산해 환불해요. 환불한 이용권은 종료돼요. 결제·환불 문의는 contact@gms-hub.com으로 보내 주세요. 무료 알림 10개는 Plus 없이도 이용해요.</p>
 <h2>사업자 정보</h2>
 <p>상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · 경기도 용인시 수지구 정평로13번길 20, 101동 1607호 · contact@gms-hub.com</p>
@@ -555,7 +555,7 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <p>Do not collect the site's price, listing and megaphone data, text, tables or calculators with automated tools (crawling, scraping), and do not copy, redistribute or reuse them in another service without permission. Requesting the data server directly, without going through the site's pages, is included. Such access may be blocked without notice.</p>
 <p>Search engines reading pages to show them in search results are welcome. If you would like to use the data, email us first at the address below.</p>
 <h2>Plus membership</h2>
-<p>Plus is a paid dashboard attached to your signed-in Discord account. Domestic access costs ₩2,900 per month; a PayPal one-month pass costs US$2.00. Review and agree to the access period and renewal terms before paying. Cancel card renewal on the membership page before the next charge; your paid period remains available. Toss Pay, Kakao Pay, PayPal and bank-transfer passes do not renew automatically. A bank-transfer pass runs one month from the confirmed deposit; requests without a deposit within three days are cancelled.</p>
+<p>Plus is a paid dashboard attached to your signed-in Discord account. Domestic access costs ₩2,900 per month; a PayPal one-month pass costs US$2.00. Review and agree to the access period and renewal terms before paying. Cancel card renewal on the membership page before the next charge; your paid period remains available. Toss Pay, Kakao Pay, PayPal and bank-transfer passes do not renew automatically. A bank-transfer pass runs one month from the confirmed deposit; requests without a deposit within one day are cancelled.</p>
 <p>Request a refund within seven days for a full refund. After seven days, we refund the unused period on a daily prorated basis. Refunding ends the corresponding pass. Email contact@gms-hub.com for payment and refund help. The ten free alerts remain available without Plus.</p>
 <h2>Business information</h2>
 <p>Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · 101-1607, 20 Jeongpyeong-ro 13beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Korea · contact@gms-hub.com</p>
