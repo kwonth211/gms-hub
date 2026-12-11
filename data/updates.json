@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "home-winter",
+   "version": "0.10.3",
+   "level": "minor",
+   "date": "2026-12-11",
+   "path": "/",
+   "ko": "홈 새 단장 — 큰 검색창과 바로가기 6칸, 겨울 풍경",
+   "en": "New home — a big search box, six shortcuts and a winter scene",
+   "desc": {
+    "ko": "홈 맨 위에서 바로 검색하고, 시세·사냥터 추천·확성기·팝니다·퀘스트·몇 방 컷으로 한 번에 가요. 실시간 자유시장을 위로 올렸고, 배경은 눈 내리는 겨울 풍경으로 바꿨어요.",
+    "en": "Search right at the top of home and jump straight to prices, training spots, megaphones, buy and sell, quests or hits to kill. The live market moved up, and the scene is now a snowy winter evening."
+   }
+  },
+  {
    "id": "mobile-menu",
    "version": "0.10.2",
    "level": "patch",
