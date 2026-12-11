@@ -94,6 +94,9 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # ~9,000 files: syncing took 5 min on a good day and passed the 10-minute default on 2026-12-11.
+          timeout: 1800000
 
   indexnow:
     needs: deploy
