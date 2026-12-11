@@ -158,17 +158,20 @@ h2 { font-size: 1.35rem; margin: 48px 0 16px; }
 .hero { position: relative; overflow: visible; z-index: 3; border-bottom: 1px solid var(--line); min-height: 380px; display: flex; align-items: center; }
 .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Static autumn scenery: the cinematic palette adds no animation loop, blur or image request. */
+/* Winter from 2026-12-11 (owner: "겨울느낌으로"): a snowy dusk on the same scene. The variable names stay "autumn".
+   Autumn values, to switch back: sky #344352 #795056 #c88a58 · hills #86675d #645346 · trees #683e32 #b76536 #dc9b4e ·
+   ground #664732 grass #bd8749 (dark: #151f30 #3b293c #815537 · #4d4147 #3b3835 · #422d2c #844829 #b1783e · #3f3027 #916b3e). */
 .hero-autumn {
-  --autumn-sky-start: #344352; --autumn-sky-mid: #795056; --autumn-sky-end: #c88a58;
-  --autumn-hill-far: #86675d; --autumn-hill-near: #645346;
-  --autumn-tree-edge: #683e32; --autumn-tree-shade: #b76536; --autumn-tree-light: #dc9b4e;
-  --autumn-ground: #664732; --autumn-grass: #bd8749;
+  --autumn-sky-start: #2f4466; --autumn-sky-mid: #7a7fa8; --autumn-sky-end: #e3ad98;
+  --autumn-hill-far: #aebdd4; --autumn-hill-near: #d9e3ef;
+  --autumn-tree-edge: #1d3a3a; --autumn-tree-shade: #2e6157; --autumn-tree-light: #f3f8fc;
+  --autumn-ground: #edf3f9; --autumn-grass: #c4d3e6; --autumn-speck: #b4c6dc;
 }
 :root[data-theme='dark'] .hero-autumn {
-  --autumn-sky-start: #151f30; --autumn-sky-mid: #3b293c; --autumn-sky-end: #815537;
-  --autumn-hill-far: #4d4147; --autumn-hill-near: #3b3835;
-  --autumn-tree-edge: #422d2c; --autumn-tree-shade: #844829; --autumn-tree-light: #b1783e;
-  --autumn-ground: #3f3027; --autumn-grass: #916b3e;
+  --autumn-sky-start: #0e182b; --autumn-sky-mid: #252d4c; --autumn-sky-end: #5b5480;
+  --autumn-hill-far: #56647e; --autumn-hill-near: #7f8ca5;
+  --autumn-tree-edge: #0e2123; --autumn-tree-shade: #1e413f; --autumn-tree-light: #c5d3e3;
+  --autumn-ground: #a9b6cb; --autumn-grass: #7f8fab; --autumn-speck: #8f9db5;
 }
 .hero-storm { position: absolute; pointer-events: none; contain: strict; }
 .hero-storm[data-motion='playing'] { pointer-events: auto; cursor: grab; z-index: 2; user-select: none; }
@@ -5787,3 +5790,12 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .home-news-row .upd-pager { display: none !important; }
 .home-news-row .upd-list a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 @media (max-width: 900px) { .home-news-row { grid-template-columns: minmax(0, 1fr); } }
+/* Owner 2026-12-11: "그림은 기존처럼 다 보이되" — the card goes back to the left at its old size so the whole scene shows on
+   the right; the cleaner search, shortcuts and small links stay. */
+.hero.hero-search { min-height: 380px; }
+.hero-search .hero-inner { padding-top: 40px; padding-bottom: 40px; }
+.hero-search .hero-card { max-width: 600px; margin: 0; text-align: left; }
+.hero-search .search-help, .hero-search .home-shortcuts, .hero-search .hero-new, .hero-search .hero-stats { text-align: left; justify-content: flex-start; }
+.hero-search .home-quick { gap: 6px; }
+.hero-search .home-quick a { font-size: .8rem; padding: 9px 2px 8px; }
+@media (max-width: 760px) { .hero.hero-search { min-height: 0; } .hero-search .hero-inner { padding-top: 12px; padding-bottom: 14px; } }

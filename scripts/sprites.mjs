@@ -17,6 +17,7 @@ const PALETTES = {
   star: { k: '#7a4a00', Y: '#ffcf3f', h: '#fff1b3' },
   tree: { k: '#123d22', G: '#2f9e4f', g: '#5cc46a', b: '#6d4c2f' },
   leaf: { r: '#e0452b', R: '#a8321f', o: '#f7a23b', b: '#6d3b1f' },
+  snow: { w: '#d6eafc', b: '#a3cbee', B: '#6fa5d6' },
   cursor: { k: '#4a2208', w: '#fff3e0', o: '#ffb347' },
   cursorOn: { k: '#4a2208', w: '#ff9a3c', o: '#ffd27a' }
 };
@@ -40,6 +41,18 @@ const ARROW = [
   '.....kkk....'
 ];
 const GRIDS = {
+  // Winter (owner 2026-12-11): the falling touch is a snowflake instead of the maple leaf.
+  snow: [
+    '....w....',
+    '.w..w..w.',
+    '..w.w.w..',
+    '...bwb...',
+    'wwwwBwwww',
+    '...bwb...',
+    '..w.w.w..',
+    '.w..w..w.',
+    '....w....'
+  ],
   leaf: [
     '.....r.....',
     '....rrr....',
@@ -328,7 +341,7 @@ ${cloud(20, 12, 2)}${cloud(144, 8, 1.25)}${cloud(274, 18, 1.6)}
 <path d="M0 96 L40 86 L80 94 L120 84 L160 92 L200 82 L240 92 L280 86 L320 92 L320 120 L0 120Z" fill="var(--autumn-hill-near)"/>
 ${place('tree', 8, 66, 2)}${place('tree', 276, 62, 2.4)}${place('tree', 236, 74, 1.6)}
 <rect y="104" width="320" height="16" fill="var(--autumn-ground)"/><rect y="104" width="320" height="3" fill="var(--autumn-grass)"/>
-<g fill="#dba35c" opacity=".65"><rect x="166" y="108" width="2" height="1"/><rect x="180" y="110" width="1" height="1"/><rect x="237" y="109" width="2" height="1"/><rect x="266" y="108" width="1" height="1"/><rect x="294" y="111" width="2" height="1"/></g>
+<g fill="var(--autumn-speck, #dba35c)" opacity=".65"><rect x="166" y="108" width="2" height="1"/><rect x="180" y="110" width="1" height="1"/><rect x="237" y="109" width="2" height="1"/><rect x="266" y="108" width="1" height="1"/><rect x="294" y="111" width="2" height="1"/></g>
 ${place('mushroom', 150, 88, 1.15, 'bob')}${place('slime', 186, 92, 1, 'bob2')}${place('mushroom', 214, 90, 1, 'bob3')}${place('slime', 120, 93, 0.9, 'bob3')}
 ${place('coin', 172, 70, 0.7, 'float')}${place('coin', 200, 66, 0.6, 'float2')}
 </svg>`;

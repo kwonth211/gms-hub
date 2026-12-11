@@ -859,7 +859,8 @@ const THEME_BOOT = `(function(){try{localStorage.removeItem('gms-theme');var t=m
 const THEME_ICON = `<svg class="theme-icon" viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true"><g class="sun"><rect x="6" y="6" width="4" height="4"/><rect x="7" y="1" width="2" height="3"/><rect x="7" y="12" width="2" height="3"/><rect x="1" y="7" width="3" height="2"/><rect x="12" y="7" width="3" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/></g><g class="moon"><rect x="6" y="2" width="5" height="2"/><rect x="4" y="4" width="3" height="2"/><rect x="3" y="6" width="3" height="4"/><rect x="4" y="10" width="3" height="2"/><rect x="6" y="12" width="5" height="2"/><rect x="11" y="10" width="2" height="2"/></g></svg>`;
 
 // Our own pixel art for the small touches (assets/common.js, style.css "Charm"): the maple leaf. Cursors are PNGs in assets/cursors.
-const CHARM_VARS = `:root{--leaf:url("${spriteDataPng('leaf', 2)}")}`;
+// Winter from 2026-12-11 (owner): snowflakes fall instead of maple leaves. Back to autumn: 'snow' → 'leaf'.
+const CHARM_VARS = `:root{--leaf:url("${spriteDataPng('snow', 2)}")}`;
 
 function header(lang, pagePath, only) {
   const t = T[lang];
@@ -1115,7 +1116,7 @@ function moreMenu(lang) {
     ['/contact/', ko ? '문의·협찬·후원' : 'Contact and support']
   ].filter(Boolean);
   const label = ko ? '더보기' : 'More';
-  return `<details class="more-menu"><summary class="more-btn" aria-label="${label}"><span class="more-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="more-label">${label}</span></summary><div class="more-list">${links.map(([p, name]) => `<a class="lang-opt" href="${href(langPath(lang, p))}">${name}</a>`).join('')}<button type="button" class="lang-opt more-charm" data-charm-toggle><span class="charm-on-label">${ko ? '낙엽 효과 끄기' : 'Turn off falling leaves'}</span><span class="charm-off-label">${ko ? '낙엽 효과 켜기' : 'Turn on falling leaves'}</span></button></div></details>`;
+  return `<details class="more-menu"><summary class="more-btn" aria-label="${label}"><span class="more-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="more-label">${label}</span></summary><div class="more-list">${links.map(([p, name]) => `<a class="lang-opt" href="${href(langPath(lang, p))}">${name}</a>`).join('')}<button type="button" class="lang-opt more-charm" data-charm-toggle><span class="charm-on-label">${ko ? '눈 효과 끄기' : 'Turn off snow'}</span><span class="charm-off-label">${ko ? '눈 효과 켜기' : 'Turn on snow'}</span></button></div></details>`;
 }
 
 // A strip above the header, on every page, that scrolls the latest game megaphones (assets/common.js fills it from
@@ -1151,7 +1152,7 @@ function footer(lang) {
 <div class="footer-brand">${logoImg(30)}<strong>GMS Hub</strong></div>
 <p>${esc(t.footerDisclaimer)}</p>
 ${'' /* No-scraping notice on every page (owner, 2026-11-18); the full clause is section 7 of the terms. */}<p class="footer-noscrape">${esc(t.footerNoScrape || T.en.footerNoScrape)} <a href="${href(langPath(lang, '/terms/'))}">${t.terms}</a></p>
-<p><button type="button" class="charm-toggle" data-charm-toggle><span class="charm-on-label">${lang === 'ko' ? '낙엽 효과 끄기' : 'Turn off falling leaves'}</span><span class="charm-off-label">${lang === 'ko' ? '낙엽 효과 켜기' : 'Turn on falling leaves'}</span></button></p>
+<p><button type="button" class="charm-toggle" data-charm-toggle><span class="charm-on-label">${lang === 'ko' ? '눈 효과 끄기' : 'Turn off snow'}</span><span class="charm-off-label">${lang === 'ko' ? '눈 효과 켜기' : 'Turn on snow'}</span></button></p>
 <p>${guides.some((g) => g.lang === lang) ? `<a href="${href(langPath(lang, '/guides/'))}">${t.navGuides}</a> · ` : ''}<a href="${href(langPath(lang, '/about/'))}">${t.navAbout}</a> · <a href="${href(langPath(lang, '/privacy/'))}">${t.privacy}</a> · <a href="${href(langPath(lang, '/terms/'))}">${t.terms}</a> · <a href="${href(langPath(lang, '/contact/'))}">${lang === 'ko' ? '문의·협찬·후원' : 'Contact and support'}</a> · <a href="${issuesUrl}" target="_blank" rel="noopener">GitHub</a>${config.discord ? ` · <a href="${esc(dcInvite(lang))}" target="_blank" rel="noopener" data-discord="footer">${DISCORD_ICON(14)}${lang === 'ko' ? '디스코드' : 'Discord'}</a> · <a href="${href(langPath(lang, '/discord-bot/'))}">${lang === 'ko' ? '디스코드 봇' : 'Discord bot'}</a>` : ''}${Object.values(config.support || {}).some(Boolean) ? ` · <a href="${href(langPath(lang, '/contact/'))}#support" data-support="footer">${lang === 'ko' ? '서버비 후원' : 'Help cover the server bill'}</a>` : ''}</p>
 </div></footer>`;
 }

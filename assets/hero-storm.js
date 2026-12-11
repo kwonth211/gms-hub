@@ -1,14 +1,15 @@
 // A small, cached canvas layer over the existing home scene. No libraries or network requests.
 // Keep all layout reads out of the render loop and stop scheduling work whenever it is not visible.
+// Winter from 2026-12-11 (owner): the crest and the swirl are snow crystals; the name MAPLE stays for the shape grid.
 const MAPLE = [
-  '00000000100000000', '00000001110000000', '00010001110001000',
-  '00011011111011000', '00011111111111000', '00001111111110000',
-  '10001111111110001', '11011111111111011', '01111111111111110',
-  '00111111111111100', '00011111111111000', '00001111111110000',
-  '00111111111111100', '00000001110000000', '00000000110000000',
-  '00000000110000000', '00000000100000000',
+  '00000000100000000', '00000101110100000', '00000011111000000',
+  '00100001110000100', '00010000100001000', '00001100100110000',
+  '01001110101110010', '00100011111000100', '11111111111111111',
+  '00100011111000100', '01001110101110010', '00001100100110000',
+  '00010000100001000', '00100001110000100', '00000011111000000',
+  '00000101110100000', '00000000100000000',
 ];
-const COLORS = ['#ffb54f', '#ffd383', '#e9803e', '#ffe9b5'];
+const COLORS = ['#ffffff', '#dff0ff', '#a9d2f5', '#eef8ff'];
 const smooth = value => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
 const random = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -44,14 +45,14 @@ export function mountHeroStorm(hero) {
   // Gradients and the crest's light sweep are rasterized once, never recreated per particle/frame.
   const glow = texture(256, (c) => {
     const g = c.createRadialGradient(128, 128, 0, 128, 128, 128);
-    g.addColorStop(0, '#ffd18465'); g.addColorStop(.45, '#efa44825'); g.addColorStop(1, '#efa44800');
+    g.addColorStop(0, '#e3f3ff70'); g.addColorStop(.45, '#a9d2f530'); g.addColorStop(1, '#a9d2f500');
     c.fillStyle = g; c.fillRect(0, 0, 256, 256);
   });
   const crests = Array.from({ length: 10 }, (_, frame) => texture(204, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 204);
-    g.addColorStop(0, '#ffe7a5'); g.addColorStop(.48, '#ffba57'); g.addColorStop(1, '#d97634');
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.48, '#d4ecff'); g.addColorStop(1, '#86bbe6');
     for (const [x, y] of cells) {
-      c.fillStyle = '#a7662b'; c.fillRect((x + 8) * 11 + 9, (y + 8) * 11 + 12, 11, 11);
+      c.fillStyle = '#4f7fae'; c.fillRect((x + 8) * 11 + 9, (y + 8) * 11 + 12, 11, 11);
     }
     for (const [x, y] of cells) {
       c.fillStyle = g; c.fillRect((x + 8) * 11 + 7, (y + 8) * 11 + 7, 11, 11);
@@ -439,7 +440,7 @@ export function mountHeroStorm(hero) {
     }
     const wave = (phase - 3.35) / 2.15;
     if (wave > 0 && wave < 1) {
-      ctx.globalAlpha = (1 - wave) ** 2 * .64 * (1 - influence); ctx.strokeStyle = '#ffe2a1'; ctx.lineWidth = 2;
+      ctx.globalAlpha = (1 - wave) ** 2 * .64 * (1 - influence); ctx.strokeStyle = '#e6f4ff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x, y, radius * (.75 + wave * 1.9), 0, Math.PI * 2); ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -448,7 +449,7 @@ export function mountHeroStorm(hero) {
       ctx.drawImage(glow, pointer.x - size, pointer.y - size, size * 2, size * 2);
     } else if (sinceBurst >= 0 && sinceBurst < .9) {
       ctx.globalAlpha = (1 - sinceBurst / .9) ** 2 * .65;
-      ctx.strokeStyle = '#ffe2a1'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#e6f4ff'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(burstX, burstY, 20 + sinceBurst * 230, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 1;
     }
