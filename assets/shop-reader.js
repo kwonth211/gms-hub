@@ -18,6 +18,26 @@ const MIN_LIST_W = 180;
 // Other windows (the chat box) use the same line colour but are wider than the 198px list.
 const MAX_LIST_W = 210;
 
+// The game window comes in a few fixed sizes, so a shared window whose size is one of them (plus the window frame and title
+// bar) at a common screen scale tells the scale outright. 2026-12-11: the list measurement alone read 1.125 on a plain 1x
+// window while the Change Channel grid covered the shop list (its evenly spaced lines look like list rows), and players on
+// Windows 125%/150% whose game was shared at its own size started from the screen's 1.25/1.5 until a shop list showed, so
+// the minimap title was shrunk out of shape and never read (no_room "nominimap" at 1368x800 with dpr 1.25/1.5).
+// Full-screen sizes such as 1920x1080 are left out: a 1366x768 game stretched to a 1920 monitor arrives at that size too.
+const CLIENTS = [[1366, 768], [1280, 720], [1024, 768], [800, 600]];
+export function clientScale(w, h) {
+  for (const s of [1, 1.25, 1.5, 1.75, 2]) {
+    for (const [cw, ch] of CLIENTS) {
+      const dw = w - cw * s, dh = h - ch * s;
+      // Windowed: a frame a few pixels wide and a title bar 20-40 px high. Exactly the game's size only counts at 1x
+      // (a full-screen game on a monitor of that size); at other scales it is as likely a stretched full screen.
+      if (dw >= -1 && dw <= 16 * s && dh >= 20 * s && dh <= 48 * s) return s;
+      if (s === 1 && Math.abs(dw) <= 1 && Math.abs(dh) <= 1) return 1;
+    }
+  }
+  return null;
+}
+
 // How much bigger than the game's own pixels this frame is, measured from the shop list's separator lines (198px long in the
 // game). Works for any window size and any screen scaling; null when no shop list is on screen.
 const LIST_W = 198;

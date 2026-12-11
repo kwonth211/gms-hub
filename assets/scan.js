@@ -3,7 +3,7 @@
 // dev server, which keeps them as samples for building the shop reader.
 import { SHARE_SIZE } from './exp-reader.js';
 import { toolReport } from './tool-report.js';
-import { detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readShopMeso, findMesoBox, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
+import { clientScale, detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readShopMeso, findMesoBox, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
 
 import { KERNING, placeLabel } from './place.js';
 import { SELLER, validLocation, listingKey, payload, fingerprint, validListing, canUpload, sameShop, verifiedPrice } from './scan-state.js';
@@ -252,7 +252,9 @@ function raw() {
 function grab() {
   const full = raw();
   lastFull = full;
-  const measured = detectScale(full.getContext('2d').getImageData(0, 0, full.width, full.height));
+  // A window of one of the game's own sizes gives the scale by its size alone (see clientScale); otherwise it is measured.
+  const fixed = clientScale(full.width, full.height);
+  const measured = fixed || detectScale(full.getContext('2d').getImageData(0, 0, full.width, full.height));
   if (measured) { scale = Math.abs(measured - Math.round(measured)) < 0.04 ? Math.round(measured) : measured; scaleFrame = `${full.width}x${full.height}`; }
   // A scale measured on another picture size is stale (2026-11-28: a 2560x1440 share measured 1.88, then a 1365x768 window
   // was shrunk by 1.88 to 726x408 and its room number never read). A new size starts from the default until measured.
