@@ -15,7 +15,10 @@ if (box && input && out) {
     if (!input.value.trim()) { out.innerHTML = ''; return; }
     const hits = searchEntries(entries, input.value).slice(0, 8).map((e) => ({ it: items[e.i] }));
     out.innerHTML = hits.length
-      ? `<ul class="df-list">${hits.map(({ it: [nameKo, nameEn, href, rows, itemId] }) => {
+      ? `<ul class="df-list">${hits.map(({ it: [nameKo, nameEn, href, allRows, itemId] }) => {
+          let rows = allRows;
+          const seen = new Set(); // two monster ids can share one name (Junior Boogie 1 and 2)
+          rows = rows.filter(([mi]) => { const k = mobs[mi][ko ? 0 : 1].replace(/ \d+$/, ''); return seen.has(k) ? false : seen.add(k); });
           const shown = rows.slice(0, 6).map(([mi, rep]) => {
             const [mk, me, lv, mh, id, map] = mobs[mi];
             return `<a href="${mh}"${rep ? ` title="${esc(t.repeated)}"` : ''}><img class="mob-sprite" src="${document.body.dataset.sprites}${id}.gif" width="32" height="32" alt="" loading="lazy"><b>${esc(ko ? mk : me)}</b><small>Lv. ${lv}${map ? ` · ${esc(ko ? map[0] : map[1])}` : ''}</small></a>`;
