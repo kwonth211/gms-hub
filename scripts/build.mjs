@@ -99,7 +99,7 @@ const T = {
     navLinks: '사이트 모음',
     navTraining: "사냥터 추천",
     navScroll: '주문서 계산기',
-    navDrop: '확률 계산기',
+    navDrop: '드랍 찾기·확률',
     navPrice: '시세 사이트 찾기',
     navMarket: '실시간 시세',
     navAbout: '소개',
@@ -202,10 +202,10 @@ const T = {
     colLadder: '종류',
     colExpected: '1장당 기대 상승치',
 
-    dropTitle: '글클메 드랍률·확률 계산기와 넥슨 공식 상자 확률 | GMS Hub',
-    dropDesc: '글로벌 메이플스토리 클래식 월드 확률 계산기. 넥슨 공식 랜덤박스(미스터리 패션 크레이트 등) 확률표와 함께 몇 번 열거나 잡아야 얻는지 계산해요.',
-    dropH1: '확률 계산기',
-    dropLead: '"1% 템, 100번이면 나오나?" 상자 열기와 몬스터 사냥 모두 계산할 수 있어요.',
+    dropTitle: '글클메 아이템 어디서 나와요? 드랍 몬스터 찾기·확률 계산기 | GMS Hub',
+    dropDesc: '글클메 아이템 이름을 넣으면 떨어뜨리는 몬스터와 레벨, 많이 나오는 맵을 바로 보여 줘요. 자주 찾는 장비·주문서의 드랍 몬스터 표, 몇 마리 잡아야 나오는지 계산하는 확률 계산기, 넥슨 공식 상자 확률도 있어요.',
+    dropH1: '드랍 몬스터 찾기 · 확률 계산기',
+    dropLead: '아이템 이름을 넣으면 어떤 몬스터가 떨어뜨리는지 나와요. "1% 템, 100번이면 나오나?"도 여기서 계산해요.',
     rateInput: '드랍률 (%)',
     rateHint: '예: 1/500이면 0.2',
     killsInput: '시도 횟수 (상자 개수 · 사냥 수)',
@@ -337,7 +337,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     navLinks: 'Home',
     navTraining: "Training routes",
     navScroll: 'Scroll Calculator',
-    navDrop: 'Odds Calculator',
+    navDrop: 'Drop finder & odds',
     navPrice: 'Find on price sites',
     navMarket: 'Live Market',
     navAbout: 'About',
@@ -440,10 +440,10 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     colLadder: 'Type',
     colExpected: 'Expected gain per scroll',
 
-    dropTitle: 'MapleStory Classic Drop Rates: Drop Chance Calculator & Box Odds | GMS Hub',
+    dropTitle: 'MapleStory Classic World Drops: Which Monster Drops Each Item, Drop Rates & Box Odds | GMS Hub',
     dropDesc: 'MapleStory Classic World drop rates: how many kills or box opens a 1% drop really takes, Nexon\'s official box rates, and which monsters drop each item.',
-    dropH1: 'Drop Rate & Odds Calculator',
-    dropLead: '"It\'s 1% — will 100 tries do it?" Works for box opens and monster kills alike.',
+    dropH1: 'Drop Finder & Odds Calculator',
+    dropLead: 'Type an item to see which monsters drop it. "It\'s 1% — will 100 tries do it?" is answered here too.',
     rateInput: 'Drop rate (%)',
     rateHint: 'e.g. 1 in 500 is 0.2',
     killsInput: 'Attempts (boxes opened or kills)',
@@ -2650,8 +2650,36 @@ function dropFinder(lang) {
 <p class="df-examples">${examples.map((i) => `<button type="button" class="chip" data-q="${esc(itemName(lang, i))}">${esc(itemName(lang, i))}</button>`).join('')}</p>
 <div id="df-results" aria-live="polite"></div>
 <p class="muted small">${ko ? '몬스터 목록은 플레이어 제보예요.' : 'Monster lists come from player reports.'} <a href="${href(langPath(lang, '/monsters/'))}">${ko ? '몬스터 도감' : 'Monster database'}</a> · <a href="${href(langPath(lang, '/bosses/'))}">${ko ? '보스 드랍' : 'Boss drops'}</a></p>
-${jsonScript('drop-index', { items, mobs: mobs.map((m) => [m.ko || m.en, m.en, m.lv, href(langPath(lang, monsterPath(m))), m.id]),
+${jsonScript('drop-index', { items, mobs: mobs.map((m) => { const l = (m.locations || []).filter((x) => x.availability === 'open').sort((x, y) => (y.count || 0) - (x.count || 0))[0]; return [m.ko || m.en, m.en, m.lv, href(langPath(lang, monsterPath(m))), m.id, l ? [l.ko || l.en, l.en] : null]; }),
   t: ko ? { more: '외 {n}종', none: '그 이름으로 드랍 제보가 있는 아이템이 없어요. 더 짧게 검색해 보세요.', repeated: '반복 제보', found: '{n}개 아이템' } : { more: '+{n} more', none: 'No reported drops for that name. Try a shorter name.', repeated: 'Repeated reports', found: '{n} items' } })}
+</section>`;
+}
+// What the drop finder answers, written into the page for search engines and no-JS visitors (2026-12-11: players on the
+// community board keep asking where an item comes from, and item pages stay out of search during the AdSense review).
+// The 40 items traded most in the last 7 days that a monster drops, each with its lowest-level droppers and a map.
+function dropTable(lang) {
+  const ko = lang === 'ko';
+  const active = (m) => m.status === 'active';
+  const rows = itemsData.items
+    .map((i) => ({ i, mobs: (DROP_INDEX.get(i.id) || []).map(({ m }) => m).filter(active).sort((a, b) => a.lv - b.lv), n: STATS[i.id]?.[0] || 0 }))
+    .filter(({ i, mobs, n }) => mobs.length && n > 0 && i.cat !== 'Quest')
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 40);
+  if (!rows.length) return '';
+  const mapOf = (m) => { const open = (m.locations || []).filter((l) => l.availability === 'open').sort((x, y) => (y.count || 0) - (x.count || 0)); const l = open[0]; return l ? (ko ? l.ko || l.en : l.en) : ''; };
+  const link = (i) => (ITEM_PAGE_IDS.has(i.id) ? href(langPath(lang, itemPath(i))) : href(langPath(lang, `/tools/market/?item=${i.id}`)));
+  const body = rows.map(({ i, mobs }) => {
+    const short = itemSeoName(lang, i), full = itemName(lang, i);
+    const seen = new Set(); // Junior Boogie has two monster ids with one name: one mention is enough
+    const uniq = mobs.filter((m) => { const k = monsterName(m, lang); return seen.has(k) ? false : seen.add(k); });
+    const who = uniq.slice(0, 3).map((m) => `<a href="${href(langPath(lang, monsterPath(m)))}">${esc(monsterName(m, lang))}</a> (Lv. ${m.lv})`).join(', ') + (uniq.length > 3 ? (ko ? ` 외 ${uniq.length - 3}종` : ` +${uniq.length - 3} more`) : '');
+    return `<tr><td><a href="${link(i)}">${esc(short)}</a>${!short.includes(full) && !(ko && /[A-Za-z]/.test(full)) ? `<br><small class="muted">${esc(full)}</small>` : ''}</td><td>${who}</td><td>${esc(mapOf(mobs[0]))}</td></tr>`;
+  }).join('');
+  return `<section class="drop-where">
+<h2>${ko ? '많이 찾는 아이템, 어디서 나와요?' : 'Where do the most traded items drop?'}</h2>
+<p>${ko ? `최근 7일 자유시장에서 많이 거래된 아이템 중 몬스터가 떨어뜨리는 40개예요. 레벨이 낮은 몬스터부터 적었고, 맵은 첫 번째 몬스터가 가장 많이 나오는 곳이에요. 여기 없는 아이템은 위 검색창에 이름을 넣으면 나와요. (${BUILD_DATE} 기준)` : `The 40 items traded most on the Free Market in the last 7 days that a monster drops, lowest-level monster first. The map is where the first monster spawns most. For anything else, type its name in the search box above. (As of ${BUILD_DATE})`}</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>${ko ? '아이템' : 'Item'}</th><th>${ko ? '떨어뜨리는 몬스터' : 'Dropped by'}</th><th>${ko ? '많이 나오는 맵' : 'Best map'}</th></tr></thead><tbody>${body}</tbody></table></div>
+<p class="muted small">${ko ? '드랍 목록은 플레이어 제보로 만들어요. 드랍 확률은 게임에서 공개하지 않아서 넣지 않았어요. 몇 마리 잡아야 나올지는 아래 확률 계산기로 계산해요.' : 'Drop lists come from player reports. The game does not publish drop rates, so none are shown. Use the odds calculator below to see how many kills a given rate takes.'}</p>
 </section>`;
 }
 function dropBody(lang) {
@@ -2683,6 +2711,7 @@ ${dropFinder(lang)}
 </div>
 </div>
 </div>
+${dropTable(lang)}
 <section id="boxes">
 <h2>${t.boxHeading}</h2>
 <p class="muted">${esc(t.boxLead)}</p>
