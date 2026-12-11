@@ -230,6 +230,8 @@ const loginHref = () => `${api}/discord/oauth/start?${new URLSearchParams({ inte
 
 if (box && L) {
   box.addEventListener('click', async (e) => {
+    // Logged out: the button goes straight to Discord, no panel in between.
+    if (e.target.closest('.acct-btn') && !session() && !box.classList.contains('open')) { track('account_login_click', { place: 'header' }); location.href = loginHref(); return; }
     if (e.target.closest('.acct-btn')) { box.classList.toggle('open'); if (box.classList.contains('open')) { msg = ''; render(); track('account_open', { logged_in: !!session() }); } return; }
     if (e.target.closest('[data-acct-login]')) track('account_login_click', {});
     if (e.target.closest('[data-acct-out]')) { await flush(); logout(); return; }
