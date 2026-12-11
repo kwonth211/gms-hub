@@ -5741,3 +5741,49 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .site-header .more-menu { display: none; }
 }
 @media (max-width: 1279px) and (prefers-reduced-motion: reduce) { .sb, html[data-sb-drawer] .sb { transition: none; } }
+
+/* Home v2 (owner 2026-12-11): search is the main thing, the scenery stays behind it. The card is centred and wider, the
+   headline is one short line, six shortcuts sit right under the search, and the "my tools" links become small text links. */
+.hero.hero-search { min-height: 0; }
+.hero-search .hero-inner { padding-top: 34px; padding-bottom: 34px; }
+.hero-search .hero-card { max-width: 760px; margin: 0 auto; padding: 26px 28px 22px; text-align: center; }
+.hero-search .hero-card h1 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); margin: 0 0 6px; }
+.hero-search .hero-card h1 br { display: none; }
+.hero-search .hero-card .hero-sub { margin: 0 0 16px; font-size: .95rem; }
+.hero-search .search-box { padding: 0 8px 0 18px; border-width: 2px; border-radius: 16px; box-shadow: 0 4px 0 var(--line-strong); text-align: left; }
+.hero-search .search-box input { font-size: 1.12rem; padding: 17px 0; }
+.hero-search .search-box .search-submit { padding: 11px 20px; font-size: 1rem; border-radius: 11px; }
+.hero-search .search-help { text-align: center; }
+.hero-search .unified-search { text-align: left; }
+.home-quick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; }
+.home-quick a { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 4px 9px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--panel); color: var(--text); text-decoration: none; font-size: .86rem; font-weight: 700; line-height: 1.25; word-break: keep-all; transition: border-color .12s, transform .12s; }
+.home-quick a:hover { border-color: var(--accent); transform: translateY(-2px); }
+.home-quick a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.home-quick .nav-ico { width: 28px; height: 28px; }
+.hero-search .home-shortcuts { justify-content: center; gap: 4px 14px; margin-top: 12px; }
+.hero-search .home-shortcuts a { min-height: 0; padding: 4px 2px; border: 0; background: none; color: var(--muted); font-size: .82rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.hero-search .home-shortcuts a:hover { color: var(--text); background: none; }
+.hero-search .hero-new { justify-content: center; }
+.hero-search .hero-stats { justify-content: center; }
+@media (max-width: 760px) {
+  .hero-search .hero-inner { padding-top: 12px; padding-bottom: 14px; }
+  .hero-search .hero-card { padding: 16px 14px 14px; }
+  .hero-search .hero-card h1 { font-size: 1.2rem; }
+  .hero-search .hero-card .hero-sub { display: none; }
+  .hero-search .search-box { padding-left: 12px; }
+  .hero-search .search-box input { font-size: 1rem; padding: 14px 0; }
+  .hero-search .search-box .search-submit { padding: 9px 14px; }
+  .home-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .home-quick a { padding: 8px 2px 7px; font-size: .8rem; }
+  .home-quick .nav-ico { width: 24px; height: 24px; }
+  .hero-search .search-help, .hero-search .hero-new { display: none; }
+}
+/* Game notices and patch notes: two small boxes side by side under the live market, five rows each. */
+.home-news-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 18px; margin-bottom: 18px; }
+.home-news-row > .wrap, .home-news-row > section { max-width: none; width: auto; margin: 0; padding: 0; }
+.home-news-row .home-plus-slot { grid-column: 1 / -1; order: 3; }
+.home-news-row .home-updates > .upd-list > li:nth-child(n+6), .home-news-row .gn-list > li:nth-child(n+6) { display: none !important; }
+.home-news-row .upd-pager { display: none !important; }
+.home-news-row .upd-list a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@media (max-width: 900px) { .home-news-row { grid-template-columns: minmax(0, 1fr); } }

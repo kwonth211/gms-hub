@@ -1654,13 +1654,19 @@ tool('/tools/scan/', 'megaphone', SCAN[lang].h1, SCAN[lang].cardDesc)
   : '';
   // Every language uses the Korean home's order (live market first), as the owner asked on 2026-11-14.
   const body = [marketBlock, toolsBlock, guidesBlock, directoryBlock];
-  return `<section class="hero">
+  // Home v2 (owner 2026-12-11): search is the main thing on home, the scenery stays. Clarity: 60% of phone visitors never
+  // scroll and 75% of PC visitors stop right under the hero, so search, shortcuts and the live market sit at the top.
+  const ko = lang === 'ko';
+  const quick = [['/tools/market/', 'coin', ko ? '실시간 시세' : 'Live prices'], ['/tools/training/', 'sword', ko ? '사냥터 추천' : 'Training spots'],
+    ['/megaphone/', 'megaphone', ko ? '확성기' : 'Megaphones'], ['/trade/', 'shop', ko ? '팝니다·삽니다' : 'Buy & sell'],
+    ['/quests/', 'scroll', ko ? '퀘스트 공략' : 'Quests'], ['/tools/damage/', 'hammer', ko ? '몇 방 컷' : 'Hits to kill']]
+    .map(([p, ic, l]) => `<a href="${href(langPath(lang, p))}" data-home-quick="${p}">${navIcon(ic, 28)}<span>${l}</span></a>`).join('');
+  return `<section class="hero hero-search">
 ${heroScene()}
 <div class="wrap hero-inner">
 <div class="hero-card">
-<span class="kicker">${esc(t.heroKicker)}</span>
 <h1>${t.heroTitle}</h1>
-<p>${esc(t.heroSub)}</p>
+<p class="hero-sub">${esc(t.heroSub)}</p>
 <div class="home-search-shell">
 <form class="search-box" id="home-search" role="search">
 <span aria-hidden="true">⌕</span><input id="site-search" type="search" autocomplete="off" maxlength="120" placeholder="${esc(t.searchPlaceholder)}" aria-label="${esc(t.searchPlaceholder)}" aria-controls="search-results" aria-describedby="search-help">
@@ -1678,6 +1684,7 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 </section>
 </div>
 <p class="search-help" id="search-help">${lang === 'ko' ? '한글·영문·초성·줄임말로 검색하세요. 예: 귀힘, 미스릴, 좀비 루팡, 사냥터' : 'Search by name or keyword. Try Gloves Attack, Mithril, Zombie Lupin or training.'}</p>
+<nav class="home-quick" aria-label="${ko ? '바로가기' : 'Shortcuts'}">${quick}</nav>
 <nav class="home-shortcuts" aria-label="${lang === 'ko' ? '내가 다시 쓸 도구' : 'Tools to come back to'}">
 <a href="#my-char" data-discover="home_character" data-discover-place="home-search">${lang === 'ko' ? '내 캐릭터 맞춤 홈' : 'My character home'}</a>
 <a href="${href(langPath(lang, '/tools/market/?fav=1'))}" data-discover="home_wishlist" data-discover-place="home-search">${lang === 'ko' ? '저장한 관심 아이템' : 'My saved items'}</a>
@@ -1700,10 +1707,12 @@ ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.tit
   mobs: r.mobs.flatMap((m) => [m.ko, m.en]), href: href(langPath(lang, `/tools/training/?lv=${r.level.min}#route-${r.id}`)) })))}
 ${jsonScript('home-classes', TR_CLASSES.map((c) => ({ slug: c.slug, job: c.job, title: lang === 'ko' ? `${c.ko} 사냥터` : `${c.en} training routes`, n: classRoutes(c).length,
   href: href(langPath(lang, classFinder(c))), keywords: `${c.ko} ${c.en} ${jobNames.ko[c.job]} ${jobNames.en[c.job]}` })))}
-${gameNews(lang)}
-${updatesSection(lang)}
 ${body[0]}
 ${AD_MID}
+<div class="wrap home-news-row">
+${gameNews(lang)}
+${updatesSection(lang)}
+</div>
 <section class="wrap my-char" id="my-char" data-finder="${esc(href(langPath(lang, '/tools/training/')))}" data-hub="${esc(href(`/assets/char-hub.json?v=${moduleVersion}-${BUILD_DATE}`))}" data-skills="${esc(href(langPath(lang, '/skills/')))}" data-skill-icons="${esc(href('/assets/skills/'))}" data-avatars="${esc(href('/assets/char/'))}" data-equip="${esc(href(langPath(lang, '/equipment/')))}" data-quests="${esc(href(langPath(lang, '/quests/')))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" hidden></section>
 ${marketStories(lang)}
 ${body.slice(1).join('\n')}
