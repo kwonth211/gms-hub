@@ -6,12 +6,12 @@
    "version": "0.11.0",
    "level": "minor",
    "date": "2026-12-13",
-   "path": "/tools/owl/",
-   "ko": "글클메 부엉이 — 아이템 이름으로 파는 상점을 싼 순서로 찾기",
-   "en": "Owl — type an item, see every shop selling it, cheapest first",
+   "path": "/tools/market/?view=listings",
+   "ko": "모든 매물 — 줄마다 시세보다 몇 % 싼지, 귓말 복사, 최저가 표시",
+   "en": "All listings — each row shows how far it is from the market, a whisper to copy and the lowest price",
    "desc": {
-    "ko": "미네르바의 부엉이처럼 아이템 이름을 넣으면 지금 자유시장에서 파는 상점이 싼 순서로 나와요. 채널·방 번호, 판매자, 시세보다 얼마나 싼지 보고 귓말을 바로 복사하세요. 채널별로 거르거나 최근 1시간에 본 상점만 볼 수도 있어요.",
-    "en": "Like the Owl of Minerva: type an item and every Free Market shop selling it now comes up cheapest first, with channel, room, seller and how it compares with the market. Copy a whisper in one tap, filter by channel or show only shops seen in the last hour."
+    "ko": "모든 매물에서 아이템을 검색하고 낮은 가격순으로 보면 맨 위 매물에 '최저'가 붙어요. 줄마다 '시세보다 9% 싸요'처럼 시세와의 차이가 나오고, 판매자 옆 '귓말 복사'로 /w 명령어를 바로 복사해요.",
+    "en": "Search an item in All listings and sort by lowest price: the top row is marked Lowest. Every row shows how far it is from the market price, and 'Whisper' next to the seller copies the /w command."
    }
   },
   {

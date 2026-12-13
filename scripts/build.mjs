@@ -882,7 +882,6 @@ function header(lang, pagePath, only) {
   const tradeItems = [
     ['/trade/', 'megaphone', ko ? '팝니다·삽니다' : 'Buy and sell board'],
     ['/tools/scan/', 'shop', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
-    ['/tools/owl/', 'bag', ko ? '부엉이 (파는 곳 찾기)' : 'Owl (find sellers)'],
     ['/tools/sell/', 'coin', ko ? '팔릴 가격' : 'Price that sells'],
     ['/tools/scroll-profit/', 'scroll', ko ? '작 손익' : 'Scroll profit'],
     ['/tools/scroll/', 'star', t.navScroll],
@@ -999,7 +998,6 @@ function sidebar(lang, pagePath) {
       ['/trade/', ko ? '팝니다·삽니다' : 'Buy and sell board'],
       ['/tools/scan/', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
       ['/shop/', ko ? '내 상점 페이지' : 'My shop page'],
-      ['/tools/owl/', ko ? '부엉이 (파는 곳 찾기)' : 'Owl (find sellers)'],
       ['/tools/sell/', ko ? '팔릴 가격' : 'Price that sells'],
       ['/tools/scroll-profit/', ko ? '작 손익' : 'Scroll profit'],
       ['/tools/scroll/', t.navScroll],
@@ -4372,7 +4370,8 @@ ${farmFaq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
         desc: lang === 'ko' ? '글클메 자유시장에 아이템을 얼마에 올려야 팔릴까요? 아이템과 값을 넣으면 최근 7일 동안 그 값대 매물이 몇 개나 팔렸는지, 지금 올리면 몇 번째로 싼지, 빨리 팔 값은 얼마인지 알려 줘요.' : 'What price sells in the MapleStory Classic World Free Market? Enter an item and a price to see the share of listings that sold at that price over 7 days, your place among current listings and the quick-sale price.',
         body: sell.replace('<noscript>', `${openShopsBox(lang, 'sell')}\n<noscript>`), ld: [breadcrumbLd(lang, lang === 'ko' ? '팔릴 가격 계산기' : 'Sell price check', '/tools/sell/'), faqOf(sell)]
       }));
-      // 글클메 부엉이 (/tools/owl/, owner 2026-12-13).
+      // 글클메 부엉이 (/tools/owl/, owner 2026-12-13): a search landing page only, not in the menus (owner: same job as 모든 매물,
+      // whose rows now carry the market %, whisper copy and lowest mark too). Reached from search and site search.
       const owl = owlBody({ lang, api: config.voteApi, itemsUrl, marketUrl, tradeUrl: href(langPath(lang, '/trade/')), scanUrl: href(langPath(lang, '/tools/scan/')) });
       write(path.join(lang, 'tools', 'owl', 'index.html'), page({
         lang, pageKey: 'owl', pagePath: '/tools/owl/', modules: ['owl.js'],

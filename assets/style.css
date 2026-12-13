@@ -5904,3 +5904,12 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .owl-row { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "r p w" "r s b"; row-gap: 6px; }
   .owl-rank { grid-area: r; } .owl-price { grid-area: p; } .owl-where { grid-area: w; text-align: right; } .owl-seller { grid-area: s; } .owl-row > button { grid-area: b; }
 }
+/* 모든 매물 rows (owner 2026-12-13, from the owl page): market %, whisper copy, lowest mark. */
+.mb-vs { display: block; font-size: .72rem; font-weight: 800; }
+.mb-vs.cheap { color: #0f8a4a; }
+.mb-vs.dear { color: #b4432c; }
+.mb-whisper { margin-left: 6px; padding: 1px 8px; font: inherit; font-size: .72rem; font-weight: 700; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.mb-whisper:hover { border-color: var(--accent-fill); color: var(--text); }
+.mb-table tr.mb-best td { background: var(--accent-soft); }
+.mb-table tr.mb-best td:first-child { box-shadow: inset 3px 0 0 var(--accent-fill); }
+.mb-best-chip { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 6px; font-size: .7rem; font-weight: 900; color: var(--accent-ink); background: var(--accent-fill); vertical-align: middle; }
