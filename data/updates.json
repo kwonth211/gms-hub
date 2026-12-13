@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "owl",
+   "version": "0.11.0",
+   "level": "minor",
+   "date": "2026-12-13",
+   "path": "/tools/owl/",
+   "ko": "글클메 부엉이 — 아이템 이름으로 파는 상점을 싼 순서로 찾기",
+   "en": "Owl — type an item, see every shop selling it, cheapest first",
+   "desc": {
+    "ko": "미네르바의 부엉이처럼 아이템 이름을 넣으면 지금 자유시장에서 파는 상점이 싼 순서로 나와요. 채널·방 번호, 판매자, 시세보다 얼마나 싼지 보고 귓말을 바로 복사하세요. 채널별로 거르거나 최근 1시간에 본 상점만 볼 수도 있어요.",
+    "en": "Like the Owl of Minerva: type an item and every Free Market shop selling it now comes up cheapest first, with channel, room, seller and how it compares with the market. Copy a whisper in one tap, filter by channel or show only shops seen in the last hour."
+   }
+  },
+  {
    "id": "sale-alerts",
    "version": "0.10.9",
    "level": "patch",

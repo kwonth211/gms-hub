@@ -199,3 +199,39 @@ export function tradeBoardBody({ lang, api, itemsUrl, marketUrl, megaphoneUrl, s
 <details><summary>${t('이상한 글을 봤어요.', 'I saw a bad post.')}</summary><p>${t('줄 끝의 신고를 누르세요. 신고가 3번 쌓이면 글이 숨겨져요.', 'Press Report at the end of the row. Three reports hide the post.')}</p></details></div></section>
 </div>`;
 }
+
+// /tools/owl/ 글클메 부엉이 (owner 2026-12-13: "부엉이같은것도 좀 추가해도 괜찮을듯"): like the Owl of Minerva in later
+// MapleStory, type an item and every shop selling it now comes up cheapest first, with channel, Free Market room, seller and a
+// whisper to copy. Classic World has no owl item; this page is it. Drawn by assets/owl.js from /market/listings.
+export function owlBody({ lang, api, itemsUrl, marketUrl, tradeUrl, scanUrl }) {
+  const ko = lang === 'ko';
+  const t = (k, e) => (ko ? k : e);
+  return `${hero({
+    key: 'owl', tag: t('미네르바의 부엉이처럼', 'Like the Owl of Minerva'), h1: t('글클메 부엉이: 이 아이템 어디서 팔아?', 'MapleStory Classic Owl: who sells it?'),
+    lead: t('아이템 이름을 넣으면 지금 자유시장에서 그 아이템을 파는 상점이 싼 순서로 나와요. 채널과 방 번호를 보고 바로 가서 사세요.', 'Type an item and every Free Market shop selling it now comes up, cheapest first, with channel and room. Go straight there and buy.'),
+    placeholder: t('찾을 아이템 (예: 장공 10%, 일비, 메탈 완드)', 'Item to find (e.g. Gloves Attack 10%, Ilbi)'), pickLabel: t('아이템 찾기', 'Find an item'), quickLabel: t('많이 찾는 아이템', 'Searched most'),
+    steps: [['bag', t('아이템 고르기', 'Pick the item'), t('이름, 초성, 줄임말 다 돼요.', 'Names and short forms work.')],
+      ['coin', t('싼 상점 보기', 'See the cheapest'), t('시세보다 얼마나 싼지 같이 나와요.', 'Each price shows how far it is from the market.')],
+      ['megaphone', t('찾아가서 사기', 'Go and buy'), t('채널·방으로 가거나 귓말을 복사하세요.', 'Go to the channel and room, or copy a whisper.')]]
+  })}
+<div class="wrap trd-page owl-page" id="owl-page" data-api="${esc(api)}" data-items="${esc(itemsUrl)}" data-market="${esc(marketUrl)}" data-trade="${esc(tradeUrl)}" data-scan="${esc(scanUrl)}">
+<div class="owl-recent" id="owl-recent" hidden></div>
+<section class="owl-result" id="owl-result" hidden aria-live="polite">
+<header class="trd-item owl-item" id="owl-item"></header>
+<div class="owl-tools"><label>${t('채널', 'Channel')} <select id="owl-ch"><option value="">${t('전체 채널', 'All channels')}</option>${Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">CH ${i + 1}</option>`).join('')}</select></label>
+<label><input type="checkbox" id="owl-fresh"> ${t('최근 1시간에 본 상점만', 'Seen in the last hour only')}</label></div>
+<ol class="owl-list" id="owl-list" aria-busy="true"></ol>
+<p class="muted small" id="owl-note"></p>
+</section>
+<section class="panel trd-start" id="owl-start"><h2>${t('위에서 아이템을 고르면 파는 곳이 나와요', 'Pick an item above to see who sells it')}</h2>
+<ul class="trd-start-list"><li>${spriteSvg('coin', 26)}<p>${t('<strong>싼 순서</strong>: 지금 파는 매물을 가격이 낮은 것부터 보여 줘요', '<strong>Cheapest first</strong>: listings on sale now, lowest price at the top')}</p></li>
+<li>${spriteSvg('shop', 26)}<p>${t('<strong>채널·방</strong>: 상점이 있는 채널과 자유시장 방 번호, 판매자 이름', '<strong>Channel and room</strong>: where the shop is and who runs it')}</p></li>
+<li>${spriteSvg('star', 26)}<p>${t('<strong>시세 비교</strong>: 시세보다 싼 매물에는 몇 % 싼지 표시해요', '<strong>Against the market</strong>: deals show how much under the market they are')}</p></li></ul></section>
+<noscript><p class="panel">${t('부엉이는 자바스크립트를 켜야 움직여요.', 'Turn on JavaScript to use the owl.')}</p></noscript>
+<section class="panel trd-read"><h2>${t('자주 묻는 질문', 'Questions')}</h2>
+<details><summary>${t('글클메에 미네르바의 부엉이가 있나요?', 'Is there an Owl of Minerva in MapleStory Classic World?')}</summary><p>${t('없어요. 글클메는 옛날 메이플처럼 자유시장 방을 하나씩 돌아다니며 상점을 봐야 해요. 이 페이지가 유저들이 스캔한 상점 매물을 모아서 부엉이처럼 아이템 이름 하나로 파는 곳을 찾아 줘요.', 'No. Like old-school MapleStory, you walk Free Market rooms one by one. This page gathers the shop listings players scanned so one item name finds every seller, like the owl.')}</p></details>
+<details><summary>${t('목록에 나온 상점에 가면 꼭 있나요?', 'Will the item still be there?')}</summary><p>${t('상점 스캔이나 수집으로 확인한 시간이 함께 나와요. 1시간 안에 본 매물일수록 남아 있을 확률이 높아요. 가기 전에 귓말로 물어보면 헛걸음을 줄여요.', 'Each row shows when the shop was last seen. Rows seen within the hour are the safest bet; whisper the seller first to save a trip.')}</p></details>
+<details><summary>${t('내 상점도 여기 뜨게 하려면?', 'How do I get my shop listed here?')}</summary><p>${t('상점 스캔으로 게임 화면을 한 번 공유하면 내 매물이 부엉이 목록과 실시간 시세에 바로 올라가요.', 'Share your game screen once with Shop Scan and your listings show up here and on live prices right away.')}</p></details>
+</section>
+</div>`;
+}

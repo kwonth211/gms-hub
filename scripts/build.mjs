@@ -16,7 +16,7 @@ import { hhBody, hhFaq, HH_OPEN } from './hearth-hollow.mjs';
 import { computeReport, reportBody } from './weekly-report.mjs';
 import { skillsBody } from './skill-pages.mjs';
 import { forgeBody } from './forge-page.mjs';
-import { sellBody, scrollProfitBody, tradeBoardBody } from './trade-pages.mjs';
+import { sellBody, scrollProfitBody, tradeBoardBody, owlBody } from './trade-pages.mjs';
 import { EQ_CLASSES, equipPath, collectEquipment, equipmentIndexBody, equipmentClassBody } from './equipment-pages.mjs';
 import { rankBody } from './rank-page.mjs';
 import { populationBody, populationFaq } from './population-page.mjs';
@@ -882,6 +882,7 @@ function header(lang, pagePath, only) {
   const tradeItems = [
     ['/trade/', 'megaphone', ko ? '팝니다·삽니다' : 'Buy and sell board'],
     ['/tools/scan/', 'shop', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
+    ['/tools/owl/', 'bag', ko ? '부엉이 (파는 곳 찾기)' : 'Owl (find sellers)'],
     ['/tools/sell/', 'coin', ko ? '팔릴 가격' : 'Price that sells'],
     ['/tools/scroll-profit/', 'scroll', ko ? '작 손익' : 'Scroll profit'],
     ['/tools/scroll/', 'star', t.navScroll],
@@ -998,6 +999,7 @@ function sidebar(lang, pagePath) {
       ['/trade/', ko ? '팝니다·삽니다' : 'Buy and sell board'],
       ['/tools/scan/', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
       ['/shop/', ko ? '내 상점 페이지' : 'My shop page'],
+      ['/tools/owl/', ko ? '부엉이 (파는 곳 찾기)' : 'Owl (find sellers)'],
       ['/tools/sell/', ko ? '팔릴 가격' : 'Price that sells'],
       ['/tools/scroll-profit/', ko ? '작 손익' : 'Scroll profit'],
       ['/tools/scroll/', t.navScroll],
@@ -1072,7 +1074,7 @@ function headerSearch(lang, tabs) {
   const ko = lang === 'ko';
   const pages = [...tabs.map(([p, , label]) => [label, href(langPath(lang, p))]),
     ...publishedGuides.filter((g) => g.lang === lang || (!LANGS.includes(lang) && g.lang === 'en')).map((g) => [g.h1 || g.title, href(langPath(lang, guidePath(g)))]),
-    [ko ? '오늘의 시세 리포트' : "Today's price report", href(langPath(lang, '/tools/market/today/'))], [ko ? '글클메 경매장 (자유시장 시세 검색)' : 'Auction house (Free Market price search)', href(langPath(lang, '/tools/market/'))], [ko ? '상점 스캔' : 'Shop scan', href(langPath(lang, '/tools/scan/'))],
+    [ko ? '오늘의 시세 리포트' : "Today's price report", href(langPath(lang, '/tools/market/today/'))], [ko ? '글클메 경매장 (자유시장 시세 검색)' : 'Auction house (Free Market price search)', href(langPath(lang, '/tools/market/'))], [ko ? '글클메 부엉이 (아이템 파는 곳 찾기)' : 'Owl of Minerva (find who sells an item)', href(langPath(lang, '/tools/owl/'))], [ko ? '상점 스캔' : 'Shop scan', href(langPath(lang, '/tools/scan/'))],
     [ko ? '캐릭터 랭킹' : 'Character ranking', href(langPath(lang, '/rank/'))],
     [ko ? '글클메 인구수·동접 (망함?)' : 'Player count (is it dying?)', href(langPath(lang, '/population/'))],
     [ko ? '직업별 장비' : 'Gear by class', href(langPath(lang, '/equipment/'))], [ko ? '보스' : 'Bosses', href(langPath(lang, '/bosses/'))],
@@ -4370,6 +4372,14 @@ ${farmFaq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
         desc: lang === 'ko' ? '글클메 자유시장에 아이템을 얼마에 올려야 팔릴까요? 아이템과 값을 넣으면 최근 7일 동안 그 값대 매물이 몇 개나 팔렸는지, 지금 올리면 몇 번째로 싼지, 빨리 팔 값은 얼마인지 알려 줘요.' : 'What price sells in the MapleStory Classic World Free Market? Enter an item and a price to see the share of listings that sold at that price over 7 days, your place among current listings and the quick-sale price.',
         body: sell.replace('<noscript>', `${openShopsBox(lang, 'sell')}\n<noscript>`), ld: [breadcrumbLd(lang, lang === 'ko' ? '팔릴 가격 계산기' : 'Sell price check', '/tools/sell/'), faqOf(sell)]
       }));
+      // 글클메 부엉이 (/tools/owl/, owner 2026-12-13).
+      const owl = owlBody({ lang, api: config.voteApi, itemsUrl, marketUrl, tradeUrl: href(langPath(lang, '/trade/')), scanUrl: href(langPath(lang, '/tools/scan/')) });
+      write(path.join(lang, 'tools', 'owl', 'index.html'), page({
+        lang, pageKey: 'owl', pagePath: '/tools/owl/', modules: ['owl.js'],
+        title: lang === 'ko' ? '글클메 부엉이: 아이템 파는 곳 찾기, 자유시장 최저가 상점·채널·방 | GMS Hub' : 'MapleStory Classic World Owl of Minerva: Find Who Sells an Item, Cheapest Shops | GMS Hub',
+        desc: lang === 'ko' ? '글클메(메이플 클래식 월드) 부엉이. 아이템 이름을 넣으면 지금 자유시장에서 파는 상점을 싼 순서로 보여 줘요. 채널·방 번호, 판매자, 시세보다 얼마나 싼지, 귓말 복사까지 한 번에.' : 'An Owl of Minerva for MapleStory Classic World: type an item and see every Free Market shop selling it now, cheapest first, with channel, room, seller, how it compares with the market and a whisper to copy.',
+        body: owl, ld: [breadcrumbLd(lang, lang === 'ko' ? '글클메 부엉이' : 'Owl of Minerva', '/tools/owl/'), faqOf(owl)]
+      }));
       const board = tradeBoardBody({ lang, api: config.voteApi, itemsUrl, marketUrl, megaphoneUrl: href(langPath(lang, '/megaphone/')), sellUrl: href(langPath(lang, '/tools/sell/')), scamUrl: href(langPath(lang, '/scam/')), scanUrl: href(langPath(lang, '/tools/scan/')), discordIcon: DISCORD_ICON(15) });
       write(path.join(lang, 'trade', 'index.html'), page({
         lang, pageKey: 'trade', pagePath: '/trade/', modules: ['trade-board.js'],
@@ -4687,7 +4697,7 @@ const sitemapUrls = PAGES.filter((p) => !p.band || bandSpots(p.band).length).fla
   )
 ).concat(
   [{path:'/monsters/'}, ...MONSTERS.monsters.filter(m=>m.status!=='unplaced').map(m=>({path:monsterPath(m)}))].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
-  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/population/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/guild/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
+  [{path:'/equipment/'}, ...EQ_CLASSES.map((c)=>({path:equipPath(c)})), {path:'/quests/best-exp/'}, {path:'/quests/best-meso/'}, {path:'/guides/newbie/'}, ...NEWBIE_PAGES.map((p)=>({path:newbiePath(p)})), ...QUEST_GUIDES.map(({ guide: g }) => ({ path: `/quests/${g.slug}/` })), {path:'/rank/'}, {path:'/population/'}, {path:'/megaphone/'}, {path:'/scam/'}, {path:'/forgotten-hollow/'}, {path:'/hearth-and-hollow/'}, {path:'/skills/'}, {path:'/tools/forge/'}, {path:'/tools/sell/'}, {path:'/tools/owl/'}, {path:'/tools/scroll-profit/'}, {path:'/trade/'}, {path:'/party/'}, {path:'/guild/'}, {path:'/tools/meso-farm/'}, {path:'/updates/'}, ...(WEEKLY ? [{path:'/report/'}] : [])].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/bosses/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),
   [{path:'/quests/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc></url>`)),
   [{path:'/maps/'}].flatMap(p=>ALL_LANGS.map(lang=>`<url><loc>${absUrl(langPath(lang,p.path))}</loc><lastmod>${MONSTERS.updated}</lastmod></url>`)),

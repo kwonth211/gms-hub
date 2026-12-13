@@ -5878,3 +5878,29 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .sale-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
 .sale-chip button { font: inherit; font-size: .74rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); cursor: pointer; }
 .sale-msg { margin: 0; font-size: .86rem; font-weight: 700; color: var(--accent-2); }
+
+/* 글클메 부엉이 /tools/owl/ (assets/owl.js, owner 2026-12-13): one row per listing, cheapest first. */
+.owl-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; }
+.owl-item { display: flex; align-items: center; gap: 12px; }
+.owl-item h2 { margin: 0; font-size: 1.15rem; }
+.owl-item p { margin: 2px 0 0; }
+.owl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0; font-size: .88rem; font-weight: 700; }
+.owl-tools select { margin-left: 4px; }
+.owl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.owl-list[aria-busy="true"] { min-height: 180px; border-radius: 12px; background: var(--panel-2); }
+.owl-row { display: grid; grid-template-columns: 44px minmax(0, 1.4fr) 90px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.owl-best { border: 2px solid var(--accent-fill); background: var(--accent-soft); }
+.owl-rank { font-weight: 900; color: var(--muted); text-align: center; font-size: .9rem; }
+.owl-best .owl-rank { color: var(--accent-2); }
+.owl-price, .owl-where, .owl-seller { display: grid; gap: 1px; min-width: 0; }
+.owl-price b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.owl-price small, .owl-where small, .owl-seller small { color: var(--muted); font-size: .76rem; }
+.owl-seller a { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.owl-deal, .owl-dear { justify-self: start; margin-top: 2px; padding: 0 6px; border-radius: 6px; font-size: .72rem; font-weight: 800; }
+.owl-deal { color: #0f6b3a; background: #d9f5e3; }
+.owl-dear { color: #8a2c1c; background: #fbe1da; }
+.owl-none { padding: 18px; text-align: center; color: var(--text-2); border: 1px dashed var(--line); border-radius: 12px; }
+@media (max-width: 640px) {
+  .owl-row { grid-template-columns: 34px minmax(0, 1fr) auto; grid-template-areas: "r p w" "r s b"; row-gap: 6px; }
+  .owl-rank { grid-area: r; } .owl-price { grid-area: p; } .owl-where { grid-area: w; text-align: right; } .owl-seller { grid-area: s; } .owl-row > button { grid-area: b; }
+}
