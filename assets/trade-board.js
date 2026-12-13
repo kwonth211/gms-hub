@@ -252,7 +252,7 @@ function drawShops() {
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0], 18)).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face(s, 96)}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
-<span class="trd-booth-name">${esc(s.seller)}</span>
+<span class="trd-booth-name">${esc(s.seller)}</span>${rankBadge(s)}
 <span class="trd-shop-where">${esc(where(s))}${s.face?.level ? ` · Lv.${s.face.level}` : ''}</span>
 <span class="trd-shop-foot">${open.length ? tr(`${nf.format(open.length)}개 판매 중`, `${nf.format(open.length)} on sale`) : tr('다 팔림', 'Sold out')} · ${tr(`${ago(s.at)} 확인`, `seen ${ago(s.at)}`)}</span></button>`;
   }).join('');
@@ -261,6 +261,9 @@ function drawShops() {
   $('tb-shops-more').textContent = shopsAll ? tr('접기', 'Show fewer') : tr(`상점 ${nf.format(rest)}곳 더 보기`, `Show ${nf.format(rest)} more`);
   $('tb-shops-credit').hidden = !shops.some((s) => s.face?.photo);
 }
+// This week's top-ten uploaders get a badge on their booth (owner 2026-12-13), same as assets/market-shops.js.
+const rank = new Map();
+const rankBadge = (s) => { const r = rank.get(String(s.seller).toLowerCase()); return r ? `<span class="mks-rank${r <= 3 ? ` r${r}` : ''}" title="${esc(tr(`이번 주 기여자 ${r}위`, `#${r} contributor this week`))}">${r <= 3 ? ['🥇', '🥈', '🥉'][r - 1] : ''}${tr(`기여 ${r}위`, `#${r} uploader`)}</span>` : ''; };
 async function openShop(s) {
   const dlg = $('tb-shopdlg'), body = $('tb-shopdlg-body');
   let views = s.views || 0;
@@ -293,7 +296,7 @@ ${views ? `<span class="mks-dlg-views">${tr(`오늘 ${nf.format(views)}명이 �
 }
 async function loadShops() {
   let failed = false;
-  try { shops = (await getJson(`${api}/market/scan-shops`)).shops || []; } catch { shops = []; failed = true; }
+  try { const d = await getJson(`${api}/market/scan-shops`); shops = d.shops || []; (d.top || []).forEach((r, i) => { if (r.name && !rank.has(r.name.toLowerCase())) rank.set(r.name.toLowerCase(), i + 1); }); } catch { shops = []; failed = true; }
   // Open shops = checked with Shop Scan in the last 24 hours and still holding unsold items (the same list as the cards).
   const st = $('tb-stat-shops');
   if (st) { st.removeAttribute('aria-busy'); st.textContent = failed ? '–' : nf.format(shops.length); }

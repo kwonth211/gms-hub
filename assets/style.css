@@ -5858,3 +5858,10 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mk-shops .mks-none { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px dashed var(--accent-fill); border-radius: 12px; background: var(--accent-soft); font-size: .84rem; }
 .shop-views { margin: 6px 0 0; font-weight: 800; color: var(--accent-2); }
 .scan-myshop-views { display: block; margin-top: 6px; font-weight: 700; }
+/* Ranked uploader badge on booths (owner 2026-12-13): this week's top ten, 1-3 in medal colours. */
+.mks-rank { display: inline-flex; align-items: center; gap: 2px; margin-top: 2px; padding: 1px 7px; border-radius: 999px; font-size: .64rem; font-weight: 900; line-height: 1.5;
+  color: var(--accent-ink); background: var(--accent-wash, #fbe8d2); border: 1px solid var(--accent-line, #e9b27c); white-space: nowrap; }
+.mks-rank.r1 { background: #ffe58a; border-color: #d9a400; color: #4a3500; }
+.mks-rank.r2 { background: #e6ebf2; border-color: #9aa6b6; color: #2a3340; }
+.mks-rank.r3 { background: #f6d2b0; border-color: #c07a3c; color: #4a2508; }
+.trd-shopdlg-head h2 .mks-rank { vertical-align: middle; font-size: .7rem; }

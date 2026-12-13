@@ -39,6 +39,10 @@ if (box) {
 <span class="trd-shop-where">${tr('게임 화면 공유 1번', 'Share your game window')}</span>
 <span class="trd-shop-foot">${tr('귓말로 손님이 와요', 'Buyers whisper you')}</span></a>`;
   let shops = [], shown = 0, names = new Map();
+  // Ranked uploaders (owner 2026-12-13: "랭킹에 들어간 사람은 뱃지"): this week's top ten by in-game name, 1-3 as medals.
+  const rank = new Map();
+  const MEDAL = ['🥇', '🥈', '🥉'];
+  const badge = (s) => { const r = rank.get(String(s.seller).toLowerCase()); return r ? `<span class="mks-rank${r <= 3 ? ` r${r}` : ''}" title="${esc(tr(`이번 주 기여자 ${r}위`, `#${r} contributor this week`))}">${r <= 3 ? MEDAL[r - 1] : ''}${tr(`기여 ${r}위`, `#${r} uploader`)}</span>` : ''; };
   const booth = (s) => {
     const open = s.items.filter((i) => !i[3]), items = open.length ? open : s.items, more = items.length - 3;
     const first = names.get(items[0]?.[0]) || '';
@@ -50,7 +54,7 @@ if (box) {
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0])).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
-<span class="trd-booth-name" translate="no">${esc(s.seller)}</span>
+<span class="trd-booth-name" translate="no">${esc(s.seller)}</span>${badge(s)}
 <span class="trd-shop-where">CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}</span>
 <span class="trd-shop-foot">${itemId && priceOf(s) < Infinity ? `<b class="mks-price">${nf.format(priceOf(s))}</b>` : open.length ? tr(`${open.length}개`, `${open.length} items`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span>${s.views ? `<span class="mks-views">${tr(`오늘 ${nf.format(s.views)}명 봄`, `${nf.format(s.views)} views today`)}</span>` : ''}</a>`;
   };
@@ -68,6 +72,7 @@ if (box) {
     shops = (d?.shops || []).filter((s) => s.items.length).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     if (itemId) shops = shops.filter((s) => priceOf(s) < Infinity).sort((a, b) => priceOf(a) - priceOf(b));
     const top = (d?.top || []).filter((r) => r.name);
+    (d?.top || []).forEach((r, i) => { if (r.name && !rank.has(r.name.toLowerCase())) rank.set(r.name.toLowerCase(), i + 1); });
     window.dispatchEvent(new CustomEvent('gms-scan-shops', { detail: shops.map((x) => `${String(x.seller).toLowerCase()}|${x.ch}|${x.room}`) }));
     if (itemId && !shops.length) {
       if (!scan) return;
@@ -81,7 +86,7 @@ if (box) {
     const lead = scan ? `<p class="mks-lead">${tr('게임 화면을 한 번 공유하면 내 상점이 여기 올라가요. 보고 온 사람이 귓말로 찾아와요.', 'Share your game window once and your shop shows up here. Buyers whisper you from it.')}</p>` : '';
     // This week's top uploaders (home only): a small thank-you row that also says scanning is noticed.
     const medal = ['🥇', '🥈', '🥉'];
-    const topRow = box.dataset.top && top.length ? `<p class="mks-top"><span>${tr('이번 주 많이 올린 사람', 'Top uploaders this week')}</span>${top.map((r, i) => `<b translate="no">${medal[i]} ${esc(r.name)}</b>`).join('')}<a href="${esc(box.dataset.top)}">${tr('순위 보기', 'Leaderboard')}</a></p>` : '';
+    const topRow = box.dataset.top && top.length ? `<p class="mks-top"><span>${tr('이번 주 많이 올린 사람', 'Top uploaders this week')}</span>${top.slice(0, 3).map((r, i) => `<b translate="no">${medal[i]} ${esc(r.name)}</b>`).join('')}<a href="${esc(box.dataset.top)}">${tr('순위 보기', 'Leaderboard')}</a></p>` : '';
     const h = itemId ? tr(`이 아이템 파는 상점 <small>${nf.format(shops.length)}곳 · 싼 순서</small>`, `Shops selling this <small>${nf.format(shops.length)} · cheapest first</small>`) : `${tr('지금 열린 상점', 'Open shops now')} <small>${sub}</small>`;
     box.innerHTML = `<div class="mks-head"><h2>${h}</h2><a href="${trade}#tb-shops" data-mks-all>${tr('팝니다·삽니다에서 보기', 'Open the trade board')}</a></div>${itemId ? '' : lead}${topRow}<div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>`;
     box.hidden = false;
@@ -118,7 +123,7 @@ if (box) {
     }).join('');
     const face = s.face?.photo ? `<img class="trd-shop-face" src="${esc(s.face.photo)}" alt="" width="56" height="56" referrerpolicy="no-referrer">` : `<img class="trd-shop-face dflt" src="${FACE}" alt="" width="56" height="56">`;
     dlg.className = `trd-shopdlg ${wood(s)}`;
-    dlg.innerHTML = `<div class="trd-shopdlg-head">${face}<div><h2 id="mks-dlg-h">${esc(tr(`${s.seller}의 상점`, `${s.seller}'s shop`))}</h2>
+    dlg.innerHTML = `<div class="trd-shopdlg-head">${face}<div><h2 id="mks-dlg-h">${esc(tr(`${s.seller}의 상점`, `${s.seller}'s shop`))} ${badge(s)}</h2>
 ${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(s.at)}`, `last seen ${ago(s.at)}`)}</p></div>
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
 <ul class="trd-silist">${rows}</ul>
