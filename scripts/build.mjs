@@ -106,7 +106,7 @@ const T = {
     navGuides: '가이드',
     switchLang: 'English',
     homeTitle: '글클메 허브: 시세·사냥터 추천·몬스터 DB·스킬트리 | GMS Hub',
-    homeDesc: '글클메 실시간 자유시장 시세·확성기, 직업별 사냥터 추천, 퀘스트 공략, 몬스터 드랍·장비 DB, 스킬트리를 한곳에서 찾아요.',
+    homeDesc: '글클메 경매장처럼 쓰는 실시간 자유시장 시세·확성기, 직업별 사냥터 추천, 퀘스트 공략, 몬스터 드랍·장비 DB, 스킬트리를 한곳에서 찾아요.',
     heroKicker: '글클메 유저를 위한 길잡이',
     heroTitle: '시세·사냥터·내 캐릭터, <br>한 번에 찾아보세요',
     heroSub: '아이템 시세와 드랍, 내 레벨에 맞는 사냥터·퀘스트·장비까지 한곳에서 찾아요.',
@@ -1072,7 +1072,7 @@ function headerSearch(lang, tabs) {
   const ko = lang === 'ko';
   const pages = [...tabs.map(([p, , label]) => [label, href(langPath(lang, p))]),
     ...publishedGuides.filter((g) => g.lang === lang || (!LANGS.includes(lang) && g.lang === 'en')).map((g) => [g.h1 || g.title, href(langPath(lang, guidePath(g)))]),
-    [ko ? '오늘의 시세 리포트' : "Today's price report", href(langPath(lang, '/tools/market/today/'))], [ko ? '상점 스캔' : 'Shop scan', href(langPath(lang, '/tools/scan/'))],
+    [ko ? '오늘의 시세 리포트' : "Today's price report", href(langPath(lang, '/tools/market/today/'))], [ko ? '글클메 경매장 (자유시장 시세 검색)' : 'Auction house (Free Market price search)', href(langPath(lang, '/tools/market/'))], [ko ? '상점 스캔' : 'Shop scan', href(langPath(lang, '/tools/scan/'))],
     [ko ? '캐릭터 랭킹' : 'Character ranking', href(langPath(lang, '/rank/'))],
     [ko ? '글클메 인구수·동접 (망함?)' : 'Player count (is it dying?)', href(langPath(lang, '/population/'))],
     [ko ? '직업별 장비' : 'Gear by class', href(langPath(lang, '/equipment/'))], [ko ? '보스' : 'Bosses', href(langPath(lang, '/bosses/'))],
@@ -2497,8 +2497,8 @@ ${jsonScript('dm-data', { lang, t: { ...t.i, hits: t.hits, never: t.never, lines
 // and where to buy it now; next to the live top 10 and the scrolling feed of scanned listings.
 const MK = {
   ko: {
-    title: '글클메 시세: 자유시장 실시간 가격·추이·지금 파는 곳 | GMS Hub',
-    desc: '글클메(메이플 클래식 월드) 자유시장 실시간 시세. 유저들이 스캔한 상점 매물로 판매 중·판매 완료 중앙값, 7일 가격 추이, 많이 팔린 아이템 시세, 지금 파는 상점의 채널·방을 보여 줘요.',
+    title: '글클메 경매장·시세: 자유시장 실시간 가격·추이·지금 파는 곳 | GMS Hub',
+    desc: '글클메(메이플 클래식 월드) 경매장 대신 쓰는 자유시장 실시간 시세. 아이템 이름으로 검색하면 최저가, 판매 완료 중앙값, 7일 가격 추이, 지금 파는 상점의 채널·방이 바로 나와요.',
     h1: '글클메 실시간 시세',
     lead: '유저들이 스캔한 자유시장 상점을 모아 아이템별 시세를 보여 줘요. 아이템을 검색해 보세요.',
     placeholder: '아이템 이름 (예: 장갑 공격력, 일비, 메탈 완드)',
@@ -2531,7 +2531,7 @@ const MK = {
     table: { price: '가격', qty: '묶음', seller: '판매자', where: '위치', seen: '본 시각' }
   },
   en: {
-    title: 'MapleStory Classic World Price Tracker: Live Free Market Prices & Trends | GMS Hub',
+    title: 'MapleStory Classic World Auction House & Price Tracker: Live Free Market Prices | GMS Hub',
     desc: 'Live Free Market prices for MapleStory Classic World from shops players scanned: separate asking and sold medians, 7-day trends and recently observed shops (channel and room) for each item.',
     h1: 'Live Market Prices',
     lead: 'Prices from Free Market shops players scanned. Search an item.',
@@ -2614,7 +2614,31 @@ function marketBody(lang) {
 ${marketBrowser(lang, 0)}
 ${marketSnapshot(lang)}
 ${marketSold(lang)}
+${marketAuctionFaq(lang)}
 ${marketGuide(lang)}`;
+}
+
+// "글클메 경매장" (owner 2026-12-13: put auction-house words in SEO). Google/Naver autocomplete: 글클메 경매장, 글클메 경매장
+// 사이트, 메이플 클래식 경매장, 글로벌 클래식 메이플 경매장. The game has no auction house; the answer says so and points to
+// what this page does instead. Visible text plus FAQPage data (built in the HTML, readable without scripts).
+const AUCTION_FAQ = {
+  ko: [
+    ['글클메에 경매장이 있나요?', '없어요. 글클메(메이플 클래식 월드)는 옛날 메이플처럼 자유시장 개인 상점에서만 사고팔아요. 이 페이지가 자유시장 상점 매물을 아이템별로 모아 두니까, 경매장처럼 아이템 이름으로 검색해서 최저가와 파는 곳(채널·방)을 바로 찾으세요.'],
+    ['글클메 경매장 사이트는 어디예요?', '여기 GMS Hub 실시간 시세를 쓰세요. 위 검색창에 아이템 이름을 넣으면 지금 파는 매물이 싼 순서로 나오고, 판매자 이름을 눌러 상점 위치를 보고 귓말을 복사할 수 있어요. 갖고 싶은 아이템은 가격 알림을 걸어 두면 원하는 값 아래로 올라올 때 알려 드려요.'],
+    ['경매장처럼 내 물건을 올려서 팔려면 어떻게 해요?', '자유시장에 상점을 열고 상점 스캔으로 화면을 한 번 공유하세요. 내 상점 간판이 이 페이지 맨 위와 홈, 디스코드 #지금-열린-상점 채널에 24시간 떠요. 값은 팔릴 가격 계산기로 정하고, 판매 알림을 켜면 팔렸을 때 디스코드 DM이 와요.'],
+    ['경매장 시세는 얼마나 정확해요?', '판매 중 값과 팔린 값을 따로 보여 줘요. 실제로 손에 쥐는 값은 판매 완료 중앙값에 가까워요. 매물이 적은 아이템은 7일 가격 추이와 매물 하나하나의 점을 같이 보고 값을 정하세요.'],
+  ],
+  en: [
+    ['Is there an auction house in MapleStory Classic World?', 'No. Like old-school MapleStory, Classic World trades only through player shops in the Free Market. This page gathers those shop listings by item, so you can search an item like an auction house and see the lowest price and where it is sold (channel and room).'],
+    ['What can I use as a MapleStory Classic auction house site?', 'Use GMS Hub live prices. Type an item name above to list what is on sale now, cheapest first; open a seller to see the shop location and copy a whisper. Set a price alert to hear when an item is listed under your price.'],
+    ['How do I list my items like on an auction house?', 'Open a shop in the Free Market and share your screen once with Shop Scan. Your booth shows at the top of this page, on home and in the Discord #open-shops channel for 24 hours. Pick a price with the sell price check, and turn on sale alerts for a Discord DM when something sells.'],
+    ['How accurate are these prices?', 'Asking and sold prices are shown apart; what you actually get is close to the sold median. For items with few listings, read the 7-day trend and the individual listing dots before you set a price.'],
+  ],
+};
+function marketAuctionFaq(lang) {
+  const qa = AUCTION_FAQ[lang] || AUCTION_FAQ.en;
+  return `<section class="wrap prose guide mk-auction"><h2>${lang === 'ko' ? '글클메 경매장, 여기서 찾으세요' : 'MapleStory Classic auction house: use this page'}</h2>
+${qa.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</section>`;
 }
 
 // The live list above is drawn in the browser, so the page's own HTML used to name no item at all (Search Console,
@@ -3296,9 +3320,9 @@ function mesoText(lang, n) {
 
 const IT = {
   ko: {
-    title: '{name} 시세 · 가격 (글클메 자유시장) | GMS Hub',
+    title: '{name} 시세 · 가격 (글클메 경매장·자유시장) | GMS Hub',
     // With a price the title carries it, so the search result answers the question before the click.
-    titlePrice: '{name} 시세 {median} 메소 ({date}) · 글클메 자유시장 | GMS Hub',
+    titlePrice: '{name} 시세 {median} 메소 ({date}) · 글클메 경매장·자유시장 | GMS Hub',
     descNow: '{name} 글클메 자유시장 시세: 지금 판매 중 매물의 중앙값 {median} 메소 (판매 중 {open}건, 최저 {low}). 지금 파는 상점의 채널·방과 7일 추이도 보여 줘요.',
     nowHeadline: '판매 중 중앙값', nowSub: '판매 중 {open}건 · 최저 {low}', nowAsOf: '{date} 기준', nowAsOfLive: '방금 받은 실시간 시세예요', openN: '판매 {n}건', lastN: '최근 시세', lastHeadline: '최근 시세', lastSub: '지금은 판매 중인 매물이 없어요. 마지막으로 본 매물 기준이에요.',
     desc: '{name} 글클메 자유시장 시세: {basis} 중앙값 {median} 메소 (최근 매물 {n}건, {low}~{high}). 유저가 스캔한 상점 매물 기준이고, 7일 추이와 지금 파는 채널·방도 보여 줘요.',
@@ -3827,7 +3851,8 @@ for (const lang of LANGS) {
       desc: MK[lang].desc,
       body: marketBody(lang),
       modules: ['market.js', 'contributors.js', 'market-shops.js'],
-      ld: [appLd(MK[lang].h1, MK[lang].desc, '/tools/market/'), breadcrumbLd(lang, MK[lang].h1, '/tools/market/')]
+      ld: [appLd(MK[lang].h1, MK[lang].desc, '/tools/market/'), breadcrumbLd(lang, MK[lang].h1, '/tools/market/'),
+        { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: (AUCTION_FAQ[lang] || AUCTION_FAQ.en).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]
     },
     damage: {
       title: DMG[lang].title,
