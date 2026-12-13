@@ -21,3 +21,13 @@ test('kstDay rolls over at Korean midnight', () => {
   assert.equal(kstDay(Date.parse('2026-12-13T14:59:00Z')), '2026-12-13');
   assert.equal(kstDay(Date.parse('2026-12-13T15:00:00Z')), '2026-12-14');
 });
+
+import { saleMessage } from '../worker/src/sale-alerts.js';
+test('sale DM names each sold item with price and place, and links to turn it off', () => {
+  const m = saleMessage('Iqoo', [{ item: 1452006, price: 170000, qty: 1, channel: 38, room: 5 }, { item: 2000002, price: 300, qty: 50, channel: 38, room: 5 }],
+    (id, lang) => (lang === 'ko' ? { 1452006: '발터2000' }[id] : null));
+  assert.match(m, /팔렸어요/);
+  assert.match(m, /\*\*발터2000\*\* — 170,000 메소 · CH 38 자유시장 5/);
+  assert.match(m, /#2000002\*\* ×50 — 300 메소 \(개당\)/);
+  assert.match(m, /tools\/scan\/.*#sale-alert/);
+});

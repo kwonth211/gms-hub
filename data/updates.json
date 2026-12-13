@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "sale-alerts",
+   "version": "0.10.9",
+   "level": "patch",
+   "date": "2026-12-13",
+   "path": "/tools/scan/",
+   "ko": "판매 알림 — 스캔한 상점 물건이 팔리면 디스코드 DM으로 알려 줘요",
+   "en": "Sale alerts — a Discord DM when an item from your scanned shop sells",
+   "desc": {
+    "ko": "상점 스캔을 올린 뒤 '디스코드로 받기'를 누르면, 그 상점 물건이 팔린 게 확인될 때마다 디스코드 DM이 와요. 상점 3곳까지 받을 수 있고, 스캔 페이지에서 언제든 끌 수 있어요.",
+    "en": "After a shop scan, tap 'Yes, DM me' and the bot DMs you whenever an item from that shop is seen sold. Up to 3 shops; turn it off any time on the Shop Scan page."
+   }
+  },
+  {
    "id": "shop-views",
    "version": "0.10.8",
    "level": "patch",

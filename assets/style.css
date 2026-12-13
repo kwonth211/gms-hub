@@ -5868,3 +5868,13 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
    only in the shop window. */
 .trd-shop > .mks-rank { position: absolute; z-index: 2; top: 4px; left: 4px; margin: 0; padding: 1px 6px 1px 4px; font-size: .62rem; box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
 .trd-shop > .mks-rank.r1, .trd-shop > .mks-rank.r2, .trd-shop > .mks-rank.r3 { font-size: .66rem; }
+/* 판매 알림 offer under the scan results (assets/sale-alert.js, owner 2026-12-13). */
+.sale-alert { margin: 10px 0; display: grid; gap: 8px; }
+.sale-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 2px solid #5865f2; background: color-mix(in srgb, #5865f2 9%, var(--panel)); }
+.sale-ask p { margin: 0; display: grid; gap: 2px; }
+.sale-ask small { color: var(--text-2); font-size: .84rem; }
+.sale-btns { display: flex; gap: 6px; }
+.sale-on { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; font-size: .88rem; }
+.sale-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
+.sale-chip button { font: inherit; font-size: .74rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); cursor: pointer; }
+.sale-msg { margin: 0; font-size: .86rem; font-weight: 700; color: var(--accent-2); }

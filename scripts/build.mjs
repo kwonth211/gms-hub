@@ -2355,6 +2355,7 @@ ${openShopsBox(lang, 'scan', false)}
 <p id="scan-summary" class="muted"></p>
 <section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="3" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.qty)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.meso)}</th><th class="num">${esc(t.i.totals.after)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
 <p id="scan-myshop" class="scan-myshop" hidden></p>
+<div id="sale-alert" class="sale-alert" hidden></div>
 <p class="muted">${esc(t.privacy)}</p>
 </div>
 </div>

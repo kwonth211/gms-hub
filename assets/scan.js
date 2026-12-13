@@ -3,6 +3,7 @@
 // dev server, which keeps them as samples for building the shop reader.
 import { SHARE_SIZE } from './exp-reader.js';
 import { toolReport } from './tool-report.js';
+import { saleAlert } from './sale-alert.js';
 import { clientScale, detectScale, findChannel, findRoom, findShopRows, findShopRowsLoose, findTitleBand, matchItem, parsePriceLine, priceFromLine, readLine, readOwner, readShopMeso, findMesoBox, readStock, scrollTier, ambiguousName, narrowByTier } from './shop-reader.js';
 
 import { KERNING, placeLabel } from './place.js';
@@ -771,10 +772,12 @@ function applyEdit(r, tr, change) {
 
 // After an upload, the seller's own shop page (assets/shop-page.js) is one click away: "my character name" first, else the
 // seller of what was just sent (owner 2026-11-19: 내 상점 페이지).
+const sale = saleAlert(document.getElementById('sale-alert'), i18n.api);
 function showMyShop(sellers) {
   const box = document.getElementById('scan-myshop');
   const name = me() || sellers.find((s) => SELLER.test(s || ''));
   if (!box || !name || box.dataset.name === name) return;
+  sale.offer(name);
   box.dataset.name = name;
   const ko = i18n.lang === 'ko';
   const url = `${location.origin}/s/${encodeURIComponent(name)}${ko ? '' : '?lang=en'}`;
