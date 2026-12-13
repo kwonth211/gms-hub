@@ -33,9 +33,18 @@ export async function cachedPublicResponse(req, load, ctx) {
   const cache = caches.default;
   const hit = await cache.match(key).catch(() => null);
   if (hit) { const response = new Response(hit.body, hit); response.headers.set('X-GMS-Cache', 'HIT'); return response; }
+  // A second, day-long copy is the fallback when the database refuses (D1 "overloaded" lasts seconds to a minute,
+  // 2026-12-13): the visitor gets the last good answer instead of an error.
+  const staleUrl = new URL(url); staleUrl.searchParams.set('__gms_stale', '1');
+  const staleKey = new Request(staleUrl, { method: 'GET' });
   const response = await load();
+  if (response.status >= 500) {
+    const old = await cache.match(staleKey).catch(() => null);
+    if (old) { const r = new Response(old.body, old); r.headers.set('Cache-Control', 'public, max-age=30'); r.headers.set('X-GMS-Cache', 'STALE'); return r; }
+  }
   if (response.ok && /\bpublic\b/.test(response.headers.get('Cache-Control') || '')) {
-    const write = cache.put(key, response.clone()).catch(() => {});
+    const keep = new Response(response.clone().body, response); keep.headers.set('Cache-Control', 'public, max-age=86400');
+    const write = Promise.all([cache.put(key, response.clone()), cache.put(staleKey, keep)]).catch(() => {});
     if (ctx?.waitUntil) ctx.waitUntil(write); else await write;
   }
   response.headers.set('X-GMS-Cache', 'MISS');

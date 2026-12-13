@@ -111,3 +111,21 @@ test('credentials, writes, private endpoints, and errors never enter the public 
     assert.equal(cached, 0);
   } finally { delete globalThis.caches; }
 });
+
+test('a database failure serves the last good copy instead of an error', async () => {
+  await withCache(async () => {
+    let fail = false;
+    const get = () => cachedPublicResponse(new Request('https://test/market/history?id=2040801'), async () =>
+      fail ? Response.json({ error: 'market unavailable' }, { status: 503 }) : Response.json({ ok: 1 }, { headers: { 'Cache-Control': 'public, max-age=300' } }));
+    assert.equal((await get()).headers.get('X-GMS-Cache'), 'MISS');
+    fail = true;
+    // Drop the short copy, as if five minutes passed; the day-long copy answers.
+    const entries = globalThis.caches.default;
+    const orig = entries.match;
+    entries.match = async (req) => (new URL(req.url).searchParams.has('__gms_stale') ? orig(req) : undefined);
+    const r = await get();
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('X-GMS-Cache'), 'STALE');
+    assert.deepEqual(await r.json(), { ok: 1 });
+  });
+});

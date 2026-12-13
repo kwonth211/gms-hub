@@ -506,17 +506,20 @@ export async function marketHistory(env, p, delay = 0) {
   const cutoff = stamp(now - delay), late = ({ reporter, ...r }) => (delay > 0 && r.seen > cutoff && own({ reporter }) ? { ...r, seen: cutoff } : r);
   const listed = await all(
     env,
-    "SELECT price,qty,sold,seller,channel,room,first_seen,last_seen AS seen,opts,reporter FROM listings WHERE item=? AND last_seen>=? AND (first_seen<=? OR reporter NOT IN " + OWN_COLLECTORS + ")" + clause,
+    "SELECT id,price,qty,sold,seller,channel,room,first_seen,last_seen AS seen,opts,reporter FROM listings WHERE item=? AND last_seen>=? AND (first_seen<=? OR reporter NOT IN " + OWN_COLLECTORS + ")" + clause,
     [item, filtered ? stamp(now - 30 * DAY) : since, cutoff, ...values],
   );
   const rows = dailyPoints(listed, now, 7)
-    .map(({ first_seen, opts, ...r }) => late(opts ? {...r, opts:parseOptions(opts)} : r))
+    .map(({ id, first_seen, opts, ...r }) => late(opts ? {...r, opts:parseOptions(opts)} : r))
     .sort((a, b) => (a.seen < b.seen ? 1 : a.seen > b.seen ? -1 : a.seller < b.seller ? -1 : a.seller > b.seller ? 1 : a.price - b.price));
-  const current = await all(
-    env,
-    "SELECT price,qty,sold,seller,channel,room,last_seen AS seen,opts,reporter FROM listings WHERE item=? AND sold=0 AND last_seen>=? AND last_seen<=? AND (first_seen<=? OR reporter NOT IN " + OWN_COLLECTORS + ")" + clause + " ORDER BY price ASC,id ASC LIMIT 10001",
-    [item, stamp(now - DAY), end, cutoff, ...values],
-  );
+  // On sale now = the listings above that are unsold and seen in the last day, cheapest first. Taken from the same read
+  // instead of a second query (2026-12-13: history was most of the "D1 overloaded" errors; this halves its reads).
+  const dayAgo = stamp(now - DAY);
+  const current = listed
+    .filter((r) => !r.sold && r.seen >= dayAgo && r.seen <= end)
+    .sort((a, b) => a.price - b.price || a.id - b.id)
+    .slice(0, 10001)
+    .map(({ id, first_seen, ...r }) => r);
   // Aggregate only retained, option-bearing listings. Item-wide daily rollups
   // cannot be separated by options and must never fill a filtered chart.
   const days = new Map();
