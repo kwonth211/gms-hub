@@ -5848,7 +5848,6 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 /* 2026-12-13 owner: "내 상점 올리기" was hard to read (orange on the dark name tag) — a solid button-like tag now. */
 .mk-shops .mks-cta .trd-booth-name { color: var(--accent-ink); background: var(--accent-fill); box-shadow: 0 2px 0 var(--accent-edge); font-size: .74rem; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-shadow: none; }
 .mk-shops .mks-cta .trd-shop-where, .mk-shops .mks-cta .trd-shop-foot { color: var(--text); font-weight: 800; }
-.mk-shops .mks-views { font-size: .66rem; font-weight: 800; color: var(--accent-2); }
 .mk-shops .mks-price { color: var(--text); font-weight: 900; }
 .mks-dlg-views { font-size: .8rem; font-weight: 800; color: var(--accent-2); }
 .mk-shops .mks-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -2px 0 10px; font-size: .8rem; }
@@ -5865,3 +5864,7 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mks-rank.r2 { background: #e6ebf2; border-color: #9aa6b6; color: #2a3340; }
 .mks-rank.r3 { background: #f6d2b0; border-color: #c07a3c; color: #4a2508; }
 .trd-shopdlg-head h2 .mks-rank { vertical-align: middle; font-size: .7rem; }
+/* Owner 2026-12-13: the rank medal sits at the booth's top-left corner (the NEW tag keeps the top-right); viewer counts
+   only in the shop window. */
+.trd-shop > .mks-rank { position: absolute; z-index: 2; top: 4px; left: 4px; margin: 0; padding: 1px 6px 1px 4px; font-size: .62rem; box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
+.trd-shop > .mks-rank.r1, .trd-shop > .mks-rank.r2, .trd-shop > .mks-rank.r3 { font-size: .66rem; }

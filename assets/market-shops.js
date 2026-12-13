@@ -56,7 +56,7 @@ if (box) {
 <span class="trd-booth-body">${face}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name" translate="no">${esc(s.seller)}</span>${badge(s)}
 <span class="trd-shop-where">CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}</span>
-<span class="trd-shop-foot">${itemId && priceOf(s) < Infinity ? `<b class="mks-price">${nf.format(priceOf(s))}</b>` : open.length ? tr(`${open.length}개`, `${open.length} items`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span>${s.views ? `<span class="mks-views">${tr(`오늘 ${nf.format(s.views)}명 봄`, `${nf.format(s.views)} views today`)}</span>` : ''}</a>`;
+<span class="trd-shop-foot">${itemId && priceOf(s) < Infinity ? `<b class="mks-price">${nf.format(priceOf(s))}</b>` : open.length ? tr(`${open.length}개`, `${open.length} items`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span></a>`;
   };
   // How many booths fit in one row of the grid right now (matches the CSS minmax width).
   const perRow = () => { const grid = box.querySelector('.mks-grid'); const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0; return Math.max(2, cols || Math.floor(((grid?.clientWidth || 360) + 8) / 132)); };
