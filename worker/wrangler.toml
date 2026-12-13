@@ -34,6 +34,8 @@ DISCORD_TRADE_CHANNEL = "1571870717958430834"
 # New guilds and parties made on the site are announced here (src/board-posts.js, owner 2026-12-03).
 DISCORD_GUILD_CHANNEL = "1578056670003597323"
 DISCORD_PARTY_CHANNEL = "1574335564755247225"
+# Shops uploaded with Shop Scan get a card in #🏪지금-열린-상점-shops (src/discord-shops.js, owner 2026-12-13).
+DISCORD_SHOPS_CHANNEL = "1581630678288834581"
 # Small hourly batches; existing daily usage is retained across a policy change. D1 free allows 100,000 rows written a
 # day and every index entry counts, so a listing costs about four: 9,000 listings a day leaves room for megaphones.
 MARKET_BATCH_PAUSED = "false"

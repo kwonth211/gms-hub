@@ -4,8 +4,9 @@
 // opens /trade/?shop=<name> in a new tab. Hidden when no shop has anything left on sale.
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
+import { countView } from './shop-view.js';
 
-const box = document.getElementById('mk-shops');
+const box = document.getElementById('mk-shops-item') || document.getElementById('mk-shops');
 if (box) {
   const ko = document.documentElement.lang === 'ko', tr = (k, e) => (ko ? k : e);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -26,6 +27,9 @@ if (box) {
   // for the market page's own item list and link.
   const scan = box.dataset.scan || '', place = box.dataset.place || 'market', marketPath = box.dataset.market || location.pathname;
   const itemsUrl = box.dataset.items || (document.getElementById('mk-data') && JSON.parse(document.getElementById('mk-data').textContent).itemsUrl);
+  // Item pages (data-item): only the shops selling that item, cheapest first, each booth showing its price for it.
+  const itemId = Number(box.dataset.item) || 0;
+  const priceOf = (s) => s.items.find((i) => i[0] === itemId && !i[3])?.[1] ?? Infinity;
   const isNew = (at) => Date.now() - Date.parse(`${String(at).replace(' ', 'T')}Z`) < 30 * 60000;
   const ctaBooth = () => `<a class="trd-shop mks-cta" href="${esc(scan)}" data-scan-cta="shops-${esc(place)}" data-discover="shops_scan" data-discover-place="${esc(place)}">
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board">${tr('내 상점 자리', 'Your shop here')}</span>
@@ -48,7 +52,7 @@ if (box) {
 <span class="trd-booth-body">${face}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name" translate="no">${esc(s.seller)}</span>
 <span class="trd-shop-where">CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}</span>
-<span class="trd-shop-foot">${open.length ? tr(`${open.length}개`, `${open.length} items`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span></a>`;
+<span class="trd-shop-foot">${itemId && priceOf(s) < Infinity ? `<b class="mks-price">${nf.format(priceOf(s))}</b>` : open.length ? tr(`${open.length}개`, `${open.length} items`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span>${s.views ? `<span class="mks-views">${tr(`오늘 ${nf.format(s.views)}명 봄`, `${nf.format(s.views)} views today`)}</span>` : ''}</a>`;
   };
   // How many booths fit in one row of the grid right now (matches the CSS minmax width).
   const perRow = () => { const grid = box.querySelector('.mks-grid'); const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0; return Math.max(2, cols || Math.floor(((grid?.clientWidth || 360) + 8) / 132)); };
@@ -62,12 +66,24 @@ if (box) {
   const load = async () => {
     const d = await fetch(`${box.dataset.api}/market/scan-shops`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     shops = (d?.shops || []).filter((s) => s.items.length).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    if (itemId) shops = shops.filter((s) => priceOf(s) < Infinity).sort((a, b) => priceOf(a) - priceOf(b));
+    const top = (d?.top || []).filter((r) => r.name);
     window.dispatchEvent(new CustomEvent('gms-scan-shops', { detail: shops.map((x) => `${String(x.seller).toLowerCase()}|${x.ch}|${x.room}`) }));
+    if (itemId && !shops.length) {
+      if (!scan) return;
+      box.innerHTML = `<p class="mks-none">${tr('아직 이 아이템을 파는 스캔 상점이 없어요. 이 아이템을 팔고 있다면 상점을 올려 보세요. 이 칸에 내 상점이 떠요.', 'No scanned shop sells this item yet. Selling it? Upload your shop and it shows up here.')} <a class="btn small-btn" href="${esc(scan)}" data-scan-cta="shops-${esc(place)}" data-discover="shops_scan" data-discover-place="${esc(place)}">${tr('내 상점 올리기', 'Add my shop')}</a></p>`;
+      box.hidden = false;
+      return;
+    }
     if (!shops.length && !scan) return;
     const fresh = shops.filter((s) => isNew(s.at)).length;
     const sub = shops.length ? tr(`${nf.format(shops.length)}곳 · 최근 24시간${fresh ? ` · 30분 안에 ${fresh}곳` : ''}`, `${nf.format(shops.length)} · last 24 hours${fresh ? ` · ${fresh} in 30 min` : ''}`) : tr('오늘은 아직 없어요. 첫 상점을 올려 보세요', 'None yet today. Be the first');
     const lead = scan ? `<p class="mks-lead">${tr('게임 화면을 한 번 공유하면 내 상점이 여기 올라가요. 보고 온 사람이 귓말로 찾아와요.', 'Share your game window once and your shop shows up here. Buyers whisper you from it.')}</p>` : '';
-    box.innerHTML = `<div class="mks-head"><h2>${tr('지금 열린 상점', 'Open shops now')} <small>${sub}</small></h2><a href="${trade}#tb-shops" data-mks-all>${tr('팝니다·삽니다에서 보기', 'Open the trade board')}</a></div>${lead}<div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>`;
+    // This week's top uploaders (home only): a small thank-you row that also says scanning is noticed.
+    const medal = ['🥇', '🥈', '🥉'];
+    const topRow = box.dataset.top && top.length ? `<p class="mks-top"><span>${tr('이번 주 많이 올린 사람', 'Top uploaders this week')}</span>${top.map((r, i) => `<b translate="no">${medal[i]} ${esc(r.name)}</b>`).join('')}<a href="${esc(box.dataset.top)}">${tr('순위 보기', 'Leaderboard')}</a></p>` : '';
+    const h = itemId ? tr(`이 아이템 파는 상점 <small>${nf.format(shops.length)}곳 · 싼 순서</small>`, `Shops selling this <small>${nf.format(shops.length)} · cheapest first</small>`) : `${tr('지금 열린 상점', 'Open shops now')} <small>${sub}</small>`;
+    box.innerHTML = `<div class="mks-head"><h2>${h}</h2><a href="${trade}#tb-shops" data-mks-all>${tr('팝니다·삽니다에서 보기', 'Open the trade board')}</a></div>${itemId ? '' : lead}${topRow}<div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>`;
     box.hidden = false;
     shown = perRow();
     draw();
@@ -107,8 +123,14 @@ ${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
 <ul class="trd-silist">${rows}</ul>
 <div class="trd-shopdlg-foot"><button type="button" class="btn small-btn" data-whisper="${esc(s.seller)}">${tr('귓말 복사', 'Copy whisper')}</button>
+<span class="mks-dlg-views" data-views>${s.views ? tr(`오늘 ${nf.format(s.views)}명이 이 상점을 봤어요`, `${nf.format(s.views)} people viewed this shop today`) : ''}</span>
 <span class="muted small">${tr('상점 스캔으로 주인이 직접 올린 상점이에요. 아이템을 누르면 그 아이템 시세가 나와요.', 'The owner uploaded this shop with Shop Scan. Tap an item for its market price.')}</span></div>`;
     if (!dlg.open) dlg.showModal();
+    countView(box.dataset.api, s.seller).then((n) => {
+      if (!n || !dlg.open) return;
+      const el = dlg.querySelector('[data-views]');
+      if (el) el.textContent = tr(`오늘 ${nf.format(n)}명이 이 상점을 봤어요`, `${nf.format(n)} people viewed this shop today`);
+    });
     window.track?.('market_shop_open', { page_type: place, items: s.items.filter((i) => !i[3]).length });
   };
   box.addEventListener('click', (e) => {

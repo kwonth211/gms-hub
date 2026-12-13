@@ -8,6 +8,7 @@ import { uniqueListings, sellCurve, bandAt, sellAdvice, rankAmong, medianPrice }
 import { ko, tr, esc, nf, icon, money, mesos, pct, pips, track, getJson, moneyInput, picker, priceSlider, versus, ago } from './trade-ui.js';
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
+import { countView } from './shop-view.js';
 import { priceRows, inPriceBasis } from './price-basis.js';
 
 const root = document.getElementById('tb-page');
@@ -262,6 +263,8 @@ function drawShops() {
 }
 async function openShop(s) {
   const dlg = $('tb-shopdlg'), body = $('tb-shopdlg-body');
+  let views = s.views || 0;
+  countView(api, s.seller).then((n) => { if (n) { views = n; s.views = n; if (dlg.open) draw(); } });
   const draw = () => {
     const rows = s.items.map(([id, price, qty, sold, opts]) => {
       // Gear prices depend on the piece's options: only a clean piece is measured against the (clean-copy) market price.
@@ -279,6 +282,7 @@ ${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
 <ul class="trd-silist">${rows}</ul>
 <div class="trd-shopdlg-foot"><button type="button" class="btn small-btn" data-whisper="${esc(s.seller)}">${tr('귓말 복사', 'Copy whisper')}</button>
+${views ? `<span class="mks-dlg-views">${tr(`오늘 ${nf.format(views)}명이 이 상점을 봤어요`, `${nf.format(views)} people viewed this shop today`)}</span>` : ''}
 <span class="muted small">${tr('값 옆 %는 시세보다 얼마나 비싸고 싼지예요. 게임에서 사기 전에 다시 확인하세요.', 'The % is how far each price is from the market. Check again in game before you buy.')}</span></div>`;
   };
   draw();

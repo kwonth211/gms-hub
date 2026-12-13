@@ -5843,6 +5843,18 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mk-shops .mks-cta .trd-booth-board { color: var(--accent-2); font-weight: 900; }
 .mk-shops .mks-cta .trd-booth-bar { justify-content: center; }
 .mks-cta-plus { font-size: 1.1rem; font-weight: 900; line-height: 1; color: var(--accent-2); }
-.mk-shops .mks-cta .trd-booth-name { color: var(--accent-2); font-weight: 900; }
 .mk-shops .mks-new::after { content: 'NEW'; position: absolute; top: 4px; right: 4px; padding: 1px 5px; border-radius: 6px; font-size: .58rem; font-weight: 900; letter-spacing: .02em; color: #fff; background: var(--danger, #d64545); }
 :lang(ko) .mk-shops .mks-new::after { content: '방금'; }
+/* 2026-12-13 owner: "내 상점 올리기" was hard to read (orange on the dark name tag) — a solid button-like tag now. */
+.mk-shops .mks-cta .trd-booth-name { color: var(--accent-ink); background: var(--accent-fill); box-shadow: 0 2px 0 var(--accent-edge); font-size: .74rem; font-weight: 900; padding: 3px 10px; border-radius: 999px; text-shadow: none; }
+.mk-shops .mks-cta .trd-shop-where, .mk-shops .mks-cta .trd-shop-foot { color: var(--text); font-weight: 800; }
+.mk-shops .mks-views { font-size: .66rem; font-weight: 800; color: var(--accent-2); }
+.mk-shops .mks-price { color: var(--text); font-weight: 900; }
+.mks-dlg-views { font-size: .8rem; font-weight: 800; color: var(--accent-2); }
+.mk-shops .mks-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: -2px 0 10px; font-size: .8rem; }
+.mk-shops .mks-top span { color: var(--muted); font-weight: 700; }
+.mk-shops .mks-top b { font-weight: 800; }
+.mk-shops .mks-top a { color: var(--accent-2); font-size: .76rem; }
+.mk-shops .mks-none { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border: 1px dashed var(--accent-fill); border-radius: 12px; background: var(--accent-soft); font-size: .84rem; }
+.shop-views { margin: 6px 0 0; font-weight: 800; color: var(--accent-2); }
+.scan-myshop-views { display: block; margin-top: 6px; font-weight: 700; }

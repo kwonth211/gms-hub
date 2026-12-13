@@ -787,6 +787,15 @@ function showMyShop(sellers) {
     track('shop_link_copy', { what: 'scan', result: ok ? 'ok' : 'fail' });
   });
   box.querySelector('[data-myshop="open"]').addEventListener('click', () => track('shop_page_open', { from: 'scan' }));
+  // 상점 조회수 (owner 2026-12-13): how many people opened this shop today, so the seller sees the scan paying off.
+  fetch(`${i18n.api}/market/shop-views?n=${encodeURIComponent(name)}`).then((r) => (r.ok ? r.json() : null)).then((v) => {
+    if (!v || box.dataset.name !== name) return;
+    const p = document.createElement('small');
+    p.className = 'scan-myshop-views';
+    p.textContent = ko ? (v.today ? `👀 오늘 ${v.today}명이 내 상점을 봤어요 (7일 ${v.week}명)` : '👀 홈·시세·디스코드에 내 상점 간판이 떴어요. 보러 온 사람 수가 여기 나와요.')
+      : (v.today ? `👀 ${v.today} people viewed your shop today (${v.week} in 7 days)` : '👀 Your booth is up on home, live prices and Discord. Views will show here.');
+    box.append(p);
+  }).catch(() => {});
 }
 
 function updateSummary() {

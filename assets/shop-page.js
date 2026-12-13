@@ -4,6 +4,7 @@
 import { itemAttrs } from './item-attrs.js';
 import { optBadge, loadTips } from './opt-grade.js';
 import { placeLabel } from './place.js';
+import { countView } from './shop-view.js';
 
 const root = document.getElementById('shop-page');
 const api = document.body.dataset.priceApi;
@@ -92,9 +93,17 @@ async function show(name) {
 <div class="shop-share"><button type="button" class="btn" data-copy="${esc(url)}" data-what="link">${tr('🔗 링크 복사', '🔗 Copy link')}</button><button type="button" class="btn ghost" data-copy="${esc(line)}" data-what="line">${tr('📋 홍보 문구 복사', '📋 Copy post text')}</button></div>
 </header>
 <p class="shop-preview">${esc(line)}</p>
+<p class="shop-views" data-views hidden></p>
 <ul class="shop-items">${here.map(card).join('')}</ul>
 ${other.length ? `<details class="shop-other"><summary>${tr(`예전 위치에서 본 매물 ${other.length}개`, `${other.length} listings seen at earlier spots`)}</summary><ul class="shop-items">${other.map(card).join('')}</ul></details>` : ''}
 <p class="muted small">${tr('최근 24시간 안에 상점 스캔이나 수집기로 확인된 매물이에요. 가격은 판매자가 건 가격이고, 시세는 같은 아이템의 판매 중 중앙값이에요.', 'Listings seen by shop scans or the collector in the last 24 hours. Prices are what the seller asks; market is the median asking price of the same item.')}</p>`;
+  // 상점 조회수 (owner 2026-12-13): this visit counts once a day; the count tells the owner the link works.
+  countView(api, name).then((n) => {
+    const el = body.querySelector('[data-views]');
+    if (!n || !el) return;
+    el.textContent = tr(`👀 오늘 ${nf.format(n)}명이 이 상점을 봤어요`, `👀 ${nf.format(n)} people viewed this shop today`);
+    el.hidden = false;
+  });
 }
 
 root?.addEventListener('click', async (e) => {

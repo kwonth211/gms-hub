@@ -1562,9 +1562,9 @@ ${sections}
 
 // "지금 열린 상점" booths (assets/market-shops.js) outside the market page (owner 2026-12-13: show the scanned shops on
 // home and where sellers are, so more people scan theirs). withCta puts a "내 상점 올리기" booth first.
-function openShopsBox(lang, place, withCta = true) {
+function openShopsBox(lang, place, withCta = true, item = 0) {
   const ko = lang === 'ko';
-  return `<section class="mk-shops mk-shops-wide" id="mk-shops" hidden data-place="${place}" data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}"${withCta ? ` data-scan="${esc(href(langPath(lang, '/tools/scan/')))}"` : ''} aria-label="${ko ? '지금 열린 상점' : 'Open shops now'}"></section>`;
+  return `<section class="mk-shops mk-shops-wide" id="${item ? 'mk-shops-item' : 'mk-shops'}" hidden data-place="${place}"${item ? ` data-item="${item}"` : ''}${place === 'home' ? ` data-top="${href(langPath(lang, '/contributors/'))}"` : ''} data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}"${withCta ? ` data-scan="${esc(href(langPath(lang, '/tools/scan/')))}"` : ''} aria-label="${ko ? '지금 열린 상점' : 'Open shops now'}"></section>`;
 }
 
 function marketStories(lang) {
@@ -2592,6 +2592,7 @@ ${fixed ? '' : plusTeaser(lang, 'market')}
 ${collectionStatus(lang)}</div>`;
   return `<div class="${fixed ? 'mk market-browser mb-single' : 'wrap mk market-browser'}">
 ${fixed ? '' : statusTabs}<div class="mb-workspace" id="mb-workspace">${fixed ? '' : browser}<section id="mk-detail" class="panel mb-detail"${fixed ? '' : ' hidden'} aria-label="${tr('선택한 아이템','Selected item')}">${placeholder || ''}</section></div>
+${fixed ? openShopsBox(lang, 'item', true, fixed) : ''}
 <dialog id="mb-shop" class="mb-shop"><div id="mb-shop-body"></div></dialog>
 ${fixed ? '' : ct}
 ${fixed ? `<template id="mb-offstage">${statusTabs}${browser}${ct}${foot}</template>` : foot}
@@ -4437,7 +4438,7 @@ ${farmFaq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
           : priceOf(i)?.median ? fill(it.titlePrice, { name, median: mesoText(lang, shownMedian(i)), date: PRICES_DATE.slice(5).replace('-', '/') }) : fill(dropOnly ? it.titleDrop : it.title, { name: itemSeoName(lang, i) }),
         desc: itemDesc(lang, i),
         body: itemBody(lang, i),
-        modules: priceOf(i) ? ['market.js', 'info-notes.js'] : ['info-notes.js'],
+        modules: priceOf(i) ? ['market.js', 'info-notes.js', 'market-shops.js'] : ['info-notes.js'],
         noindex: !INDEXABLE.includes(i),
         ld: [breadcrumbLd(lang, fill(dropOnly ? it.h1Drop : it.h1, { name: itemSeoName(lang, i) }), itemPath(i)), ...itemFaqLd(lang, i)]
       })

@@ -4,6 +4,8 @@
 //                                             items: [[item, price, qty, sold, opts|null]] }] }
 // Reads stay small: scan_shops holds a few dozen rows a day, and each shop's listings come through the
 // listings(seller, channel, room, last_seen) index. The answer is a 5-minute snapshot.
+import { viewsFor } from './shop-views.js';
+
 export const WINDOW_H = 24;
 export const MAX_SHOPS = 60;
 export const FACE_DAYS = 7;
@@ -66,7 +68,12 @@ export async function scanShops(env) {
   const list = [...by.values()].filter((s) => newest.get(s.seller.toLowerCase()) === s && s.items.length);
   for (const s of list) s.items.sort((a, b) => a[3] - b[3] || b[1] - a[1]);
   list.sort((a, b) => (a.seen < b.seen ? 1 : a.seen > b.seen ? -1 : 0));
-  return { at: new Date().toISOString(), shops: list };
+  // Today's viewers per shop (shop-views.js) and this week's top uploaders (stored hourly by leaderboardToDiscord),
+  // so the booths and the home list need no extra request (owner 2026-12-13).
+  const views = await viewsFor(env, list.map((s) => s.seller)).catch(() => new Map());
+  for (const s of list) s.views = views.get(s.seller.toLowerCase()) || 0;
+  const top = await env.DB.prepare("SELECT json FROM snapshots WHERE key = 'contrib-top'").first().then((r) => (r ? JSON.parse(r.json) : [])).catch(() => []);
+  return { at: new Date().toISOString(), shops: list, top };
 }
 
 // A few shop owners' pictures per run from ClassicRank (lookup = rank.js lookupCharacter): the newest shops first,

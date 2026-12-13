@@ -40,6 +40,8 @@ import { Presence, handlePresence, handlePresencePeak } from './presence.js';
 import { adsTxtReads, handleHit, handleToolReport, handleTraffic, logBlock, logError, mailNewErrors, noteError, noteText, wipeShut , overloadTimes } from './traffic.js';
 import { refreshRank, rankSnapshot, lookupCharacter } from './rank.js';
 import { noteScanShops, scanShops, refreshFaces, pruneScanShops } from './scan-shops.js';
+import { noteShopView, shopViews, pruneShopViews } from './shop-views.js';
+import { openShopsToDiscord } from './discord-shops.js';
 import { validRoom } from '../../assets/place.js';
 import { handleShopLink } from './shop-preview.js';
 import { trendsToDiscord, marketToDiscord, newsToDiscord, freeMegaToDiscord, freeMegaGoneFromDiscord } from './discord.js';
@@ -570,7 +572,7 @@ const api = {
     heavy.push(['plus-deals', () => refreshDeals(env)]);
     // Once a day (the 16:00 UTC run, a quiet hour in Korea): rollups, prunes, retention, then the one-day re-summary.
     if (now.getUTCHours() === 16 && now.getUTCMinutes() < 15) {
-      heavy.push(['daily-rollups', () => storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => pruneParties(env)).then(() => pruneGuilds(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune'))]);
+      heavy.push(['daily-rollups', () => storeDailyRollups(env).catch(fail('daily-rollups')).then(() => pruneMegaphones(env)).then(() => pruneFreeMegas(env)).then(() => pruneScanShops(env)).then(() => pruneShopViews(env)).then(() => prunePlusMetrics(env)).then(() => pruneJourneyMetrics(env)).then(() => pruneParties(env)).then(() => pruneGuilds(env)).then(() => env.DB.prepare("DELETE FROM listing_gone WHERE at < datetime('now', '-31 days')").run()).catch(fail('daily-prune'))]);
       heavy.push(['archive-listings', () => archiveListings(env).catch(fail('archive-listings')).then(() => reconcileItemMarket(env)).catch(fail('reconcile-market'))]);
     }
     // Megaphone trend snapshot hourly; four times a day (00, 06, 12, 18 UTC) it also goes to the Discord trends channel.
@@ -578,6 +580,15 @@ const api = {
       await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('mega-stats',?,datetime('now'))").bind(JSON.stringify(d)).run();
       if (now.getUTCHours() % 6 === 0) await trendsToDiscord(env, d, await itemLabel(), (await freshSnapshot(env, 'market-catalog', 60).catch(() => null)) || (await marketCatalog(env).catch(() => null)));
     })]);
+    // Shop Scan shops as cards in #🏪지금-열린-상점-shops (discord-shops.js): reads the 5-minute scan-shops snapshot.
+    heavy.push(['discord-open-shops', async () => {
+      let data = await freshSnapshot(env, 'scan-shops', 15);
+      if (!data) {
+        data = await scanShops(env);
+        await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('scan-shops',?,datetime('now'))").bind(JSON.stringify(data)).run();
+      }
+      await openShopsToDiscord(env, data, await itemLabel());
+    }]);
     // Population page (/population/): a few snapshot rows merged into 'population' right after the megaphone stats.
     if (now.getUTCMinutes() < 15) heavy.push(['population', () => refreshPopulation(env)]);
     // Live price board (pinned card edited twice an hour) in #시세-거래-market.
@@ -965,6 +976,18 @@ const api = {
         }
         return json(data, cors, 200, 'public, max-age=60');
       } catch (e) { noteError(req, e); return json({ error: 'shops unavailable' }, cors, 503); }
+    }
+
+    // 상점 조회수 (shop-views.js): one count per person per shop per day.
+    if (url.pathname === '/market/shop-view' && req.method === 'POST') {
+      const body = await req.json().catch(() => null);
+      const who = await visitorHash(req.headers.get('CF-Connecting-IP') || '', 'shop-view', env.VOTE_SALT);
+      const out = await noteShopView(env, body?.seller, who);
+      return json(out, cors, out.status || 200, 'no-store');
+    }
+    if (url.pathname === '/market/shop-views' && req.method === 'GET') {
+      const out = await shopViews(env, url.searchParams.get('n'));
+      return json(out, cors, out.status || 200, 'public, max-age=60');
     }
 
     if (url.pathname === '/market/top' && req.method === 'GET') {

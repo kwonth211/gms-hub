@@ -123,7 +123,11 @@ export async function leaderboardToDiscord(env) {
   const components = [{ type: 1, components: [
     { type: 2, style: 5, label: '상점 스캔 올리기', url: 'https://gms-hub.com/ko/tools/scan/?utm_source=discord&utm_medium=board' },
     { type: 2, style: 5, label: '전체 순위', url: 'https://gms-hub.com/ko/contributors/?utm_source=discord&utm_medium=board' }] }];
-  return keepCard(env, 'discord-leaderboard', channel, { embeds: [leaderboardEmbed(await contributorsData(env))], components, allowed_mentions: { parse: [] } });
+  const d = await contributorsData(env);
+  // This week's top three for the "지금 열린 상점" lists (scan-shops.js reads it; owner 2026-12-13).
+  const top = d.week.slice(0, 3).map((r) => ({ name: r.game || (r.anon ? '' : r.name) || '', avatar: r.anon ? '' : r.avatar || '', scans: r.scans, points: r.points }));
+  await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('contrib-top',?,datetime('now'))").bind(JSON.stringify(top)).run().catch(() => null);
+  return keepCard(env, 'discord-leaderboard', channel, { embeds: [leaderboardEmbed(d)], components, allowed_mentions: { parse: [] } });
 }
 
 export async function handleContributors(req, env, cors) {
