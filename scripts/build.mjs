@@ -318,7 +318,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
 <p>Plus는 로그인한 디스코드 계정에서 쓰는 유료 대시보드예요. 국내 가격은 월 2,900원, PayPal 한 달 이용권은 US$2.00예요. 결제 화면에서 이용 기간과 자동갱신 여부를 확인하고 동의한 뒤 결제해요. 카드 자동갱신은 다음 결제 전에 구독 페이지에서 해지할 수 있고, 해지 후에도 결제한 기간은 남아요. 토스페이·카카오페이·PayPal·계좌이체 이용권은 자동갱신되지 않아요. 계좌이체는 입금이 확인된 때부터 한 달이에요. 하루 안에 입금이 확인되지 않은 신청은 자동으로 취소돼요. 현금영수증은 결제·환불 문의로 요청하면 발급해요.</p>
 <p>결제 후 7일 이내 환불 요청은 전액 환불하고, 이후에는 남은 이용 기간을 일할 계산해 환불해요. 환불한 이용권은 종료돼요. 결제·환불 문의는 contact@gms-hub.com으로 보내 주세요. 무료 알림 10개는 Plus 없이도 이용해요.</p>
 <h2>사업자 정보</h2>
-<p>상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · 경기도 용인시 수지구 정평로13번길 20, 101동 1607호 · contact@gms-hub.com</p>
+<p>상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · contact@gms-hub.com</p>
 <h2>8. 약관 변경</h2>
 <p>약관이 바뀌면 이 페이지에 반영하고 시행일을 고쳐 적어요.</p>
 <h2>9. 문의</h2>
@@ -558,7 +558,7 @@ ${config.adfit ? `<p>The ads currently on the site are served by Kakao AdFit, Ka
 <p>Plus is a paid dashboard attached to your signed-in Discord account. Domestic access costs ₩2,900 per month; a PayPal one-month pass costs US$2.00. Review and agree to the access period and renewal terms before paying. Cancel card renewal on the membership page before the next charge; your paid period remains available. Toss Pay, Kakao Pay, PayPal and bank-transfer passes do not renew automatically. A bank-transfer pass runs one month from the confirmed deposit; requests without a deposit within one day are cancelled.</p>
 <p>Request a refund within seven days for a full refund. After seven days, we refund the unused period on a daily prorated basis. Refunding ends the corresponding pass. Email contact@gms-hub.com for payment and refund help. The ten free alerts remain available without Plus.</p>
 <h2>Business information</h2>
-<p>Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · 101-1607, 20 Jeongpyeong-ro 13beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Korea · contact@gms-hub.com</p>
+<p>Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · contact@gms-hub.com</p>
 <h2>8. Changes</h2>
 <p>If these terms change, we update this page and the effective date below.</p>
 <h2>9. Contact</h2>
@@ -1155,7 +1155,7 @@ function footer(lang) {
   return `<footer class="site-footer"><div class="charm-walk" aria-hidden="true"><span class="walker w1">${spriteSvg('mushroom', 30)}</span><span class="walker w2">${spriteSvg('slime', 26)}</span></div><div class="wrap">
 <div class="footer-brand">${logoImg(30)}<strong>GMS Hub</strong></div>
 <p>${esc(t.footerDisclaimer)}</p>
-<p class="footer-biz">${lang === 'ko' ? '상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · 경기도 용인시 수지구 정평로13번길 20, 101동 1607호 · contact@gms-hub.com' : 'Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · 101-1607, 20 Jeongpyeong-ro 13beon-gil, Suji-gu, Yongin-si, Gyeonggi-do, Korea · contact@gms-hub.com'}</p>
+<p class="footer-biz">${lang === 'ko' ? '상호 훅스 · 대표 권태훈 · 사업자등록번호 334-02-03559 · 통신판매업 신고 면제(간이과세자) · contact@gms-hub.com' : 'Operator: 훅스 (Hooks), Kwon Taehoon · Korean business registration 334-02-03559 · contact@gms-hub.com'}</p>
 ${'' /* No-scraping notice on every page (owner, 2026-11-18); the full clause is section 7 of the terms. */}<p class="footer-noscrape">${esc(t.footerNoScrape || T.en.footerNoScrape)} <a href="${href(langPath(lang, '/terms/'))}">${t.terms}</a></p>
 <p><button type="button" class="charm-toggle" data-charm-toggle><span class="charm-on-label">${lang === 'ko' ? '눈 효과 끄기' : 'Turn off snow'}</span><span class="charm-off-label">${lang === 'ko' ? '눈 효과 켜기' : 'Turn on snow'}</span></button></p>
 <p>${guides.some((g) => g.lang === lang) ? `<a href="${href(langPath(lang, '/guides/'))}">${t.navGuides}</a> · ` : ''}<a href="${href(langPath(lang, '/about/'))}">${t.navAbout}</a> · <a href="${href(langPath(lang, '/privacy/'))}">${t.privacy}</a> · <a href="${href(langPath(lang, '/terms/'))}">${t.terms}</a> · <a href="${href(langPath(lang, '/contact/'))}">${lang === 'ko' ? '문의·협찬·후원' : 'Contact and support'}</a> · <a href="${issuesUrl}" target="_blank" rel="noopener">GitHub</a>${config.discord ? ` · <a href="${esc(dcInvite(lang))}" target="_blank" rel="noopener" data-discord="footer">${DISCORD_ICON(14)}${lang === 'ko' ? '디스코드' : 'Discord'}</a> · <a href="${href(langPath(lang, '/discord-bot/'))}">${lang === 'ko' ? '디스코드 봇' : 'Discord bot'}</a>` : ''}${Object.values(config.support || {}).some(Boolean) ? ` · <a href="${href(langPath(lang, '/contact/'))}#support" data-support="footer">${lang === 'ko' ? '서버비 후원' : 'Help cover the server bill'}</a>` : ''}</p>
