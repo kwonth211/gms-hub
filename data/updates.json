@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "open-shops-home",
+   "version": "0.10.7",
+   "level": "patch",
+   "date": "2026-12-13",
+   "path": "/tools/scan/",
+   "ko": "지금 열린 상점 — 홈과 팔릴 가격 계산기에서 스캔한 상점 보기",
+   "en": "Open shops now — scanned shops on home and the sell price check",
+   "desc": {
+    "ko": "홈과 팔릴 가격 계산기, 상점 스캔 페이지에 최근 24시간 동안 올라온 상점 간판이 떠요. 30분 안에 올라온 상점에는 '방금' 표시가 붙고, 맨 앞 '내 상점 올리기'를 누르면 바로 스캔을 시작할 수 있어요.",
+    "en": "Booths of shops uploaded in the last 24 hours now show on home, the sell price check and the Shop Scan page. Shops from the last 30 minutes carry a NEW tag, and the 'Add my shop' booth up front starts a scan."
+   }
+  },
+  {
    "id": "scan-perks",
    "version": "0.10.6",
    "level": "patch",

@@ -1560,6 +1560,13 @@ ${sections}
 </div>`;
 }
 
+// "지금 열린 상점" booths (assets/market-shops.js) outside the market page (owner 2026-12-13: show the scanned shops on
+// home and where sellers are, so more people scan theirs). withCta puts a "내 상점 올리기" booth first.
+function openShopsBox(lang, place, withCta = true) {
+  const ko = lang === 'ko';
+  return `<section class="mk-shops mk-shops-wide" id="mk-shops" hidden data-place="${place}" data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}"${withCta ? ` data-scan="${esc(href(langPath(lang, '/tools/scan/')))}"` : ''} aria-label="${ko ? '지금 열린 상점' : 'Open shops now'}"></section>`;
+}
+
 function marketStories(lang) {
   const ko = lang === 'ko';
   const picks = [
@@ -1720,6 +1727,7 @@ ${gameNews(lang)}
 ${updatesSection(lang)}
 </div>
 <section class="wrap my-char" id="my-char" data-finder="${esc(href(langPath(lang, '/tools/training/')))}" data-hub="${esc(href(`/assets/char-hub.json?v=${moduleVersion}-${BUILD_DATE}`))}" data-skills="${esc(href(langPath(lang, '/skills/')))}" data-skill-icons="${esc(href('/assets/skills/'))}" data-avatars="${esc(href('/assets/char/'))}" data-equip="${esc(href(langPath(lang, '/equipment/')))}" data-quests="${esc(href(langPath(lang, '/quests/')))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" hidden></section>
+<div class="wrap">${openShopsBox(lang, 'home')}</div>
 ${marketStories(lang)}
 ${body.slice(1).join('\n')}
 <section class="wrap faq">
@@ -2321,6 +2329,7 @@ function scanBody(lang) {
 <li>${lang === 'ko' ? '내 상점 링크가 생겨요. 확성기나 디스코드에 붙이면 위치·물건·값이 한눈에 보여요.' : 'You get your own shop link to paste in megaphones or Discord.'}</li>
 <li>${lang === 'ko' ? `디스코드로 로그인하고 올리면 <a href="${href(langPath(lang, '/contributors/'))}">기여자 순위</a>에 이름이 올라가요.` : `Log in with Discord and your name goes on the <a href="${href(langPath(lang, '/contributors/'))}">contributor board</a>.`}</li>
 </ul></section>
+${openShopsBox(lang, 'scan', false)}
 <div class="panel scan-panel">
 <fieldset class="scan-location"><legend>${lang === 'ko' ? '현재 상점 위치' : 'Current shop location'}</legend>
 <label>${t.i.channelLabel}<select id="scan-channel">${locationChoices(lang, 'CH')}</select></label>
@@ -3789,7 +3798,7 @@ for (const lang of LANGS) {
   });
 
   const defs = {
-    home: { title: t.homeTitle, desc: t.homeDesc, body: homeBody(lang), modules: ['home.js', 'mega-trends.js', 'official-news.js', 'hero-storm.js', 'updates-pager.js'], ld: [websiteLd, faqLd] },
+    home: { title: t.homeTitle, desc: t.homeDesc, body: homeBody(lang), modules: ['home.js', 'mega-trends.js', 'official-news.js', 'hero-storm.js', 'updates-pager.js', 'market-shops.js'], ld: [websiteLd, faqLd] },
     training: {
       title: t.trTitle,
       desc: t.trDesc,
@@ -3836,7 +3845,7 @@ for (const lang of LANGS) {
       title: SCAN[lang].title,
       desc: SCAN[lang].lead,
       body: scanBody(lang),
-      modules: ['scan.js'],
+      modules: ['scan.js', 'market-shops.js'],
       ld: [appLd(SCAN[lang].h1, SCAN[lang].lead, '/tools/scan/'), breadcrumbLd(lang, SCAN[lang].h1, '/tools/scan/')]
     },
     exp: {
@@ -4329,10 +4338,10 @@ ${farmFaq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
       const faqOf = (html) => faq([...html.matchAll(/<details><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/g)].map(([, q, a]) => [q, a.replace(/<[^>]+>/g, '')]));
       const sell = sellBody({ lang, api: config.voteApi, itemsUrl, marketUrl, megaphoneUrl: href(langPath(lang, '/megaphone/')) });
       write(path.join(lang, 'tools', 'sell', 'index.html'), page({
-        lang, pageKey: 'sell', pagePath: '/tools/sell/', modules: ['sell.js'],
+        lang, pageKey: 'sell', pagePath: '/tools/sell/', modules: ['sell.js', 'market-shops.js'],
         title: lang === 'ko' ? '글클메 팔릴 가격 계산기: 얼마에 올려야 팔릴까, 값대별 팔린 비율 | GMS Hub' : 'MapleStory Classic World Sell Price Check: What Price Actually Sells | GMS Hub',
         desc: lang === 'ko' ? '글클메 자유시장에 아이템을 얼마에 올려야 팔릴까요? 아이템과 값을 넣으면 최근 7일 동안 그 값대 매물이 몇 개나 팔렸는지, 지금 올리면 몇 번째로 싼지, 빨리 팔 값은 얼마인지 알려 줘요.' : 'What price sells in the MapleStory Classic World Free Market? Enter an item and a price to see the share of listings that sold at that price over 7 days, your place among current listings and the quick-sale price.',
-        body: sell, ld: [breadcrumbLd(lang, lang === 'ko' ? '팔릴 가격 계산기' : 'Sell price check', '/tools/sell/'), faqOf(sell)]
+        body: sell.replace('<noscript>', `${openShopsBox(lang, 'sell')}\n<noscript>`), ld: [breadcrumbLd(lang, lang === 'ko' ? '팔릴 가격 계산기' : 'Sell price check', '/tools/sell/'), faqOf(sell)]
       }));
       const board = tradeBoardBody({ lang, api: config.voteApi, itemsUrl, marketUrl, megaphoneUrl: href(langPath(lang, '/megaphone/')), sellUrl: href(langPath(lang, '/tools/sell/')), scamUrl: href(langPath(lang, '/scam/')), scanUrl: href(langPath(lang, '/tools/scan/')), discordIcon: DISCORD_ICON(15) });
       write(path.join(lang, 'trade', 'index.html'), page({

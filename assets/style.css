@@ -5832,3 +5832,17 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .bk-table { width:100%; border-collapse:collapse; font-size:.9375rem; }
 .bk-table th, .bk-table td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:middle; }
 .footer-biz { font-size:.75rem; color:var(--muted); line-height:1.6; word-break:keep-all; }
+
+/* "지금 열린 상점" on home, Shop Scan and the sell calculator (owner 2026-12-13): a "내 상점 올리기" booth first,
+   a NEW tag on shops scanned in the last 30 minutes. */
+.mk-shops-wide { margin: 18px 0 8px; }
+.mk-shops-wide h2 { font-size: 1.1rem; }
+.mk-shops .mks-lead { margin: -2px 0 10px; font-size: .84rem; color: var(--text-2); }
+.mk-shops .mks-cta { border: 2px dashed var(--accent-fill); background: var(--accent-soft); }
+.mk-shops .mks-cta .trd-booth { opacity: .9; }
+.mk-shops .mks-cta .trd-booth-board { color: var(--accent-2); font-weight: 900; }
+.mk-shops .mks-cta .trd-booth-bar { justify-content: center; }
+.mks-cta-plus { font-size: 1.1rem; font-weight: 900; line-height: 1; color: var(--accent-2); }
+.mk-shops .mks-cta .trd-booth-name { color: var(--accent-2); font-weight: 900; }
+.mk-shops .mks-new::after { content: 'NEW'; position: absolute; top: 4px; right: 4px; padding: 1px 5px; border-radius: 6px; font-size: .58rem; font-weight: 900; letter-spacing: .02em; color: #fff; background: var(--danger, #d64545); }
+:lang(ko) .mk-shops .mks-new::after { content: '방금'; }
