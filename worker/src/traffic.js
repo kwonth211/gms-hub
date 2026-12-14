@@ -302,7 +302,8 @@ export async function handleTraffic(req, env, ctx, allowedOrigins) {
 const VISIT_SET = 'gms_hub_visits';
 // A page load that wiped its storage first (assets/analytics.js sends k:['x']): a scraper opening a fresh browser
 // profile on every reload (12/5: 1,300 fake "new people" from US desktops on /tools/market/). Logged with its address
-// for the owner's dashboard; the third one from one address within an hour shuts that address out of the API for a day.
+// for the owner's dashboard; the tenth one from one address within an hour shuts that address out of the API for a day
+// (was the third until 12/14: a Taiwanese iPhone, a real visitor, hit 3 and lost the market for a day).
 // The API runs on workers.dev, where the Cache API stores nothing, so the counts live in the isolate's memory: best effort
 // (a scraper reloading from one place keeps reaching the same isolate), forgotten when the isolate restarts.
 const WIPES = new Map(), SHUT = new Map();
@@ -311,7 +312,7 @@ async function noteWipe(req, env) {
   const ip = req.headers.get('CF-Connecting-IP') || ''; if (!ip) return;
   const now = Date.now(), recent = (WIPES.get(ip) || []).filter((t) => now - t < 3600000);
   recent.push(now); WIPES.set(ip, recent);
-  if (recent.length >= 3) SHUT.set(ip, now + 86400000);
+  if (recent.length >= 10) SHUT.set(ip, now + 86400000);
   if (WIPES.size > 5000) WIPES.clear();
 }
 export async function wipeShut(req) {
