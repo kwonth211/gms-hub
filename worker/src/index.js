@@ -646,13 +646,13 @@ const api = {
     if (url.pathname === '/internal/shop-scan') return handleShopScan(req, env, knownItems, (rows) => {
       if (rows.length && ctx?.waitUntil) ctx.waitUntil(itemLabel().then((nameOf) => notifyListings(env, rows, nameOf)).catch(() => null));
     });
-    if (url.pathname === '/internal/sold-sync') return handleSoldSync(req, env, knownItems, ownerOnly(req, env));
+    if (url.pathname === '/internal/sold-sync') return handleSoldSync(req, env, knownItems, await ownerOnly(req, env));
     if (url.pathname === '/internal/market-boost') return handleMarketBoost(req, env);
     if (url.pathname === '/internal/mail/send' && req.method === 'POST') return handleSendMail(req, env);
     if (url.pathname === '/internal/presence-peak' && req.method === 'GET') return handlePresencePeak(req, env);
-    if (url.pathname === '/internal/overloads' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await overloadTimes(env)) : new Response('forbidden', { status: 403 });
-    if (url.pathname === '/internal/adstxt' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await adsTxtReads(env)) : new Response('forbidden', { status: 403 });
-    if (url.pathname === '/internal/gcrawl' && req.method === 'GET') return ownerOnly(req, env) ? Response.json(await adsTxtReads(env, Date.now(), 'gcrawl')) : new Response('forbidden', { status: 403 });
+    if (url.pathname === '/internal/overloads' && req.method === 'GET') return (await ownerOnly(req, env)) ? Response.json(await overloadTimes(env)) : new Response('forbidden', { status: 403 });
+    if (url.pathname === '/internal/adstxt' && req.method === 'GET') return (await ownerOnly(req, env)) ? Response.json(await adsTxtReads(env)) : new Response('forbidden', { status: 403 });
+    if (url.pathname === '/internal/gcrawl' && req.method === 'GET') return (await ownerOnly(req, env)) ? Response.json(await adsTxtReads(env, Date.now(), 'gcrawl')) : new Response('forbidden', { status: 403 });
     // GA-style people count from every page (assets/analytics.js); a beacon, so the answer carries nothing.
     if (url.pathname === '/hit' && req.method === 'POST') {
       if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: 'forbidden origin' }, cors, 403);
