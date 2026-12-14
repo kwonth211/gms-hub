@@ -1,6 +1,7 @@
 // Live megaphones. Megaphones are polled from the worker every 5 seconds; each line is sorted into
 // selling or buying, its items are matched to our catalogue and compared with the market, and Korean readers get a plain
 // reading of the trade shorthand.
+import { searchText, keywordWords, matchesWords } from './mega-match.js';
 import { koMesos, GLOSS, plain, intentOf, priceOf } from './mega-text.js';
 import { optBadge, loadTips as loadOptTips } from './opt-grade.js';
 import { optionParts, megaphoneItemAttrs, priceStat } from './mega-option-text.js';
@@ -141,6 +142,10 @@ const freeRow = (r) => ({ id: `f${r.id}`, fid: r.id, free: true, kind: 'free', c
 const atOf = (r) => seenAt(r.seen);
 const bySeen = (a, b) => atOf(b) - atOf(a);
 function myKeys() { try { return JSON.parse(localStorage.getItem('gms-free-keys') || '{}'); } catch (e) { return {}; } }
+function keywordPick(r, it) {
+  const word = (ko ? it?.ko : it?.en) || r.nick;
+  return `<button class="kw-pick" type="button" data-kw-pick="${esc(word)}" aria-label="${esc(word)} ${tr('키워드 알림','keyword alert')}">${tr('알림', 'Watch')}</button>`;
+}
 function freeCard(r) {
   const it = r.item ? byId.get(r.item) : null, market = it && prices.get(it.id);
   const raw = r.price && market?.median ? Math.round(((r.price - market.median) / market.median) * 100) : null;
@@ -153,7 +158,7 @@ function freeCard(r) {
   const act = mine ? `<button type="button" class="fm-act" data-del="${r.fid}">${tr('내 글 지우기', 'Delete mine')}</button>` : `<button type="button" class="fm-act" data-report="${r.fid}">${tr('신고', 'Report')}</button>`;
   return `<li class="mg-msg mg-F mg-k-free${r.id === focusId ? ` mg-focus${focused ? '' : ' mg-pulse'}` : ''}" id="m-${esc(r.id)}">
 <div class="mg-who"><strong class="mg-nick"${r.id === focusId ? ` data-pick="${esc(tr('선택한 고확', 'Selected'))}"` : ''}>${esc(r.nick)}</strong><span class="mg-meta">${Number(r.channel) ? `<span class="mg-ch">CH${String(Number(r.channel)).padStart(2, '0')}</span>` : ''}<time datetime="${new Date(atOf(r)).toISOString()}" title="${ago(r.seen)}">${clock(r.seen)}</time></span><span class="mg-kind">${tr('무료 고확', 'Free mega')}</span></div>
-<div class="mg-body"><p class="mg-text">${tag}${name}${cost}${esc(r.text)}</p>${cmp}${act}</div>
+<div class="mg-body"><p class="mg-text">${tag}${name}${cost}${esc(r.text)}</p>${cmp}${keywordPick(r,it)}${act}</div>
 <button type="button" class="mg-copy" data-nick="${esc(r.nick)}" title="${esc(tr('귓말 명령어 복사', 'Copy whisper command'))}" aria-label="${esc(tr('귓말 명령어 복사', 'Copy whisper command'))}">${WHISPER}</button></li>`;
 }
 // A captured piece is compared with listings of the same option, never the all-options price.
@@ -180,11 +185,13 @@ function card(r) {
   // One compact row: who and where on the left, the message and its reading in the middle, the whisper copy on the right.
   return `<li class="mg-msg mg-${esc(r.color || 'Y')} mg-k-${esc(r.kind)}${r.id === focusId ? ` mg-focus${focused ? '' : ' mg-pulse'}` : ''}" id="m-${esc(r.id)}">
 <div class="mg-who"><strong class="mg-nick"${r.id === focusId ? ` data-pick="${esc(tr('선택한 고확', 'Selected'))}"` : ''}>${esc(r.nick)}</strong>${flag}<span class="mg-meta">${Number(r.channel) ? `<span class="mg-ch">CH${String(Number(r.channel)).padStart(2, '0')}</span>` : ''}<time datetime="${new Date(seenAt(r.seen)).toISOString()}" title="${ago(r.seen)}">${clock(r.seen)}</time></span><span class="mg-kind">${KIND[r.kind]?.() || ''}</span></div>
-<div class="mg-body"><p class="mg-text">${tag}${text}</p>${optLine(r, it)}${translator && plain(r.text) ? `<p class="mg-ai" data-src="${esc(plain(r.text))}" data-prefix="${esc(itemPrefix(r.text, items))}" hidden></p>` : ''}${g ? `<p class="mg-gloss">${esc(g)}</p>` : ''}${cmp}</div>
+<div class="mg-body"><p class="mg-text">${tag}${text}</p>${optLine(r, it)}${translator && plain(r.text) ? `<p class="mg-ai" data-src="${esc(plain(r.text))}" data-prefix="${esc(itemPrefix(r.text, items))}" hidden></p>` : ''}${g ? `<p class="mg-gloss">${esc(g)}</p>` : ''}${cmp}${keywordPick(r,it)}</div>
 <button type="button" class="mg-copy" data-nick="${esc(r.nick)}" title="${esc(tr('귓말 명령어 복사', 'Copy whisper command'))}" aria-label="${esc(tr('귓말 명령어 복사', 'Copy whisper command'))}">${WHISPER}</button></li>`;
 }
 
-const haystack = (r) => (r.hay ||= (r.free ? `${r.nick} ${r.text} ${byId.get(r.item)?.ko || ''} ${byId.get(r.item)?.en || ''}` : `${r.nick} ${r.text} ${itemsOf(r.text).map((i) => i.ko || '').join(' ')}`).toLowerCase());
+const haystack = r => (r.hay ||= searchText([r.nick, r.text, r.price,
+  ...[byId.get(r.item), ...itemsOf(r.text), ...Array.from(r.text.matchAll(/\[([^\]]{2,60})\]/g), m => byName.get(m[1].toLowerCase()))]
+    .flatMap(i => [i?.ko, i?.en])]));
 const shown = (r) => (view.src === 'all' || (view.src === 'free') === !!r.free) && (view.intent === 'all' || r.intent === view.intent);
 const filtering = () => view.src !== 'all' || view.intent !== 'all' || $('mg-search').value.trim();
 // Mark search words in the text (not inside links or buttons' attributes).
@@ -207,12 +214,13 @@ function highlight(feed, words) {
 function render() {
   // No filter row any more: only the search box, and repeats of the same line are always folded.
   const ch = 0, q = $('mg-search').value.trim().toLowerCase(), once = true;
+  const words = keywordWords(q);
   const seen = new Set();
   const list = rows.filter((r) => {
     if (ch && r.channel !== ch) return false;
     if (!shown(r)) return false;
     // Search covers the nick, the text, and the Korean names of the items it mentions, every word anywhere.
-    if (q && !q.split(/\s+/).every((w) => haystack(r).includes(w))) return false;
+    if (q && !matchesWords(haystack(r), words)) return false;
     if (r.id === focusId) return true;
     if (once) { const k = `${r.nick}|${r.text.toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); }
     return true;
@@ -363,7 +371,25 @@ $('mg-feed').addEventListener('click', async (e) => {
   track('mega_whisper_copy');
 });
 
-loadItems().then(() => { poll(); setInterval(poll, POLL_MS); setupAi(); });
+// A Discord deep link can fall outside the latest page before the reader opens it.
+async function loadSelected() {
+  const target = focusId;
+  if (!target || focused || rows.some(r => r.id === target)) return;
+  const free = typeof target === 'string' && target.startsWith('f');
+  const id = Number(free ? target.slice(1) : target);
+  if (!Number.isSafeInteger(id) || id <= 0) return;
+  try {
+    const res = await fetch(`${api}/${free ? 'free-megas' : 'megaphones'}?id=${id}`);
+    if (!res.ok || focusId !== target) return;
+    const row = (await res.json()).rows?.find(r => r.id === id);
+    if (!row || focusId !== target || rows.some(r => r.id === target)) return;
+    const selected = free ? freeRow(row) : { ...row, intent: intentOf(row.text) };
+    rows.push(selected);
+    await loadPrices([selected]);
+    render();
+  } catch {}
+}
+loadItems().then(() => { poll().then(loadSelected); setInterval(poll, POLL_MS); setupAi(); });
 loadScam();
 // The "n minutes ago" tooltips tick over in place; the list itself is only redrawn when its contents change.
 setInterval(() => { for (const t of document.querySelectorAll('#mg-feed time')) { const r = rows.find((x) => `m-${x.id}` === t.closest('.mg-msg')?.id); if (r) t.title = ago(r.seen); } }, 30000);

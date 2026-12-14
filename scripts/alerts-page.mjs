@@ -1,3 +1,4 @@
+import { megaAlerts } from './mega-alerts.mjs';
 import {plusComparison} from './plus-comparison.mjs';
 import { plusPerks } from '../assets/plus-perks.js';
 import { alertIcon as icon } from '../assets/my-alerts-model.js';
@@ -11,6 +12,7 @@ export function alertsBody({ lang, items, market, login, bot }) {
   <button type="button" class="alerts-button alerts-primary" data-alert-create>${icon('plus')}${tr('새 알림 추가', 'Add an alert')}</button></div>
   <div class="alerts-hero-art" aria-hidden="true"><div class="alerts-orbit"></div><div class="alerts-bell-tile">${icon('bell')}<span></span></div><div class="alerts-art-note">${icon('check')}<span>RIGHT PRICE. RIGHT TIME.</span></div></div>
 </header>
+${megaAlerts(lang, true)}
 <div class="alerts-layout"><div class="alerts-main">
   <div class="alerts-toolbar"><div><h2>${tr('등록한 알림', 'Your watchlist')}</h2><p data-alert-count>${tr('내 알림을 불러오세요.', 'Log in to load your alerts.')}</p></div><button class="alerts-button alerts-refresh" type="button" data-alert-refresh hidden>${icon('refresh')}<span>${tr('새로고침', 'Refresh')}</span></button></div>
   <section class="alerts-plus-bridge" data-plus-view="impression" aria-label="${tr('Plus 급매 대시보드', 'Plus deal dashboard')}"><div class="alerts-plus-art" aria-hidden="true"><span>PLUS</span><strong>−20<small>%</small></strong><div><i></i><i></i><i></i><i></i></div></div><div class="alerts-plus-copy"><span class="alerts-plus-kicker" data-alert-plus-kicker>${tr('알림 기다리는 동안, 좋은 가격 먼저', 'Find a good price while you wait')}</span><h3 data-alert-plus-title>${tr('시세보다 20% 저렴한 매물도 찾아보세요', 'Find listings priced at least 20% lower')}</h3><p data-alert-plus-description>${tr('아이템을 고르지 않아도, 저렴한 매물과 상점 위치를 Plus가 모아 줘요.', 'Plus brings lower-priced listings and shop locations together, even beyond your watchlist.')}</p>${plusPerks(lang==='ko','alerts-plus-perks')}<div class="alerts-plus-actions"><a href="/${lang}/plus/" class="alerts-plus-open" data-alert-plus-open data-plus-click="preview" data-plus-source="alerts">${tr('급매 미리보기', 'Preview deals')}</a><a href="/${lang}/subscribe/" class="alerts-plus-price" data-alert-plus-price data-plus-click="pricing" data-plus-source="alerts">${tr('Plus 월 2,900원', 'Plus · ₩2,900/month')}</a><a href="#plus-compare-title" class="alerts-plus-price">${tr("무료·Plus 혜택 비교","Compare Free & Plus")}</a></div></div></section>

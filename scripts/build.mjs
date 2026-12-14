@@ -992,7 +992,7 @@ function sidebar(lang, pagePath) {
       ['/tools/market/?view=listings', ko ? '모든 매물' : 'All listings'],
       ['/tools/market/today/', ko ? '오늘의 시세 · 맥박' : "Today's prices"],
       ['/report/', ko ? '주간 리포트' : 'Weekly report'],
-      ['/alerts/', ko ? '내 가격 알림' : 'My price alerts'],
+      ['/alerts/', ko ? '내 알림' : 'My alerts'],
       ['/plus/', ko ? '급매 레이더' : 'Deal radar', 'Plus']]],
     ['shop', ko ? '거래' : 'Trade', [
       ['/trade/', ko ? '팝니다·삽니다' : 'Buy and sell board'],
@@ -3932,10 +3932,10 @@ for (const lang of LANGS) {
     const ko = lang === 'ko', alertsPath = href(langPath(lang, '/alerts/'));
     const login = `${config.voteApi}/discord/oauth/start?${new URLSearchParams({ intent: 'login', lang, ret: alertsPath })}`;
     write(path.join(lang, 'alerts', 'index.html'), page({ lang, pageKey: 'myAlerts', pagePath: '/alerts/', noindex: true,
-      title: ko ? '내 알림: 디스코드 가격 알림 관리 | GMS Hub' : 'My alerts: manage Discord price alerts | GMS Hub',
+      title: ko ? '내 알림: 디스코드 가격·고확 알림 관리 | GMS Hub' : 'My alerts: manage Discord price and megaphone alerts | GMS Hub',
       desc: ko ? '켜 둔 아이템 알림을 모아 보고 가격을 바꾸거나 해제하세요.' : 'See your item alerts, change their price or turn them off.',
       body: alertsBody({ lang, items: esc(href(`/assets/items.json?v=${BUILD_DATE}-c`)), market: href(langPath(lang, '/tools/market/')), login: esc(login), bot: href(langPath(lang, '/discord-bot/')) }),
-      modules: ['my-alerts.js'] }));
+      modules: ['my-alerts.js', 'mega-alerts.js'] }));
   }
   {
     const ko=lang==='ko';
@@ -4169,7 +4169,7 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
       ld: [breadcrumbLd(lang, lang === 'ko' ? '퀘스트' : 'Quests', '/quests/')]
     }));
     write(path.join(lang, 'megaphone', 'index.html'), page({
-      lang, pageKey: 'megaphone', pagePath: '/megaphone/', modules: ['megaphone.js', 'mega-trends.js'],
+      lang, pageKey: 'megaphone', pagePath: '/megaphone/', modules: ['megaphone.js', 'mega-trends.js', 'mega-alerts.js'],
       title: lang === 'ko' ? '글클메 실시간 확성기: 고확·팝니다·삽니다 모아 보기 | GMS Hub' : 'MapleStory Classic World Live Megaphones: Super Megaphones, Buying & Selling | GMS Hub',
       desc: lang === 'ko' ? '글로벌 메이플스토리 클래식 월드 게임 확성기를 실시간으로 모아 보여 줘요. 고확과 일반 확성기 구분, 팝니다·삽니다·채널 필터, 시세 비교, 귓말 복사까지.' : 'Live MapleStory Classic World megaphones: super and regular megaphones apart, buying and selling filters, market price comparison and a one-tap whisper command.',
       body: megaphoneBody({ lang, discord: dcInvite(lang), discordIcon: DISCORD_ICON(15), itemsUrl: href(`/assets/items.json?v=${BUILD_DATE}-c`), marketUrl: href(langPath(lang, '/tools/market/')), scamUrl: href(langPath(lang, '/scam/')), snapshot: readJson('data/mega-snapshot.json'),

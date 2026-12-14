@@ -69,8 +69,10 @@ const randomKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) 
 export async function listFreeMegas(env, params) {
   const after = Math.max(0, Number(params.get('after')) || 0);
   const limit = Math.min(100, Math.max(1, Number(params.get('limit')) || 60));
+  const id = Number(params.get('id'));
+  const exact = Number.isSafeInteger(id) && id > 0;
   const { results } = await env.DB.prepare(`SELECT id, at, nick, intent, item, price, text, channel, (owner IS NOT NULL) AS dm FROM free_megaphones
-    WHERE id > ? AND hidden = 0 ORDER BY id DESC LIMIT ?`).bind(after, limit).all();
+    WHERE id ${exact ? '=' : '>'} ? AND hidden = 0 ORDER BY id DESC LIMIT ?`).bind(exact ? id : after, limit).all();
   return { rows: results, at: new Date().toISOString() };
 }
 

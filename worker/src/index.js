@@ -64,7 +64,8 @@ import { Support, handleSupport, handleSupportAdmin } from './support.js';
 import { handleBankAdmin } from './bank-transfer.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
 import { recordScamMegaphones, scamList, postScamReport, postScamAppeal, handleScamAdmin, refreshProfiles } from './scam.js';
-export { Presence, Support, AlertDelay };
+import { MegaAlerts, handleMegaAlerts, queueMegaAlerts } from './mega-alerts.js';
+export { Presence, Support, AlertDelay, MegaAlerts };
 const ALLOWED_ORIGINS = ['https://gms-hub.com', 'https://www.gms-hub.com', 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
 // Paths that carry their own credential (collector tokens, Discord signatures) and are not rate limited per IP.
@@ -715,6 +716,10 @@ const api = {
     }
     if (url.pathname === '/account/data') return handleAccount(req, env, cors);
     if (url.pathname === '/contributors' && (req.method === 'GET' || req.method === 'OPTIONS')) return handleContributors(req, env, cors);
+    if (url.pathname === '/account/mega-alerts') {
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: 'origin' }, cors, 403);
+      return handleMegaAlerts(req, env, cors);
+    }
     if (url.pathname === '/account/alerts') {
       await loadItems().catch(() => null);
       return handleAccountAlerts(req, env, cors, async (id) => (await knownItems().catch(() => null))?.has(id), (id, lang) => (lang === 'ko' ? itemKo : itemLabels)?.get(id));
@@ -730,6 +735,9 @@ const api = {
       if (req.method === 'OPTIONS') return new Response(null, { headers: allow });
       if (req.method !== 'POST') return json({ error: 'method not allowed' }, allow, 405);
       const r = await postMegaphones(req, env, itemNames, (rows, enriched = false) => {
+        if (!enriched) ctx?.waitUntil?.(itemLabel()
+          .then(nameOf => queueMegaAlerts(env, rows, 'game', nameOf, itemNamesMap))
+          .catch(() => console.log('Game keyword queue unavailable')));
         const p = enriched ? Promise.resolve() : itemLabel().then((nameOf) => notifyMegaphones(env, rows, nameOf)).catch(() => null);
         // Every open page gets the new megaphones at once over its presence socket (ticker and megaphone page redraw).
         const push = env.PRESENCE ? env.PRESENCE.get(env.PRESENCE.idFromName('site')).fetch('https://presence/push', { method: 'POST', body: JSON.stringify({ type: 'megaphones', rows: rows.map((x) => ({ id: x.id, seen: x.seen, kind: x.kind, color: x.color ?? null, channel: x.channel ?? null, nick: x.nick, text: x.text, item: x.item ?? null, intent: x.intent ?? null, price: x.price ?? null, ...(x.opts ? { opts: x.opts } : {}) })) }) }).catch(() => null) : null;
@@ -910,7 +918,14 @@ const api = {
         const bearer = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
         const writer = bearer ? (await readSession(env.DISCORD_CLIENT_SECRET, bearer).catch(() => null))?.u || null : null;
         const [out, status] = await postFreeMega(env, await req.json().catch(() => null), who, await knownItems().catch(() => null), writer);
-        if (out.row) { out.row = (await named([out.row]))[0]; push({ type: 'free', rows: [out.row] }); ctx?.waitUntil?.(freeMegaToDiscord(env, out.row).catch(() => null)); }
+        if (out.row) {
+          out.row = (await named([out.row]))[0];
+          push({ type: 'free', rows: [out.row] });
+          ctx?.waitUntil?.(freeMegaToDiscord(env, out.row).catch(() => null));
+          ctx?.waitUntil?.(itemLabel()
+            .then(nameOf => queueMegaAlerts(env, [out.row], 'free', nameOf, itemNamesMap, writer))
+            .catch(() => console.log('Site keyword queue unavailable')));
+        }
         return json(out, cors, status, 'no-store');
       }
       if (req.method === 'DELETE' && url.pathname === '/free-megas') {

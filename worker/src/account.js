@@ -77,6 +77,11 @@ export async function handleAccount(req, env, cors) {
     return reply({ user, data }, headers);
   }
   if (req.method === 'DELETE') {
+    if (env.MEGA_ALERTS) {
+      const store = env.MEGA_ALERTS.get(env.MEGA_ALERTS.idFromName('windia'));
+      const result = await store.fetch('https://keywords/forget', { method: 'POST', body: JSON.stringify({ user: s.u }) });
+      if (!result.ok) return reply({ error:'offline' }, headers, 503);
+    }
     await env.DB.prepare('DELETE FROM account_data WHERE id = ?').bind(s.u).run();
     await env.DB.prepare('DELETE FROM accounts WHERE id = ?').bind(s.u).run();
     // Their buy and sell posts stay up but no longer point at them: trade requests stop reaching this account.

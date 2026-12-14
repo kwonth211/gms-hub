@@ -15,9 +15,13 @@ export async function dmChannel(env, userId) {
   return r?.ok ? (await r.json()).id : null;
 }
 export async function sendDm(env, channel, content) {
-  if (!env.DISCORD_BOT_TOKEN || !channel) return false;
+  return (await sendDmResult(env, channel, content)).ok;
+}
+export async function sendDmResult(env, channel, content) {
+  if (!env.DISCORD_BOT_TOKEN || !channel) return { ok: false };
   const r = await call(env, 'POST', `/channels/${channel}/messages`, { content, allowed_mentions: { parse: [] }, flags: 4 }).catch(() => null);
-  return Boolean(r?.ok);
+  const retry = r?.status === 429 ? Number(r.headers?.get('retry-after')) || Number((await r.json().catch(() => null))?.retry_after) : 0;
+  return { ok: Boolean(r?.ok), status: r?.status, retryMs: Math.ceil((retry || 0) * 1000) };
 }
 
 // 거래 신청 (free-mega.js requestTrade): what the writer of a buy or sell post reads when someone asks to trade.

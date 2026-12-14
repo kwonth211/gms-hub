@@ -245,7 +245,9 @@ export async function listMegaphones(env, params) {
       .bind(item, Math.min(limit, 30)).all();
     return { rows: results.map(withOptions), at: new Date().toISOString() };
   }
-  const { results } = await env.DB.prepare('SELECT id, seen_at AS seen, kind, color, channel, nick, text, opts FROM megaphones WHERE id > ? ORDER BY id DESC LIMIT ?').bind(after, limit).all();
+  const id = Number(params.get('id'));
+  const exact = Number.isSafeInteger(id) && id > 0;
+  const { results } = await env.DB.prepare(`SELECT id, seen_at AS seen, kind, color, channel, nick, text, opts FROM megaphones WHERE id ${exact ? '=' : '>'} ? ORDER BY id DESC LIMIT ?`).bind(exact ? id : after, limit).all();
   return { rows: results.map(withOptions), at: new Date().toISOString() };
 }
 

@@ -7,6 +7,7 @@ import {alertLimit} from './plus-access.js';
 // scripts/discord-commands.mjs.
 import { searchEntries, indexEntry } from '../../assets/search-index.js';
 import { addAlert, listAlerts, removeAlert, sendDm, relayFeedback, parseAmount, priceLabel } from './discord-alerts.js';
+import { queueMegaAlerts } from './mega-alerts.js';
 import { postFreeMega } from './free-mega.js';
 import { freeMegaToDiscord } from './discord.js';
 import { PARTY_TYPES, partyType, jobName } from '../../assets/party-model.js';
@@ -351,7 +352,9 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
     }
     const row = item ? { ...out.row, en: item.en, ko: item.ko || null } : out.row;
     const live = env.PRESENCE?.get(env.PRESENCE.idFromName('site')).fetch('https://presence/push', { method: 'POST', body: JSON.stringify({ type: 'free', rows: [row] }) }).catch(() => null);
-    await Promise.all([live, freeMegaToDiscord(env, row).catch(() => null)]);
+    await Promise.all([live, freeMegaToDiscord(env, row).catch(() => null),
+      queueMegaAlerts(env, [row], 'free', (_, language) => row[language], null, user.id)
+        .catch(() => console.log('Discord keyword queue unavailable'))]);
     const where = `${SITE}/${lang}/megaphone/?f=${row.id}&utm_source=discord&utm_medium=trade`;
     if (shout) return hidden(tr(`무료 고확을 쐈어요. 사이트 실시간 확성기와 #한국어-거래에 같이 떠요. ${where}`, `Sent. It shows on the site's live megaphones and in #한국어-거래. ${where}`));
     return hidden(tr(`${intent === 'sell' ? '팝니다' : '삽니다'} 글을 올렸어요: ${label(item)} ${money(price)}. 사이트 실시간 확성기와 #한국어-거래에 같이 떠요. ${where}`, `Posted: ${intent === 'sell' ? 'selling' : 'buying'} ${label(item)} for ${money(price)}. It shows on the site's live megaphones and in #한국어-거래. ${where}`));

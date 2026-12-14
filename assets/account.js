@@ -253,7 +253,7 @@ if (box && L) {
   let first = false;
   if (m) {
     const u = decode(m[1]);
-    if (u) { write(ACC, JSON.stringify({ token: m[1], ...u })); first = true; msg = T.welcome?.(u.name || '') || ''; track('account_login', {}); }
+    if (u) { write(ACC, JSON.stringify({ token: m[1], ...u })); first = true; window.dispatchEvent(new Event('gms-account-change')); msg = T.welcome?.(u.name || '') || ''; track('account_login', {}); }
     history.replaceState(null, '', location.pathname + location.search);
   } else if (q.get('login')) {
     msg = q.get('login') === 'cancel' ? T.cancel : T.fail;

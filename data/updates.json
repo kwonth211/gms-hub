@@ -2,6 +2,20 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "megaphone-keywords",
+   "version": "0.11.1",
+   "level": "minor",
+   "date": "2026-12-14",
+   "highlight": true,
+   "path": "/megaphone/#keywords",
+   "ko": "고확 키워드 알림 — 찾는 글을 디스코드 DM으로 받아요",
+   "en": "Megaphone alerts — get a Discord DM when your keywords appear",
+   "desc": {
+    "ko": "실시간 확성기에서 아이템 이름이나 닉네임, 파티 모집 문구를 검색하고 ‘이 검색어 알림’을 누르세요. 게임 고확과 무료 고확, 팝니다와 삽니다를 골라 받을 수 있어요. 내 알림에서 키워드를 추가하거나 해제하세요.",
+    "en": "Search live megaphones for an item, player or party and select Watch search. Pick in-game or site posts, buying or selling. Add and remove keywords in My alerts."
+   }
+  },
+  {
    "id": "owl",
    "version": "0.11.0",
    "level": "minor",

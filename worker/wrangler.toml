@@ -148,3 +148,12 @@ name = "RL_READ"
 type = "ratelimit"
 namespace_id = "1002"
 simple = { limit = 400, period = 60 }
+
+# User-owned keyword rules and the Discord delivery queue live in the same SQLite object.
+[[durable_objects.bindings]]
+name = "MEGA_ALERTS"
+class_name = "MegaAlerts"
+
+[[migrations]]
+tag = "mega-alerts-v1"
+new_sqlite_classes = ["MegaAlerts"]

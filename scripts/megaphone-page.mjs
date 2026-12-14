@@ -1,3 +1,4 @@
+import { megaAlerts } from './mega-alerts.mjs';
 import { spriteSvg } from './sprites.mjs';
 // Live megaphones, read from the game by the admin collector; assets/megaphone.js fills the feed.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -77,11 +78,12 @@ ${freeComposer(ko)}
 <div class="mg-seg" data-mg-view="src" role="group" aria-label="${ko ? '어디서 온 고확' : 'Source'}"><button type="button" data-v="all" aria-pressed="true">${ko ? '전체' : 'All'}</button><button type="button" data-v="free" aria-pressed="false">${ko ? '무료 고확' : 'Free megas'}</button><button type="button" data-v="game" aria-pressed="false">${ko ? '게임 고확' : 'In game'}</button></div>
 <div class="mg-seg" data-mg-view="intent" role="group" aria-label="${ko ? '팝니다·삽니다' : 'Selling or buying'}"><button type="button" data-v="all" aria-pressed="true">${ko ? '모두' : 'Both'}</button><button type="button" data-v="sell" aria-pressed="false">${ko ? '팝니다' : 'Selling'}</button><button type="button" data-v="buy" aria-pressed="false">${ko ? '삽니다' : 'Buying'}</button></div>
 ${scamUrl ? `<a class="mg-scam-link" href="${scamUrl}">${ko ? '사기꾼 제보' : 'Scam reports'}<span id="mg-scam-n"></span></a>` : ''}</div>
-${discord ? `<p class="mg-dc">🔔 ${ko ? '찾는 아이템이 확성기나 상점에 <b>원하는 가격으로 뜨면 디스코드 DM</b>으로 알려 드려요. 확성기 옆 <b>시세</b>를 누르면 맨 위에서 알림을 걸 수 있어요.' : 'Get a <b>Discord DM when an item shows up at your price</b> in megaphones or shops. Tap <b>Market</b> next to a megaphone to set it.'} <a href="${esc(discord)}" target="_blank" rel="noopener" data-discord="megaphone">${discordIcon}${ko ? 'GMS Hub 디스코드 들어가기' : 'Join the GMS Hub Discord'}</a></p>` : ''}
+${megaAlerts(lang)}
 <p class="muted small mg-count" id="mg-count" role="status"></p>
 <ol class="mg-feed" id="mg-feed" aria-live="polite" tabindex="0"></ol>
 <p id="mg-empty" class="panel" hidden>${ko ? '아직 들어온 확성기가 없어요. 수집이 켜지면 여기에 바로 나와요.' : 'No megaphones yet. They appear here as soon as collection is running.'}</p>
 </section>
+${discord ? `<p class="mg-dc">🔔 ${ko ? '가격을 정하려면 고확 옆 <b>시세</b>를 누르세요.' : 'Tap <b>Market</b> on a post to set a price alert.'} <a href="${esc(discord)}" target="_blank" rel="noopener" data-discord="megaphone">${discordIcon}${ko ? 'GMS Hub 디스코드 들어가기' : 'Join the GMS Hub Discord'}</a></p>` : ''}
 ${guide(ko, snapshot, itemName, itemHref)}
 </div>`;
 }
