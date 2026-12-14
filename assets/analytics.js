@@ -133,7 +133,10 @@
         // A real first visit comes from outside; skip without storing so it is never counted.
         let nav = ''; try { nav = performance.getEntriesByType('navigation')[0]?.type || ''; } catch (e) {}
         let own = false; try { own = new URL(document.referrer).hostname.endsWith('gms-hub.com'); } catch (e) {}
-        if (first && (own || nav === 'reload' || nav === 'back_forward')) { post(JSON.stringify({ k: ['x'], c: 'storage-wiped', p: path(), l: document.documentElement.lang || '' })); return; }
+        // The id is still kept (12/14): a real person whose storage works (a new private tab opened from our page) was
+        // reported as a wipe on every later page too and got shut out; kept, the next page counts them normally, while a
+        // scraper that wipes on every load still never gets past this line.
+        if (first && (own || nav === 'reload' || nav === 'back_forward')) { post(JSON.stringify({ k: ['x'], c: 'storage-wiped', p: path(), l: document.documentElement.lang || '' })); ls.setItem('gms-cid', rand()); ls.setItem('gms-born', kstDay(now)); return; }
         id = rand(); ls.setItem('gms-cid', id); fresh = 1;
       }
       const day = kstDay(now);

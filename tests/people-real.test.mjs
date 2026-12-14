@@ -79,6 +79,14 @@ test('a storage-wiping reload is still reported as a wipe, not counted', () => {
   assert.deepEqual(b.sent.map((x) => x.k), [['x']]);
 });
 
+test('after one wipe report, a person whose storage works is counted on the next page, not reported again', () => {
+  const b = browser();
+  b.load('/ko/tools/market/', { nav: 'reload' });
+  b.load('/ko/items/', { referrer: 'https://gms-hub.com/ko/tools/market/' });
+  assert.equal(b.sent.filter((x) => x.k.includes('x')).length, 1);
+  assert.ok(b.sent.at(-1).k.includes('u'));
+});
+
 test('handleHit writes a/g rows with landing, source, session id and pages; old kinds keep their blobs', async () => {
   const points = [];
   const env = { VISITS: { writeDataPoint: (p) => points.push(p) } };
