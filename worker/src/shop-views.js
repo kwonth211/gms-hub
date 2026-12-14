@@ -1,6 +1,6 @@
-// 상점 조회수 (owner 2026-12-13: "내 상점 조회수도 좋고"): how many people opened a scanned shop today. A shop window
-// opened on home/market/sell/scan/item pages, /trade/ or the shop page counts once per person per shop per KST day
-// (visitor hash, never the IP itself). Shown on the booths ("오늘 N명 봄"), in the shop window and to the owner after a scan.
+// 상점 조회수 (owner 2026-12-13: "내 상점 조회수도 좋고"): how many times a scanned shop was opened today. A shop window
+// opened on home/market/sell/scan/item pages, /trade/ or the shop page counts every time (owner 2026-12-14: "사람이 클릭할
+// 때마다 카운트 증가"). Only the site's own pages can call it (API_GATE). Shown on the booths ("오늘 N명 봄"), in the shop window and to the owner after a scan.
 //   POST /market/shop-view  { seller }      -> { today }
 //   GET  /market/shop-views?n=<seller>      -> { today, week }
 // Tables are made by the worker on first use (like guilds.js); rows are tiny and pruned daily.
@@ -15,15 +15,10 @@ export function ensureShopViews(env) {
   return ready;
 }
 
-export async function noteShopView(env, seller, who) {
+export async function noteShopView(env, seller) {
   if (!NAME.test(String(seller || ''))) return { error: 'bad seller', status: 400 };
   await ensureShopViews(env);
-  const day = kstDay();
-  const r = await env.DB.prepare('INSERT OR IGNORE INTO shop_view_seen (day, seller, who) VALUES (?, ?, ?)').bind(day, seller, who).run();
-  if (r.meta?.changes) {
-    await env.DB.prepare('INSERT INTO shop_views (day, seller, n) VALUES (?, ?, 1) ON CONFLICT (day, seller) DO UPDATE SET n = n + 1').bind(day, seller).run();
-  }
-  const row = await env.DB.prepare('SELECT n FROM shop_views WHERE day = ? AND seller = ?').bind(day, seller).first();
+  const row = await env.DB.prepare('INSERT INTO shop_views (day, seller, n) VALUES (?, ?, 1) ON CONFLICT (day, seller) DO UPDATE SET n = n + 1 RETURNING n').bind(kstDay(), seller).first();
   return { today: row?.n || 0 };
 }
 

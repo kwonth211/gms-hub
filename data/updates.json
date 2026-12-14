@@ -33,11 +33,11 @@
    "level": "patch",
    "date": "2026-12-13",
    "path": "/tools/scan/",
-   "ko": "상점 조회수와 이 아이템 파는 상점 — 내 상점을 오늘 몇 명이 봤는지 보여 줘요",
-   "en": "Shop views and shops selling this item — see how many people opened your shop today",
+   "ko": "상점 조회수와 이 아이템 파는 상점 — 내 상점을 오늘 몇 번 봤는지 보여 줘요",
+   "en": "Shop views and shops selling this item — see how many times your shop was opened today",
    "desc": {
-    "ko": "스캔으로 올린 상점 간판과 상점 창에 오늘 본 사람 수가 나와요. 아이템 페이지에는 그 아이템을 파는 상점이 싼 순서로 뜨고, 홈에는 이번 주 상점을 많이 올린 사람이 보여요. 디스코드 #지금-열린-상점 채널에도 상점이 자동으로 올라가요.",
-    "en": "Booths and shop windows show how many people viewed each shop today. Item pages list the scanned shops selling that item, cheapest first, and home shows this week's top uploaders. Shops also post to the Discord #open-shops channel."
+    "ko": "스캔으로 올린 상점 간판과 상점 창에 오늘 열어 본 횟수가 나와요. 아이템 페이지에는 그 아이템을 파는 상점이 싼 순서로 뜨고, 홈에는 이번 주 상점을 많이 올린 사람이 보여요. 디스코드 #지금-열린-상점 채널에도 상점이 자동으로 올라가요.",
+    "en": "Booths and shop windows show how many times each shop was viewed today. Item pages list the scanned shops selling that item, cheapest first, and home shows this week's top uploaders. Shops also post to the Discord #open-shops channel."
    }
   },
   {

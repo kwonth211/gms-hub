@@ -982,11 +982,10 @@ const api = {
     }
 
     if (url.pathname === '/sale-alerts') return handleSaleAlerts(req, env, cors, readSession);
-    // 상점 조회수 (shop-views.js): one count per person per shop per day.
+    // 상점 조회수 (shop-views.js): every open counts.
     if (url.pathname === '/market/shop-view' && req.method === 'POST') {
       const body = await req.json().catch(() => null);
-      const who = await visitorHash(req.headers.get('CF-Connecting-IP') || '', 'shop-view', env.VOTE_SALT);
-      const out = await noteShopView(env, body?.seller, who);
+      const out = await noteShopView(env, body?.seller);
       return json(out, cors, out.status || 200, 'no-store');
     }
     if (url.pathname === '/market/shop-views' && req.method === 'GET') {

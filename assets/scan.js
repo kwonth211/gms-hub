@@ -795,8 +795,8 @@ function showMyShop(sellers) {
     if (!v || box.dataset.name !== name) return;
     const p = document.createElement('small');
     p.className = 'scan-myshop-views';
-    p.textContent = ko ? (v.today ? `👀 오늘 ${v.today}명이 내 상점을 봤어요 (7일 ${v.week}명)` : '👀 홈·시세·디스코드에 내 상점 간판이 떴어요. 보러 온 사람 수가 여기 나와요.')
-      : (v.today ? `👀 ${v.today} people viewed your shop today (${v.week} in 7 days)` : '👀 Your booth is up on home, live prices and Discord. Views will show here.');
+    p.textContent = ko ? (v.today ? `👀 오늘 내 상점을 ${v.today}번 봤어요 (7일 ${v.week}번)` : '👀 홈·시세·디스코드에 내 상점 간판이 떴어요. 보러 온 사람 수가 여기 나와요.')
+      : (v.today ? `👀 Your shop was viewed ${v.today} times today (${v.week} in 7 days)` : '👀 Your booth is up on home, live prices and Discord. Views will show here.');
     box.append(p);
   }).catch(() => {});
 }

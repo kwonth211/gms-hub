@@ -128,13 +128,13 @@ ${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
 <ul class="trd-silist">${rows}</ul>
 <div class="trd-shopdlg-foot"><button type="button" class="btn small-btn" data-whisper="${esc(s.seller)}">${tr('귓말 복사', 'Copy whisper')}</button>
-<span class="mks-dlg-views" data-views>${s.views ? tr(`오늘 ${nf.format(s.views)}명이 이 상점을 봤어요`, `${nf.format(s.views)} people viewed this shop today`) : ''}</span>
+<span class="mks-dlg-views" data-views>${s.views ? tr(`오늘 이 상점을 ${nf.format(s.views)}번 봤어요`, `Viewed ${nf.format(s.views)} times today`) : ''}</span>
 <span class="muted small">${tr('상점 스캔으로 주인이 직접 올린 상점이에요. 아이템을 누르면 그 아이템 시세가 나와요.', 'The owner uploaded this shop with Shop Scan. Tap an item for its market price.')}</span></div>`;
     if (!dlg.open) dlg.showModal();
     countView(box.dataset.api, s.seller).then((n) => {
       if (!n || !dlg.open) return;
       const el = dlg.querySelector('[data-views]');
-      if (el) el.textContent = tr(`오늘 ${nf.format(n)}명이 이 상점을 봤어요`, `${nf.format(n)} people viewed this shop today`);
+      if (el) el.textContent = tr(`오늘 이 상점을 ${nf.format(n)}번 봤어요`, `Viewed ${nf.format(n)} times today`);
     });
     window.track?.('market_shop_open', { page_type: place, items: s.items.filter((i) => !i[3]).length });
   };
