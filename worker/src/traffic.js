@@ -1,3 +1,4 @@
+import { askMetrics } from './ask-metrics.js';
 import {journeyMetrics} from './journey-metrics.js';
 import {plusMetrics} from './plus-metrics.js';
 // Owner-only traffic dashboard data (/admin/traffic/ on the site). Reads Cloudflare Web Analytics (RUM) through the
@@ -288,7 +289,7 @@ export async function handleTraffic(req, env, ctx, allowedOrigins) {
   if (hit) { const data = await hit.json(); const live = await liveNow(); return reply(live ? { ...data, live, you } : { ...data, you }); }
   try {
     const data = await trafficReport(env, body.day);
-    [data.plus,data.journey] = await Promise.all([plusMetrics(env,data.day),journeyMetrics(env,data.day)]);
+    [data.plus,data.journey,data.ask] = await Promise.all([plusMetrics(env,data.day),journeyMetrics(env,data.day),askMetrics(env,data.day)]);
     if (cache && !data.coarse) ctx?.waitUntil?.(cache.put(key, new Response(JSON.stringify(data), { headers: { 'Cache-Control': 'max-age=120' } })));
     return reply({ ...data, you });
   } catch (e) {

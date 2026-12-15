@@ -6038,3 +6038,12 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .ask-lab-out { max-height: 60vh; padding: 12px; font-size: .88rem; }
   .ask-q { max-width: 92%; }
 }
+/* Traffic dashboard: AI questions panel (assets/traffic-dash.js askPanel). */
+.td-ask { border: 1px solid rgb(124 58 237 / .3); }
+.td-ask .plus-eyebrow { color: #7c3aed; }
+.td-ask .td-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) { .td-ask .td-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.td-ask-table td { vertical-align: top; font-size: 13px; }
+.td-ask-q { min-width: 180px; font-weight: 600; }
+.td-ask-a { min-width: 220px; color: var(--muted); }
+.td-ask-bad td { background: rgb(239 68 68 / .07); }
