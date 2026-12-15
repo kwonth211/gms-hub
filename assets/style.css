@@ -2370,7 +2370,10 @@ html:has(.mg-ticker) { --tk-h: 32px; }
 .mb-offer-where .mb-ch, .mb-offer-where .mb-room { padding: 0 5px; font-size: 0.68rem; text-align: center; }
 .mb-offer-where .mb-ch { min-width: 4.6em; box-sizing: border-box; }
 .mb-offer-where .mb-room { min-width: 4.2em; box-sizing: border-box; }
-@media (max-width: 520px) { .mb-offer { grid-template-columns: 6em 3.2em 4em minmax(0, 1fr) 7.2em max-content; gap: 6px; padding: 5px 8px; } .mb-offer .mb-fresh { display: none; } }
+@media (max-width: 520px) { .mb-offer { grid-template-columns: 6em 3.2em 4em minmax(0, 1fr) 4.6em max-content; gap: 6px; padding: 5px 8px; } .mb-offer .mb-fresh { display: none; }
+  /* Phones (user report 12/15, Android 384px: "채널까지만 보이고 FM이 안 보임"): channel over room, never cut off. */
+  .mb-offer-where { flex-direction: column; align-items: flex-end; gap: 2px; }
+  .mb-offer-where .mb-room { margin-left: 0; } .mb-offer-where .mb-ch, .mb-offer-where .mb-room { min-width: 4.6em; } }
 /* Header search: a button in the header and a search sheet over the page. */
 .hs-open { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font: inherit; font-size: 0.85rem; cursor: var(--cur-hand, pointer); }
 .hs-open:hover { color: var(--text); border-color: var(--line-strong); }
