@@ -78,7 +78,8 @@ let busy = false;
 // The conversation is saved in this browser (owner 2026-12-15 "내가 대화한 내역까지 나와야지"): it comes back after a reload and
 // on every page with an answer box, for 7 days or until "새로 묻기". Only the answers' text is kept, no account data.
 const chats = new WeakMap();
-const SAVE = 'gms-ask-chat', KEEP = 20;
+// One saved chat per language, so a Korean chat does not show on the English pages.
+const SAVE = ko ? 'gms-ask-chat' : `gms-ask-chat-${document.documentElement.lang || 'en'}`, KEEP = 20;
 const loadSaved = () => { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); return s && Date.now() - s.at < 7 * 864e5 && Array.isArray(s.turns) ? s : null; } catch { return null; } };
 const saveChat = (chat) => { try { localStorage.setItem(SAVE, JSON.stringify({ at: Date.now(), prev: chat.prev, turns: chat.turns.filter((x) => x.text).slice(-KEEP).map((x) => ({ q: x.q, text: x.text })) })); } catch {} };
 function chatFor(out, input) {
