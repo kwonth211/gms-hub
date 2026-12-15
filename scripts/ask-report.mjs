@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 const days = Number(process.argv[2] || 7), since = Date.now() - days * 864e5;
 const q = (sql) => JSON.parse(execFileSync('npx', ['-y', 'wrangler@3.114.0', 'd1', 'execute', 'gms-hub-votes', '--remote', '--json', '--command', sql],
   { cwd: new URL('../worker/', import.meta.url).pathname, env: { ...process.env, CLOUDFLARE_API_TOKEN: '' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))[0].results;
+try { q('SELECT 1 FROM ask_log LIMIT 1'); } catch { console.log('아직 질문 기록이 없어요 (ask_log는 배포 뒤 첫 질문 때 만들어져요).'); process.exit(0); }
 const OWNER = '1565320831897309184';
 const day = "strftime('%Y-%m-%d', at / 1000 + 9 * 3600, 'unixepoch')";
 console.log('== 날짜별 (KST) 질문 · 사람 · 사장님 제외 질문');
