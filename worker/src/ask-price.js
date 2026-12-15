@@ -475,7 +475,26 @@ const EQ_SLUG = { 1: 'warrior', 2: 'magician', 3: 'bowman', 4: 'thief' };
 const JOB_KO = { 100: '전사', 110: '파이터', 120: '페이지', 130: '스피어맨', 200: '마법사', 210: '불독', 220: '썬콜', 230: '클레릭', 300: '궁수', 310: '헌터', 320: '사수', 400: '도적', 410: '어쌔신', 420: '시프' };
 const JOB_ID = { warrior: 100, fighter: 110, page: 120, spearman: 130, mage: 200, fire: 210, ice: 220, cleric: 230, archer: 300, hunter: 310, crossbow: 320, thief: 400, assassin: 410, bandit: 420 };
 // Every non-price question: item facts, monsters, quests, training, skills, then any page. null = answer as a price question.
+// "추락주의 가는법", "개미굴 광장 어디야": a map named in the question (spaces ignored, longest name wins) gets its own card.
+const MAP_ASK = /가는\s*(법|길|방법)|어디|위치|어떻게 가|입구|how (do i )?(get|go)|where|location|way to/i;
+export function mapAnswer(kb, p, ko, site = 'https://gms-hub.com') {
+  if (!kb?.maps) return null;
+  const q = norm(p.q || ''), names = [p.topic, p.topic_ko, p.topic_en, ...(p.keywords || [])].map(norm).filter(Boolean);
+  let hit = null, len = 0;
+  for (const m of kb.maps) for (const n of [norm(m.ko), norm(m.en), norm(m.en).replace(/^the/, '')]) {
+    if (n.length < 3 || n.length <= len) continue;
+    if (q.includes(n) || names.some((x) => x === n)) { hit = m; len = n.length; }
+  }
+  if (!hit) return null;
+  const L = (pair) => (ko ? pair[0] : pair[1]), h = ko ? hit.hint?.ko : hit.hint?.en, base = `${site}/${ko ? 'ko' : 'en'}`;
+  return { text: [`🗺️ **${ko ? hit.ko : hit.en}**${ko && hit.en ? ` (${hit.en})` : ''} · ${L(hit.r)} · ${ko ? '몬스터' : 'Monsters'} Lv ${hit.lv[0]}–${hit.lv[1]}`,
+    h ? `📍 ${h[2]}` : '',
+    hit.mobs.length ? `👾 ${hit.mobs.map(L).join(' · ')}` : '',
+    h ? `${ko ? '이어서 읽기' : 'Read more'}: <${base}${h[0]}>` : '',
+    `${ko ? '맵 지도·몬스터' : 'Map and monsters'}: <${base}/maps/${hit.id}/>`].filter(Boolean).join('\n') };
+}
 export function kbRoute(kb, p, ko, list) {
+  if (kb && (MAP_ASK.test(p.q || '') || ['page', 'other'].includes(p.intent))) { const m = mapAnswer(kb, p, ko); if (m) return { ok: true, parsed: p, text: m.text }; }
   if (p.intent === 'item') {
     const it = list && findItem(list, p);
     // Etc and Use items (실타래, 주문서) are asked for their price; gear gets its stats card.

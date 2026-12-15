@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spriteSvg, heroScene, spriteDataPng } from './sprites.mjs';
 import { monsterIndex, monsterDetail, monsterPath, monsterName, mapPath, bossIndex } from './monster-pages.mjs';
 import { buildWorkbooks } from './workbooks.mjs';
-import { collectMaps, mapDetail, mapIndex, mapName } from './map-pages.mjs';
+import { collectMaps, mapDetail, mapIndex, mapName, regionName } from './map-pages.mjs';
 import { NEWBIE_HUB, NEWBIE_PAGES, newbiePath, newbieHubBody, newbiePageBody, newbieTermsLd, newbieRoadmap } from './newbie-pages.mjs';
 import { collectQuests, questIndex, questBestBody, questMoneyBody, questPath, questName, setQuestGuides, areaName as questArea } from './quest-pages.mjs';
 import { questGuideData, questGuideBody } from './quest-guide.mjs';
@@ -5047,7 +5047,40 @@ for (const lang of LANGS) {
   } };
   if (fs.existsSync(path.join(out, lang))) walk(path.join(out, lang));
 }
+// Maps for "추락주의 가는법" (owner 2026-12-16: the AI answered a quest instead). Each map carries its level, monsters and the
+// first guide sentence that names it (where it is and who goes there), read from the built guide pages.
+const guideText = {};
+for (const lang of ['ko', 'en']) {
+  const dir = path.join(out, lang, 'guides');
+  if (!fs.existsSync(dir)) continue;
+  for (const slug of fs.readdirSync(dir)) {
+    const f = path.join(dir, slug, 'index.html');
+    if (!fs.existsSync(f)) continue;
+    const h = fs.readFileSync(f, 'utf8'), main = (h.match(/<main[\s\S]*?<\/main>/) || [h])[0];
+    const text = main.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+    (guideText[lang] ||= []).push([`/guides/${slug}/`, ((h.match(/<title>([^<]*)/) || [])[1] || slug).replace(/ \| GMS Hub$/, ''), text]);
+  }
+}
+const mapHint = (name, lang) => {
+  if (!name || name.replace(/\s/g, '').length < 3) return null;
+  // Whole sentences only (table rows run on without a full stop), the ones that say where to go first.
+  let best = null;
+  for (const [p, title, text] of guideText[lang] || []) {
+    for (let i = text.indexOf(name); i >= 0; i = text.indexOf(name, i + 1)) {
+      const from = Math.max(text.lastIndexOf('. ', i), text.lastIndexOf('요. ', i) + 1, text.lastIndexOf('? ', i)) + 2;
+      const rest = text.slice(i), end = rest.search(/[.?!](\s|$)/);
+      if (end < 0) continue;
+      const s = text.slice(from, i + end + 1).trim();
+      if (s.length < 15 || s.length > 220 || (s.match(/\d/g) || []).length > 14 || (lang === 'ko' && !/요[.?!]$/.test(s))) continue;
+      const score = (/쪽|입구|포탈|사이|옆|위쪽|아래|north|south|east|west|portal|entrance|between|next to/i.test(s) ? 3 : 0) + (/가요|가면|들어가|go to|leads/i.test(s) ? 2 : 0) + (/요\.$|\.$/.test(s) ? 1 : 0);
+      if (!best || score > best[0]) best = [score, [p, title, s]];
+    }
+  }
+  return best ? best[1] : null;
+};
 write('assets/ask-kb.json', JSON.stringify({
+  maps: MAPS.filter((l) => l.availability === 'open').map((l) => ({ id: l.id, ko: l.ko || l.en, en: l.en, r: [regionName(l.region, 'ko'), regionName(l.region, 'en')], lv: [l.minLv, l.maxLv],
+    mobs: l.mobs.slice(0, 4).map(({ m }) => [m.ko || m.en, m.en]), hint: { ko: mapHint(l.ko, 'ko'), en: mapHint(l.en, 'en') } })),
   skills: readJson('data/skill-builds.json').classes.flatMap((c) => [
     ...[...new Set(c.builds.flatMap((b) => b.for))].map((job) => ({ job, ko: c.ko, en: c.en, anchor: c.id, first: true, core: c.core, stat: c.stat,
       builds: c.builds.filter((b) => b.for.includes(job)).map((b) => ({ ko: b.ko, en: b.en, note: { ko: b.noteKo, en: b.noteEn }, steps: skillSteps(b.steps) })) })),
