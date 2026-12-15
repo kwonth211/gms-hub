@@ -6047,3 +6047,15 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .td-ask-q { min-width: 180px; font-weight: 600; }
 .td-ask-a { min-width: 220px; color: var(--muted); }
 .td-ask-bad td { background: rgb(239 68 68 / .07); }
+/* Traffic dashboard: rows past the first six open in the same table; secondary parts fold to one line each. */
+.td-shut > .td-x { display: none; }
+.td-unfold { display: block; width: 100%; margin: 6px 0 2px; padding: 7px; border: 1px dashed var(--line); border-radius: 10px; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.td-unfold:hover { background: var(--panel-2); color: var(--text); }
+.td-sec { margin: 14px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.td-sec > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center; gap: 8px; }
+.td-sec > summary::-webkit-details-marker { display: none; }
+.td-sec > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+.td-sec[open] > summary::before { transform: rotate(90deg); }
+.td-sec > summary h2 { margin: 0; font-size: 17px; }
+.td-sec[open] { padding: 0 12px 12px; }
+.td-sec[open] > summary { padding-inline: 4px; }
