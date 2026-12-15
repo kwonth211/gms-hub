@@ -471,10 +471,10 @@ function render() {
 <div class="td-body${state.loading ? ' busy' : ''}">
 <p class="muted small">${esc(cutNote)} · ${esc(new Date(d.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }))} 기준</p>
 ${peoplePanel(d)}
-${landingPanel(d)}
-${journeyPanel(d)}
 ${askPanel(d)}
-${plusPanel(d)}
+${sec('landing', '처음 들어온 페이지별 이탈', landingPanel(d))}
+${sec('journey', '방문 → 알림 → 결제', journeyPanel(d))}
+${sec('plus', 'Plus · 유입과 결제', plusPanel(d))}
 <h2 class="td-part">Cloudflare 방문 <small class="muted">표본 추정값 · 새로고침과 주소를 직접 친 새 탭도 방문 1번</small></h2>
 <div class="td-cards">
 <div class="td-card"><span>방문</span><b>${nf(v0)}</b><small>${d.isToday ? '같은 시각 어제' : '전날'} ${nf(v1)} (${pct(v0, v1)}) · 지난주 같은 요일 ${nf(v7)} (${pct(v0, v7)})</small></div>
@@ -483,7 +483,7 @@ ${plusPanel(d)}
 ${live}
 
 </div>
-<div id="td-who">${whoHtml(d.live)}</div>
+${sec('who', '지금 접속 중 (누가 어떤 페이지)', `<div id="td-who">${whoHtml(d.live)}</div>`)}
 <section class="panel"><h2>시간대별 방문</h2>${hourChart(d)}</section>
 ${sec('cf-more', '한국·해외, 주간, 나라, 경로, 페이지, 기기', `<section class="panel"><h2>한국과 해외, 시간대별</h2>${koreaChart(d)}</section>
 ${weekChart(d, upto)}
