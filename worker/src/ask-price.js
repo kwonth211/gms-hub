@@ -264,11 +264,18 @@ export function priceAnswer(rows, p) {
   near = near.filter((r) => { const xs = same[gk ? stat(r, gk) : 0]; return r.sold || !xs || xs.length < 3 || r.price >= med(xs) / 4; });
   const sold = near.filter((r) => r.sold).map((r) => r.price);
   const ask = near.filter((r) => !r.sold).map((r) => r.price);
-  const k = [...Object.keys(p.stats), ...p.focus][0];
+  // A bare gear name ("노목"): prices split by the stat its scrolls raise, so 노작 and 공7 are never one number.
+  let auto = null;
+  if (!Object.keys(p.stats).length && !p.focus.length && p.successes === null && p.slots_left === null && p.clean === null) {
+    const cnt = {};
+    for (const r of near) if ((r.opts.ups || 0) > 0) for (const s of STATS) if (stat(r, s) - base[s] > 0) cnt[s] = (cnt[s] || 0) + 1;
+    auto = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]?.[0] || null;
+  }
+  const k = [...Object.keys(p.stats), ...p.focus][0] || auto;
   const groups = {};
   if (k) for (const r of near) (groups[stat(r, k)] ||= []).push(r.price);
   return {
-    exact: best <= 0.5, total: rows.length, near: near.length, key: k || null, bonus,
+    exact: best <= 0.5, total: rows.length, near: near.length, key: k || null, bonus, auto: !!(auto && !([...Object.keys(p.stats), ...p.focus][0])),
     sold: sold.length ? { min: Math.min(...sold), max: Math.max(...sold), mid: med(sold), n: sold.length } : null,
     ask: ask.length ? { min: Math.min(...ask), max: Math.max(...ask), mid: med(ask), n: ask.length } : null,
     groups: Object.keys(groups).length > 1 ? Object.entries(groups).map(([v, ps]) => ({ v: Number(v), mid: med(ps), n: ps.length })).sort((a, b) => a.v - b.v) : [],
@@ -292,8 +299,9 @@ export function answerText(item, p, a, ko = true, link = '') {
   if (a.plain) lines.push(ko ? `최근 30일 매물 ${a.near}개를 봤어요.` : `${a.near} listings in the last 30 days.`);
   else lines.push(a.exact ? (ko ? `같은 옵션 매물 ${a.near}개를 찾았어요.` : `${a.near} listings with the same options.`)
     : (ko ? `똑같은 옵션은 없어서 가장 가까운 매물 ${a.near}개로 봤어요.` : `No exact match; the ${a.near} closest listings.`));
-  if (a.sold) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
-  if (a.ask) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
+  // Split by stat value: one mixed number (노작 2,000 with 공9 2,000만) would mislead, the value line says it all.
+  if (a.sold && !(a.auto && a.groups.length)) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
+  if (a.ask && !(a.auto && a.groups.length)) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
   if (a.bonus) lines.push(ko ? `✨ 크리 보너스 붙은 노작(크리 ${a.bonus.base + 1} 이상)은 따로 거래돼요: **${man(a.bonus.mid, ko)}** (${a.bonus.sold ? '팔린 가격' : '판매 중'}, ${a.bonus.n}건)` : `✨ Clean copies with bonus crit (${a.bonus.base + 1}+) sell apart: **${nf(a.bonus.mid)}** (${a.bonus.sold ? 'sold' : 'asking'}, ${a.bonus.n})`);
   if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${STAT_EN[a.key] || a.key}: `) + a.groups.map((g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
   for (const r of a.rows.slice(0, 3)) {
@@ -470,7 +478,8 @@ const JOB_ID = { warrior: 100, fighter: 110, page: 120, spearman: 130, mage: 200
 export function kbRoute(kb, p, ko, list) {
   if (p.intent === 'item') {
     const it = list && findItem(list, p);
-    if (it && kb) return { ok: true, parsed: p, text: itemInfo(kb, it, ko).text };
+    // Etc and Use items (실타래, 주문서) are asked for their price; gear gets its stats card.
+    if (it && kb && it.cat === 'Equip') return { ok: true, parsed: p, text: itemInfo(kb, it, ko).text };
     if (it) return null;
   }
   if (!kb) return { ok: true, parsed: p, text: OTHER(ko) };
@@ -478,6 +487,8 @@ export function kbRoute(kb, p, ko, list) {
   const a = (p.intent === 'page' ? kbAnswer(kb, { ...p, intent: 'quest' }, ko) : null) || kbAnswer(kb, p, ko) || (p.intent !== 'page' && p.intent !== 'other' ? kbAnswer(kb, { ...p, intent: 'page' }, ko) : null);
   if (a) return { ok: true, parsed: p, text: a.text };
   if (p.intent === 'other') return { ok: true, parsed: p, text: OTHER(ko) };
+  // Nothing in the guides, but the words name an item ("실타래" read as a monster question, 12/15): answer its price.
+  if (list && findItem(list, p)) return null;
   const what = p.topic || (ko ? p.topic_ko : p.topic_en) || p.item_query || '';
   return { error: 'item', parsed: p, text: ko ? `"${what}"에 맞는 답을 찾지 못했어요. 게임 속 이름으로 다시 물어봐 주세요.\n${OTHER(ko)}` : `Nothing found for "${what}". Try the in-game name.\n${OTHER(ko)}` };
 }
@@ -504,11 +515,17 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   if (!p) return { error: 'busy', text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now. Try again shortly.' };
   p.q = q;
   if (p.intent !== 'price') {
-    const r = kbRoute(await kbLoad().catch(() => null), p, ko, p.intent === 'item' ? await items() : null);
+    const r = kbRoute(await kbLoad().catch(() => null), p, ko, await items());
     if (r) return r;
   }
   const list = await items();
   const item = findItem(list, p);
+  // A price question with no item name may still be a monster, quest or page question ("타우로마시스 드랍" read as price).
+  if (!item && p.intent === 'price') {
+    const kb = await kbLoad().catch(() => null);
+    const a = kb && (kbAnswer(kb, { ...p, intent: 'monster' }, ko) || kbAnswer(kb, { ...p, intent: 'quest' }, ko));
+    if (a) return { ok: true, parsed: p, text: a.text };
+  }
   if (!item) return { error: 'item', parsed: p, text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?` : `Could not find that item${p.item_en ? ` (${p.item_en})` : ''}. Ask with the in-game name, e.g. "Work Gloves 5 attack price?"` };
   const res = await browseListings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' }));
   // The newest 100 of a busy item cover a few hours and can miss the cheap plain copies (노작 노목 2,000 among 크리+1 at
