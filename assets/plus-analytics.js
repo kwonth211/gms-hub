@@ -38,7 +38,7 @@
  const teasers=document.querySelectorAll('[data-plus-teaser]');
  if(teasers.length)fetch(api+'/plus/summary').then(r=>r.ok?r.json():null).then(d=>{
   if(!d||!(d.count>0))return;
-  const ko=document.documentElement.lang==='ko',n=d.count>=60?(ko?'60개 이상':'60+'):(ko?d.count+'개':String(d.count));
+  const ko=document.documentElement.lang==='ko',n=d.count>=200?(ko?'200개 이상':'200+'):(ko?d.count+'개':String(d.count));
   for(const t of teasers){
    const line=t.querySelector('[data-pt-line]'),sub=t.querySelector('[data-pt-sub]');
    if(line)line.innerHTML=ko?`지금 시세보다 20% 이상 싼 매물 <em>${n}</em> · 최대 <em>${Number(d.maxDiscount)}%</em> 할인`:`<em>${n}</em> listings 20%+ under the going price · up to <em>${Number(d.maxDiscount)}%</em> off`;

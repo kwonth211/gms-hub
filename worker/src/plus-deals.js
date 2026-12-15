@@ -30,7 +30,7 @@ export function findDeals(rows, now=Date.now()) {
     if(discount<20||reference-r.price<MIN_SAVING)continue;
     deals.push({id:r.id,item:r.item,price:r.price,reference,discount,saving:reference-r.price,sellers:shops.size,seller:r.seller,channel:r.channel,room:r.room,seen:r.seen,opts:r.item<2000000?JSON.parse(r.opts):null});
   }
-  return deals.sort((a,b)=>b.saving-a.saving||b.discount-a.discount).slice(0,60);
+  return deals.sort((a,b)=>b.saving-a.saving||b.discount-a.discount).slice(0,200);
 }
 // Built only by the cron (refreshDeals, every 15 min): the 24 h listing read is ~200k rows, and running it inside
 // visitor requests let several requests rebuild it at once and overload D1 (owner 2026-12-08). Requests read the
