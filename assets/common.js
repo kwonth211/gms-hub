@@ -551,3 +551,26 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // Coming back with the browser's Back button restores the old page with the bar still on; clear it then only.
   addEventListener('pageshow', (e) => { if (e.persisted) bar.classList.remove('on', 'nav', 'done'); });
 })();
+
+// 옛 화면 바로잡기 (owner 2026-12-15, a phone opened the home page weeks old): Safari restores a tab, or reopens a page,
+// from its stored copy no matter how old. When the page did not come from the network (or comes back from the
+// back/forward cache, or after an hour in the background), compare its date with the latest build and reload once.
+(() => {
+  const check = async () => {
+    try {
+      const mine = Date.parse(document.lastModified);
+      if (!Number.isFinite(mine) || Date.now() - mine < 3600000) return;
+      const v = Number((await (await fetch('/version.txt', { cache: 'no-store' })).text()).trim());
+      if (!(v > mine + 3600000)) return;
+      const k = `gms-stale-${v}`;
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+      location.reload();
+    } catch {}
+  };
+  const nav = performance.getEntriesByType?.('navigation')?.[0];
+  if (nav && nav.transferSize === 0) check();
+  addEventListener('pageshow', (e) => { if (e.persisted) check(); });
+  let hidden = 0;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hidden = Date.now(); else if (hidden && Date.now() - hidden > 3600000) check(); });
+})();

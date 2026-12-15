@@ -4793,6 +4793,8 @@ ${publishedGuides.filter((g) => g.lang === 'en').map((g) => `- [${g.h1 || g.titl
 }
 // GitHub Pages project sites can't serve a root robots.txt; this one takes effect once a custom domain is set.
 // Daum webmaster tool proves ownership with a comment line in robots.txt ("#DaumWebMasterTool:<pin>:<id>"), set in site.config.json.
+// When this build went out; assets/common.js compares it with the page's own date to replace a stale stored copy.
+write('version.txt', `${Date.now()}\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: ${config.basePath}/admin/\n\nSitemap: ${absUrl('/sitemap.xml')}\n${config.daumWebmaster ? `\n${config.daumWebmaster}\n` : ''}`);
 if (config.adsenseClient) {
   write('ads.txt', `google.com, ${config.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
