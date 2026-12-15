@@ -408,7 +408,7 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env,
   }
 
   return embed({ title: 'GMS Hub', url: `${SITE}/${lang}/?utm_source=discord&utm_medium=bot`,
-    description: tr('메이플스토리 클래식 월드 DB와 도구 모음이에요. 실시간 시세, 드롭, 사냥터, 퀘스트, 맵을 볼 수 있어요.\n명령어: `/시세`, `/매물`, `/급등락`, `/아이템`, `/고확`, `/몬스터`, `/사냥터`, `/파티`, `/길드`, `/점검`, `/알림`, `/건의`', 'Database and tools for MapleStory Classic World: live prices, drops, training spots, quests and maps.\nCommands: `/price`, `/listings`, `/movers`, `/item`, `/megaphone`, `/mob`, `/train`, `/party`, `/guild`, `/maintenance`, `/alert`, `/feedback`')
+    description: tr('메이플스토리 클래식 월드 DB와 도구 모음이에요. 실시간 시세, 드롭, 사냥터, 퀘스트, 맵을 볼 수 있어요.\n🍄 `/머쉬`: 평소 말투로 물어보면 머쉬AI가 답해요 (예: `/머쉬 질문:노목 공5 얼마?`)\n명령어: `/시세`, `/매물`, `/급등락`, `/아이템`, `/고확`, `/몬스터`, `/사냥터`, `/파티`, `/길드`, `/점검`, `/알림`, `/건의`', 'Database and tools for MapleStory Classic World: live prices, drops, training spots, quests and maps.\n🍄 `/mushie`: ask Mushie AI in plain words (e.g. `/mushie question:Work Gloves 5 attack price?`)\nCommands: `/price`, `/listings`, `/movers`, `/item`, `/megaphone`, `/mob`, `/train`, `/party`, `/guild`, `/maintenance`, `/alert`, `/feedback`')
       + (discord ? tr(`\n질문, 건의, 오류 제보는 디스코드에서: ${discord}`, `\nQuestions, feedback and bug reports: ${discord}`) : '') });
 }
 

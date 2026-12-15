@@ -6094,3 +6094,19 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .ask-chat { gap: 8px; }
 @media (max-width: 780px) { .ask-q { max-width: none; font-size: .95rem; } .ask-a > div { padding: 9px 11px; } }
 .ask-a + .ask-q { margin-top: 12px; }
+/* Market search with the Mushie AI switch (same switch as home). */
+.mb-search > div { align-items: center; }
+.mb-search .ask-switch { flex: none; }
+.mb-search.mk-ai input#mk-q { border-color: var(--accent-fill, #f08019); box-shadow: 0 0 0 3px rgb(240 128 25 / .15); }
+.mk-ask-out { margin: 10px 0 4px; }
+.mk-ask-left { margin: 0 0 8px; font-size: .8rem; color: var(--muted); }
+.market-browser .mb-search label.ask-switch, .mb-search label.ask-switch { position: relative; width: auto; height: auto; margin: 0; padding: 0 6px; overflow: visible; clip: auto; white-space: nowrap; display: inline-flex; font-size: inherit; }
+.mb-search .ask-switch input { position: absolute; flex: none; opacity: 0; width: 1px; height: 1px; padding: 0; border: 0; }
+@media (max-width: 520px) { .mb-search .ask-switch-label { font-size: .74rem; } .mb-search .ask-switch { padding: 0 2px; } }
+/* Header 머쉬AI button beside the search icon. */
+.hs-ai-open { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 11px 0 6px; border: 1.5px solid var(--accent-fill, #f08019); border-radius: 999px; background: var(--accent-wash, #fbe8d2); color: var(--accent, #a8510b); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.hs-ai-open img { width: 22px; height: 22px; object-fit: contain; }
+.hs-ai-open:hover { background: var(--accent-fill, #f08019); color: #1c2130; }
+[data-theme='dark'] .hs-ai-open { background: rgb(240 128 25 / .14); color: #ffb867; }
+@media (max-width: 520px) { .hs-ai-open { padding: 0 8px 0 4px; font-size: .74rem; height: 32px; } .hs-ai-open img { width: 20px; height: 20px; } }
+@media (max-width: 400px) { .hs-ai-open span { display: none; } .hs-ai-open { padding: 0 5px; } }

@@ -69,6 +69,7 @@ async function typeOut(out, text) {
   out.classList.remove('ask-typing');
 }
 
+// Example chips fill the box and wait (owner 2026-12-15 "칩 누르면 바로 보내지 말고 입력창에"); Enter sends.
 // form: has input[name=q]; out: answer box; left: optional element for the remaining count.
 // One question into an answer box (home hero, header search sheet, help widget). place: for the analytics event.
 export const isLoggedIn = () => !!(MOCK ? MOCK !== 'guest' : token());
@@ -166,7 +167,7 @@ export function mountAsk(form, out, left, place = 'widget') {
   showAllowance(left);
   restoreChat(out, form.q);
   form.addEventListener('submit', (e) => { e.preventDefault(); runAsk(form.q.value, out, left, place, form.q); });
-  (form.closest('[data-ask-lab]') || form).querySelectorAll('[data-ask-example]').forEach((b) => b.addEventListener('click', () => { form.q.value = b.dataset.askExample; form.requestSubmit(); }));
+  (form.closest('[data-ask-lab]') || form).querySelectorAll('[data-ask-example]').forEach((b) => b.addEventListener('click', () => { const q = form.q; q.value = b.dataset.askExample; q.focus(); q.setSelectionRange?.(q.value.length, q.value.length); }));
 }
 
 // AI switch inside the hero box: flips between plain search and the AI question, carrying the typed text over.

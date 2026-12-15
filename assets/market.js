@@ -1244,7 +1244,40 @@ function changedSearch() {
   if (view === "items") renderMain();
   else debounce = setTimeout(renderMain, 250);
 }
-$("mk-q").addEventListener("input", changedSearch);
+// 머쉬AI in the market search (owner 2026-12-15 "시세쪽 검색도 홈 검색이랑 동일 컴포넌트"): the same switch as the home
+// hero; it shares its on/off with home and the header search. On: Enter asks Mushie AI (answer box under the search) and
+// typing stops filtering the list. ask-box.js loads on first use.
+const mkAsk = document.querySelector("[data-mk-ask]");
+let askMod;
+const askBox = async () => (askMod ||= await import("./ask-box.js"));
+const mkAskOn = () => !!mkAsk?.checked;
+if (mkAsk) {
+  const input = $("mk-q"), out = document.querySelector("[data-mk-ask-out]"), left = document.querySelector("[data-mk-ask-left]"), ph = input.placeholder;
+  const set = async (on, byUser) => {
+    mkAsk.checked = on;
+    input.placeholder = on ? input.dataset.aiPh : ph;
+    input.closest(".mb-search")?.classList.toggle("mk-ai", on);
+    if (on) {
+      if (input.value) { input.value = ""; changedSearch(); }
+      const m = await askBox();
+      m.setAiOn(true); m.tipSeen();
+      m.showAllowance(left); m.restoreChat(out, input);
+      if (!m.isLoggedIn()) { out.innerHTML = m.loginHtml(); out.hidden = false; }
+      if (byUser) input.focus();
+    } else {
+      out.hidden = true; left.hidden = true;
+      if (byUser) (await askBox()).setAiOn(false);
+    }
+  };
+  mkAsk.addEventListener("change", () => { set(mkAsk.checked, true); window.track?.("ask_switch", { page_type: "market", ui_value: mkAsk.checked ? "ai" : "search" }); });
+  input.addEventListener("keydown", async (e) => {
+    if (e.key !== "Enter" || !mkAsk.checked) return;
+    e.preventDefault();
+    (await askBox()).runAsk(input.value, out, left, "market", input);
+  });
+  try { if (localStorage.getItem("gms-ask-tab") === "ai") set(true); } catch {}
+}
+$("mk-q").addEventListener("input", () => { if (!mkAskOn()) changedSearch(); });
 $("mk-q").addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     $("mk-q").value = "";
