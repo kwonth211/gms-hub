@@ -29,7 +29,7 @@ ${!orders ? '<div aria-busy="true"></div>' : orders.length ? `<table class="bk-t
 root.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="list"]')) return refresh();
   const c = e.target.closest('[data-confirm]'), x = e.target.closest('[data-reject]');
-  if (c) { c.disabled = true; if (await call({ action: 'confirm', id: c.dataset.confirm })) msg = ''; return refresh(); }
+  if (c) { c.disabled = true; const d = await call({ action: 'confirm', id: c.dataset.confirm }); if (d) msg = d.dm ? '' : 'Plus는 켰어요. 디스코드 DM이 막혀 있어서 시작 안내는 못 보냈어요. 직접 알려 주세요.'; return refresh(); }
   if (x) { x.disabled = true; await call({ action: 'reject', id: x.dataset.reject }); return refresh(); }
 });
 root.addEventListener('submit', async (e) => {

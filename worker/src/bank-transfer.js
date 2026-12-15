@@ -1,7 +1,7 @@
 // Bank transfer (계좌이체, requests held one day) for Plus: the buyer files a request with the depositor name, the owner sees the deposit in
 // the bank app and confirms it on /admin/bank/. No processor, no fee. The receiving account is typed by the owner on
 // that admin page and kept in D1; it is shown only to a logged-in buyer who has an open request.
-import { sendDm } from './discord-alerts.js';
+import { sendDm, dmChannel } from './discord-alerts.js';
 import { sameSecret } from './secure.js';
 
 const PRICE = 2900, HOLD = 864e5;
@@ -65,6 +65,15 @@ export async function cancelBankOrder(e, user, id) {
 }
 
 // Owner page: list | confirm {id} | reject {id} | account {bank, holder, number}. Same key as the traffic dashboard.
+export function plusStartedText(end) {
+  const d = new Date(end + 9 * 3600000);
+  return `✅ **GMS Hub Plus가 시작됐어요.** 입금 확인했어요. ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일까지 써요.\n` +
+    '• 가격 알림 개수 제한 없음: https://gms-hub.com/ko/alerts/\n' +
+    '• 새 매물을 5분 기다리지 않고 바로 봐요: https://gms-hub.com/ko/tools/market/\n' +
+    '• 시세보다 싼 매물 모음: https://gms-hub.com/ko/plus/\n' +
+    '사이트에서 이 디스코드 계정으로 로그인해야 적용돼요.';
+}
+
 export async function handleBankAdmin(req, env, allowedOrigins) {
   const origin = req.headers.get('Origin') || '';
   const cors = { 'Access-Control-Allow-Origin': allowedOrigins.includes(origin) ? origin : allowedOrigins[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' };
@@ -87,8 +96,11 @@ export async function handleBankAdmin(req, env, allowedOrigins) {
     // A buyer who still has days left gets the new month after them.
     const cur = await first(env, "SELECT MAX(period_end) AS until FROM plus_orders WHERE user_id=? AND status='paid' AND test=0", o.user_id);
     const start = Math.max(now, cur?.until || 0);
-    await run(env, "UPDATE plus_orders SET status='paid',payment_key=?,period_start=?,period_end=? WHERE id=? AND status IN ('pending','expired')", `bank:${id}`, start, monthLater(start), id);
-    return reply({ ok: true });
+    const end = monthLater(start);
+    await run(env, "UPDATE plus_orders SET status='paid',payment_key=?,period_start=?,period_end=? WHERE id=? AND status IN ('pending','expired')", `bank:${id}`, start, end, id);
+    // The buyer hears it at once (12/15: the first bank buyer was switched to Plus and nobody told him).
+    const dm = await dmChannel(env, o.user_id).then((c) => (c ? sendDm(env, c, plusStartedText(end)) : false)).catch(() => false);
+    return reply({ ok: true, dm: !!dm });
   }
   if (b.action === 'reject' && id) { await run(env, "UPDATE plus_orders SET status='cancelled' WHERE id=? AND method='bank' AND status IN ('pending','expired')", id); return reply({ ok: true }); }
   if (b.action === 'list') {

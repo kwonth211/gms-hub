@@ -52,3 +52,10 @@ test('a buyer can cancel an open bank request and an unconfirmed request expires
   assert.notEqual(short.status,200);
  }finally{e.sqlite.close();}
 });
+
+test('the Plus start DM names the end date in KST and the three Plus perks', async () => {
+  const { plusStartedText } = await import('../worker/src/bank-transfer.js');
+  const t = plusStartedText(Date.UTC(2027, 0, 15, 0, 33));
+  assert.match(t, /1월 15일까지/);
+  assert.match(t, /alerts/); assert.match(t, /tools\/market/); assert.match(t, /ko\/plus/);
+});
