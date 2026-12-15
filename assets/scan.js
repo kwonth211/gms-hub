@@ -86,7 +86,32 @@ $('scan-retry-data').addEventListener('click', loadData);
 // so the tab title says what is missing and the empty choice is outlined (owner 2026-11-27: runs read the shop and
 // stopped at "채널을 못 읽음" / "방 번호를 못 읽음" for minutes).
 const baseTitle = document.title;
+// A missing channel or room blocked every upload while the only sign was a red select far above the preview, and players left
+// (12/8–12/15: no_channel 46 + no_room 30 of 303 scans; owner "몇 번이나 고치자고 했는데 계속 실패"). Now one tap on a big
+// number pad right under the start button fills it, and the choice is kept for the next scans (LOC_KEY, 3 hours).
+function askPad(missing) {
+  const box = $('scan-ask');
+  if (!box) return;
+  if (!missing) { box.hidden = true; box.dataset.k = ''; return; }
+  if (box.dataset.k === missing && !box.hidden) return;
+  box.dataset.k = missing;
+  const n = 40;
+  box.innerHTML = `<p class="scan-ask-q"><b>${missing === 'channel' ? i18n.askChannel : i18n.askRoom}</b><small>${i18n.askKeep}</small></p>`
+    + `<div class="scan-ask-grid">${Array.from({ length: n }, (_, i) => `<button type="button" data-v="${i + 1}">${i + 1}</button>`).join('')}</div>`;
+  box.hidden = false;
+  if (!box.dataset.shown) { box.dataset.shown = '1'; box.scrollIntoView?.({ block: 'center', behavior: 'smooth' }); }
+  track('scan_ask_pad', { ui_label: missing });
+}
+$('scan-ask')?.addEventListener('click', (e) => {
+  const b = e.target.closest?.('button[data-v]'), box = $('scan-ask');
+  if (!b || !box?.dataset.k) return;
+  const select = $(`scan-${box.dataset.k}`);
+  track('scan_ask_pick', { ui_label: box.dataset.k });
+  select.value = b.dataset.v;
+  select.dispatchEvent(new Event('change'));
+});
 function askLocation(missing) {
+  askPad(missing);
   for (const key of ['channel', 'room']) $(`scan-${key}`)?.closest?.('label')?.classList.toggle('scan-need', missing === key);
   if (typeof document.title === 'string') document.title = missing ? `⚠ ${missing === 'channel' ? i18n.titleChannel : i18n.titleRoom} · ${baseTitle}` : baseTitle;
 }

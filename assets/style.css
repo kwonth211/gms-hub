@@ -6127,3 +6127,12 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .td-ask-a details summary small{color:var(--accent,#e8772e);font-weight:700;margin-left:4px}
 .td-ask-a details[open] summary small{opacity:.6}
 .td-ask-full{margin-top:6px;padding:8px 10px;border-left:3px solid #e8772e;background:var(--panel-2,rgba(0,0,0,.04));border-radius:6px;white-space:normal;line-height:1.55;min-width:260px;max-width:560px}
+
+/* 상점 스캔: 채널·방을 못 읽으면 바로 아래 큰 번호판 */
+.scan-ask{margin:12px 0;padding:14px;border:2px solid #e8772e;border-radius:12px;background:var(--panel-2,rgba(232,119,46,.06))}
+.scan-ask-q{margin:0 0 10px;display:flex;flex-direction:column;gap:2px}
+.scan-ask-q b{font-size:1.05rem}
+.scan-ask-q small{color:var(--muted,#888)}
+.scan-ask-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
+.scan-ask-grid button{min-height:40px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.scan-ask-grid button:hover,.scan-ask-grid button:focus-visible{border-color:#e8772e;background:#e8772e;color:#fff}

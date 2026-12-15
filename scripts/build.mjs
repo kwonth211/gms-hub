@@ -2238,6 +2238,7 @@ const SCAN = {
       channelOk: 'CH {ch}',
       channelNone: '위 드랍다운에서 채널을 선택하거나 채널 변경 창을 열어 주세요',
       titleChannel: '채널을 골라 주세요', titleRoom: '방 번호를 골라 주세요',
+      askChannel: '지금 몇 채널이에요? 번호를 눌러 주세요', askRoom: '자유시장 몇 번 방이에요? 번호를 눌러 주세요', askKeep: '한 번 고르면 다음 스캔에도 기억해요. 채널을 옮기면 다시 골라 주세요.',
       roomOk: '자유시장 {room}번 방',
       roomAsk: '처음 보는 방이에요. 미니맵의 방 번호를 한 번만 알려 주세요',
       roomSave: '확인',
@@ -2294,6 +2295,7 @@ const SCAN = {
       channelOk: 'CH {ch}',
       channelNone: 'Choose a channel above or open the Change Channel window',
       titleChannel: 'Pick the channel', titleRoom: 'Pick the room',
+      askChannel: 'Which channel are you on? Tap the number', askRoom: 'Which Free Market room? Tap the number', askKeep: 'It is remembered for your next scans. Pick again after you change channel.',
       roomOk: 'Free Market room {room}',
       roomAsk: 'A room we have not seen yet. Tell us its number from the minimap, just once',
       roomSave: 'Save',
@@ -2343,6 +2345,7 @@ ${openShopsBox(lang, 'scan', false)}
 <button type="button" class="btn" id="scan-start">● ${t.start}</button>
 <button type="button" class="btn ghost" id="scan-stop" disabled>${t.stop}</button>
 </div>
+<div class="scan-ask" id="scan-ask" hidden role="group" aria-live="polite"></div>
 <button type="button" class="btn ghost small-btn" id="scan-retry-data" hidden>${t.i.retry}</button>
 <button type="button" class="btn ghost small-btn" id="scan-retry-upload" hidden>${lang === 'ko' ? '시세 반영 다시 시도' : 'Retry price upload'}</button>
 <p id="scan-status" class="scan-status" aria-live="polite"></p>
