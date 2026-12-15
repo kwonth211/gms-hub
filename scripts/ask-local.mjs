@@ -21,6 +21,7 @@ const call = (model, body) => fetch(`https://generativelanguage.googleapis.com/v
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.ico': 'image/x-icon' };
 
 async function ask(q, lang, prev) {
+  if (/[a-z]{3}/i.test(String(q || '')) && !/[가-힣]/.test(String(q || ''))) lang = 'en'; else if (/[가-힣]/.test(String(q || ''))) lang = 'ko';
   const ko = lang !== 'en';
   const allowance = () => ({ plus: PLUS, limit: LIMIT, used, left: Math.max(0, LIMIT - used) });
   const key = askKey(q, prev), again = seen.has(key);
