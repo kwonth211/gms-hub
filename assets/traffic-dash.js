@@ -419,6 +419,10 @@ function plusPanel(d){
 // AI 질문 (owner 2026-12-15 "ai 검색 얼마나 썼는지 어떤 검색어로 썼는지"): counts, kinds, every question of the day.
 const ASK_KIND = { price: '시세', gear: '장비 추천', item: '아이템 정보', monster: '몬스터', quest: '퀘스트', training: '사냥터', skill: '스킬트리', page: '페이지 안내', other: '잡담·기타', '-': '읽기 실패' };
 const ASK_RESULT = { ok: '답함', item: '못 찾음', quota: '횟수 초과', busy: 'AI 응답 없음', none: '실패', off: '꺼짐', empty: '빈 질문' };
+// Opened answers stay open through the 15-second refresh (owner 2026-12-15 "뭐라고 답변했는지 상세 누르면 나오도록").
+const askOpen=new Set();
+document.addEventListener('toggle',(e)=>{const k=e.target?.dataset?.askK;if(k)e.target.open?askOpen.add(k):askOpen.delete(k);},true);
+const askMd=(s)=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 function askPanel(d){
  const z=(v)=>nf(Number(v)||0);
  const a=d.ask;if(!a)return '';
@@ -432,11 +436,11 @@ function askPanel(d){
  <div class="td-card"><span>평균 응답 시간</span><b>${s.ms?(s.ms/1000).toFixed(1)+'초':'—'}</b><small>질문을 받고 답을 만들기까지</small></div></div>`;
  const intents=`<table class="data"><thead><tr><th>질문 종류</th><th>질문</th><th>답함</th></tr></thead><tbody>${(a.byIntent||[]).map(r=>`<tr><td>${esc(kind(r.intent))}</td><td>${z(r.n)}</td><td>${z(r.ok)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">없음</td></tr>'}</tbody></table>`;
  const daily=`<table class="data"><thead><tr><th>날짜</th><th>질문</th><th>사람</th><th>사장님 제외</th><th>실패</th></tr></thead><tbody>${(a.daily||[]).map(r=>`<tr><td>${esc(r.day)}</td><td>${z(r.n)}</td><td>${z(r.people)}</td><td>${z(r.others)}</td><td>${z(r.failed)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">없음</td></tr>'}</tbody></table>`;
- const rows=(a.rows||[]).map(r=>`<tr class="${r.result!=='ok'?'td-ask-bad':''}"><td>${esc(new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}))}</td><td>${r.owner?'<b>사장님</b>':String(r.uid||'').startsWith('g:')?'비로그인':esc(r.name||'회원')}</td><td class="td-ask-q">${r.follow?'<small>↳ 이어서</small> ':''}${esc(r.q)}${r.repeat?' <small>(반복)</small>':''}</td><td>${esc(kind(r.intent))}</td><td>${esc(res(r.result))}</td><td class="td-ask-a">${esc(r.answer||'')}</td></tr>`).join('');
+ const rows=(a.rows||[]).map(r=>`<tr class="${r.result!=='ok'?'td-ask-bad':''}"><td>${esc(new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}))}</td><td>${r.owner?'<b>사장님</b>':String(r.uid||'').startsWith('g:')?'비로그인':esc(r.name||'회원')}</td><td class="td-ask-q">${r.follow?'<small>↳ 이어서</small> ':''}${esc(r.q)}${r.repeat?' <small>(반복)</small>':''}</td><td>${esc(kind(r.intent))}</td><td>${esc(res(r.result))}</td><td class="td-ask-a">${r.answer?`<details data-ask-k="${esc(String(r.at)+(r.uid||''))}"${askOpen.has(String(r.at)+(r.uid||''))?' open':''}><summary>${esc(String(r.answer).split('\n')[0].slice(0,80))} <small>상세</small></summary><div class="td-ask-full">${askMd(r.answer)}</div></details>`:''}</td></tr>`).join('');
  return `<section class="panel td-ask" id="ask-metrics">${head}${cards}
  <div class="td-grid2"><div><h3>질문 종류</h3><div class="td-table-scroll">${intents}</div></div><div><h3>최근 14일</h3><div class="td-table-scroll">${daily}</div></div></div>
  <h3>이날 질문 전체 <small class="muted">최근 200개 · 못 찾음·실패는 빨갛게</small></h3>
- <div class="td-table-scroll"><table class="data td-ask-table"><thead><tr><th>시각</th><th>누가</th><th>질문</th><th>종류</th><th>결과</th><th>답 첫 줄</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">이날 질문이 없어요.</td></tr>'}</tbody></table></div></section>`;
+ <div class="td-table-scroll"><table class="data td-ask-table"><thead><tr><th>시각</th><th>누가</th><th>질문</th><th>종류</th><th>결과</th><th>답 (눌러서 전체 보기)</th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="muted">이날 질문이 없어요.</td></tr>'}</tbody></table></div></section>`;
 }
 
 function render() {

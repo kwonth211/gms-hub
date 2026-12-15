@@ -60,7 +60,7 @@ async function logAsk(env, user, q, lang, prev, r, again, ms) {
   await logReady;
   const p = r.parsed || {};
   await env.DB.prepare('INSERT INTO ask_log (at, user_id, lang, q, follow, intent, result, answer, repeat, ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(Date.now(), String(user), lang, String(q).slice(0, 200), prev ? 1 : 0, p.intent || null, r.ok ? 'ok' : r.error || 'none', String(r.text || '').split('\n')[0].slice(0, 120), again ? 1 : 0, ms).run();
+    .bind(Date.now(), String(user), lang, String(q).slice(0, 200), prev ? 1 : 0, p.intent || null, r.ok ? 'ok' : r.error || 'none', String(r.text || '').slice(0, 1500), again ? 1 : 0, ms).run();
   if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ask_log WHERE at < ?').bind(Date.now() - 30 * 864e5).run();
 }
 export async function askForUser(env, user, q, lang, items, prev = null) {
@@ -185,6 +185,9 @@ export function findItem(items, p) {
   const named = findItemByName(items, p);
   if (named) return named;
   for (const q of [p.item_query, p.item_ko, p.item_en]) { const s = siteSearch(items, q); if (s) return s; }
+  // A bare item name as the whole question ("실타래" failed twice on 12/15 when the model's names missed): try it as typed.
+  const raw = String(p.q || '').trim();
+  if (raw && raw.length <= 16) { const s = siteSearch(items, raw); if (s) return s; }
   return null;
 }
 // items: [{ id, ko, en, cat }]. Partial names only when most of the name matches (Maple Sword never becomes plain Sword).

@@ -6120,3 +6120,10 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .site-header .hs-open .hs-ai-chip:hover { background: var(--accent-fill, #f08019); color: #1c2130; }
   [data-theme='dark'] .site-header .hs-open .hs-ai-chip { background: rgb(240 128 25 / .14); color: #ffb867; }
 }
+
+/* AI 질문 표: 답 전체 펼치기 */
+.td-ask-a details summary{cursor:pointer;list-style:none}
+.td-ask-a details summary::-webkit-details-marker{display:none}
+.td-ask-a details summary small{color:var(--accent,#e8772e);font-weight:700;margin-left:4px}
+.td-ask-a details[open] summary small{opacity:.6}
+.td-ask-full{margin-top:6px;padding:8px 10px;border-left:3px solid #e8772e;background:var(--panel-2,rgba(0,0,0,.04));border-radius:6px;white-space:normal;line-height:1.55;min-width:260px;max-width:560px}
