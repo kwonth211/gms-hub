@@ -33,7 +33,7 @@ import { handleShopScan } from './shop-scan.js';
 import { parseOptions } from './item-options.js';
 import { priceRows, isEquip, scrollState, MIN_CLEAN } from '../../assets/price-basis.js';
 import { handleSoldSync } from './sold-sync.js';
-import { handleAskPrice, askPrice, GeminiRelay } from './ask-price.js';
+import { handleAskPrice, askForUser, GeminiRelay } from './ask-price.js';
 import { OWN_COLLECTORS, marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
@@ -733,7 +733,7 @@ const api = {
         prices: (id) => api.fetch(new Request(`https://internal.invalid/prices?ids=${id}`), env, ctx).then((r) => r.json()),
         // Read-only site API (listings, catalog, megaphones) for /listings, /movers and /megaphone; same edge caches.
         get: (p) => api.fetch(new Request(`https://internal.invalid${p}`), env, ctx).then((r) => (r.ok ? r.json() : null)),
-        ask: (q, lang) => askPrice(env, q, lang, itemRows), later: (work) => ctx?.waitUntil?.(work) });
+        ask: (user, q, lang) => askForUser(env, user, q, lang, itemRows), later: (work) => ctx?.waitUntil?.(work) });
     }
     if (url.pathname === '/internal/megaphone') {
       const allow = { ...corsHeaders(req.headers.get('Origin') || ''), 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
@@ -1002,7 +1002,7 @@ const api = {
     }
 
     if (url.pathname === '/sale-alerts') return handleSaleAlerts(req, env, cors, readSession);
-    if (url.pathname === '/ask-price') return handleAskPrice(req, env, cors, itemRows);
+    if (url.pathname === '/ask-price') return handleAskPrice(req, env, cors, itemRows, readSession);
     // 상점 조회수 (shop-views.js): every open counts.
     if (url.pathname === '/market/shop-view' && req.method === 'POST') {
       const body = await req.json().catch(() => null);

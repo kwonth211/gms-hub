@@ -40,6 +40,8 @@ const out = path.join(root, 'dist');
 const readJson = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
 
 const config = readJson('site.config.json');
+// Local test build: GMS_API=http://localhost:8788 node scripts/build.mjs (never for a deploy).
+if (process.env.GMS_API) config.voteApi = process.env.GMS_API;
 const GOOGLE_CONSENT_BOOT = fs.readFileSync(path.join(root, 'assets/google-consent.js'), 'utf8');
 const sites = readJson('data/sites.json');
 const training = readJson('data/training.json');
@@ -3924,6 +3926,27 @@ for (const lang of LANGS) {
     };
   };
 
+  {
+    // AI 시세 질문 on the home hero (owner 2026-12-15, after the local mock): the AI switch inside the search box flips it
+    // to the question box; guests are asked to log in with Discord.
+    const ko = lang === 'ko', home = defs.home;
+    const ex = ko ? ['노목 공5 얼마?', '장공 10퍼 시세', '머쉬맘 어디 나와?', '클레릭 스킬트리', '35레벨 썬콜 사냥터'] : ['Work Gloves 5 attack price?', 'Where is Mushmom?', 'Level 35 ice mage training spot'];
+    const box = `<div class="ask-lab" data-ask-lab>
+<form class="search-box ask-lab-form"><span aria-hidden="true">✦</span><input name="q" type="text" autocomplete="off" maxlength="200" placeholder="${esc(ko ? '시세, 옵션, 아이템, 몬스터, 퀘스트, 사냥터, 스킬트리… 무엇이든 물어보세요' : 'Ask anything: prices, options, monsters, quests, training…')}" aria-label="${esc(ko ? '옵션 시세 물어보기' : 'Ask an option price')}"><button type="submit" class="search-submit">${ko ? '물어보기' : 'Ask'}</button></form>
+<div class="ask-lab-ex">${ex.map((q) => `<button type="button" data-ask-example="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+<div class="ask-lab-out" data-ask-out aria-live="polite" hidden></div>
+<p class="ask-lab-left" data-ask-left hidden></p>
+<p class="search-help">${ko ? '시세는 같은 옵션 매물의 팔린 가격과 파는 곳까지, 아이템·몬스터·퀘스트·사냥터·스킬트리는 사이트 데이터와 공략 페이지로 답해요. 이어서 물어봐도 돼요.' : 'Prices with sellers and places; monsters, quests and training from our guides. Ask follow-ups too.'}</p>
+</div>`;
+    // Owner 2026-12-15: "원래 검색과 AI 검색을 나눠야" → "기본 검색창에 스위치 같은 토글": an AI switch inside the box flips the
+    // same spot between plain search (default) and the AI question; the hero is wider on big screens ("너무 좁다").
+    const sw = (on) => `<label class="ask-switch" title="${ko ? 'AI 질문 켜기·끄기: 시세·아이템·몬스터·퀘스트·사냥터·스킬트리' : 'Turn AI questions on or off: prices, items, monsters, quests, training, skills'}"><input type="checkbox" role="switch" data-ask-switch${on ? ' checked' : ''}><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">AI</span>${on ? '' : `<span class="ask-tip" data-ask-tip aria-hidden="true"><b>NEW</b> ${ko ? 'AI에게 뭐든 물어보세요' : 'Ask AI anything'}</span>`}</label>`;
+    const body = home.body
+      .replace('<section class="hero hero-search">', '<section class="hero hero-search hero-wide">')
+      .replace(/(<div class="home-search-shell">[\s\S]*?<p class="search-help" id="search-help">[\s\S]*?<\/p>)/, (m) => `<div data-ask-pane="search">${m.replace('<button type="submit" class="search-submit"', `${sw(false)}<button type="submit" class="search-submit"`)}</div><div data-ask-pane="ai" hidden>${box.replace('<button type="submit" class="search-submit"', `${sw(true)}<button type="submit" class="search-submit"`)}</div>`);
+    if (body === home.body) throw new Error('home: hero search block not found for the AI switch');
+    defs.home = { ...home, body, modules: [...(home.modules || []), 'ask-box.js'] };
+  }
   for (const p of PAGES) {
     const def = p.band ? bandDef(p.band) : defs[p.key];
     write(path.join(lang, p.path, 'index.html'), page({ lang, pageKey: p.key, pagePath: p.path, ...def }));
@@ -4964,4 +4987,44 @@ write('assets/bot.json', JSON.stringify({
   const redirect = rootHtml.match(/<script>\n\(function\(\)\{var saved[\s\S]*?<\/script>/)?.[0];
   if (enHome && redirect) fs.writeFileSync(path.join(out, 'index.html'), shareSprites(enHome).replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${redirect}`));
 }
+// AI 시세 질문 knowledge (worker/src/ask-price.js, owner 2026-12-15 "퀘스트 질문이나 몬스터 질문도 돼?"): monsters, quest
+// guides, the quest list and training routes, small enough for the worker to fetch and keep. Answers link to these pages.
+const SKILL_NAME = new Map(Object.values(readJson('data/skills.json').jobs).flatMap((j) => j.skills.map((s) => [s.id, { ko: s.ko, en: s.en, master: s.master }])));
+const skillSteps = (steps) => steps.map(([id, lv]) => [SKILL_NAME.get(id)?.ko || String(id), SKILL_NAME.get(id)?.en || String(id), lv]);
+// Every page's title and description (items and monsters have their own answers), so any other question can point to the right page.
+const askPages = [];
+for (const lang of LANGS) {
+  const walk = (dir) => { for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (f.isDirectory()) { if (!/^\d/.test(f.name) && !(/\/(items|maps)$/.test(dir))) walk(path.join(dir, f.name)); continue; }
+    if (f.name !== 'index.html') continue;
+    const html = fs.readFileSync(path.join(dir, f.name), 'utf8');
+    if (/<meta name="robots" content="noindex/.test(html)) continue;
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1], desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+    if (title) askPages.push([lang, '/' + path.relative(path.join(out, lang), dir).split(path.sep).join('/') + (dir === path.join(out, lang) ? '' : '/'), title.replace(/ \| GMS Hub$/, '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"'), (desc || '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').slice(0, 160)]);
+  } };
+  if (fs.existsSync(path.join(out, lang))) walk(path.join(out, lang));
+}
+write('assets/ask-kb.json', JSON.stringify({
+  skills: readJson('data/skill-builds.json').classes.flatMap((c) => [
+    ...[...new Set(c.builds.flatMap((b) => b.for))].map((job) => ({ job, ko: c.ko, en: c.en, anchor: c.id, first: true, core: c.core, stat: c.stat,
+      builds: c.builds.filter((b) => b.for.includes(job)).map((b) => ({ ko: b.ko, en: b.en, note: { ko: b.noteKo, en: b.noteEn }, steps: skillSteps(b.steps) })) })),
+    ...(c.second || []).map((s) => ({ job: s.job, ko: s.ko, en: s.en, anchor: `${c.id}-${s.job}`, first: false, stat: c.stat,
+      builds: s.builds.map((b) => ({ ko: b.ko, en: b.en, note: { ko: b.noteKo, en: b.noteEn }, steps: skillSteps(b.steps) })) }))]),
+  items: Object.fromEntries(ITEM_PAGES.map((i) => { const d = ITEM_DETAILS[i.id] || {}; return [i.id, { p: itemSlug(i), lv: d.req?.lv || 0, inc: d.inc || null, slots: d.slots ?? null, sell: d.sell || 0,
+    by: (DROP_INDEX.get(i.id) || []).slice(0, 5).map(({ m }) => [m.id, m.ko || m.en, m.en, m.lv]) }]; })),
+  pages: askPages,
+  // Gear for "썬콜 아이템 추천": weapons and armor with a level, a class and either a market price or a drop/quest source.
+  gear: itemsData.items.filter((i) => i.cat === 'Equip' && ITEM_DETAILS[i.id] && /^(One-Handed|Two-Handed|Spear|Pole Arm|Wand|Staff|Bow|Crossbow|Claw|Dagger|Hat|Top|Overall|Bottom|Shoes|Glove|Shield|Cape|Earrings)/.test(i.sub || ''))
+    .map((i) => { const d = ITEM_DETAILS[i.id], pr = priceOf(i), eq = EQUIPMENT.find((e) => e.id === i.id);
+      return (pr?.median || eq) ? [i.id, i.ko || i.en, i.en, i.sub, d.req?.lv || 0, d.req?.job || 0, d.inc || {}, d.slots || 0, pr?.median || 0, eq?.mobs[0] ? (eq.mobs[0].ko || eq.mobs[0].en) : eq?.quests[0]?.name || ''] : null; })
+    .filter(Boolean),
+  mobs: MONSTERS.monsters.filter((m) => m.status !== 'unplaced').map((m) => ({ id: m.id, ko: m.ko, en: m.en, aka: m.aka || [], lv: m.lv, hp: m.hp, exp: m.exp, boss: !!m.boss,
+    locs: (m.locations || []).filter((l) => l.availability === 'open').slice(0, 3).map((l) => [l.ko || l.en, l.en]),
+    drops: (m.drops || []).slice(0, 10).map((d) => [d.itemId, d.ko || d.en, d.en]) })),
+  guides: [...QUEST_GUIDES.map(({ guide: g, data }) => ({ slug: g.slug, title: g.title, h1: g.h1, lead: g.lead, level: g.level, ids: data.chains.flatMap((c) => c.steps.map((s) => s.id)) })),
+    { slug: 'best-meso', title: { ko: '돈 버는 퀘스트 순위', en: 'Best meso quests' }, aka: ['돈 버는 퀘스트', '메소 퀘스트', '돈퀘', 'meso quest'], lead: { ko: '메소가 가장 많이 남는 퀘스트를 순서대로 모았어요.', en: 'Quests that leave the most meso, ranked.' }, level: { ko: '전 레벨', en: 'All levels' }, ids: [] },
+    { slug: 'best-exp', title: { ko: '경험치 퀘스트 순위', en: 'Best EXP quests' }, aka: ['경험치 퀘스트', '경험치 많이 주는 퀘스트', '경퀘', 'exp quest'], lead: { ko: '경험치를 가장 많이 주는 퀘스트를 순서대로 모았어요.', en: 'Quests that give the most EXP, ranked.' }, level: { ko: '전 레벨', en: 'All levels' }, ids: [] }],
+  quests: QUESTS.filter((q) => !q.expired).map((q) => [q.id, q.name, q.area, q.lv]),
+  routes: training.routes.map((r) => ({ id: r.id, min: r.level.min, max: r.level.max, jobs: r.jobs, party: r.party, title: r.title, summary: r.summary, mobs: r.mobs.map((m) => m.ko), mobsEn: r.mobs.map((m) => m.en) })),
+}));
 console.log(`Built ${PAGES.length * LANGS.length} pages + ${MONSTERS.monsters.length * LANGS.length} monster pages + ${MAPS.length * LANGS.length} map pages + ${ITEM_PAGES.length * LANGS.length} item pages, ${SITE_COUNT} sites into dist/ (${BUILD_DATE})`);

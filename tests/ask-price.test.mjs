@@ -42,3 +42,50 @@ test('the second model is tried when the first one is out of free calls; no key 
   const r = await askPrice({ GEMINI_KEY: 'k' }, '정옵메바 초벌 얼마 2', 'ko', async () => items, fetcher);
   assert.equal(r.error, 'item'); assert.match(r.text, /못 찾았어요/);
 });
+
+test('daily questions: 5 with a Discord login, 50 with Plus; unread questions are not counted', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { askForUser, askAllowance } = await import('../worker/src/ask-price.js');
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec("CREATE TABLE plus_orders (user_id TEXT, status TEXT, test INTEGER, period_start INTEGER, period_end INTEGER)");
+  const DB = { prepare(sql, args = []) { return { bind(...a) { return DB.prepare(sql, a); }, async first() { return sqlite.prepare(sql).get(...args) || null; }, async all() { return { results: sqlite.prepare(sql).all(...args) }; }, async run() { return sqlite.prepare(sql).run(...args); } }; } };
+  const env = { DB }; // no GEMINI_KEY: every ask is 'off' and never counted
+  assert.equal((await askAllowance(env, 'u1')).limit, 5);
+  const r = await askForUser(env, 'u1', '노목 공5', 'ko', async () => items);
+  assert.equal(r.error, 'off'); assert.equal(r.allowance.used, 0);
+  sqlite.exec("INSERT INTO ask_usage (user_id, day, n) VALUES ('u1', '" + new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10) + "', 5)");
+  const q = await askForUser(env, 'u1', '노목 공5', 'ko', async () => items);
+  assert.equal(q.error, 'quota'); assert.match(q.text, /Plus는 하루 50번/);
+  sqlite.exec(`INSERT INTO plus_orders VALUES ('u1', 'paid', 0, ${Date.now() - 1000}, ${Date.now() + 86400000})`);
+  const a = await askAllowance(env, 'u1');
+  assert.deepEqual([a.plus, a.limit, a.left], [true, 50, 45]);
+  const o = await askAllowance({ DB, ASK_UNLIMITED: '1, u9' }, 'u9');
+  assert.deepEqual([o.unlimited, o.limit], [true, null]);
+});
+
+test('monsters, quests and training come from the site data with links', async () => {
+  const { kbAnswer } = await import('../worker/src/ask-price.js');
+  const kb = { mobs: [{ id: 700000, ko: '머쉬맘', en: 'Mushmom', aka: [], lv: 40, hp: 34440, exp: 340, boss: true, locs: [['다른 사람의 집', "Someone Else's House"]], drops: [[2040801, '장갑 Attack 주문서: 중급', 'Gloves Attack Scroll: Intermediate']] }],
+    guides: [{ slug: 'glove-attack', title: { ko: '장공 퀘스트 공략', en: 'Glove Attack Quest' }, h1: null, lead: { ko: '사우나 가운…', en: 'Sauna Robe…' }, level: { ko: 'Lv 25–50', en: 'Lv 25–50' }, ids: [] }, { slug: 'arwen-glass-shoe', title: { ko: '아르웬의 유리구두 공략', en: 'Arwen and the Glass Shoe' }, h1: null, lead: { ko: '29레벨부터…', en: 'From Lv 29…' }, level: { ko: 'Lv 29', en: 'Lv 29' }, ids: [] }],
+    quests: [], routes: [{ id: 'a', min: 30, max: 35, jobs: ['hunter'], party: 'solo', title: { ko: '방황의 늪', en: 'Swamp' }, summary: { ko: '헌터', en: 'h' }, mobs: ['리게이터'] }, { id: 'b', min: 27, max: 35, jobs: [], party: 'preferred', title: { ko: '유적 발굴지 I', en: 'Excavation I' }, summary: { ko: '파티', en: 'p' }, mobs: [] }] };
+  const base = { stats: {}, focus: [], successes: null, slots_left: null, clean: null, item_ko: null, item_en: null };
+  assert.match(kbAnswer(kb, { ...base, intent: 'monster', topic: '머쉬맘' }, true).text, /보스.*Lv 40[\s\S]*다른 사람의 집[\s\S]*monsters\/700000\//);
+  assert.match(kbAnswer(kb, { ...base, intent: 'quest', topic: '아르웬 퀘스트' }, true).text, /quests\/arwen-glass-shoe\//);
+  for (const topic of ['장공', '장공 퀘스트', '장공퀘']) assert.match(kbAnswer(kb, { ...base, intent: 'quest', topic }, true).text, /quests\/glove-attack\//);
+  const tr = kbAnswer(kb, { ...base, intent: 'training', level: 33, job: 'ice' }, true).text;
+  assert.match(tr, /유적 발굴지 I/); assert.doesNotMatch(tr, /방황의 늪/);
+  assert.equal(kbAnswer(kb, { ...base, intent: 'monster', topic: '없는몹' }, true), null);
+});
+
+test('the same question again is free; gear picks what the class can wear', async () => {
+  const { askKey, kbAnswer } = await import('../worker/src/ask-price.js');
+  assert.equal(askKey('노목 공5 얼마?'), askKey('노목  공5 얼마'));
+  assert.equal(askKey('Work Gloves?'), askKey('work gloves'));
+  assert.notEqual(askKey('공6은?', { item_ko: '노가다 목장갑' }), askKey('공6은?', { item_ko: '냄비 뚜껑' }));
+  const g = (id, ko, sub, lv, job, inc, price) => [id, ko, ko, sub, lv, job, inc, 5, price, ''];
+  const kb = { gear: [g(1, '위저드 완드', 'Wand', 35, 2, { MAD: 62 }, 19000), g(2, '보닌', 'Claw', 30, 8, { PAD: 29 }, 9000), g(3, '높은 완드', 'Wand', 60, 2, { MAD: 97 }, 1), g(4, '법사 모자', 'Hat', 30, 2, {}, 500), g(5, '방패', 'Shield', 20, 0, {}, 1000)] };
+  const base = { stats: {}, focus: [], keywords: [] };
+  const t = kbAnswer(kb, { ...base, intent: 'gear', job: 'ice', level: 35 }, true).text;
+  assert.match(t, /위저드 완드/); assert.doesNotMatch(t, /보닌|높은 완드|방패/); assert.match(t, /법사 모자/); assert.match(t, /equipment\/magician\//);
+  assert.match(kbAnswer(kb, { ...base, intent: 'gear', job: null, level: 35 }, true).text, /직업을 같이/);
+});

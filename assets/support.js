@@ -85,7 +85,7 @@ if (box && L && api) {
     return `<div class="sp-scroll"><header class="sp-hero"><button type="button" class="sp-ic sp-x" aria-label="${esc(L.close)}">${svg.x}</button><span class="sp-hero-art" aria-hidden="true"><img src="/assets/logo-256.webp?v=b1" alt="" width="256" height="256"></span><h2>${esc(L.hello)}<br>${esc(L.hello2)}</h2><p><i></i>${esc(L.time)}</p></header>
 <div class="sp-cards">
 ${s && list.length ? `<section class="sp-card"><h3>${esc(L.recent)}</h3>${threadRow()}</section>` : ''}
-<section class="sp-card sp-ask"><h3>${esc(L.askT)}</h3><form class="sp-ask-f" data-askp><input name="q" maxlength="200" autocomplete="off" placeholder="${esc(L.askPh)}" aria-label="${esc(L.askT)}"><button type="submit">${esc(L.askGo)}</button></form><div class="sp-ask-out" data-askp-out aria-live="polite"></div></section>
+<section class="sp-card sp-ask"><h3>${esc(L.askT)}</h3><form class="sp-ask-f" data-askp><input name="q" maxlength="200" autocomplete="off" placeholder="${esc(L.askPh)}" aria-label="${esc(L.askT)}"><button type="submit">${esc(L.askGo)}</button></form><div class="sp-ask-out" data-askp-out aria-live="polite"></div><p class="sp-ask-left" data-askp-left hidden></p></section>
 <section class="sp-card"><h3>${esc(L.topics)}</h3><ul class="sp-topics">${Object.keys(L.kinds).map((k) => `<li><button type="button" data-kind="${k}"><span class="sp-t-ico" aria-hidden="true">${ICON[TOPIC[k]]}</span><span><b>${esc(L.kinds[k])}</b><small>${esc(L.topicSub[k])}</small></span>${svg.go}</button></li>`).join('')}</ul></section>
 ${s ? '' : `<section class="sp-card">${guestCard()}</section>`}
 </div></div>${tabs('home')}`;
@@ -158,23 +158,16 @@ ${error ? `<p class="sp-err" role="alert">${esc(L.err[error] || L.err.other)}</p
     if (e.target.closest('.sp-x')) toggle(false);
     if (e.target.closest('.sp-login, .sp-login-s')) globalThis.track?.('account_login_click', { place: 'support' });
   });
-  // 옵션 시세 (owner 2026-12-15): the question goes to worker /ask-price; numbers are our listings, the model only reads it.
-  const askHtml = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/&lt;(https:\/\/gms-hub\.com\/[^&\s]+)&gt;/g, '<a href="$1">$1</a>').replace(/\n/g, '<br>');
+  // 옵션 시세 (owner 2026-12-15): shared with the home test page (ask-box.js); guests are asked to log in.
+  let askMod = null;
   async function askPrice(form) {
-    const q = form.q.value.trim(), out = panel.querySelector('[data-askp-out]');
-    if (q.length < 2 || form.dataset.busy) return;
-    form.dataset.busy = '1'; out.setAttribute('aria-busy', 'true'); out.textContent = L.askWait;
-    globalThis.track?.('ask_price', {});
-    try {
-      const r = await fetch(`${api}/ask-price`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q, lang: document.documentElement.lang === 'ko' ? 'ko' : 'en' }) });
-      const d = await r.json().catch(() => ({}));
-      out.innerHTML = r.status === 429 ? esc(L.askLimit) : d.text ? askHtml(d.text) : esc(L.askErr);
-    } catch { out.textContent = L.askErr; }
-    delete form.dataset.busy; out.removeAttribute('aria-busy');
+    askMod ||= await import('./ask-box.js');
+    if (!form.dataset.mounted) { form.dataset.mounted = '1'; askMod.mountAsk(form, panel.querySelector('[data-askp-out]'), panel.querySelector('[data-askp-left]')); }
+    form.requestSubmit();
   }
   panel.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (e.target.matches('[data-askp]')) return askPrice(e.target);
+    if (e.target.matches('[data-askp]')) { if (!e.target.dataset.mounted) askPrice(e.target); return; } // once mounted, ask-box.js handles it
     const text = panel.querySelector('textarea').value.trim();
     if (busy) return;
     if (text.length < 5) { error = 'short'; draw(); panel.querySelector('textarea').focus(); return; }

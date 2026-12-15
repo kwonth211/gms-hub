@@ -8,6 +8,8 @@ routes = [{ pattern = "gms-hub.com/s/*", zone_name = "gms-hub.com" }, { pattern 
 workers_dev = true
 
 [vars]
+# Discord accounts with no daily limit on the AI price question (owner 2026-12-15: "내 계정은 무제한"), comma-separated.
+ASK_UNLIMITED = "1565320831897309184"
 # One-month wallet passes are live. Card renewal remains disabled pending schedule validation.
 BILLING_BACKEND = "direct"
 BILLING_MODE = "live"

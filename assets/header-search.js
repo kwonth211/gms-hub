@@ -16,10 +16,29 @@ if (btn) {
   const sheet = document.createElement('dialog');
   sheet.className = 'hs-sheet';
   sheet.setAttribute('aria-label', tr('사이트 검색', 'Search the site'));
-  sheet.innerHTML = `<form method="dialog" class="hs-form" role="search"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" class="hs-input" autocomplete="off" maxlength="80" placeholder="${esc(tr('아이템, 몬스터, 페이지 (예: 장공, 머쉬맘, 사냥터)', 'Items, monsters, pages (e.g. gloves attack, Mushmom)'))}" aria-label="${esc(tr('검색어', 'Search'))}"><button type="submit" class="hs-close" aria-label="${esc(tr('닫기', 'Close'))}">Esc</button></form><ul class="hs-results" role="listbox"></ul><p class="hs-hint muted small">${tr('↑↓로 고르고 Enter로 열어요.', 'Use ↑↓ and Enter.')}</p>`;
+  sheet.innerHTML = `<form method="dialog" class="hs-form" role="search"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" class="hs-input" autocomplete="off" maxlength="80" placeholder="${esc(tr('아이템, 몬스터, 페이지 (예: 장공, 머쉬맘, 사냥터)', 'Items, monsters, pages (e.g. gloves attack, Mushmom)'))}" aria-label="${esc(tr('검색어', 'Search'))}"><label class="ask-switch" title="${esc(tr('AI 질문 켜기·끄기: 시세·아이템·몬스터·퀘스트·사냥터·스킬트리', 'Turn AI questions on or off: prices, items, monsters, quests, training, skills'))}"><input type="checkbox" role="switch" data-hs-ai><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">AI</span><span class="ask-tip ask-tip-down" data-ask-tip aria-hidden="true"><b>NEW</b> ${esc(tr('AI에게 물어보기', 'Ask AI'))}</span></label><button type="submit" class="hs-close" aria-label="${esc(tr('닫기', 'Close'))}">Esc</button></form><ul class="hs-results" role="listbox"></ul><div class="hs-ai" hidden><div class="ask-lab-out" data-hs-ai-out aria-live="polite" hidden></div><p class="ask-lab-left" data-hs-ai-left hidden></p></div><p class="hs-hint muted small">${tr('↑↓로 고르고 Enter로 열어요.', 'Use ↑↓ and Enter.')}</p>`;
   document.body.append(sheet);
   const input = sheet.querySelector('.hs-input');
   const list = sheet.querySelector('.hs-results');
+  // AI 시세 질문 (owner 2026-12-15 "글로벌 검색도 AI 되도록"): the switch turns the same box into a price question answered
+  // by worker /ask-price (ask-box.js, loaded on first use); it shares its on/off with the home hero switch.
+  const aiSwitch = sheet.querySelector('[data-hs-ai]'), aiBox = sheet.querySelector('.hs-ai'), aiOut = sheet.querySelector('[data-hs-ai-out]'), aiLeft = sheet.querySelector('[data-hs-ai-left]');
+  const hint = sheet.querySelector('.hs-hint');
+  let askMod = null;
+  const ask = async () => (askMod ||= await import('./ask-box.js'));
+  const PH = [tr('아이템, 몬스터, 페이지 (예: 장공, 머쉬맘, 사냥터)', 'Items, monsters, pages (e.g. gloves attack, Mushmom)'), tr('무엇이든 물어보세요 (예: 노목 공5 얼마? 머쉬맘 어디 나와?)', 'Ask anything (e.g. Work Gloves 5 attack price? Where is Mushmom?)')];
+  async function setAi(on, user) {
+    aiSwitch.checked = on;
+    sheet.classList.toggle('hs-ai-on', on);
+    list.hidden = on; hint.hidden = on; aiBox.hidden = !on;
+    input.placeholder = PH[on ? 1 : 0];
+    const m = await ask();
+    if (user) { m.setAiOn(on); window.track?.('ask_switch', { ui_value: on ? 'ai' : 'search', place: 'header' }); }
+    if (on) { m.tipSeen(); m.showAllowance(aiLeft); if (!m.isLoggedIn()) { aiOut.innerHTML = m.loginHtml(); aiOut.hidden = false; } else m.restoreChat(aiOut, input); }
+    else render();
+    input.focus();
+  }
+  aiSwitch.addEventListener('change', () => setAi(aiSwitch.checked, true));
   let entries = null, loading = null, hits = [], cursor = 0;
 
   const pageEntries = JSON.parse(btn.dataset.pages || '[]').map(([title, href]) => indexEntry({ type: 'page', id: href, title, href, names: [title] }));
@@ -63,6 +82,7 @@ if (btn) {
   };
   function open() {
     if (!sheet.open) sheet.showModal();
+    try { if (localStorage.getItem('gms-ask-tab') === 'ai' && !aiSwitch.checked) setAi(true); } catch {}
     input.focus();
     input.select();
     load();
@@ -75,8 +95,12 @@ if (btn) {
       open();
     }
   });
-  input.addEventListener('input', render);
-  input.addEventListener('keydown', (e) => {
+  input.addEventListener('input', () => { if (!aiSwitch.checked) render(); });
+  input.addEventListener('keydown', async (e) => {
+    if (aiSwitch.checked) {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); (await ask()).runAsk(input.value, aiOut, aiLeft, 'header', input); }
+      return;
+    }
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
     else if (e.key === 'Enter' && hits[cursor]) {
