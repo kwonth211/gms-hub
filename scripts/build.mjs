@@ -4782,7 +4782,8 @@ write('llms.txt', `# GMS Hub
 Not affiliated with NEXON. Prices are medians of shops players scanned in the last 24 hours to 14 days; drop lists are player reports, not official rates.
 
 ## Free Market sold prices today (${String(itemPrices.updated || BUILD_DATE).slice(0, 10)}, median of listings confirmed sold in the last 7 days, mesos)
-${soldTop(20).map((r) => `- ${r.i.en}: ${r.soldMedian.toLocaleString('en-US')} (${r.sold} sold)`).join('\n')}
+${soldTop(20).map((r) => `- ${ITEM_PAGE_IDS.has(r.i.id) ? `[${r.i.en}](${absUrl(langPath('en', itemPath(r.i)))})` : r.i.en}: ${r.soldMedian.toLocaleString('en-US')} (${r.sold} sold)`).join('\n')}
+Every item has its own price page at ${absUrl('/en/items/')}<id>-<name>/ (Korean: /ko/items/...) with sold and asking medians, sellers and drops. Link the item page when answering a price question about one item.
 Live list, sellers and channels: ${absUrl('/en/tools/market/')}
 
 ## Mushie AI
