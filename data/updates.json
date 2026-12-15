@@ -25,8 +25,8 @@
    "ko": "옵션 시세 물어보기 — \"노목 공5 얼마?\"에 바로 답해요",
    "en": "Ask an option price — \"Work Gloves 5 attack price?\" answered",
    "desc": {
-    "ko": "오른쪽 아래 버섯 도움말 창이나 디스코드 /옵션시세에 평소 말투로 물어보면, 같은 옵션 매물의 팔린 가격과 판매 중 가격을 알려 드려요. 3작, 업횟, 노작 같은 말도 알아들어요.",
-    "en": "Ask in the mushroom help window (bottom right) or with /optprice in Discord. You get sold and asking prices of listings with the same options."
+    "ko": "오른쪽 아래 버섯 도움말 창이나 디스코드 /머쉬에 평소 말투로 물어보면, 같은 옵션 매물의 팔린 가격과 판매 중 가격을 알려 드려요. 3작, 업횟, 노작 같은 말도 알아들어요.",
+    "en": "Ask in the mushroom help window (bottom right) or with /mushie in Discord. You get sold and asking prices of listings with the same options."
    }
   },
   {

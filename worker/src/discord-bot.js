@@ -82,7 +82,7 @@ export const COMMANDS = [
     options: [{ type: 4, name: 'level', name_localizations: { ko: '레벨' }, description: 'Your level (1-200)', description_localizations: { ko: '내 레벨 (1-200)' }, required: true, min_value: 1, max_value: 200 },
       { type: 3, name: 'class', name_localizations: { ko: '직업' }, description: 'Your class', description_localizations: { ko: '내 직업' }, required: false,
         choices: Object.entries(JOBS).map(([value, [ko, en]]) => ({ name: en, name_localizations: { ko }, value })) }] },
-  { name: 'optprice', name_localizations: { ko: '옵션시세' }, description: 'Ask Mushie AI: prices with options, items, monsters, quests, training, skill builds, gear', description_localizations: { ko: '머쉬AI에게 물어보기: 옵션 시세, 몬스터, 퀘스트, 사냥터, 스킬트리, 장비 추천' },
+  { name: 'mushie', name_localizations: { ko: '머쉬' }, description: 'Ask Mushie AI: prices with options, items, monsters, quests, training, skill builds, gear', description_localizations: { ko: '머쉬AI에게 물어보기: 옵션 시세, 몬스터, 퀘스트, 사냥터, 스킬트리, 장비 추천' },
     options: [{ type: 3, name: 'question', name_localizations: { ko: '질문' }, description: 'e.g. Work Gloves 5 attack price? / where is Mushmom?', description_localizations: { ko: '예: 노목 공5 얼마? / 머쉬맘 어디 나와? / 클레릭 스킬트리' }, required: true, max_length: 200 }] },
   { name: 'sales', name_localizations: { ko: '판매알림' }, description: 'Get a DM when items in your Free Market shop sell', description_localizations: { ko: '내 자유시장 상점 물건이 팔리면 DM으로 알림' },
     options: [
@@ -313,12 +313,14 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env,
   const label = (it) => (ko && it.ko ? `${it.ko} (${it.en})` : it.en);
   // 옵션 시세 (owner 2026-12-15): Gemini reads the question, our listings give the numbers. The answer takes a second or
   // two, so Discord gets "thinking…" first and the message is edited when it is ready.
-  if (name === 'optprice') {
+  // /머쉬 (owner 2026-12-15 "디스코드 봇을 머쉬AI로"); 'optprice' kept for clients that still show the old command.
+  if (name === 'mushie' || name === 'optprice') {
     const q = String(opt.question?.value || '').trim();
     if (!ask || !later || !i.token || !user.id) return reply({ content: tr('옵션 시세를 준비하고 있어요.', 'Option prices are not available yet.'), flags: 64 });
     later((async () => {
       const r = await ask(user.id, q, lang).catch(() => null);
       const content = `> ${q.replace(/\n/g, ' ').slice(0, 200)}\n` + (r?.text || tr('지금은 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not answer right now. Try again shortly.'))
+        + tr('\n-# 🍄 머쉬AI · <https://gms-hub.com/ko/>', '\n-# 🍄 Mushie AI · <https://gms-hub.com/en/>')
         + (r?.allowance && r.error !== 'quota' ? (r.allowance.unlimited ? tr('\n-# 무제한', '\n-# Unlimited') : tr(`\n-# 오늘 남은 질문 ${r.allowance.left}/${r.allowance.limit}`, `\n-# Questions left today: ${r.allowance.left}/${r.allowance.limit}`)) : '');
       await fetch(`https://discord.com/api/v10/webhooks/${i.application_id}/${i.token}/messages/@original`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: content.slice(0, 1990), allowed_mentions: { parse: [] } }) }).catch(() => null);

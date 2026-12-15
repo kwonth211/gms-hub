@@ -2,7 +2,7 @@
 // (GEMINI_KEY, project gmshub-ask on the free tier: 500 a day per model) only turns the question into a small JSON query;
 // every price in the answer comes from our listings (30 days, read options). Unknown names are said plainly, never guessed.
 //   POST /ask-price { q, lang } -> { ok, text, item, exact, near, sold, ask, groups, rows } | { error }
-//   Discord: /옵션시세 질문:<text> (discord-bot.js)
+//   Discord: /머쉬 질문:<text> (discord-bot.js)
 import { browseListings } from './market-browser.js';
 import { entitlement } from './plus-access.js';
 import { indexEntry, searchEntries, koreanScrollQuery } from '../../assets/search-index.js';
