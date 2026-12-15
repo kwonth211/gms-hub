@@ -210,7 +210,7 @@ export function plainAnswer(rows) {
   if (!rows.length) return null;
   const sold = rows.filter((r) => r.sold).map((r) => r.price);
   let open = rows.filter((r) => !r.sold);
-  if (open.length >= 3) { const m = med(open.map((r) => r.price)); open = open.filter((r) => r.price <= m * 4); }
+  if (open.length >= 3) { const m = med(open.map((r) => r.price)); open = open.filter((r) => r.price <= m * 4 && r.price >= m / 4); }
   const ask = open.map((r) => r.price);
   return { plain: true, exact: true, total: rows.length, near: rows.length, key: null, groups: [],
     sold: sold.length ? { min: Math.min(...sold), max: Math.max(...sold), mid: med(sold), n: sold.length } : null,
@@ -239,9 +239,14 @@ export function priceAnswer(rows, p) {
   const scored = pool.map((r) => ({ r, s: score(r) }));
   const best = Math.min(...scored.map((x) => x.s));
   let near = scored.filter((x) => x.s <= best + 2).map((x) => x.r);
-  // Joke asks (over 4x the middle asking price) stay out of every number.
+  // Joke asks (over 4x the middle asking price) and bait or misread prices (under a quarter of it, owner 2026-12-15
+  // "노목 노작 가격이 이상한데": a 222,222 clean Work Gloves among 1.1–1.7m ones) stay out of every number.
   const asks = near.filter((r) => !r.sold).map((r) => r.price);
   if (asks.length >= 3) { const m = med(asks); near = near.filter((r) => r.sold || r.price <= m * 4); }
+  // The low cut compares like with like: within one value of the grouped stat (+4 gloves at 5 and 8 attack are far apart).
+  const gk = [...Object.keys(p.stats), ...p.focus][0], same = {};
+  for (const r of near) if (!r.sold) (same[gk ? stat(r, gk) : 0] ||= []).push(r.price);
+  near = near.filter((r) => { const xs = same[gk ? stat(r, gk) : 0]; return r.sold || !xs || xs.length < 3 || r.price >= med(xs) / 4; });
   const sold = near.filter((r) => r.sold).map((r) => r.price);
   const ask = near.filter((r) => !r.sold).map((r) => r.price);
   const k = [...Object.keys(p.stats), ...p.focus][0];

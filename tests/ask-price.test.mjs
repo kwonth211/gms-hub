@@ -28,6 +28,9 @@ test('prices come from listings: same options first, value groups, joke asks lef
   assert.equal(a.ask.max, 2550000); // 99m is a joke
   const b = priceAnswer(rows, { stats: {}, focus: ['PAD'], successes: 4, slots_left: null, clean: null });
   assert.deepEqual(b.groups.map((x) => x.v), [5, 8]);
+  // 노목 노작 at 222,222 among 1.1m+ copies: bait or misread, left out (owner 2026-12-15).
+  const c = priceAnswer([g({ PDD: 6 }, 0, 5, 222222, 0, true), ...[1111111, 1150000, 1300000, 1400000].map((v) => g({ PDD: 6 }, 0, 5, v, 0, true))], { stats: {}, focus: [], successes: null, slots_left: null, clean: true });
+  assert.equal(c.ask.min, 1111111);
   const text = answerText(items[0], { stats: {}, focus: ['PAD'], successes: 4, slots_left: null, clean: null }, b, true, 'https://gms-hub.com/ko/market/?item=1082000');
   assert.match(text, /노가다 목장갑/); assert.match(text, /공5 250만/); assert.match(text, /공8 1,500만/);
 });
