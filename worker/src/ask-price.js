@@ -296,6 +296,11 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
   const qs = [p.topic, p.topic_ko, p.topic_en, p.item_ko, p.item_en, ...(p.keywords || [])].filter(Boolean);
   if (p.intent === 'monster') {
     let mob = nameHit(kb.mobs.map((m) => [m, [m.ko, m.en, ...(m.aka || [])]]), qs);
+    // One slipped letter ("타우르마시스" for 타우로마시스): the site search's typo matcher.
+    if (!mob) {
+      kb._mobIndex ||= kb.mobs.map((m) => indexEntry({ type: 'monster', id: m.id, title: m.ko || m.en, names: [m.ko, m.en, ...(m.aka || [])] }));
+      for (const q of qs) { const hit = searchEntries(kb._mobIndex, String(q).replace(/드랍템?|드롭|어디|체력|경험치/g, '').trim())[0]; if (hit) { mob = kb.mobs.find((m) => m.id === hit.id); break; } }
+    }
     // "빨간 달팽이 껍질 누가 떨궈?": the monsters dropping that item.
     if (p.item_ko || p.item_en) {
       const it = norm(p.item_ko || p.item_en);
