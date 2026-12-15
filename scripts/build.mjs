@@ -2612,7 +2612,7 @@ function plusTeaser(lang, from) {
 
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
-  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('글클메(메이플스토리 클래식 월드) 자유시장 시세를 아이템별로 모았어요. 판매자·채널·방까지 한곳에서 봐요.', 'MapleStory Classic World Free Market prices by item, with sellers, channels and rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
+  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('글클메(메이플스토리 클래식 월드) 자유시장 시세를 아이템별로 모았어요. 판매자·채널·방까지 한곳에서 봐요.', 'MapleStory Classic World Free Market prices by item, with sellers, channels and rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p>${marketAnswer(lang)}</section>
 ${marketBrowser(lang, 0)}
 ${marketSnapshot(lang)}
 ${marketSold(lang)}
@@ -2662,14 +2662,29 @@ function marketSnapshot(lang) {
 
 // Most sold items over the price window (item-prices.json "stats": [records, shops, sold, soldMedian, typicalDay]), as a
 // plain table: search engines read the item names and prices for "글클메 시세 / 메이플 클래식 시세" without any script.
+// Most sold items (shared by the sold table, the page-head answer line and llms.txt).
+function soldTop(n = 20) {
+  const st = itemPrices.stats || {}, byId = new Map(itemsData.items.map((i) => [i.id, i]));
+  return Object.entries(st).map(([id, a]) => ({ i: byId.get(+id), sold: a[2] || 0, soldMedian: a[3], shops: a[1] || 0, p: itemPrices.prices?.[id] }))
+    .filter((r) => r.i && r.sold >= 3 && r.soldMedian).sort((a, b) => b.sold - a.sold || b.shops - a.shops || a.i.id - b.i.id).slice(0, n);
+}
+// Answer first (ChatGPT sends most of its visitors to this page, 2026-12-15): the page head names today's sold prices of
+// the five most sold items in plain text, so an assistant reading only the top of the HTML can quote real numbers.
+function marketAnswer(lang) {
+  const rows = soldTop(5);
+  if (rows.length < 5) return '';
+  const ko = lang === 'ko', day = String(itemPrices.updated || BUILD_DATE).slice(0, 10);
+  const m = (n) => ko ? (n >= 1e8 ? `${+(n / 1e8).toFixed(2)}억` : n >= 1e4 ? `${+(n / 1e4).toFixed(n >= 1e6 ? 0 : 1)}만` : n.toLocaleString('ko')) : n >= 1e6 ? `${+(n / 1e6).toFixed(2)}m` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : String(n);
+  const list = rows.map((r) => `${esc(ko && r.i.ko ? r.i.ko : r.i.en)} <b translate="no">${m(r.soldMedian)}</b>`).join(' · ');
+  return `<p class="mb-answer"><span translate="no">${esc(day)}</span> ${ko ? '기준 최근 7일 팔린 가격' : 'sold prices, last 7 days'}: ${list} <a href="#most-sold">${ko ? '20개 전체 보기' : 'See all 20'}</a></p>`;
+}
 function marketSold(lang) {
   const st = itemPrices.stats || {};
   const ko = lang === 'ko', byId = new Map(itemsData.items.map((i) => [i.id, i]));
   const nf = (n) => Number(n).toLocaleString(ko ? 'ko' : 'en-US');
   const mesos = (n) => n == null ? '—' : `<span translate="no">${ko ? (n >= 1e8 ? `${+(n / 1e8).toFixed(2)}억` : n >= 1e4 ? `${+(n / 1e4).toFixed(n >= 1e6 ? 0 : 1)}만` : nf(n)) : n >= 1e6 ? `${+(n / 1e6).toFixed(2)}m` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : nf(n)}</span>`;
   const market = href(langPath(lang, '/tools/market/'));
-  const rows = Object.entries(st).map(([id, a]) => ({ i: byId.get(+id), sold: a[2] || 0, soldMedian: a[3], shops: a[1] || 0, p: itemPrices.prices?.[id] }))
-    .filter((r) => r.i && r.sold >= 3 && r.soldMedian).sort((a, b) => b.sold - a.sold || b.shops - a.shops || a.i.id - b.i.id).slice(0, 20);
+  const rows = soldTop(20);
   if (rows.length < 5) return '';
   const day = String(itemPrices.updated || BUILD_DATE).slice(0, 10);
   const link = (i) => ITEM_PAGE_IDS.has(i.id) ? href(langPath(lang, itemPath(i))) : `${market}?item=${i.id}`;
@@ -4765,6 +4780,13 @@ write('llms.txt', `# GMS Hub
 > Fan-made hub for Global MapleStory Classic World (MapleStory Classic World, "글클메"): live Free Market prices from player-scanned shops, a monster database with drops and locations, training routes by level and class, and calculators. Korean and English, plus Traditional Chinese and Japanese.
 
 Not affiliated with NEXON. Prices are medians of shops players scanned in the last 24 hours to 14 days; drop lists are player reports, not official rates.
+
+## Free Market sold prices today (${String(itemPrices.updated || BUILD_DATE).slice(0, 10)}, median of listings confirmed sold in the last 7 days, mesos)
+${soldTop(20).map((r) => `- ${r.i.en}: ${r.soldMedian.toLocaleString('en-US')} (${r.sold} sold)`).join('\n')}
+Live list, sellers and channels: ${absUrl('/en/tools/market/')}
+
+## Mushie AI
+Logged-in visitors can ask Mushie AI, the site's assistant, in plain words: option prices ("Work Gloves 5 attack price?"), monster drops, quests, training spots, skill builds and gear. Answers come from the site's own data.
 
 ## Tools
 - [Live Free Market prices](${absUrl('/en/tools/market/')}): asking and sold medians, 7-day trends, where an item is on sale now (channel and room)
