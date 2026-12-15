@@ -88,7 +88,8 @@ if (btn) {
     load();
     window.track?.('header_search_open', { page: document.body.dataset.page || '' });
   }
-  btn.addEventListener('click', open);
+  // The 머쉬AI chip inside the header search bar (wide screens) opens the sheet with the AI switch on.
+  btn.addEventListener('click', (e) => { open(); if (e.target.closest('[data-hs-ai-chip]') && !aiSwitch.checked) setAi(true, true); });
   // Header 머쉬AI button (owner 2026-12-15 "헤더에도 AI 표시"): opens the same sheet with the AI switch on.
   document.querySelector('[data-hs-ai-open]')?.addEventListener('click', () => { open(); if (!aiSwitch.checked) setAi(true, true); });
   document.addEventListener('keydown', (e) => {

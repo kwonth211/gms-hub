@@ -6110,3 +6110,13 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 [data-theme='dark'] .hs-ai-open { background: rgb(240 128 25 / .14); color: #ffb867; }
 @media (max-width: 520px) { .hs-ai-open { padding: 0 8px 0 4px; font-size: .74rem; height: 32px; } .hs-ai-open img { width: 20px; height: 20px; } }
 @media (max-width: 400px) { .hs-ai-open span { display: none; } .hs-ai-open { padding: 0 5px; } }
+/* 머쉬AI inside the header search bar (owner 2026-12-15 "헤더도 인풋창에 넣는 게"): the chip sits in the bar on wide
+   screens; narrow screens, where the bar is only an icon, keep the separate mushroom button. */
+.hs-ai-chip { display: none; }
+@media (min-width: 1280px) {
+  .site-header .hs-ai-open { display: none; }
+  .site-header .hs-open .hs-ai-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 26px; padding: 0 9px 0 4px; border-radius: 999px; border: 1.5px solid var(--accent-fill, #f08019); background: var(--accent-wash, #fbe8d2); color: var(--accent, #a8510b); font-size: .78rem; font-weight: 800; }
+  .site-header .hs-open .hs-ai-chip img { width: 18px; height: 18px; object-fit: contain; }
+  .site-header .hs-open .hs-ai-chip:hover { background: var(--accent-fill, #f08019); color: #1c2130; }
+  [data-theme='dark'] .site-header .hs-open .hs-ai-chip { background: rgb(240 128 25 / .14); color: #ffb867; }
+}
