@@ -3932,15 +3932,15 @@ for (const lang of LANGS) {
     const ko = lang === 'ko', home = defs.home;
     const ex = ko ? ['노목 공5 얼마?', '장공 10퍼 시세', '머쉬맘 어디 나와?', '클레릭 스킬트리', '35레벨 썬콜 사냥터'] : ['Work Gloves 5 attack price?', 'Where is Mushmom?', 'Level 35 ice mage training spot'];
     const box = `<div class="ask-lab" data-ask-lab>
-<form class="search-box ask-lab-form"><span aria-hidden="true">✦</span><input name="q" type="text" autocomplete="off" maxlength="200" placeholder="${esc(ko ? '무엇이든 물어보세요: 시세, 옵션, 몬스터, 퀘스트, 스킬트리…' : 'Ask anything: prices, options, monsters, quests, skills…')}" aria-label="${esc(ko ? 'AI에게 물어보기' : 'Ask AI')}"><button type="submit" class="search-submit">${ko ? '물어보기' : 'Ask'}</button></form>
+<form class="search-box ask-lab-form"><img class="mushie-ico" src="${href('/assets/logo-256.webp')}" width="26" height="26" alt=""><input name="q" type="text" autocomplete="off" maxlength="200" placeholder="${esc(ko ? '머쉬AI에게 물어보세요: 시세, 옵션, 몬스터, 퀘스트…' : 'Ask Mushie AI: prices, options, monsters, quests…')}" aria-label="${esc(ko ? '머쉬AI에게 물어보기' : 'Ask Mushie AI')}"><button type="submit" class="search-submit">${ko ? '물어보기' : 'Ask'}</button></form>
 <div class="ask-lab-ex">${ex.map((q) => `<button type="button" data-ask-example="${esc(q)}">${esc(q)}</button>`).join('')}</div>
 <div class="ask-lab-out" data-ask-out aria-live="polite" hidden></div>
 <p class="ask-lab-left" data-ask-left hidden></p>
-<p class="search-help">${ko ? '시세는 같은 옵션 매물의 팔린 가격과 파는 곳까지, 아이템·몬스터·퀘스트·사냥터·스킬트리는 사이트 데이터와 공략 페이지로 답해요. 이어서 물어봐도 돼요.' : 'Prices with sellers and places; monsters, quests and training from our guides. Ask follow-ups too.'}</p>
+<p class="search-help">${ko ? 'GMS Hub의 AI 도우미 머쉬AI예요. 시세는 팔린 가격과 파는 곳까지, 아이템·몬스터·퀘스트·사냥터·스킬트리는 사이트 데이터로 답해요. 이어서 물어봐도 돼요.' : 'Mushie AI is the GMS Hub AI helper. Prices with sellers and places; items, monsters, quests, training and skills from our data. Ask follow-ups too.'}</p>
 </div>`;
     // Owner 2026-12-15: "원래 검색과 AI 검색을 나눠야" → "기본 검색창에 스위치 같은 토글": an AI switch inside the box flips the
     // same spot between plain search (default) and the AI question; the hero is wider on big screens ("너무 좁다").
-    const sw = (on) => `<label class="ask-switch" title="${ko ? 'AI 질문 켜기·끄기: 시세·아이템·몬스터·퀘스트·사냥터·스킬트리' : 'Turn AI questions on or off: prices, items, monsters, quests, training, skills'}"><input type="checkbox" role="switch" data-ask-switch${on ? ' checked' : ''}><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">AI</span>${on ? '' : `<span class="ask-tip" data-ask-tip aria-hidden="true"><b>NEW</b> ${ko ? 'AI에게 뭐든 물어보세요' : 'Ask AI anything'}</span>`}</label>`;
+    const sw = (on) => `<label class="ask-switch" title="${ko ? '머쉬AI 켜기·끄기: 시세·아이템·몬스터·퀘스트·사냥터·스킬트리' : 'Turn Mushie AI on or off: prices, items, monsters, quests, training, skills'}"><input type="checkbox" role="switch" data-ask-switch${on ? ' checked' : ''}><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">${ko ? '머쉬AI' : 'Mushie AI'}</span>${on ? '' : `<span class="ask-tip" data-ask-tip aria-hidden="true"><b>NEW</b> ${ko ? '머쉬AI에게 뭐든 물어보세요' : 'Ask Mushie AI anything'}</span>`}</label>`;
     const body = home.body
       .replace('<section class="hero hero-search">', '<section class="hero hero-search hero-wide">')
       .replace(/(<div class="home-search-shell">[\s\S]*?<p class="search-help" id="search-help">[\s\S]*?<\/p>)/, (m) => `<div data-ask-pane="search">${m.replace('<button type="submit" class="search-submit"', `${sw(false)}<button type="submit" class="search-submit"`)}</div><div data-ask-pane="ai" hidden>${box.replace('<button type="submit" class="search-submit"', `${sw(true)}<button type="submit" class="search-submit"`)}</div>`);

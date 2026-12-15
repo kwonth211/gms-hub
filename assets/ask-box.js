@@ -44,7 +44,7 @@ export async function allowance() {
 // on its way, then the answer types itself out. Markup (**bold**, <links>) is skipped whole so it never shows half-typed.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function thinking(out) {
-  const steps = [tr('질문 읽는 중', 'Reading the question'), tr('시세·공략 데이터 찾는 중', 'Searching prices and guides'), tr('답 정리하는 중', 'Putting the answer together')];
+  const steps = [tr('머쉬AI가 질문을 읽는 중', 'Mushie AI is reading your question'), tr('머쉬AI가 시세·공략 데이터를 찾는 중', 'Mushie AI is searching prices and guides'), tr('머쉬AI가 답을 정리하는 중', 'Mushie AI is writing the answer')];
   let i = 0;
   const draw = () => { out.innerHTML = `<span class="ask-think"><i></i><i></i><i></i> ${esc(steps[Math.min(i, steps.length - 1)])}</span>`; i++; };
   draw();
@@ -109,9 +109,12 @@ export function restoreChat(out, input = null) {
   drawChat(out, chat, false);
   if (input && chat.prev) input.placeholder = FOLLOW_PH;
 }
-const FOLLOW_PH = tr('이어서 물어보세요 (예: 공6은? 업횟 2개면?)', 'Ask a follow-up (e.g. "and 6 attack?")');
+const FOLLOW_PH = tr('머쉬AI에게 이어서 물어보세요 (예: 공6은? 업횟 2개면?)', 'Ask Mushie AI a follow-up (e.g. "and 6 attack?")');
+// Mushie AI, the site's AI helper (owner 2026-12-15 "머쉬 좋다 이걸로 브랜딩"): the site's mushroom logo is its face.
+const MUSHIE_IMG = new URL('logo-256.webp', import.meta.url).href;
+const who = () => `<span class="ask-who"><img src="${MUSHIE_IMG}" width="22" height="22" alt="">${tr('머쉬AI', 'Mushie AI')}</span>`;
 function drawChat(out, chat, live) {
-  out.innerHTML = `<div class="ask-chat">${chat.turns.map((x, i) => `<p class="ask-q">${esc(x.q)}</p><div class="ask-a"${i === chat.turns.length - 1 && live ? ' data-live' : ''}>${x.html || ''}</div>`).join('')}</div>`
+  out.innerHTML = `<div class="ask-chat">${chat.turns.map((x, i) => `<p class="ask-q">${esc(x.q)}</p><div class="ask-a">${who()}<div${i === chat.turns.length - 1 && live ? ' data-live' : ''}>${x.html || ''}</div></div>`).join('')}</div>`
     + (chat.turns.length && !live ? `<button type="button" class="ask-new" data-ask-new>${tr('↺ 새로 묻기', '↺ New question')}</button>` : '');
   out.scrollTop = out.scrollHeight;
   return out.querySelector('[data-live]');

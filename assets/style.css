@@ -6059,3 +6059,22 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .td-sec > summary h2 { margin: 0; font-size: 17px; }
 .td-sec[open] { padding: 0 12px 12px; }
 .td-sec[open] > summary { padding-inline: 4px; }
+/* Mushie (머쉬) branding, owner 2026-12-15: "머쉬로 브랜딩, 보라색은 글자가 안 보여". The AI uses the site's own maple
+   orange and mushroom face; the user's bubble is solid orange with dark ink (readable in light and dark themes). */
+.ask-q { background: var(--accent-fill, #f08019); color: #1c2130; box-shadow: 0 2px 8px rgb(240 128 25 / .3); }
+.ask-a::before { content: none; }
+.ask-who { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: .78rem; font-weight: 800; color: var(--accent, #a8510b); }
+.ask-who img { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-wash, #fbe8d2); padding: 2px; object-fit: contain; }
+.ask-lab-out { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #f08019, #ffb867 55%, #c45f0b) border-box; }
+.ask-tip { background: #1c2130; color: #fff; box-shadow: 0 4px 14px rgb(28 33 48 / .3); }
+.ask-tip b { background: var(--accent-fill, #f08019); color: #1c2130; }
+.ask-tip::after { border-top-color: #1c2130; }
+.ask-tip-down::after { border-top-color: transparent; border-bottom-color: #1c2130; }
+@media (max-width: 780px) { .hero-wide .ask-tip::after { border-top-color: transparent; border-bottom-color: #1c2130; } }
+.ask-switch-track { box-shadow: 0 0 0 2px rgb(240 128 25 / .4); }
+.ask-switch input:checked + .ask-switch-track { background: linear-gradient(90deg, #f08019, #c45f0b); }
+.ask-switch input:checked ~ .ask-switch-label { background: none; color: var(--accent, #a8510b); -webkit-text-fill-color: currentColor; }
+.ask-switch-label { font-weight: 800; }
+.mushie-ico { flex: none; width: 26px; height: 26px; object-fit: contain; }
+.td-ask { border-color: rgb(240 128 25 / .35); }
+.td-ask .plus-eyebrow { color: var(--accent, #a8510b); }

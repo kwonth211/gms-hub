@@ -5324,5 +5324,18 @@
  "Could not answer right now. Try again shortly.": "暂时无法回答,请稍后再问。",
  "Log in with Discord": "用Discord登录",
  "Ask an option price": "询问属性行情",
- "AI": "AI"
+ "AI": "AI",
+ "Mushie AI": "蘑西AI",
+ "Ask Mushie AI": "问蘑西AI",
+ "NEW{t0} Ask Mushie AI": "NEW{t0} 问蘑西AI",
+ "NEW{t0} Ask Mushie AI anything": "NEW{t0} 有问题就问蘑西AI",
+ "Turn Mushie AI on or off: prices, items, monsters, quests, training, skills": "开关蘑西AI:行情·道具·怪物·任务·练级地点·技能",
+ "Ask Mushie AI a follow-up (e.g. \"and {n0} attack?\")": "继续问蘑西AI(例:\"攻击力{n0}呢?\")",
+ "Ask Mushie AI (e.g. Work Gloves {n0} attack price? Where is Mushmom?)": "问问蘑西AI(例:劳动手套攻击力{n0}多少钱?蘑菇妈妈在哪?)",
+ "Ask Mushie AI: prices, options, monsters, quests…": "问蘑西AI:行情、属性、怪物、任务…",
+ "Mushie AI is the GMS Hub AI helper. Prices with sellers and places; items, monsters, quests, training and skills from our data. Ask follow-ups too.": "蘑西AI是GMS Hub的AI助手。行情会给出卖家和位置,道具、怪物、任务、练级地点和技能用本站数据回答。还可以继续追问。",
+ "Mushie AI is reading your question": "蘑西AI正在读取问题",
+ "Mushie AI is searching prices and guides": "蘑西AI正在查找行情和攻略",
+ "Mushie AI is writing the answer": "蘑西AI正在整理答案",
+ "🍄 Ask Mushie AI": "🍄 问蘑西AI"
 }

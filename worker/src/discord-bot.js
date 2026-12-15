@@ -82,7 +82,7 @@ export const COMMANDS = [
     options: [{ type: 4, name: 'level', name_localizations: { ko: '레벨' }, description: 'Your level (1-200)', description_localizations: { ko: '내 레벨 (1-200)' }, required: true, min_value: 1, max_value: 200 },
       { type: 3, name: 'class', name_localizations: { ko: '직업' }, description: 'Your class', description_localizations: { ko: '내 직업' }, required: false,
         choices: Object.entries(JOBS).map(([value, [ko, en]]) => ({ name: en, name_localizations: { ko }, value })) }] },
-  { name: 'optprice', name_localizations: { ko: '옵션시세' }, description: 'Ask AI: prices with options, items, monsters, quests, training, skill builds, gear', description_localizations: { ko: 'AI에게 물어보기: 옵션 시세, 몬스터, 퀘스트, 사냥터, 스킬트리, 장비 추천' },
+  { name: 'optprice', name_localizations: { ko: '옵션시세' }, description: 'Ask Mushie AI: prices with options, items, monsters, quests, training, skill builds, gear', description_localizations: { ko: '머쉬AI에게 물어보기: 옵션 시세, 몬스터, 퀘스트, 사냥터, 스킬트리, 장비 추천' },
     options: [{ type: 3, name: 'question', name_localizations: { ko: '질문' }, description: 'e.g. Work Gloves 5 attack price? / where is Mushmom?', description_localizations: { ko: '예: 노목 공5 얼마? / 머쉬맘 어디 나와? / 클레릭 스킬트리' }, required: true, max_length: 200 }] },
   { name: 'sales', name_localizations: { ko: '판매알림' }, description: 'Get a DM when items in your Free Market shop sell', description_localizations: { ko: '내 자유시장 상점 물건이 팔리면 DM으로 알림' },
     options: [

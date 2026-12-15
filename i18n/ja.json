@@ -5324,5 +5324,18 @@
  "Could not answer right now. Try again shortly.": "今は答えられませんでした。少ししてからもう一度聞いてください。",
  "Log in with Discord": "Discordでログイン",
  "Ask an option price": "オプション相場を聞く",
- "AI": "AI"
+ "AI": "AI",
+ "Mushie AI": "マッシーAI",
+ "Ask Mushie AI": "マッシーAIに聞く",
+ "NEW{t0} Ask Mushie AI": "NEW{t0} マッシーAIに聞く",
+ "NEW{t0} Ask Mushie AI anything": "NEW{t0} AIのマッシーAIに何でも聞こう",
+ "Turn Mushie AI on or off: prices, items, monsters, quests, training, skills": "マッシーAIのオン・オフ:相場・アイテム・モンスター・クエスト・狩り場・スキル",
+ "Ask Mushie AI a follow-up (e.g. \"and {n0} attack?\")": "マッシーAIに続けて質問(例:「攻撃力{n0}なら?」)",
+ "Ask Mushie AI (e.g. Work Gloves {n0} attack price? Where is Mushmom?)": "マッシーAIに聞いてください(例:軍手 攻撃力{n0}の相場は?マッシュママはどこ?)",
+ "Ask Mushie AI: prices, options, monsters, quests…": "マッシーAIに聞こう:相場・オプション・モンスター・クエスト…",
+ "Mushie AI is the GMS Hub AI helper. Prices with sellers and places; items, monsters, quests, training and skills from our data. Ask follow-ups too.": "マッシーAIはGMS HubのAIヘルパーです。相場は売り手と場所まで、アイテム・モンスター・クエスト・狩り場・スキルはサイトのデータで答えます。続けて質問もできます。",
+ "Mushie AI is reading your question": "マッシーAIが質問を読んでいます",
+ "Mushie AI is searching prices and guides": "マッシーAIが相場と攻略を探しています",
+ "Mushie AI is writing the answer": "マッシーAIが答えをまとめています",
+ "🍄 Ask Mushie AI": "🍄 マッシーAIに聞く"
 }
