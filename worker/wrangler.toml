@@ -157,3 +157,13 @@ class_name = "MegaAlerts"
 [[migrations]]
 tag = "mega-alerts-v1"
 new_sqlite_classes = ["MegaAlerts"]
+
+# Gemini calls for the option price question (src/ask-price.js) leave from western North America: some Cloudflare
+# locations are refused by Google ("User location is not supported", 12/15).
+[[durable_objects.bindings]]
+name = "GEMINI_RELAY"
+class_name = "GeminiRelay"
+
+[[migrations]]
+tag = "gemini-relay-v1"
+new_sqlite_classes = ["GeminiRelay"]

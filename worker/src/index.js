@@ -33,6 +33,7 @@ import { handleShopScan } from './shop-scan.js';
 import { parseOptions } from './item-options.js';
 import { priceRows, isEquip, scrollState, MIN_CLEAN } from '../../assets/price-basis.js';
 import { handleSoldSync } from './sold-sync.js';
+import { handleAskPrice, askPrice, GeminiRelay } from './ask-price.js';
 import { OWN_COLLECTORS, marketCatalog, browseListings, browseReports, marketHistory, dailyPoints, openShops, archiveListings, refreshItemMarket, reconcileItemMarket } from './market-browser.js';
 import { cachedPublicResponse } from './public-cache.js';
 import { refreshNews } from './news.js';
@@ -65,7 +66,7 @@ import { handleBankAdmin } from './bank-transfer.js';
 import { recordContribution, handleContributors, priceBoardToDiscord, leaderboardToDiscord } from './contributors.js';
 import { recordScamMegaphones, scamList, postScamReport, postScamAppeal, handleScamAdmin, refreshProfiles } from './scam.js';
 import { MegaAlerts, handleMegaAlerts, queueMegaAlerts } from './mega-alerts.js';
-export { Presence, Support, AlertDelay, MegaAlerts };
+export { Presence, Support, AlertDelay, MegaAlerts, GeminiRelay };
 const ALLOWED_ORIGINS = ['https://gms-hub.com', 'https://www.gms-hub.com', 'http://localhost:8790', 'http://127.0.0.1:8790'];
 
 // Paths that carry their own credential (collector tokens, Discord signatures) and are not rate limited per IP.
@@ -116,6 +117,9 @@ async function loadItems() {
 async function knownItems() { await loadItems(); return itemIds; }
 async function itemNames() { await loadItems(); return itemNamesMap; }
 async function itemCategories() { await loadItems(); return itemCats; }
+// [{ id, ko, en, cat }] for the option price question (ask-price.js).
+let itemList = null;
+async function itemRows() { await loadItems(); return (itemList ||= [...itemIds].map((id) => ({ id, ko: itemKo.get(id), en: itemLabels.get(id), cat: itemCats.get(id) }))); }
 async function itemLabel() { await loadItems().catch(() => null); return (id, lang) => (lang === 'ko' ? itemKo : itemLabels)?.get(id); }
 
 const median = (xs) => {
@@ -728,7 +732,8 @@ const api = {
       return discordInteractions(req, env, { env, discord: env.DISCORD_INVITE,
         prices: (id) => api.fetch(new Request(`https://internal.invalid/prices?ids=${id}`), env, ctx).then((r) => r.json()),
         // Read-only site API (listings, catalog, megaphones) for /listings, /movers and /megaphone; same edge caches.
-        get: (p) => api.fetch(new Request(`https://internal.invalid${p}`), env, ctx).then((r) => (r.ok ? r.json() : null)) });
+        get: (p) => api.fetch(new Request(`https://internal.invalid${p}`), env, ctx).then((r) => (r.ok ? r.json() : null)),
+        ask: (q, lang) => askPrice(env, q, lang, itemRows), later: (work) => ctx?.waitUntil?.(work) });
     }
     if (url.pathname === '/internal/megaphone') {
       const allow = { ...corsHeaders(req.headers.get('Origin') || ''), 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
@@ -997,6 +1002,7 @@ const api = {
     }
 
     if (url.pathname === '/sale-alerts') return handleSaleAlerts(req, env, cors, readSession);
+    if (url.pathname === '/ask-price') return handleAskPrice(req, env, cors, itemRows);
     // 상점 조회수 (shop-views.js): every open counts.
     if (url.pathname === '/market/shop-view' && req.method === 'POST') {
       const body = await req.json().catch(() => null);

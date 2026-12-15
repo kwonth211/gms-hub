@@ -4705,6 +4705,11 @@ button.trd-slot:focus-visible { outline: 2px solid var(--focus); outline-offset:
 .sp-cards { position: relative; display: grid; gap: 10px; margin-top: -42px; padding: 0 14px 16px; }
 .sp-card { padding: 14px 8px 8px; border-radius: 16px; background: var(--panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent), 0 6px 20px rgb(60 44 20 / .09); }
 :root[data-theme='dark'] .sp-card { background: var(--panel-2); }
+.sp-ask-f { display: flex; gap: 6px; margin: 0 8px 6px; }
+.sp-ask-f input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; font-size: .88rem; }
+.sp-ask-f button { padding: 8px 14px; border-radius: 10px; border: 0; background: var(--accent, #e8a33d); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.sp-ask-out { margin: 0 8px 6px; font-size: .84rem; line-height: 1.55; overflow-wrap: anywhere; }
+.sp-ask-out:empty { display: none; }
 .sp-card h3 { margin: 0 8px 6px; font-size: .8rem; font-weight: 700; color: var(--muted); }
 .sp-topics { margin: 0; padding: 0; list-style: none; }
 .sp-topics button, .sp-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 8px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
