@@ -421,7 +421,7 @@ const ASK_KIND = { price: '시세', gear: '장비 추천', item: '아이템 정�
 const ASK_RESULT = { ok: '답함', item: '못 찾음', quota: '횟수 초과', busy: 'AI 응답 없음', none: '실패', off: '꺼짐', empty: '빈 질문' };
 // Opened answers stay open through the 15-second refresh (owner 2026-12-15 "뭐라고 답변했는지 상세 누르면 나오도록").
 const askOpen=new Set();
-document.addEventListener('toggle',(e)=>{const k=e.target?.dataset?.askK;if(k)e.target.open?askOpen.add(k):askOpen.delete(k);},true);
+globalThis.document?.addEventListener('toggle',(e)=>{const k=e.target?.dataset?.askK;if(k)e.target.open?askOpen.add(k):askOpen.delete(k);},true);
 const askMd=(s)=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 function askPanel(d){
  const z=(v)=>nf(Number(v)||0);
