@@ -34,14 +34,29 @@ async function askedBefore(env, user, key, now = Date.now()) {
 }
 const markAsked = (env, user, key, now = Date.now()) => env.DB.prepare('INSERT OR IGNORE INTO ask_seen (user_id, day, qkey) VALUES (?, ?, ?)').bind(user, kstDay(now), key.slice(0, 500)).run();
 // Asks for one signed-in user: refuses past the day's count, counts only questions that got read.
+// Every question with how it was read and answered (owner 2026-12-15 "AI 집계 제대로 되는지, 버그 있는지 나중에 확인"):
+// one small row per question, read later with scripts/ask-report.mjs. Kept 30 days.
+let logReady = null;
+async function logAsk(env, user, q, lang, prev, r, again, ms) {
+  logReady ||= env.DB.prepare('CREATE TABLE IF NOT EXISTS ask_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, user_id TEXT, lang TEXT, q TEXT, follow INTEGER, intent TEXT, result TEXT, answer TEXT, repeat INTEGER, ms INTEGER)').run()
+    .then(() => env.DB.prepare('CREATE INDEX IF NOT EXISTS ask_log_at ON ask_log (at)').run()).catch((e) => { logReady = null; throw e; });
+  await logReady;
+  const p = r.parsed || {};
+  await env.DB.prepare('INSERT INTO ask_log (at, user_id, lang, q, follow, intent, result, answer, repeat, ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(Date.now(), String(user), lang, String(q).slice(0, 200), prev ? 1 : 0, p.intent || null, r.ok ? 'ok' : r.error || 'none', String(r.text || '').split('\n')[0].slice(0, 120), again ? 1 : 0, ms).run();
+  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ask_log WHERE at < ?').bind(Date.now() - 30 * 864e5).run();
+}
 export async function askForUser(env, user, q, lang, items, prev = null) {
   const ko = lang !== 'en';
   const key = askKey(q, prev);
   const [allow, again] = await Promise.all([askAllowance(env, user), askedBefore(env, user, key).catch(() => false)]);
+  if (!allow.left && !again) logAsk(env, user, q, lang, prev, { error: 'quota' }, false, 0).catch(() => {});
   if (!allow.left && !again) return { error: 'quota', allowance: allow, text: ko
     ? (allow.plus ? `오늘 질문 ${allow.limit}번을 다 썼어요. 내일 다시 물어봐 주세요.` : `오늘 무료 질문 ${allow.limit}번을 다 썼어요. Plus는 하루 ${ASK_PLUS}번까지 물어볼 수 있어요: <https://gms-hub.com/ko/plus/>`)
     : (allow.plus ? `You used all ${allow.limit} questions today. Ask again tomorrow.` : `You used your ${allow.limit} free questions today. Plus gets ${ASK_PLUS} a day: <https://gms-hub.com/en/plus/>`) };
+  const t0 = Date.now();
   const r = await askPrice(env, q, lang, items, undefined, prev);
+  logAsk(env, user, q, lang, prev, r, again, Date.now() - t0).catch(() => {});
   if ((r.ok || r.error === 'item') && !again) { await Promise.all([countAsk(env, user), markAsked(env, user, key).catch(() => {})]); allow.used++; if (!allow.unlimited) allow.left--; }
   return { ...r, allowance: allow };
 }
