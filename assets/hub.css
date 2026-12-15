@@ -39,11 +39,7 @@ body {font-variant-numeric:tabular-nums}
 .sb .sb-group>summary,.sb .sb-home {font-size:.94rem;min-height:44px}
 .sb .sb-group li a:hover,.sb .sb-group>summary:hover {background:var(--panel-2)}
 .sb-fav[data-empty] .sb-fav-hint {line-height:1.5;font-size:.76rem}
-.hub-dock,.mg-ticker > .presence,.mg-tk-short {display:none}
-@media(max-width:380px) {
- .mg-ticker:has(.presence:not([hidden])) .mg-tk-full {display:none}
- .mg-ticker:has(.presence:not([hidden])) .mg-tk-short {display:inline}
-}
+.hub-dock {display:none}
 .hero-search .hero-toy-hint {top:auto!important;bottom:9px;color:#164456;text-shadow:0 0 4px white,0 1px 2px white}
 main :is(.panel,.market-panel,.site-card,.tool-card,.monster-card,.item-card,.spot,.quest-card,.collection-status,.scan-steps li,.mk-shops .trd-shop) {
  box-shadow:var(--hub-shadow);border-color:var(--line)
@@ -259,20 +255,15 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  body .header-inner .brand {flex:1;margin:0}
  .header-inner .brand img {width:32px;height:32px}
  body .site-header .acct {margin:0}
- .site-header .brand>span,.site-header .presence {display:none}
- /* Reserve the right edge of the ticker, leaving the toolbar free for account actions. */
- .mg-ticker > .presence:not([hidden]) {
-  display:flex;align-items:center;gap:5px;order:0;flex:none;margin:0;padding:0 10px;height:100%;
-  border:0;border-inline-start:1px solid #ffffff35;border-radius:0;background:var(--tk-bg);
-  color:var(--tk-hi);font-size:.75rem;line-height:1.25;font-weight:650
- }
- .mg-ticker .presence .pr-now {display:inline;color:var(--tk-ink);font-size:.71rem}
- .mg-ticker .presence .pr-label {display:none}
- .mg-ticker .presence .pr-dot {width:7px;height:7px;background:#ff646b;animation:none}
- .mg-ticker .presence .pr-dot::before,.mg-ticker .presence .pr-dot::after {display:none}
- .mg-ticker .presence [data-site] {animation:none;font-size:.82rem;font-weight:800}
-
- .site-header :is(.acct-btn,.theme-toggle,.hs-open,.lang-current,.hs-ai-open,.sb-open) {min-height:40px}
+ .site-header .brand>span,.site-header .hs-ai-open {display:none}
+ /* Keep the search and live count together before the account, even on narrow screens. */
+ .site-header .presence {order:1;margin:0;gap:4px;padding:4px 7px;font-size:.75rem;line-height:1.3;min-height:32px}
+ .site-header .presence .pr-now {display:inline;font-size:.71rem;font-weight:650}
+ .site-header .presence .pr-label {display:none}
+ .site-header .presence .pr-dot {width:7px;height:7px;animation:none}
+ .site-header .presence .pr-dot::before,.site-header .presence .pr-dot::after {display:none}
+ .site-header .presence [data-site] {animation:none;font-size:.8rem;font-weight:800}
+ .site-header :is(.acct-btn,.theme-toggle,.hs-open,.lang-current,.sb-open) {min-height:40px}
  .hub-dock {display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:36;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 18px #18335009;height:var(--hub-dock);padding-bottom:env(safe-area-inset-bottom,0px)}
  .hub-dock a {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-size:.74rem;font-weight:680;color:var(--muted);text-decoration:none;position:relative;line-height:1.4}
  .hub-dock a[aria-current] {font-weight:850;color:var(--accent)}
@@ -375,6 +366,21 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  .mb-catalog tr:not(.mb-ad-gap) td.num {font-size:.82rem}
  .mb-catalog tr.mb-ad-gap,.mb-catalog tr.mb-ad-gap td {width:100%;display:block!important}
 }
+@media(max-width:460px){
+ :lang(ja) .site-header .presence:not([hidden]) {flex-direction:column;justify-content:center;gap:0;padding:2px;border-radius:10px}
+ :lang(ja) .site-header .presence .pr-dot {display:none}
+ :lang(ja) .site-header .presence .pr-now {font-size:10px;color:var(--danger)}
+}
+@media(max-width:400px){
+ body .site-header .header-inner {gap:3px;padding-inline:6px}
+ .site-header .presence {padding-inline:5px;gap:3px}
+}
+/* Stack the label and number when a long translation or large count would push the language menu down. */
+@media(max-width:375px){
+ .site-header .presence:not([hidden]) {flex-direction:column;justify-content:center;gap:0;min-width:52px;padding:2px 4px;border-radius:10px}
+ .site-header .presence .pr-dot {display:none}
+ .site-header .presence .pr-now {font-size:.65rem;color:var(--danger)}
+}
 @media(max-width:360px){
  body[data-page=monster] .monster-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-page=monster] .monster-stats dd {font-size:1.18rem;overflow-wrap:anywhere}
@@ -382,7 +388,6 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  .scan-panel .scan-actions .btn {flex:1 0 100%}
  .scan-panel .scan-actions #scan-start {flex-basis:100%}
  .hero-search .hub-lens {display:none}
- body .site-header .header-inner {gap:3px;padding-inline:6px}
  .hub-links .home-shortcuts a {font-size:.74rem}
  .hub-links .home-shortcuts a:after {display:none}
  .hub-links .home-quick a {font-size:.76rem}

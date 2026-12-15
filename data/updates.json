@@ -10,8 +10,8 @@
       "ko": "모바일에서도 실시간 접속자 수가 보여요",
       "en": "Live viewer count on mobile",
       "desc": {
-        "ko": "휴대폰에서는 화면 맨 위 고확 오른쪽에, PC에서는 계정 메뉴 옆에 표시돼요.",
-        "en": "On phones, look at the right end of the megaphone bar. On desktop, the count stays next to your account."
+        "ko": "휴대폰에서도 계정 버튼 왼쪽에 실시간 접속자 수가 보여요. 머쉬AI는 홈 검색창에서 켜세요.",
+        "en": "On mobile, the live count sits next to your account. Turn on Mushie AI in the home search box."
       }
     },
     {
