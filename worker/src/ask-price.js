@@ -9,11 +9,27 @@ import { indexEntry, searchEntries, koreanScrollQuery } from '../../assets/searc
 
 // Daily questions by plan (owner 2026-12-15: "무료는 0번 디스코드 5번 2900원 50번"). Counted per Discord account per KST day.
 export const ASK_LOGIN = 5, ASK_PLUS = 50;
+// Guests (owner 2026-12-15 "무료 사용자는 시크릿 탭으로 또 쓰는 거 아니야?" → ㅇㅋ): counted on the server by a hash of the IP
+// (incognito and other browsers share it), 2 a day each, and 300 a day for all guests together so the free Gemini key
+// (about 500 requests a day per model) keeps room for logged-in visitors and Discord.
+export const ASK_GUEST = 2, ASK_GUEST_ALL = 300, GUEST_ALL = 'guest:all';
+export const isGuest = (u) => String(u).startsWith('g:');
+export async function guestId(req, salt) {
+  const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown';
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}|${ip}`)));
+  return 'g:' + [...h.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 let usageReady = null;
 const kstDay = (now = Date.now()) => new Date(now + 9 * 3600000).toISOString().slice(0, 10);
 export async function askAllowance(env, user, now = Date.now()) {
   usageReady ||= env.DB.prepare('CREATE TABLE IF NOT EXISTS ask_usage (user_id TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day))').run().catch((e) => { usageReady = null; throw e; });
   await usageReady;
+  if (isGuest(user)) {
+    const rows = (await env.DB.prepare('SELECT user_id, n FROM ask_usage WHERE day = ? AND user_id IN (?, ?)').bind(kstDay(now), user, GUEST_ALL).all()).results || [];
+    const used = rows.find((r) => r.user_id === user)?.n || 0, all = rows.find((r) => r.user_id === GUEST_ALL)?.n || 0;
+    const full = all >= ASK_GUEST_ALL;
+    return { guest: true, full, limit: ASK_GUEST, used, left: full ? 0 : Math.max(0, ASK_GUEST - used) };
+  }
   const [plan, row] = await Promise.all([entitlement(env, user, now), env.DB.prepare('SELECT n FROM ask_usage WHERE user_id = ? AND day = ?').bind(user, kstDay(now)).first()]);
   const used = row?.n || 0;
   if (String(env.ASK_UNLIMITED || '').split(',').map((s) => s.trim()).includes(String(user))) return { plus: true, unlimited: true, limit: null, used, left: 999 };
@@ -21,7 +37,8 @@ export async function askAllowance(env, user, now = Date.now()) {
   return { plus: plan.active, limit, used, left: Math.max(0, limit - used) };
 }
 export async function countAsk(env, user, now = Date.now()) {
-  await env.DB.prepare('INSERT INTO ask_usage (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT (user_id, day) DO UPDATE SET n = n + 1').bind(user, kstDay(now)).run();
+  const add = (u) => env.DB.prepare('INSERT INTO ask_usage (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT (user_id, day) DO UPDATE SET n = n + 1').bind(u, kstDay(now)).run();
+  await Promise.all([add(user), ...(isGuest(user) ? [add(GUEST_ALL)] : [])]);
 }
 // The same question asked again the same day is free (owner 2026-12-15 "동일한 질문을 한 거는 크레딧 차감 안 되게"):
 // spaces, ? ! . and case are ignored; a follow-up counts as the same only with the same earlier query.
@@ -51,6 +68,9 @@ export async function askForUser(env, user, q, lang, items, prev = null) {
   const key = askKey(q, prev);
   const [allow, again] = await Promise.all([askAllowance(env, user), askedBefore(env, user, key).catch(() => false)]);
   if (!allow.left && !again) await logAsk(env, user, q, lang, prev, { error: 'quota' }, false, 0).catch(() => {});
+  if (!allow.left && !again && allow.guest) return { error: 'quota', allowance: allow, text: allow.full
+    ? (ko ? '오늘 비로그인 무료 질문이 다 찼어요. 디스코드로 로그인하면 하루 5번 물어볼 수 있어요.' : 'Free questions without login are used up for today. Log in with Discord for 5 a day.')
+    : (ko ? `로그인하지 않으면 하루 ${ASK_GUEST}번이에요. 디스코드로 로그인하면 하루 ${ASK_LOGIN}번 물어볼 수 있어요.` : `Without login you get ${ASK_GUEST} a day. Log in with Discord for ${ASK_LOGIN} a day.`) };
   if (!allow.left && !again) return { error: 'quota', allowance: allow, text: ko
     ? (allow.plus ? `오늘 질문 ${allow.limit}번을 다 썼어요. 내일 다시 물어봐 주세요.` : `오늘 무료 질문 ${allow.limit}번을 다 썼어요. Plus는 하루 ${ASK_PLUS}번까지 물어볼 수 있어요: <https://gms-hub.com/ko/plus/>`)
     : (allow.plus ? `You used all ${allow.limit} questions today. Ask again tomorrow.` : `You used your ${allow.limit} free questions today. Plus gets ${ASK_PLUS} a day: <https://gms-hub.com/en/plus/>`) };
@@ -476,11 +496,11 @@ export async function handleAskPrice(req, env, cors, items, readSession) {
   const headers = { ...cors, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
   const out = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   if (req.method === 'OPTIONS') return new Response(null, { headers });
-  // Guests get none: the box asks them to log in with Discord.
+  // Guests ask too (2 a day by IP hash); a login gives 5, Plus 50.
   const s = await readSession(env.DISCORD_CLIENT_SECRET, (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '')).catch(() => null);
   // Local test only (wrangler dev --var DEV_ASK_USER:…): the deployed worker never has this variable.
   if (!s?.u && env.DEV_ASK_USER && new URL(req.url).hostname === 'localhost') return handleAs(env.DEV_ASK_USER);
-  if (!s?.u) return out({ error: 'login' }, 401);
+  if (!s?.u) return handleAs(await guestId(req, env.DISCORD_CLIENT_SECRET || 'gms'));
   return handleAs(s.u);
   async function handleAs(u) {
     if (req.method === 'GET') return out({ allowance: await askAllowance(env, u) });

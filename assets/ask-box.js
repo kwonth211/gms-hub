@@ -1,5 +1,5 @@
 // 옵션 시세 물어보기 (owner 2026-12-15): worker /ask-price reads the question with Gemini and answers from our listings.
-// Guests get none (log in with Discord for 5 a day, Plus 50). Shared by the help widget and the home test page (/lab/ask/).
+// Guests get 2 a day (counted on the server by IP); log in with Discord for 5 a day, Plus 50. Shared by the help widget and the home test page (/lab/ask/).
 const ko = document.documentElement.lang === 'ko', tr = (k, e) => (ko ? k : (globalThis.tx || ((s) => s))(e));
 // The NEW bubble on the AI switches stays until the visitor turns AI on once.
 export const tipSeen = () => { try { localStorage.setItem('gms-ask-tried', '1'); } catch {} document.querySelectorAll('[data-ask-tip]').forEach((x) => x.remove()); };
@@ -11,7 +11,7 @@ const token = () => { if (location.hostname === 'localhost') return 'local'; try
 export const loginUrl = () => `${api}/discord/oauth/start?${new URLSearchParams({ intent: 'login', lang: ko ? 'ko' : 'en', ret: location.pathname })}`;
 export const askHtml = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/&lt;(https:\/\/gms-hub\.com\/[^&\s]+)&gt;/g, '<a href="$1">$1</a>')
   .replace(/^- (.*)$/gm, '<span class="ask-row">$1</span>').replace(/<\/span>\n/g, '</span>').replace(/\n/g, '<br>');
-const leftText = (a) => (a?.unlimited ? tr(`오늘 ${a.used}번 물어봄 · 무제한`, `${a.used} asked today · unlimited`) : a ? tr(`오늘 남은 질문 ${a.left}/${a.limit}${a.plus ? ' · Plus' : ''}`, `Questions left today: ${a.left}/${a.limit}${a.plus ? ' · Plus' : ''}`) : '');
+const leftText = (a) => (a?.guest ? tr(`비로그인 오늘 남은 질문 ${a.left}/${a.limit} · 디스코드 로그인하면 하루 5번`, `Questions left today without login: ${a.left}/${a.limit} · log in for 5 a day`) : a?.unlimited ? tr(`오늘 ${a.used}번 물어봄 · 무제한`, `${a.used} asked today · unlimited`) : a ? tr(`오늘 남은 질문 ${a.left}/${a.limit}${a.plus ? ' · Plus' : ''}`, `Questions left today: ${a.left}/${a.limit}${a.plus ? ' · Plus' : ''}`) : '');
 export const loginHtml = () => `${tr('디스코드로 로그인하면 하루 5번 물어볼 수 있어요. Plus는 하루 50번이에요.', 'Log in with Discord to ask 5 times a day. Plus gets 50.')} <a class="ask-login" href="${esc(loginUrl())}">${tr('디스코드로 로그인', 'Log in with Discord')}</a>`;
 
 // 화면 시안용 가짜 데이터 (owner 2026-12-15 "UI만 내가 볼 수 있게, 모킹하면 되니까"): ?mock=guest|login|plus|quota.
@@ -35,8 +35,7 @@ async function mockAsk(q) {
 
 export async function allowance() {
   if (MOCK) return MOCK === 'guest' ? null : mockAllow();
-  if (!token()) return null;
-  const r = await fetch(`${api}/ask-price`, { headers: { Authorization: `Bearer ${token()}` } }).catch(() => null);
+  const r = await fetch(`${api}/ask-price`, { headers: token() ? { Authorization: `Bearer ${token()}` } : {} }).catch(() => null);
   return r?.ok ? (await r.json()).allowance : null;
 }
 
@@ -105,7 +104,7 @@ function chatFor(out, input) {
 }
 // Shows the saved conversation in an answer box (logged-in visitors only).
 export function restoreChat(out, input = null) {
-  if (!out || busy || !isLoggedIn()) return;
+  if (!out || busy) return;
   const chat = chatFor(out, input);
   if (!chat.turns.length) return;
   drawChat(out, chat, false);
@@ -129,7 +128,6 @@ export async function runAsk(q, out, left, place = 'home', input = null) {
   if (q.length < 2 || busy) return;
   out.hidden = false;
   try { localStorage.removeItem(SAVE + '-closed'); } catch {}
-  if (!isLoggedIn()) { out.innerHTML = loginHtml(); return; }
   const chat = chatFor(out, input);
   chat.turns.push({ q, html: '' });
   if (chat.turns.length > KEEP) chat.turns.shift();
@@ -142,12 +140,13 @@ export async function runAsk(q, out, left, place = 'home', input = null) {
   try {
     let r, d;
     if (MOCK) ({ status: r, d } = await mockAsk(q)), (r = { status: r });
-    else { r = await fetch(`${api}/ask-price`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token()}` }, body: JSON.stringify({ q, lang: ko ? 'ko' : 'en', prev: chat.prev }) }); d = await r.json().catch(() => ({})); }
+    else { r = await fetch(`${api}/ask-price`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token() ? { Authorization: `Bearer ${token()}` } : {}) }, body: JSON.stringify({ q, lang: ko ? 'ko' : 'en', prev: chat.prev }) }); d = await r.json().catch(() => ({})); }
     stop();
     if (r.status === 401) { out.innerHTML = loginHtml(); busy = false; out.removeAttribute('aria-busy'); return; }
     text = d.text || tr('지금은 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not answer right now. Try again shortly.');
     if (d.parsed) chat.prev = d.parsed;
     await typeOut(slot, text);
+    if (d.error === 'quota' && !isLoggedIn()) slot.insertAdjacentHTML('beforeend', ` <a class="ask-login" href="${esc(loginUrl())}">${tr('디스코드로 로그인', 'Log in with Discord')}</a>`);
     if (d.allowance) show(d.allowance);
   } catch { stop(); text = tr('지금은 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not answer right now. Try again shortly.'); }
   Object.assign(chat.turns[chat.turns.length - 1], { text, html: askHtml(text) });
@@ -184,7 +183,6 @@ if (switches.length) {
     if (focus) to?.focus();
     // Guests see right away that the AI question needs a Discord login.
     const out = document.querySelector('[data-ask-lab] [data-ask-out]');
-    if (ai && out && !isLoggedIn()) { out.innerHTML = loginHtml(); out.hidden = false; }
   };
   switches.forEach((s) => s.addEventListener('change', () => { pick(s.checked, true); window.track?.('ask_switch', { ui_value: s.checked ? 'ai' : 'search' }); }));
   if (aiOn()) pick(true);

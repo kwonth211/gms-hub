@@ -10,12 +10,12 @@ export async function askMetrics(env, day, now = Date.now()) {
     if (!has.length) return { day, empty: true };
     const kday = "strftime('%Y-%m-%d', at / 1000 + 32400, 'unixepoch')";
     const [tot, byIntent, byResult, rows, daily] = await Promise.all([
-      all(`SELECT COUNT(*) n, COUNT(DISTINCT user_id) people, SUM(user_id != ?) others, COUNT(DISTINCT CASE WHEN user_id != ? THEN user_id END) otherPeople,
+      all(`SELECT COUNT(*) n, COUNT(DISTINCT user_id) people, SUM(user_id != ?) others, COUNT(DISTINCT CASE WHEN user_id != ? THEN user_id END) otherPeople, COUNT(DISTINCT CASE WHEN user_id LIKE 'g:%' THEN user_id END) guests, SUM(user_id LIKE 'g:%') guestQs,
         SUM(repeat) repeats, SUM(follow) follows, SUM(result = 'quota') quota, SUM(result NOT IN ('ok', 'quota')) failed, ROUND(AVG(CASE WHEN ms > 0 THEN ms END)) ms
         FROM ask_log WHERE at >= ? AND at < ?`, OWNER, OWNER, start, end),
       all('SELECT COALESCE(intent, \'-\') intent, COUNT(*) n, SUM(result = \'ok\') ok FROM ask_log WHERE at >= ? AND at < ? GROUP BY intent ORDER BY n DESC', start, end),
       all('SELECT result, COUNT(*) n FROM ask_log WHERE at >= ? AND at < ? GROUP BY result ORDER BY n DESC', start, end),
-      all(`SELECT l.at, l.user_id = ? owner, COALESCE(a.name, '') name, l.lang, l.follow, l.intent, l.result, l.q, l.answer, l.repeat, l.ms
+      all(`SELECT l.at, l.user_id = ? owner, l.user_id uid, COALESCE(a.name, '') name, l.lang, l.follow, l.intent, l.result, l.q, l.answer, l.repeat, l.ms
         FROM ask_log l LEFT JOIN accounts a ON a.id = l.user_id WHERE l.at >= ? AND l.at < ? ORDER BY l.at DESC LIMIT 200`, OWNER, start, end),
       all(`SELECT ${kday} day, COUNT(*) n, COUNT(DISTINCT user_id) people, SUM(user_id != ?) others, SUM(result NOT IN ('ok', 'quota')) failed
         FROM ask_log WHERE at >= ? GROUP BY day ORDER BY day DESC LIMIT 14`, OWNER, start - 13 * 86400000),

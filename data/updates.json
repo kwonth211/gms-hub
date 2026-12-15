@@ -11,8 +11,8 @@
    "ko": "머쉬AI에게 물어보기 — 시세·파는 곳·몬스터·퀘스트·사냥터·스킬트리·장비 추천",
    "en": "Ask Mushie AI — prices, sellers, monsters, quests, training spots, skill builds and gear",
    "desc": {
-    "ko": "검색창의 머쉬AI 스위치를 켜고 평소 말투로 물어보세요. \"노목 공5 얼마?\"에는 팔린 가격과 제일 싼 판매자·채널·방 번호까지, \"머쉬맘 어디 나와?\", \"클레릭 스킬트리\", \"35레벨 썬콜 장비 추천\"에는 사이트 데이터로 답하고 공략 페이지를 이어 줘요. \"공6은?\"처럼 이어서 물어봐도 되고, 대화는 이 브라우저에 남아요. 디스코드로 로그인하면 하루 5번 물어볼 수 있고, 같은 질문은 다시 물어도 횟수가 줄지 않아요. 디스코드에서는 /옵션시세로 물어보세요.",
-    "en": "Turn on the Mushie AI switch in the search box and ask in your own words. \"Work Gloves 5 attack price?\" gets sold prices plus the cheapest seller, channel and room; \"where is Mushmom?\", \"cleric skill build\" and \"level 35 ice mage gear\" are answered from the site's data with a link to the guide. Ask follow-ups like \"and 6 attack?\"; the chat stays in this browser. Log in with Discord to ask 5 times a day; asking the same question again does not count. In Discord, use /optprice."
+    "ko": "검색창의 머쉬AI 스위치를 켜고 평소 말투로 물어보세요. \"노목 공5 얼마?\"에는 팔린 가격과 제일 싼 판매자·채널·방 번호까지, \"머쉬맘 어디 나와?\", \"클레릭 스킬트리\", \"35레벨 썬콜 장비 추천\"에는 사이트 데이터로 답하고 공략 페이지를 이어 줘요. \"공6은?\"처럼 이어서 물어봐도 되고, 대화는 이 브라우저에 남아요. 로그인 없이 하루 2번, 디스코드로 로그인하면 하루 5번 물어볼 수 있고, 같은 질문은 다시 물어도 횟수가 줄지 않아요. 디스코드에서는 /머쉬로 물어보세요.",
+    "en": "Turn on the Mushie AI switch in the search box and ask in your own words. \"Work Gloves 5 attack price?\" gets sold prices plus the cheapest seller, channel and room; \"where is Mushmom?\", \"cleric skill build\" and \"level 35 ice mage gear\" are answered from the site's data with a link to the guide. Ask follow-ups like \"and 6 attack?\"; the chat stays in this browser. Ask 2 times a day without login, or log in with Discord for 5; asking the same question again does not count. In Discord, use /mushie."
    }
   },
   {

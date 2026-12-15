@@ -34,7 +34,7 @@ if (btn) {
     input.placeholder = PH[on ? 1 : 0];
     const m = await ask();
     if (user) { m.setAiOn(on); window.track?.('ask_switch', { ui_value: on ? 'ai' : 'search', place: 'header' }); }
-    if (on) { m.tipSeen(); m.showAllowance(aiLeft); if (!m.isLoggedIn()) { aiOut.innerHTML = m.loginHtml(); aiOut.hidden = false; } else m.restoreChat(aiOut, input); }
+    if (on) { m.tipSeen(); m.showAllowance(aiLeft); m.restoreChat(aiOut, input); }
     else render();
     input.focus();
   }

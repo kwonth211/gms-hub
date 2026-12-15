@@ -1262,7 +1262,6 @@ if (mkAsk) {
       const m = await askBox();
       m.setAiOn(true); m.tipSeen();
       m.showAllowance(left); m.restoreChat(out, input);
-      if (!m.isLoggedIn()) { out.innerHTML = m.loginHtml(); out.hidden = false; }
       if (byUser) input.focus();
     } else {
       out.hidden = true; left.hidden = true;

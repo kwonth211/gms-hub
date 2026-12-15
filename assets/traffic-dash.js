@@ -427,12 +427,12 @@ function askPanel(d){
  if(a.empty)return `<section class="panel td-ask">${head}<p class="muted">아직 기록된 질문이 없어요.</p></section>`;
  const s=a.totals||{},kind=(k)=>ASK_KIND[k||'-']||k,res=(r)=>ASK_RESULT[r]||r;
  const cards=`<div class="td-cards"><div class="td-card"><span>질문</span><b>${z(s.n)}</b><small>이어서 물은 것 ${z(s.follows)} · 같은 질문 반복 ${z(s.repeats)}</small></div>
- <div class="td-card"><span>질문한 사람</span><b>${z(s.people)}</b><small>사장님 빼고 ${z(s.otherPeople)}명 · 질문 ${z(s.others)}개</small></div>
+ <div class="td-card"><span>질문한 사람</span><b>${z(s.people)}</b><small>사장님 빼고 ${z(s.otherPeople)}명 · 질문 ${z(s.others)}개 · 비로그인 ${z(s.guests)}명 ${z(s.guestQs)}개</small></div>
  <div class="td-card"><span>못 찾음·실패</span><b>${z(s.failed)}</b><small>횟수 초과 ${z(s.quota)}번</small></div>
  <div class="td-card"><span>평균 응답 시간</span><b>${s.ms?(s.ms/1000).toFixed(1)+'초':'—'}</b><small>질문을 받고 답을 만들기까지</small></div></div>`;
  const intents=`<table class="data"><thead><tr><th>질문 종류</th><th>질문</th><th>답함</th></tr></thead><tbody>${(a.byIntent||[]).map(r=>`<tr><td>${esc(kind(r.intent))}</td><td>${z(r.n)}</td><td>${z(r.ok)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">없음</td></tr>'}</tbody></table>`;
  const daily=`<table class="data"><thead><tr><th>날짜</th><th>질문</th><th>사람</th><th>사장님 제외</th><th>실패</th></tr></thead><tbody>${(a.daily||[]).map(r=>`<tr><td>${esc(r.day)}</td><td>${z(r.n)}</td><td>${z(r.people)}</td><td>${z(r.others)}</td><td>${z(r.failed)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">없음</td></tr>'}</tbody></table>`;
- const rows=(a.rows||[]).map(r=>`<tr class="${r.result!=='ok'?'td-ask-bad':''}"><td>${esc(new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}))}</td><td>${r.owner?'<b>사장님</b>':esc(r.name||'회원')}</td><td class="td-ask-q">${r.follow?'<small>↳ 이어서</small> ':''}${esc(r.q)}${r.repeat?' <small>(반복)</small>':''}</td><td>${esc(kind(r.intent))}</td><td>${esc(res(r.result))}</td><td class="td-ask-a">${esc(r.answer||'')}</td></tr>`).join('');
+ const rows=(a.rows||[]).map(r=>`<tr class="${r.result!=='ok'?'td-ask-bad':''}"><td>${esc(new Date(r.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Seoul'}))}</td><td>${r.owner?'<b>사장님</b>':String(r.uid||'').startsWith('g:')?'비로그인':esc(r.name||'회원')}</td><td class="td-ask-q">${r.follow?'<small>↳ 이어서</small> ':''}${esc(r.q)}${r.repeat?' <small>(반복)</small>':''}</td><td>${esc(kind(r.intent))}</td><td>${esc(res(r.result))}</td><td class="td-ask-a">${esc(r.answer||'')}</td></tr>`).join('');
  return `<section class="panel td-ask" id="ask-metrics">${head}${cards}
  <div class="td-grid2"><div><h3>질문 종류</h3><div class="td-table-scroll">${intents}</div></div><div><h3>최근 14일</h3><div class="td-table-scroll">${daily}</div></div></div>
  <h3>이날 질문 전체 <small class="muted">최근 200개 · 못 찾음·실패는 빨갛게</small></h3>
