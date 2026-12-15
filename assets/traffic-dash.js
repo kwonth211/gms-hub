@@ -30,7 +30,7 @@ function bars(rows, { max, label, value, fmt = nf, accent = false }) {
   return `<ul class="td-bars">${rows.map((r) => `<li><span class="td-bl">${label(r)}</span><span class="td-bt"><i style="width:${(value(r) / m) * 100}%" class="${accent ? 'acc' : ''}"></i></span><b>${fmt(value(r))}</b></li>`).join('')}</ul>`;
 }
 
-// Long lists (owner 2026-12-15 "더 보기로 다른 테이블이 나오는 게 아니라 이어서 펼쳐지게"): every table and bar list shows its
+// Long lists (owner 2026-12-15 "더 보기로 다른 테이블이 나오는 게 아니라 이어서 펼쳐지게"; section titles stay open, "대제목이 접혀 있는 건 불편"): every table and bar list shows its
 // first rows; one button under it opens the rest in the same table and folds them back. Done once after each render (foldAll).
 const SHOW = 6;
 function foldTable(head, rows, cls = 'data td-who-table') {
@@ -55,13 +55,6 @@ function foldAll(box) {
     anchor.after(b);
   }
 }
-// Long secondary parts fold into one line each; the open ones are remembered in this browser.
-const secOpen = (id) => { try { return JSON.parse(localStorage.getItem('td-open') || '[]').includes(id); } catch { return false; } };
-function sec(id, title, html) {
-  if (!html) return '';
-  return `<details class="td-sec" data-sec="${id}"${secOpen(id) ? ' open' : ''}><summary><h2>${title}</h2></summary>${html}</details>`;
-}
-
 // Hover tips: every chart column carries data-tip (plain lines joined with "\n"); one floating box follows the pointer.
 const tipLines = (rows) => esc(rows.filter(Boolean).join('\n'));
 const diff = (a, b) => (b ? ` (${a >= b ? '+' : ''}${nf(a - b)}, ${pct(a, b)})` : '');
@@ -472,9 +465,9 @@ function render() {
 <p class="muted small">${esc(cutNote)} · ${esc(new Date(d.at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }))} 기준</p>
 ${peoplePanel(d)}
 ${askPanel(d)}
-${sec('landing', '처음 들어온 페이지별 이탈', landingPanel(d))}
-${sec('journey', '방문 → 알림 → 결제', journeyPanel(d))}
-${sec('plus', 'Plus · 유입과 결제', plusPanel(d))}
+${landingPanel(d)}
+${journeyPanel(d)}
+${plusPanel(d)}
 <h2 class="td-part">Cloudflare 방문 <small class="muted">표본 추정값 · 새로고침과 주소를 직접 친 새 탭도 방문 1번</small></h2>
 <div class="td-cards">
 <div class="td-card"><span>방문</span><b>${nf(v0)}</b><small>${d.isToday ? '같은 시각 어제' : '전날'} ${nf(v1)} (${pct(v0, v1)}) · 지난주 같은 요일 ${nf(v7)} (${pct(v0, v7)})</small></div>
@@ -483,9 +476,9 @@ ${sec('plus', 'Plus · 유입과 결제', plusPanel(d))}
 ${live}
 
 </div>
-${sec('who', '지금 접속 중 (누가 어떤 페이지)', `<div id="td-who">${whoHtml(d.live)}</div>`)}
+<div id="td-who">${whoHtml(d.live)}</div>
 <section class="panel"><h2>시간대별 방문</h2>${hourChart(d)}</section>
-${sec('cf-more', '한국·해외, 주간, 나라, 경로, 페이지, 기기', `<section class="panel"><h2>한국과 해외, 시간대별</h2>${koreaChart(d)}</section>
+<section class="panel"><h2>한국과 해외, 시간대별</h2>${koreaChart(d)}</section>
 ${weekChart(d, upto)}
 <div class="td-grid2">
 <section class="panel"><h2>나라별 방문</h2>${bars(d.countries.slice(0, 12), { label: (c) => esc(COUNTRY[c.country] || c.country), value: (c) => c.visits })}</section>
@@ -496,16 +489,16 @@ ${weekChart(d, upto)}
 <section class="panel"><h2>많이 본 페이지 <small class="muted">페이지뷰 · 언어 합산</small></h2>${bars(d.pages.slice(0, 15), { label: (p) => `${esc(pageName(p.page))}<small> ${Object.entries(p.langs).sort((a, b) => b[1] - a[1]).map(([l, n]) => `${l} ${nf(n)}`).join(' · ')}</small>`, value: (p) => p.views })}</section>
 <section class="panel"><h2>처음 들어온 페이지 <small class="muted">방문</small></h2>${bars(d.landings.slice(0, 15), { label: (p) => `${esc(pageName(p.path.replace(/^\/(ko|en|zh|ja)(?=\/)/, '')))}<small> ${esc((p.path.match(/^\/(ko|en|zh|ja)\//) || [, ''])[1])}</small>`, value: (p) => p.landings, accent: true })}</section>
 </div>
-<section class="panel"><h2>기기</h2>${bars(d.devices, { label: (x) => esc({ desktop: 'PC', mobile: '모바일', tablet: '태블릿' }[x.device] || x.device), value: (x) => x.visits })}</section>`)}
-${sec('server', '서버 상태', errorPanel(d))}
-${sec('guard', '요청 지키기', guardPanel(d))}
-${sec('tools', '화면 읽는 도구', `${toolPanel(d)}${huntSyncPanel(d)}`)}
+<section class="panel"><h2>기기</h2>${bars(d.devices, { label: (x) => esc({ desktop: 'PC', mobile: '모바일', tablet: '태블릿' }[x.device] || x.device), value: (x) => x.visits })}</section>
+<h2 class="td-part">서버 상태</h2>
+${errorPanel(d)}
+<h2 class="td-part">요청 지키기</h2>
+${guardPanel(d)}
+<h2 class="td-part">화면 읽는 도구</h2>
+${toolPanel(d)}
+${huntSyncPanel(d)}
 </div>`;
   foldAll(root);
-  root.querySelectorAll('details.td-sec').forEach((x) => x.addEventListener('toggle', () => {
-    try { const s = new Set(JSON.parse(localStorage.getItem('td-open') || '[]')); x.open ? s.add(x.dataset.sec) : s.delete(x.dataset.sec); localStorage.setItem('td-open', JSON.stringify([...s])); } catch {}
-    foldAll(x);
-  }));
   bind();
 }
 
