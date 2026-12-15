@@ -50,13 +50,14 @@ export async function askForUser(env, user, q, lang, items, prev = null) {
   const ko = lang !== 'en';
   const key = askKey(q, prev);
   const [allow, again] = await Promise.all([askAllowance(env, user), askedBefore(env, user, key).catch(() => false)]);
-  if (!allow.left && !again) logAsk(env, user, q, lang, prev, { error: 'quota' }, false, 0).catch(() => {});
+  if (!allow.left && !again) await logAsk(env, user, q, lang, prev, { error: 'quota' }, false, 0).catch(() => {});
   if (!allow.left && !again) return { error: 'quota', allowance: allow, text: ko
     ? (allow.plus ? `오늘 질문 ${allow.limit}번을 다 썼어요. 내일 다시 물어봐 주세요.` : `오늘 무료 질문 ${allow.limit}번을 다 썼어요. Plus는 하루 ${ASK_PLUS}번까지 물어볼 수 있어요: <https://gms-hub.com/ko/plus/>`)
     : (allow.plus ? `You used all ${allow.limit} questions today. Ask again tomorrow.` : `You used your ${allow.limit} free questions today. Plus gets ${ASK_PLUS} a day: <https://gms-hub.com/en/plus/>`) };
   const t0 = Date.now();
   const r = await askPrice(env, q, lang, items, undefined, prev);
-  logAsk(env, user, q, lang, prev, r, again, Date.now() - t0).catch(() => {});
+  // Awaited: a promise left running after the response is cut off by the worker, so the row was never written.
+  await logAsk(env, user, q, lang, prev, r, again, Date.now() - t0).catch(() => {});
   if ((r.ok || r.error === 'item') && !again) { await Promise.all([countAsk(env, user), markAsked(env, user, key).catch(() => {})]); allow.used++; if (!allow.unlimited) allow.left--; }
   return { ...r, allowance: allow };
 }
