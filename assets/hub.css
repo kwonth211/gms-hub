@@ -89,6 +89,12 @@ html {scroll-padding-block:110px 36px}
 .hero-search .search-box input {font-size:1rem;min-width:0;background:none}
 .hub-lens {color:var(--muted);flex-shrink:0}
 .hero-search .ask-tip {display:none}
+.ask-send {flex:none;min-height:44px;padding:0 13px;border:0;border-radius:10px;background:var(--action);color:#fff;font:inherit;font-size:.88rem;font-weight:750;cursor:pointer}
+.ask-send:hover {background:var(--action-hover)}
+/* WebKit can use the full input placeholder as the minimum width of the help card. */
+.sp-cards {grid-template-columns:minmax(0,1fr)}
+.sp-ask-f input {width:0;font-size:16px}
+.sp-ask-out {position:relative;max-height:min(40dvh,360px);overflow-y:auto;padding:4px}
 .hero-search .hero-card .search-help {font-size:.85rem;margin:12px 0 0;color:var(--text-2)}
 .hero-search #search-help {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #search-help span {font-weight:700;margin-right:4px;color:var(--muted)}
@@ -296,6 +302,13 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  .hero-search .search-box input {padding:8px 0;font-size:16px}
  .hero-search .search-box .search-submit {padding:0 14px;font-size:.88rem}
  .hero-search .hub-lens {width:17px}
+ .hs-form {gap:7px;padding:8px}
+ .hs-form .ask-switch {padding:0;min-height:44px;gap:3px}
+ .hs-form .ask-switch-label {display:inline;font-size:0}
+ .hs-form .ask-switch-label:after {content:'AI';font-size:12px}
+ .hs-form .hs-close {min-height:36px}
+ .hs-ai-on .hs-form>svg {display:none}
+ .hs-form .ask-send,.mb-search .ask-send {padding-inline:10px}
  .hero-search .ask-switch {padding:0;gap:3px}
  .hero-search .ask-switch .ask-switch-label {display:inline;font-size:0}
  .hero-search .ask-switch .ask-switch-label:after {content:'AI';font-size:12px}

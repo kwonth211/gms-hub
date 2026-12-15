@@ -496,3 +496,17 @@ test('one shared live counter stays in the toolbar outside the scrolling megapho
     assert.ok(header.indexOf('class="presence"') < header.indexOf('data-acct hidden'));
   }
 });
+
+test('Mushie AI has submit buttons on mobile and loads the same chat module from each entry point', () => {
+  const home = read('dist/ko/index.html');
+  const version = home.match(/ask-box\.js\?v=([a-f0-9]+)/)[1];
+  for (const name of ['header-search', 'market', 'support']) {
+    assert.ok(read(`dist/assets/${name}.js`).includes(`./ask-box.js?v=${version}`), name);
+  }
+  for (const markup of [home, read('dist/ko/tools/market/index.html'), read('dist/assets/header-search.js')]) {
+    const form = markup.match(/<form [^>]*class="(?:search-box ask-lab-form|mb-search|hs-form)"[^>]*>[\s\S]*?<\/form>/)?.[0];
+    assert.ok(form);
+    assert.match(form, /<button type="submit" class="(?:ask-send|search-submit)"/);
+    assert.doesNotMatch(form, /method="dialog"/);
+  }
+});

@@ -125,7 +125,18 @@ function drawChat(out, chat, live) {
 export async function runAsk(q, out, left, place = 'home', input = null) {
   const show = (a) => { if (left) { left.textContent = leftText(a); left.hidden = !a; } };
   q = String(q || '').trim();
-  if (q.length < 2 || busy) return;
+  if (q.length < 2) {
+    if (input) {
+      input.setCustomValidity(tr('질문을 두 글자 이상 입력하세요.', 'Enter at least two characters.'));
+      input.reportValidity();
+      input.setCustomValidity('');
+    }
+    return;
+  }
+  if (busy) return;
+  // Keep the answer visible instead of bringing the on-screen keyboard back after the response.
+  const mobile = matchMedia('(pointer: coarse), (max-width: 760px)').matches;
+  if (mobile) input?.blur();
   out.hidden = false;
   try { localStorage.removeItem(SAVE + '-closed'); } catch {}
   const chat = chatFor(out, input);
@@ -154,7 +165,12 @@ export async function runAsk(q, out, left, place = 'home', input = null) {
   drawChat(out, chat, false);
   if (input && chat.prev) input.placeholder = FOLLOW_PH;
   busy = false; out.removeAttribute('aria-busy');
-  input?.focus();
+  if (!mobile) input?.focus();
+  else if (input && !out.hidden && (place === 'market' || place === 'home')) {
+    // Follow the answer only if the person is still at the question box.
+    const box = input.getBoundingClientRect();
+    if (box.bottom > 0 && box.top < innerHeight && box.width) out.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
 }
 export const showAllowance = (left) => allowance().then((a) => { if (left) { left.textContent = leftText(a); left.hidden = !a; } });
 // The AI switch is one setting for the hero and the header search.
@@ -163,6 +179,7 @@ export const setAiOn = (on) => { try { localStorage.setItem('gms-ask-tab', on ? 
 
 // form: has input[name=q]; out: answer box; left: optional element for the remaining count.
 export function mountAsk(form, out, left, place = 'widget') {
+  form.q.enterKeyHint = 'send';
   showAllowance(left);
   restoreChat(out, form.q);
   form.addEventListener('submit', (e) => { e.preventDefault(); runAsk(form.q.value, out, left, place, form.q); });

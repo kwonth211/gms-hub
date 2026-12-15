@@ -16,10 +16,12 @@ if (btn) {
   const sheet = document.createElement('dialog');
   sheet.className = 'hs-sheet';
   sheet.setAttribute('aria-label', tr('사이트 검색', 'Search the site'));
-  sheet.innerHTML = `<form method="dialog" class="hs-form" role="search"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" class="hs-input" autocomplete="off" maxlength="80" placeholder="${esc(tr('아이템, 몬스터, 페이지 (예: 장공, 머쉬맘, 사냥터)', 'Items, monsters, pages (e.g. gloves attack, Mushmom)'))}" aria-label="${esc(tr('검색어', 'Search'))}"><label class="ask-switch" title="${esc(tr('머쉬AI 켜기·끄기: 시세·아이템·몬스터·퀘스트·사냥터·스킬트리', 'Turn Mushie AI on or off: prices, items, monsters, quests, training, skills'))}"><input type="checkbox" role="switch" data-hs-ai><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">${esc(tr('머쉬AI', 'Mushie AI'))}</span><span class="ask-tip ask-tip-down" data-ask-tip aria-hidden="true"><b>NEW</b> ${esc(tr('머쉬AI에게 물어보기', 'Ask Mushie AI'))}</span></label><button type="submit" class="hs-close" aria-label="${esc(tr('닫기', 'Close'))}">Esc</button></form><ul class="hs-results" role="listbox"></ul><div class="hs-ai" hidden><div class="ask-lab-out" data-hs-ai-out aria-live="polite" hidden></div><p class="ask-lab-left" data-hs-ai-left hidden></p></div><p class="hs-hint muted small">${tr('↑↓로 고르고 Enter로 열어요.', 'Use ↑↓ and Enter.')}</p>`;
+  sheet.innerHTML = `<form class="hs-form" role="search"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" class="hs-input" autocomplete="off" maxlength="80" placeholder="${esc(tr('아이템, 몬스터, 페이지 (예: 장공, 머쉬맘, 사냥터)', 'Items, monsters, pages (e.g. gloves attack, Mushmom)'))}" aria-label="${esc(tr('검색어', 'Search'))}"><label class="ask-switch" title="${esc(tr('머쉬AI 켜기·끄기: 시세·아이템·몬스터·퀘스트·사냥터·스킬트리', 'Turn Mushie AI on or off: prices, items, monsters, quests, training, skills'))}"><input type="checkbox" role="switch" data-hs-ai><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">${esc(tr('머쉬AI', 'Mushie AI'))}</span><span class="ask-tip ask-tip-down" data-ask-tip aria-hidden="true"><b>NEW</b> ${esc(tr('머쉬AI에게 물어보기', 'Ask Mushie AI'))}</span></label><button type="submit" class="ask-send" hidden>${esc(tr('물어보기', 'Ask'))}</button><button type="button" class="hs-close" aria-label="${esc(tr('닫기', 'Close'))}">Esc</button></form><ul class="hs-results" role="listbox"></ul><div class="hs-ai" hidden><div class="ask-lab-out" data-hs-ai-out aria-live="polite" hidden></div><p class="ask-lab-left" data-hs-ai-left hidden></p></div><p class="hs-hint muted small">${tr('↑↓로 고르고 Enter로 열어요.', 'Use ↑↓ and Enter.')}</p>`;
   document.body.append(sheet);
   const input = sheet.querySelector('.hs-input');
   const list = sheet.querySelector('.hs-results');
+  const send = sheet.querySelector('.ask-send');
+  sheet.querySelector('.hs-close').addEventListener('click', () => sheet.close());
   // AI 시세 질문 (owner 2026-12-15 "글로벌 검색도 AI 되도록"): the switch turns the same box into a price question answered
   // by worker /ask-price (ask-box.js, loaded on first use); it shares its on/off with the home hero switch.
   const aiSwitch = sheet.querySelector('[data-hs-ai]'), aiBox = sheet.querySelector('.hs-ai'), aiOut = sheet.querySelector('[data-hs-ai-out]'), aiLeft = sheet.querySelector('[data-hs-ai-left]');
@@ -32,6 +34,8 @@ if (btn) {
     sheet.classList.toggle('hs-ai-on', on);
     list.hidden = on; hint.hidden = on; aiBox.hidden = !on;
     input.placeholder = PH[on ? 1 : 0];
+    send.hidden = !on;
+    input.enterKeyHint = on ? 'send' : 'search';
     const m = await ask();
     if (user) { m.setAiOn(on); window.track?.('ask_switch', { ui_value: on ? 'ai' : 'search', place: 'header' }); }
     if (on) { m.tipSeen(); m.showAllowance(aiLeft); m.restoreChat(aiOut, input); }
@@ -99,15 +103,17 @@ if (btn) {
     }
   });
   input.addEventListener('input', () => { if (!aiSwitch.checked) render(); });
-  input.addEventListener('keydown', async (e) => {
-    if (aiSwitch.checked) {
-      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); (await ask()).runAsk(input.value, aiOut, aiLeft, 'header', input); }
-      return;
-    }
+  input.addEventListener('keydown', (e) => {
+    if (aiSwitch.checked || e.isComposing) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-    else if (e.key === 'Enter' && hits[cursor]) {
-      e.preventDefault();
+  });
+  // Phone keyboards can submit without firing a physical Enter key event.
+  input.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (aiSwitch.checked) {
+      (await ask()).runAsk(input.value, aiOut, aiLeft, 'header', input);
+    } else if (hits[cursor]) {
       window.track?.('header_search_go', { type: hits[cursor].type });
       location.href = hits[cursor].href;
     }

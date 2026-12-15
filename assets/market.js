@@ -1256,6 +1256,9 @@ if (mkAsk) {
   const set = async (on, byUser) => {
     mkAsk.checked = on;
     input.placeholder = on ? input.dataset.aiPh : ph;
+    input.enterKeyHint = on ? "send" : "search";
+    input.form.querySelector(".ask-send").hidden = !on;
+    $("mb-clear-search").hidden = on;
     input.closest(".mb-search")?.classList.toggle("mk-ai", on);
     if (on) {
       if (input.value) { input.value = ""; changedSearch(); }
@@ -1269,10 +1272,9 @@ if (mkAsk) {
     }
   };
   mkAsk.addEventListener("change", () => { set(mkAsk.checked, true); window.track?.("ask_switch", { page_type: "market", ui_value: mkAsk.checked ? "ai" : "search" }); });
-  input.addEventListener("keydown", async (e) => {
-    if (e.key !== "Enter" || !mkAsk.checked) return;
+  input.form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    (await askBox()).runAsk(input.value, out, left, "market", input);
+    if (mkAsk.checked) (await askBox()).runAsk(input.value, out, left, "market", input);
   });
   try { if (localStorage.getItem("gms-ask-tab") === "ai") set(true); } catch {}
 }
