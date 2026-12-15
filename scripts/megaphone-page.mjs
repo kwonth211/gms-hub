@@ -69,9 +69,8 @@ function freeComposer(ko) {
 export function megaphoneBody({ lang, discord = '', discordIcon = '', itemsUrl, marketUrl, scamUrl = '', snapshot, itemName = (id) => `#${id}`, itemHref = () => marketUrl }) {
   const ko = lang === 'ko';
   return `<section class="page-head wrap"><h1>${ko ? '실시간 확성기' : 'Live megaphones'}</h1>
-<p class="lead">${ko ? '게임 안 고확을 실시간으로 모아 보여 드려요. 분홍은 고확, 노랑은 아이템 고확, 청록은 더블 아이템 고확이에요. 여기서 <b>무료 고확</b>을 쏘면 모든 페이지 맨 위 띠에도 같이 흘러가요.' : 'Super megaphones from the game, live: pink for super megaphones, gold for item megaphones, teal for double item megaphones. Send a <b>free megaphone</b> here and it rolls across the top of every page too.'}</p></section>
+<p class="lead">${ko ? '아이템 이름이나 닉네임으로 고확을 찾으세요. <b>무료 고확</b>을 쓰면 GMS Hub 모든 페이지 맨 위에 떠요.' : 'Search by item or player name. Post a <b>free megaphone</b> to appear at the top of every GMS Hub page.'}</p></section>
 <div class="wrap mg-page" id="mg-page" data-items="${itemsUrl}" data-market="${marketUrl}" data-scam="${scamUrl}">
-<section class="panel mega-trends" data-mega-trends="full" data-items="${itemsUrl}" data-market="${marketUrl}" data-megaphone="${ko ? '/ko/megaphone/' : '/en/megaphone/'}" data-pending aria-label="${ko ? '오늘의 고확' : "Today's megaphones"}"></section>
 <section class="mg-feed-panel" aria-label="${ko ? '게임 확성기' : 'Game megaphones'}">
 ${freeComposer(ko)}
 <div class="mg-filters"><input id="mg-search" class="mg-search" type="search" placeholder="${ko ? '검색: 아이템(한글·영어), 닉네임, 가격…' : 'Search items, names, prices…'}" autocomplete="off">
@@ -83,6 +82,7 @@ ${megaAlerts(lang)}
 <ol class="mg-feed" id="mg-feed" aria-live="polite" tabindex="0"></ol>
 <p id="mg-empty" class="panel" hidden>${ko ? '아직 들어온 확성기가 없어요. 수집이 켜지면 여기에 바로 나와요.' : 'No megaphones yet. They appear here as soon as collection is running.'}</p>
 </section>
+<section class="panel mega-trends" data-mega-trends="full" data-items="${itemsUrl}" data-market="${marketUrl}" data-megaphone="${ko ? '/ko/megaphone/' : '/en/megaphone/'}" data-pending aria-label="${ko ? '오늘의 고확' : "Today's megaphones"}"></section>
 ${discord ? `<p class="mg-dc">🔔 ${ko ? '가격을 정하려면 고확 옆 <b>시세</b>를 누르세요.' : 'Tap <b>Market</b> on a post to set a price alert.'} <a href="${esc(discord)}" target="_blank" rel="noopener" data-discord="megaphone">${discordIcon}${ko ? 'GMS Hub 디스코드 들어가기' : 'Join the GMS Hub Discord'}</a></p>` : ''}
 ${guide(ko, snapshot, itemName, itemHref)}
 </div>`;

@@ -574,3 +574,45 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   let hidden = 0;
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') hidden = Date.now(); else if (hidden && Date.now() - hidden > 3600000) check(); });
 })();
+
+// The item and guide directories are already rendered. Filter their visible names
+// in place so browsing still works offline and without another API round trip.
+(() => {
+  const bar = document.querySelector('.hub-filter');
+  if (!bar) return;
+  const input = bar.querySelector('input'), count = bar.querySelector('output');
+  const scope = bar.parentElement;
+  const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const rows = [...scope.querySelectorAll('.item-links li, .guide-list li')].map(li =>
+    [li, normalize((li.querySelector('a span')?.textContent || li.textContent) + ' ' + (li.dataset.alias || ''))]);
+  const groups = [...scope.querySelectorAll('section:has(.item-links)')];
+  const titles = [...scope.querySelectorAll('h2')].map(h => {
+    const sections = [];
+    for (let el = h.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling)
+      if (el.matches('section')) sections.push(el);
+    return [h, sections];
+  });
+  const lang = document.documentElement.lang.slice(0,2);
+  const update = () => {
+    const value = normalize(input.value);
+    let shown = 0;
+    for (const [li, name] of rows) {
+      li.hidden = !name.includes(value);
+      if (!li.hidden) shown++;
+    }
+    for (const section of groups) {
+      const n = section.querySelectorAll('li:not([hidden])').length;
+      section.hidden = n === 0;
+      const badge = section.querySelector('h3 small');
+      if (badge) badge.textContent = n;
+    }
+    for (const [h,sections] of titles) h.hidden = sections.length > 0 && sections.every(s => s.hidden);
+    const cats = scope.querySelector('.item-cats');
+    if (cats) cats.hidden = !!value;
+    count.textContent = shown ? shown.toLocaleString() + ({ko:'개',ja:'件',zh:' 筆'}[lang] || ' results')
+      : ({ko:'검색 결과가 없어요',ja:'該当なし',zh:'查無結果'}[lang] || 'No results');
+  };
+  bar.hidden = false;
+  input.addEventListener('input', update);
+  update();
+})();

@@ -21,6 +21,12 @@ const dirLink = document.querySelector('[data-dir-link]');
 dirLink?.addEventListener('click', () => track('home_directory_open', {}));
 
 const korean = document.documentElement.lang === 'ko';
+const smallScreen = matchMedia('(max-width: 1020px)');
+const fullHint = input.placeholder;
+const shortHint = {ko:'아이템, 몬스터 검색', ja:'アイテム検索', zh:'搜尋道具'}[document.documentElement.lang.split('-')[0]] || 'Search items';
+const updateHint = () => { input.placeholder = smallScreen.matches ? shortHint : fullHint; };
+smallScreen.addEventListener('change', updateHint);
+updateHint();
 const searchPanel = document.getElementById('search-results');
 const searchShell = document.querySelector('.home-search-shell');
 const searchSubmit = document.querySelector('.search-submit');
@@ -758,3 +764,10 @@ mine?.addEventListener('click', (e) => {
 renderMine();
 
 
+
+// A shortcut fills the same input and uses the same matching, keyboard and analytics paths.
+document.querySelectorAll('[data-hub-query]').forEach((button) => button.addEventListener('click', () => {
+  input.value = button.dataset.hubQuery;
+  input.focus({ preventScroll: true });
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}));

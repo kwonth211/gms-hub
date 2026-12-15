@@ -135,7 +135,7 @@ export function tradeBoardBody({ lang, api, itemsUrl, marketUrl, megaphoneUrl, s
   return `<section class="trd-hero trd-hero-board"><div class="wrap trd-hero-in">
 <div class="trd-hero-text"><span class="trd-tag">${spriteSvg('shop', 18)}${t('무료 · 로그인 없이', 'Free · no login')}</span>
 <h1>${t('팝니다·삽니다 장터', 'Buy and sell market')}</h1>
-<p class="lead">${t('유저가 올린 팝니다·삽니다를 한 줄씩 모아 보는 장터예요. 값 옆에 정가보다 얼마나 비싼지 붙어 있어요.', 'Buy and sell lines from players, one row each. Every price says how far it is from the market.')}</p>
+<p class="lead">${t('아이템 이름으로 거래 글을 찾으세요. 올린 가격이 시세보다 싼지 비싼지 바로 볼 수 있어요.', 'Find buy and sell posts by item name. See how each offer compares with the market price.')}</p>
 <p class="trd-hero-cta"><button type="button" class="btn" data-tb-open>${spriteSvg('megaphone', 18)}<span>${t('팝니다·삽니다 올리기', 'Post a line')}</span></button></p></div>
 <div class="trd-stats-row">${stat('all', 'shop', t('올라온 글', 'posts'))}${stat('sell', 'coin', t('팝니다', 'selling'))}${stat('buy', 'bag', t('삽니다', 'buying'))}${stat('shops', 'shop', t('스캔된 상점', 'scanned shops'))}</div>
 </div></section>

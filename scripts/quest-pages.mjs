@@ -215,7 +215,7 @@ export function questIndex({ c, quests, guides = [], promo = '' }) {
   const areas = [...new Set([...order, ...quests.map((q) => q.area)])].filter((a) => quests.some((q) => q.area === a));
   const live = quests.filter((q) => !q.expired);
   return `<section class="page-head wrap"><h1>${ko ? '퀘스트' : 'Quests'}</h1>
-<p class="lead">${ko ? `글클메 퀘스트 ${live.length}개의 시작 레벨, 필요한 아이템과 몬스터, 보상 EXP·메소를 지역별 체크리스트로 정리했어요. 끝낸 퀘스트를 체크하면서 남은 것만 골라 보세요.` : `${live.length} Classic World quests by area as a checklist: start level, what to bring or hunt, and the EXP and mesos they pay. Tick off what you have done and see what is left.`}</p>
+<p class="lead">${ko ? `지역을 고르면 퀘스트 ${live.length}개 중 그곳에서 시작하는 퀘스트로 이동해요. 완료한 퀘스트를 체크하고 남은 것만 보세요.` : `${live.length} Classic World quests by area as a checklist: start level, what to bring or hunt, and the EXP and mesos they pay. Tick off what you have done and see what is left.`}</p>
 <p class="char-links"><a href="${link('/quests/best-meso/')}">${ko ? '돈 버는 퀘스트 순위' : 'Quests that make the most mesos'}</a><a href="${link('/quests/best-exp/')}">${ko ? '레벨별 경험치 퀘스트' : 'Best EXP quests by level'}</a><a href="${link('/equipment/')}">${ko ? '장비 찾기' : 'Equipment finder'}</a></p>
 <nav class="band-nav" aria-label="${ko ? '지역' : 'Areas'}"><div>${guides.length ? `<a class="band-link" href="#guides">${ko ? '퀘스트 공략' : 'Quest guides'}</a>` : ''}${areas.map((a) => `<a class="band-link" href="#area-${encodeURIComponent(a)}">${esc(areaName(a, lang))}</a>`).join('')}</div></nav></section>
 <div class="wrap quest-page qc-page" data-qc>

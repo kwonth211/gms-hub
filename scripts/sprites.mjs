@@ -315,7 +315,7 @@ export function spriteSvg(name, size = 32, extra = '') {
 }
 
 // Pixel landscape for the home hero, built from the sprites above.
-export function heroScene() {
+export function heroScene({village=false} = {}) {
   const place = (name, x, y, scale, cls = '') => {
     let { rects } = spriteRects(name);
     // Recolour only this scene's trees; shared icons and game characters keep their own palette.
@@ -328,7 +328,7 @@ export function heroScene() {
   };
   const cloud = (x, y, s) =>
     `<g transform="translate(${x} ${y}) scale(${s})" fill="#ffe0b4" opacity=".22"><rect x="2" y="0" width="6" height="1"/><rect x="1" y="1" width="10" height="1"/><rect x="0" y="2" width="14" height="2"/><rect x="1" y="4" width="12" height="1"/></g>`;
-  return `<svg class="hero-scene hero-autumn" viewBox="0 0 320 120" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+  return `<svg class="hero-scene hero-autumn" viewBox="${village ? '111 25 128 113' : '0 0 320 120'}" preserveAspectRatio="xMidYMax ${village ? 'meet' : 'slice'}" shape-rendering="crispEdges" aria-hidden="true">
 <defs>
 <linearGradient id="autumn-sky" x1="0" y1="0" x2="1" y2=".8"><stop offset="0" stop-color="var(--autumn-sky-start)"/><stop offset=".55" stop-color="var(--autumn-sky-mid)"/><stop offset="1" stop-color="var(--autumn-sky-end)"/></linearGradient>
 <radialGradient id="autumn-afterglow"><stop offset="0" stop-color="#ffd596" stop-opacity=".23"/><stop offset="1" stop-color="#ffd596" stop-opacity="0"/></radialGradient>

@@ -110,9 +110,9 @@ const T = {
     homeTitle: '글클메 허브: 시세·사냥터 추천·몬스터 DB·스킬트리 | GMS Hub',
     homeDesc: '글클메 경매장처럼 쓰는 실시간 자유시장 시세·확성기, 직업별 사냥터 추천, 퀘스트 공략, 몬스터 드랍·장비 DB, 스킬트리를 한곳에서 찾아요.',
     heroKicker: '글클메 유저를 위한 길잡이',
-    heroTitle: '시세·사냥터·내 캐릭터, <br>한 번에 찾아보세요',
-    heroSub: '아이템 시세와 드랍, 내 레벨에 맞는 사냥터·퀘스트·장비까지 한곳에서 찾아요.',
-    searchPlaceholder: '아이템, 몬스터, 사이트 검색 (어디서든 / 키)',
+    heroTitle: '오늘은 뭘 찾으세요?',
+    heroSub: '아이템 이름으로 팔린 가격과 파는 곳을 찾으세요.',
+    searchPlaceholder: '아이템, 몬스터, 사냥터 검색',
     statSites: '수록 사이트',
     statCats: '카테고리',
     purposeHeading: '무엇을 찾으세요?',
@@ -151,7 +151,7 @@ const T = {
     trTitle: "글클메 사냥터 추천·정리: 레벨별·직업별 (표도·창맨·썬콜·클레릭) | GMS Hub",
     trDesc: "35 표도, 45 클레릭, 52 스피어맨처럼 레벨과 직업을 고르면 갈 사냥터가 나와요. 진입 조건, 층별 동선, 물약 비용, 다음에 옮길 레벨까지 알려 줘요.",
     trH1: "레벨별·직업별 사냥터 추천",
-    trLead: "내 직업과 레벨에 맞춰 무리 없이 잡히는 다음 사냥터를 찾아요. 표도·창맨·썬콜·불독·클레릭 같은 2차 직업별 레벨 동선은 아래 표에 있어요.",
+    trLead: "레벨과 직업을 고르세요. 지금 잡기 좋은 몬스터부터 다음에 갈 사냥터까지 보여 드려요.",
     level: '내 레벨',
     showSpots: '찾기',
     trResultTitle: '{lv}레벨 추천 사냥터',
@@ -350,9 +350,9 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     homeTitle: 'GMS Hub: MapleStory Classic World (MSCW) Drops, Live Prices & Training Spots',
     homeDesc: `MapleStory Classic World database and tools: who drops what, live Free Market prices, training spots for your class and level, quests, maps and bosses. Training routes come from Korean and English player guides.`,
     heroKicker: 'MapleStory Classic World database',
-    heroTitle: 'Who drops it, what it sells for, <br>where to train',
-    heroSub: 'Search any item or monster for drops and live prices, or pick your class and level to see where to train.',
-    searchPlaceholder: 'Search items, monsters and pages (press / anywhere)',
+    heroTitle: 'What are you looking for?',
+    heroSub: 'Look up an item to see what it sold for and where to buy it.',
+    searchPlaceholder: 'Search items, monsters and guides',
     statSites: 'Sites',
     statCats: 'Categories',
     purposeHeading: 'What do you need?',
@@ -391,7 +391,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     trTitle: "MapleStory Classic World Training Spots by Level & Class: Where to Grind | GMS Hub",
     trDesc: "Where to train in MapleStory Classic World by level and class: Assassin at 35, Cleric at 45, Spearman at 52. Each spot with its monsters, what it needs, potion costs and where to move next.",
     trH1: "Training Spots by Level and Class",
-    trLead: "Find a manageable next spot for your class, gear and level. The table below lists where each second job goes, level by level.",
+    trLead: "Pick your level and class to see what to hunt now and where to go next.",
     level: 'My level',
     showSpots: 'Find',
     trResultTitle: 'Training spots for level {lv}',
@@ -833,6 +833,7 @@ ${naverVerify}
 ${pagePath === '/tools/market/' ? `<link rel="preload" as="fetch" href="${esc(config.voteApi)}/market/catalog" crossorigin>` : ''}
 <link rel="preload" as="style" href="${PRETENDARD}" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="${PRETENDARD}"></noscript>
 <link rel="stylesheet" href="${scriptSrc('style.css')}">
+<link rel="stylesheet" href="${scriptSrc('hub.css')}">
 <style>${CHARM_VARS}</style>
 <script type="speculationrules">${SPECULATION}</script>
 ${bare ? '' : `${config.gaMeasurementId ? `<script>${GOOGLE_CONSENT_BOOT}</script>` : ''}
@@ -1274,6 +1275,9 @@ ${sidebar(lang, pagePath)}
 ${header(lang, pagePath, only)}
 <main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
 ${footer(lang)}
+<nav class="hub-dock" aria-label="${lang === 'ko' ? '주요 메뉴' : 'Quick navigation'}">
+${[['/', 'mushroom','홈','Home'],['/tools/market/','coin','시세','Prices'],['/tools/training/','sword','사냥터','Training'],['/trade/','shop','거래','Trade'],['/alerts/','star','내 알림','Alerts']].map(([url,icon,k,e])=>`<a href="${href(langPath(lang,url))}"${pagePath===url?' aria-current="page"':''}>${navIcon(icon,22)}${lang==='ko'?k:e}</a>`).join('')}
+</nav>
 <div data-help-npc hidden></div>
 ${lateScripts([
   [scriptSrc('journey-analytics.js')], [scriptSrc('analytics.js')], [scriptSrc('plus-analytics.js')], [scriptSrc('common.js')], [href(`/assets/feature-discovery.js?v=${moduleVersion}`), 1], [href(`/assets/header-search.js?v=${moduleVersion}`), 1],
@@ -1436,7 +1440,9 @@ function liveMarket(lang) {
   return `<section class="wrap market" id="live-market" aria-labelledby="live-title"
  data-api="${esc(config.voteApi)}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-price="${esc(href(langPath(lang, '/tools/market/')))}"
  data-text="${esc(JSON.stringify(t))}">
-<header class="market-head"><span class="live-dot" aria-hidden="true"></span><h2 id="live-title">${t.title}</h2><p>${t.sub} · <a href="${esc(href(langPath(lang, '/tools/market/')))}">${lang === 'ko' ? '글클메 시세' : 'All market prices'}</a></p><small id="live-updated"></small><small class="live-fresh" id="live-fresh" role="status" hidden></small><a class="btn small-btn market-scan" href="${href(langPath(lang, '/tools/scan/'))}">● ${t.scan}</a><strong class="market-preview" id="market-preview" hidden>${t.preview}</strong></header>
+<header class="market-head"><span class="live-dot" aria-hidden="true"></span><h2 id="live-title">${t.title}</h2><dl class="hero-stats"><div data-market-stat="listings"><dt>${lang === 'ko' ? '24시간 매물' : 'Listings, 24h'}</dt><dd>–</dd></div><div data-market-stat="shops"><dt>${lang === 'ko' ? '24시간 확인한 상점' : 'Shops checked, 24h'}</dt><dd>–</dd></div>${lang === 'ko'
+  ? `<div><dt>몬스터</dt><dd>${MONSTERS.monsters.filter((m) => m.status !== 'unplaced').length}</dd></div><div><dt>퀘스트</dt><dd>${QUESTS.length}</dd></div>`
+  : `<div><dt>Monsters</dt><dd>${MONSTERS.monsters.filter((m) => m.status !== 'unplaced').length}</dd></div><div><dt>Quests</dt><dd>${QUESTS.length}</dd></div><div><dt>Maps</dt><dd>${MAPS.filter((l) => l.availability === 'open').length}</dd></div>`}</dl><small id="live-updated"></small><small class="live-fresh" id="live-fresh" role="status" hidden></small><a class="btn small-btn market-scan" href="${href(langPath(lang, '/tools/scan/'))}">${navIcon('shop',20)} ${lang==='ko'?'내 상점 올리기':'List my shop'}</a><strong class="market-preview" id="market-preview" hidden>${t.preview}</strong></header>
 ${collectionStatus(lang)}
 <section class="panel mega-trends" data-mega-trends="compact" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-megaphone="${esc(href(langPath(lang, '/megaphone/')))}" hidden aria-label="${lang === 'ko' ? '지금 뜨는 아이템' : 'Trending in megaphones'}"></section>
 <div id="live-mine" class="live-mine" hidden aria-label="${esc(t.mine)}"></div>
@@ -1613,7 +1619,7 @@ function homeBody(lang) {
   const toolsBlock = `<section class="wrap home-tools">
 <h2>${t.toolsHeading}</h2>
 <div class="tool-cards">
-${tool('/guild/', 'crown', lang === 'ko' ? '길드 모집·관리' : 'Guilds', lang === 'ko' ? '길드원을 모으고 가입 신청·직급·공지·일정을 한 곳에서 관리해요. 12월 9일 길드 오픈 전에 미리 시작하세요.' : 'Recruit members and run applications, ranks, notices and events in one place. Start before guilds open on December 9.')}
+${tool('/guild/', 'crown', lang === 'ko' ? '길드 모집·관리' : 'Guilds', lang === 'ko' ? '길드원을 모으고 가입 신청·직급·공지·일정을 한 곳에서 관리해요. 길드 이름으로 검색해 보세요.' : 'Recruit members and run applications, ranks, notices and events in one place. Find a guild by name.')}
 ${tool('/party/', 'slime', lang === 'ko' ? '파티 찾기' : 'Find a party', lang === 'ko' ? '파퀘·사냥·보스, 함께할 사람을 모으고 디스코드로 소식을 받으세요.' : 'Recruit for PQs, training and bosses. Get requests and replies on Discord.')}
 ${(lang === 'ko' ? [
 tool('/monsters/', 'slime', lang === 'ko' ? '몬스터 도감' : 'Monster database', lang === 'ko' ? '몬스터 78종의 능력치, 드랍 아이템, 출현 위치를 검색하세요.' : 'Explore stats, reported drops and map locations for 78 monsters.'),
@@ -1677,14 +1683,15 @@ tool('/tools/scan/', 'megaphone', SCAN[lang].h1, SCAN[lang].cardDesc)
     ['/quests/', 'scroll', ko ? '퀘스트 공략' : 'Quests'], ['/tools/damage/', 'hammer', ko ? '몇 방 컷' : 'Hits to kill']]
     .map(([p, ic, l]) => `<a href="${href(langPath(lang, p))}" data-home-quick="${p}">${navIcon(ic, 28)}<span>${l}</span></a>`).join('');
   return `<section class="hero hero-search">
-${heroScene()}
+${heroScene({village:true})}
 <div class="wrap hero-inner">
 <div class="hero-card">
+<div class="hub-kicker"><i></i> MAPLESTORY CLASSIC WORLD</div>
 <h1>${t.heroTitle}</h1>
 <p class="hero-sub">${esc(t.heroSub)}</p>
 <div class="home-search-shell">
 <form class="search-box" id="home-search" role="search">
-<span aria-hidden="true">⌕</span><input id="site-search" type="search" autocomplete="off" maxlength="120" placeholder="${esc(t.searchPlaceholder)}" aria-label="${esc(t.searchPlaceholder)}" aria-controls="search-results" aria-describedby="search-help">
+<svg class="hub-lens" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><input id="site-search" type="search" autocomplete="off" maxlength="120" placeholder="${esc(t.searchPlaceholder)}" aria-label="${esc(t.searchPlaceholder)}" aria-controls="search-results" aria-describedby="search-help">
 <button type="button" id="search-clear" aria-label="${lang === 'ko' ? '검색어 지우기' : 'Clear search'}" hidden>×</button>
 <button type="submit" class="search-submit" aria-controls="search-results" aria-expanded="false">${lang === 'ko' ? '검색' : 'Search'}</button>
 </form>
@@ -1698,7 +1705,11 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 <p id="search-empty" class="search-empty" hidden>${lang === 'ko' ? '일치하는 결과가 없어요. 더 짧은 이름이나 영문 이름으로 검색해 보세요.' : 'No matches. Try a shorter name or an English item name.'}${config.discord ? ` <a href="${esc(dcInvite(lang))}" target="_blank" rel="noopener" data-discord="search-empty">${DISCORD_ICON(14)}${lang === 'ko' ? '디스코드에서 물어보기' : 'Ask on Discord'}</a>` : ''}</p>
 </section>
 </div>
-<p class="search-help" id="search-help">${lang === 'ko' ? '한글·영문·초성·줄임말로 검색하세요. 예: 귀힘, 미스릴, 좀비 루팡, 사냥터' : 'Search by name or keyword. Try Gloves Attack, Mithril, Zombie Lupin or training.'}</p>
+<p class="search-help" id="search-help"><span>${ko ? '바로 검색' : 'Try'}</span>${(ko ? ['장공','토비','좀비 루팡','커닝 파퀘'] : ['Gloves Attack','Tobi','Zombie Lupin','Kerning PQ']).map(term=>`<button type="button" data-hub-query="${term}">${term}</button>`).join('')}</p>
+</div>
+</div>
+</section>
+<div class="wrap hub-links">
 <nav class="home-quick" aria-label="${ko ? '바로가기' : 'Shortcuts'}">${quick}</nav>
 <nav class="home-shortcuts" aria-label="${lang === 'ko' ? '내가 다시 쓸 도구' : 'Tools to come back to'}">
 <a href="#my-char" data-discover="home_character" data-discover-place="home-search">${lang === 'ko' ? '내 캐릭터 맞춤 홈' : 'My character home'}</a>
@@ -1707,22 +1718,16 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 <a class="home-scan" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="home-hero" data-discover="home_scan" data-discover-place="home-search">${lang === 'ko' ? '내 상점 스캔' : 'Scan my shop'}</a>
 </nav>
 <a class="home-plus" href="${href(langPath(lang, '/plus/'))}" data-plus-only hidden><span class="home-plus-badge">✦ PLUS</span><span class="home-plus-text"><b>${lang === 'ko' ? '<span data-plus-name></span>님은 Plus 회원이에요' : 'You are a Plus member, <span data-plus-name></span>'}</b><small>${lang === 'ko' ? '지금 시세보다 20% 이상 싼 매물 <span data-plus-count>–</span>개 ' : '<span data-plus-count>–</span> listings 20%+ under market right now'}</small>${plusPerks(lang === 'ko', 'on')}</span><span class="home-plus-go">${lang === 'ko' ? '급매 보기' : 'See deals'} →</span></a>
-${heroNew(lang)}
-<dl class="hero-stats"><div data-market-stat="listings"><dt>${lang === 'ko' ? '24시간 매물' : 'Listings, 24h'}</dt><dd>–</dd></div><div data-market-stat="shops"><dt>${lang === 'ko' ? '24시간 확인한 상점' : 'Shops checked, 24h'}</dt><dd>–</dd></div>${lang === 'ko'
-  ? `<div><dt>몬스터</dt><dd>${MONSTERS.monsters.filter((m) => m.status !== 'unplaced').length}</dd></div><div><dt>퀘스트</dt><dd>${QUESTS.length}</dd></div>`
-  : `<div><dt>Monsters</dt><dd>${MONSTERS.monsters.filter((m) => m.status !== 'unplaced').length}</dd></div><div><dt>Quests</dt><dd>${QUESTS.length}</dd></div><div><dt>Maps</dt><dd>${MAPS.filter((l) => l.availability === 'open').length}</dd></div>`}</dl>
 </div>
-</div>
-</section>
 ${partnerRails(lang, 'home')}
-${'' /* No top AdFit unit on home (owner, 2026-12-03): the December banner sits right under the hero. Other pages keep it. */}
-${'' /* Forgotten Hollow card near the top of home while the patch is new (owner, 2026-11-19); ends with FH_PROMO_UNTIL. Below the top ad so ad placement stays as reviewed. */}${hhPromo(lang) ? `<div class="wrap home-fh">${hhPromo(lang)}</div>` : ''}
 ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.title[lang], monsters: r.monsters[lang], min: r.level.min, max: r.level.max,
   level: r.level, jobs: r.jobs, party: r.party, costTier: r.costTier, advanced: r.advanced,
   mobs: r.mobs.flatMap((m) => [m.ko, m.en]), href: href(langPath(lang, `/tools/training/?lv=${r.level.min}#route-${r.id}`)) })))}
 ${jsonScript('home-classes', TR_CLASSES.map((c) => ({ slug: c.slug, job: c.job, title: lang === 'ko' ? `${c.ko} 사냥터` : `${c.en} training routes`, n: classRoutes(c).length,
   href: href(langPath(lang, classFinder(c))), keywords: `${c.ko} ${c.en} ${jobNames.ko[c.job]} ${jobNames.en[c.job]}` })))}
 ${body[0]}
+<div class="wrap hub-updates">${heroNew(lang)}</div>
+${hhPromo(lang) ? `<div class="wrap home-fh">${hhPromo(lang)}</div>` : ''}
 ${AD_MID}
 <div class="wrap home-news-row">
 ${gameNews(lang)}
@@ -1822,7 +1827,7 @@ ${''/* Class filter as visible chips at the top (owner 2026-11-22): one list fil
 <label>${tr('사냥 방식','Party setup')}<select name="party"><option value="any">${tr('솔로 + 파티','Solo + party')}</option><option value="solo">${tr('솔로 가능한 곳','Solo options')}</option></select></label>
 <button class="btn" type="submit">${tr('사냥터 찾기','Find routes')}</button>
 <label class="tr-check"><input name="advanced" type="checkbox">${tr('장비·명중이 갖춰져야 하는 사냥터도 보기','Also show maps that need gear or accuracy')}</label>
-<p class="tr-filter-help">${tr('표시된 레벨은 이 사냥터로 옮길 만한 구간이에요. 카드의 진입 기준부터 보세요.','The level shown is when a move to this map becomes possible. Read the card’s entry conditions first.')}</p>
+<p class="tr-filter-help">${tr('사냥터를 누르면 사냥 방법과 드랍 아이템이 나와요.','Open a training spot for hunting tips and item drops.')}</p>
 </form><div class="tr-result-head"><h2 id="tr-status" role="status">${tr('20레벨 사냥터','Maps for level 20')} ${initial.length}${tr('곳','')}</h2><div class="tr-result-actions"><button type="button" class="btn ghost small-btn" id="tr-share" data-ok="${tr('조건 링크를 복사했어요','Link copied')}" data-fail="${tr('복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.','Could not copy. Copy the address from the address bar.')}">${tr('이 조건 링크 복사','Copy link to these filters')}</button><span id="tr-share-status" class="share-status" role="status" aria-live="polite"></span><a href="${href(langPath(lang,'/guides/choose-your-job/'))}">${tr('직업별 육성 가이드','Class guides')}</a></div></div>
 <section id="tr-result">${routeCards(initial,lang)}</section><noscript><p>${tr('조건 검색에는 JavaScript가 필요해요. 아래 레벨별 페이지에서 전체 경로를 볼 수 있어요.','Filters require JavaScript. Browse the level-band pages below for all routes.')}</p></noscript>
 ${classSpotsTable(lang)}${ratesTable(lang)}${bandNav(lang)}${trainingMethod(lang)}</div>${jsonScript('training-data',publicTrainingData(training))}`;
@@ -2198,9 +2203,9 @@ const SCAN = {
     title: '글클메 상점 스캔: 화면 공유로 자유시장 시세 올리기 | GMS Hub',
     h1: '상점 스캔',
     cardDesc: '메이플 창을 공유하면 열어 본 상점의 시세가 자동으로 올라가요. PC 크롬 전용.',
-    lead: '메이플 창을 크롬으로 공유하고 자유시장을 돌면, 열어 본 상점의 물건과 가격을 자동으로 읽어 시세에 반영해요.',
+    lead: '내 상점을 열고 메이플 창을 공유하세요. 상점 위치와 물건이 24시간 동안 시세와 거래 게시판에 떠요.',
     steps: [
-      ['창 모드 추천', '메이플을 창 모드로 두면 가장 정확하게 읽어요. 전체 화면도 돼요. 공유 창에서 "전체 화면" 탭의 모니터를 고르세요. 게임 언어는 영어로 두세요. 창 크기와 화면 배율은 자동으로 맞춰요. 맥에서 창을 공유하려면 크롬과 메이플 둘 다 전체 화면이 아니어야 해요.'],
+      ['창 모드 추천', '게임 언어는 영어로, 메이플은 창 모드로 두세요. 맥에서는 크롬도 창 모드로 두세요. 전체 화면에서 플레이할 땐 공유 목록의 ‘전체 화면’에서 모니터를 고르세요.'],
       ['채널·방 선택', '아래에서 현재 채널과 자유시장 방을 선택하세요. 자동 인식도 사용할 수 있어요. 직접 선택했다면 이동할 때 바꿔 주세요.'],
       ['자유시장에서 상점 열기', '공유를 시작하고 평소처럼 상점을 열어 보세요. 열어 본 상점이 아래 목록에 바로 나와요.']
     ],
@@ -2255,7 +2260,7 @@ const SCAN = {
     title: 'Shop Scan: Share Your Screen to Add Free Market Prices | GMS Hub',
     h1: 'Shop Scan',
     cardDesc: 'Share your game window and the shops you open become price data. Chrome on a computer.',
-    lead: 'Share your MapleStory window in Chrome and walk the Free Market; the shops you open are read automatically and added to the prices.',
+    lead: 'Open your shop and share MapleStory. Your location and items appear on the market and trade board for 24 hours.',
     steps: [
       ['Windowed mode works best', 'Windowed mode is read most accurately. Full screen works too: pick your monitor under "Entire screen" in the share dialog. Keep the game in English. Window size and screen scaling are handled automatically. On a Mac, sharing a window needs both Chrome and MapleStory out of full screen.'],
       ['Choose channel and room', 'Select your current channel and Free Market room below, or use automatic detection. Update manual selections when you move.'],
@@ -2326,25 +2331,20 @@ function scanBody(lang) {
   return `${pageHead(lang, 'megaphone', t.h1, t.lead)}
 <div class="wrap scan">
 <div class="panel scan-device-note" id="scan-device-note" hidden role="note"><strong>${lang === 'ko' ? '상점 스캔은 PC 크롬·엣지에서만 돼요.' : 'Shop scanning works only in Chrome or Edge on a computer.'}</strong><p>${lang === 'ko' ? '휴대폰·태블릿 브라우저는 게임 화면 공유를 지원하지 않아요. 이 페이지 주소를 PC에서 열어 주세요. 시세는 휴대폰에서도 실시간 시세 메뉴로 볼 수 있어요.' : 'Phone and tablet browsers cannot share a game window. Open this page on a computer; prices are still available on Live Market from any device.'}</p><p><button type="button" class="btn small-btn" id="scan-copy-link">${lang === 'ko' ? '이 페이지 링크 복사' : 'Copy this page link'}</button> <a class="btn ghost small-btn" href="${href(langPath(lang, '/tools/market/'))}">${lang === 'ko' ? '실시간 시세 보기' : 'Open Live Market'}</a> <span class="share-status" id="scan-copy-status" role="status"></span></p></div>
-<ol class="scan-steps">${steps}</ol>
-<section class="panel scan-perks"><h2>${lang === 'ko' ? '올리면 내 상점이 이렇게 보여요' : 'What you get for scanning'}</h2><ul>
-<li>${lang === 'ko' ? `<a href="${href(langPath(lang, '/tools/market/'))}">실시간 시세</a> 맨 위와 <a href="${href(langPath(lang, '/trade/'))}">팝니다·삽니다</a>에 24시간 동안 내 상점 간판이 떠요. 누르면 물건과 값이 한 창에 나와요.` : `Your booth shows for 24 hours at the top of <a href="${href(langPath(lang, '/tools/market/'))}">live prices</a> and on the <a href="${href(langPath(lang, '/trade/'))}">buy and sell board</a>. One tap opens your goods and prices.`}</li>
-<li>${lang === 'ko' ? '아이템 시세의 매물 목록에서 내 매물 옆에 <b>직접 스캔</b> 표시가 붙어요. 상점 주인이 직접 올린 매물이라는 뜻이에요.' : 'Your listings carry an <b>Owner scan</b> badge in every item\'s listing table, so buyers know the goods are really there.'}</li>
-<li>${lang === 'ko' ? '내 상점 링크가 생겨요. 확성기나 디스코드에 붙이면 위치·물건·값이 한눈에 보여요.' : 'You get your own shop link to paste in megaphones or Discord.'}</li>
-<li>${lang === 'ko' ? `디스코드로 로그인하고 올리면 <a href="${href(langPath(lang, '/contributors/'))}">기여자 순위</a>에 이름이 올라가요.` : `Log in with Discord and your name goes on the <a href="${href(langPath(lang, '/contributors/'))}">contributor board</a>.`}</li>
-</ul></section>
-${openShopsBox(lang, 'scan', false)}
+<div class="hub-flow">${(lang==='ko'?['상점 위치 입력','메이플 창 공유','등록 결과 확인']:['Set location','Share MapleStory','Check listings']).map((x,i)=>`<span><b>${i+1}</b>${x}</span>`).join('')}</div>
 <div class="panel scan-panel">
 <fieldset class="scan-location"><legend>${lang === 'ko' ? '현재 상점 위치' : 'Current shop location'}</legend>
 <label>${t.i.channelLabel}<select id="scan-channel">${locationChoices(lang, 'CH')}</select></label>
 <label>${t.i.roomLabel}<select id="scan-room">${locationChoices(lang, 'FM')}</select></label>
 <label>${lang === 'ko' ? '내 캐릭터 이름 (내 상점일 때)' : 'My character name (for my own shop)'}<input id="scan-me" type="text" maxlength="13" autocomplete="off" spellcheck="false" placeholder="${lang === 'ko' ? '예: hookstk' : 'e.g. hookstk'}"></label>
-<p class="muted">${lang === 'ko' ? '인식이 안 되면 직접 선택하세요. 직접 선택한 값이 우선하며, 채널·방을 이동하면 변경해 주세요.' : 'Choose manually if detection fails. Manual choices take priority; update them when you move.'}</p>
+<p class="muted">${lang === 'ko' ? '채널과 방을 못 읽으면 직접 고르세요. 자리를 옮기면 번호도 바꾸세요.' : 'Choose manually if detection fails. Manual choices take priority; update them when you move.'}</p>
 </fieldset>
 <div class="scan-actions">
 <button type="button" class="btn" id="scan-start">● ${t.start}</button>
 <button type="button" class="btn ghost" id="scan-stop" disabled>${t.stop}</button>
 </div>
+<p class="hub-privacy">${esc(t.privacy)}</p>
+<div class="hub-discord">${navIcon('megaphone',24)}<div><strong>${lang==='ko'?'판매 알림을 디스코드로 받아요':'Get sale alerts on Discord'}</strong><span>${lang==='ko'?'내 캐릭터 이름을 등록하면 다음 스캔에서 판매 완료를 확인할 때 DM이 와요.':'Add your character name to get a DM when a scan shows a sale.'}</span></div><a href="${href(langPath(lang,'/alerts/#sale-alerts'))}">${lang==='ko'?'알림 설정':'Set alerts'} →</a></div>
 <div class="scan-ask" id="scan-ask" hidden role="group" aria-live="polite"></div>
 <button type="button" class="btn ghost small-btn" id="scan-retry-data" hidden>${t.i.retry}</button>
 <button type="button" class="btn ghost small-btn" id="scan-retry-upload" hidden>${lang === 'ko' ? '시세 반영 다시 시도' : 'Retry price upload'}</button>
@@ -2361,8 +2361,15 @@ ${openShopsBox(lang, 'scan', false)}
 <section id="scan-totals" class="scan-totals" hidden aria-live="polite"><div class="scan-totals-head"><h3>${esc(t.i.totals.h)}</h3><label>${esc(t.i.totals.feeLabel)} <input id="scan-fee" type="number" min="0" max="50" step="0.1" value="3" inputmode="decimal"></label></div><div class="scan-table-wrap"><table class="scan-table scan-totals-table"><thead><tr><th>${esc(t.i.totals.shop)}</th><th class="num">${esc(t.i.totals.n)}</th><th class="num">${esc(t.i.totals.qty)}</th><th class="num">${esc(t.i.totals.total)}</th><th class="num">${esc(t.i.totals.sold)}</th><th class="num">${esc(t.i.totals.fee)}</th><th class="num">${esc(t.i.totals.net)}</th><th class="num">${esc(t.i.totals.meso)}</th><th class="num">${esc(t.i.totals.after)}</th><th class="num">${esc(t.i.totals.npc)}</th><th class="num">${esc(t.i.totals.market)}</th></tr></thead><tbody></tbody></table></div><p class="muted small">${esc(t.i.totals.note)}</p></section>
 <p id="scan-myshop" class="scan-myshop" hidden></p>
 <div id="sale-alert" class="sale-alert" hidden></div>
-<p class="muted">${esc(t.privacy)}</p>
 </div>
+<ol class="scan-steps">${steps}</ol>
+<section class="panel scan-perks"><h2>${lang === 'ko' ? '올리면 내 상점이 이렇게 보여요' : 'What you get for scanning'}</h2><ul>
+<li>${lang === 'ko' ? `<a href="${href(langPath(lang, '/tools/market/'))}">실시간 시세</a>와 <a href="${href(langPath(lang, '/trade/'))}">팝니다·삽니다</a>에 24시간 동안 내 상점 간판이 떠요. 누르면 물건과 값이 한 창에 나와요.` : `Your booth shows for 24 hours on <a href="${href(langPath(lang, '/tools/market/'))}">live prices</a> and on the <a href="${href(langPath(lang, '/trade/'))}">buy and sell board</a>. One tap opens your goods and prices.`}</li>
+<li>${lang === 'ko' ? '아이템 시세의 매물 목록에서 내 매물 옆에 <b>직접 스캔</b> 표시가 붙어요. 상점 주인이 직접 올린 매물이라는 뜻이에요.' : 'Your listings carry an <b>Owner scan</b> badge in every item\'s listing table, so buyers know the goods are really there.'}</li>
+<li>${lang === 'ko' ? '내 상점 링크가 생겨요. 확성기나 디스코드에 붙이면 위치·물건·값이 한눈에 보여요.' : 'You get your own shop link to paste in megaphones or Discord.'}</li>
+<li>${lang === 'ko' ? `디스코드로 로그인하고 올리면 <a href="${href(langPath(lang, '/contributors/'))}">기여자 순위</a>에 이름이 올라가요.` : `Log in with Discord and your name goes on the <a href="${href(langPath(lang, '/contributors/'))}">contributor board</a>.`}</li>
+</ul></section>
+${openShopsBox(lang, 'scan', false)}
 </div>
 ${jsonScript('i18n', { lang, ...t.i, itemsUrl: href(`/assets/items.json?v=${BUILD_DATE}-c`), glyphsUrl: href('/assets/shop-glyphs.json'), api: config.voteApi })}`;
 }
@@ -2579,17 +2586,15 @@ function marketBrowser(lang, fixed, placeholder) {
   // On an item page the list, its filters, the market totals and the contributor board are never shown (CSS hid them),
   // so they wait in an inert <template>: market.js still finds its controls there, and the page text is the item's own.
   const statusTabs = `<div class="mb-status"><p id="mk-status" role="status" aria-label="${esc(t.loading)}"><span class="skel" style="display:inline-block;width:220px;max-width:60vw;height:12px;vertical-align:middle" aria-hidden="true"></span></p><button id="mk-retry" class="btn ghost small-btn" type="button">${tr('새로고침','Refresh')}</button></div>
-<section class="mk-shops" id="mk-shops" hidden data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section>
-${fixed ? '' : plusTeaser(lang, 'market')}
 <div class="mb-tabs" role="tablist" aria-label="${tr('시장 탐색','Browse market')}"><button id="mb-tab-items" role="tab" aria-selected="true" aria-controls="mb-browser" data-view="items">${tr('아이템 시세','Item prices')}</button><button id="mb-tab-listings" role="tab" aria-selected="false" tabindex="-1" aria-controls="mb-browser" data-view="listings">${tr('전체 매물','All listings')}</button></div>
 `;
   const browser = `<section class="panel mb-browser" id="mb-browser" role="tabpanel" aria-labelledby="mb-tab-items">
-<div class="mb-search"><label for="mk-q">${tr('아이템 검색','Search items')}</label><div><input type="search" id="mk-q" placeholder="${esc(t.placeholder)}" data-ai-ph="${esc(tr('머쉬AI에게 물어보세요: 노목 공5 얼마? 장공 10퍼 제일 싼 곳?', 'Ask Mushie AI: Work Gloves 5 attack price? Cheapest Gloves Attack 10%?'))}" autocomplete="off"><label class="ask-switch" title="${esc(tr('머쉬AI 켜기·끄기: 같은 옵션 시세·파는 곳·몬스터·퀘스트·사냥터', 'Turn Mushie AI on or off: option prices, sellers, monsters, quests, training'))}"><input type="checkbox" role="switch" data-mk-ask><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">${tr('머쉬AI', 'Mushie AI')}</span></label><button id="mb-clear-search" class="btn ghost small-btn" type="button">${tr('지우기','Clear')}</button></div></div>
+<div class="mb-search"><label for="mk-q">${tr('아이템 검색','Search items')}</label><div><input type="search" id="mk-q" placeholder="${tr('아이템 검색','Find item')}" data-ai-ph="${esc(tr('머쉬AI에게 물어보세요: 노목 공5 얼마? 장공 10퍼 제일 싼 곳?', 'Ask Mushie AI: Work Gloves 5 attack price? Cheapest Gloves Attack 10%?'))}" autocomplete="off"><label class="ask-switch" title="${esc(tr('머쉬AI 켜기·끄기: 같은 옵션 시세·파는 곳·몬스터·퀘스트·사냥터', 'Turn Mushie AI on or off: option prices, sellers, monsters, quests, training'))}"><input type="checkbox" role="switch" data-mk-ask><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">${tr('머쉬AI', 'Mushie AI')}</span></label><button id="mb-clear-search" class="btn ghost small-btn" type="button">${tr('지우기','Clear')}</button></div></div>
 <div class="ask-lab-out mk-ask-out" data-mk-ask-out aria-live="polite" hidden></div><p class="ask-lab-left mk-ask-left" data-mk-ask-left hidden></p>
 <div id="mb-mine" class="mb-mine" hidden aria-label="${tr('관심 아이템과 최근 본 아이템','Wishlist and recently viewed items')}"></div>
-<div class="mb-categories" id="mb-categories" role="group" aria-label="${tr('아이템 분류','Item category')}">${[['all','전체','All'],['scroll','주문서','Scrolls'],['weapon','무기','Weapons'],['equip','장비','Equips'],['stars','표창','Stars'],['cash','캐시','Cash'],['other','소비·기타','Use & other'],['npc','NPC 판매 이득','Better sold to NPC']].map(([id,ko,en])=>`<button type="button" data-category="${id}" aria-pressed="${id==='all'}">${tr(ko,en)}</button>`).join('')}</div><label class="mb-class">${tr('직업','Class')} <select id="mb-class">${[['','모든 직업','All classes'],['warrior','전사 전체','All warriors'],['fighter','파이터','Fighter'],['page','페이지','Page'],['spearman','스피어맨','Spearman'],['magician','마법사','Magician'],['bowman','궁수 전체','All bowmen'],['hunter','헌터','Hunter'],['crossbowman','석궁사수','Crossbowman'],['thief','도적 전체','All thieves'],['assassin','어쌔신','Assassin'],['bandit','시프','Bandit']].map(([v,ko,en])=>`<option value="${v}">${tr(ko,en)}</option>`).join('')}</select></label>
+<div class="mb-categories" id="mb-categories" role="group" aria-label="${tr('아이템 분류','Item category')}">${[['all','전체','All'],['scroll','주문서','Scrolls'],['weapon','무기','Weapons'],['equip','장비','Equips'],['stars','표창','Stars'],['cash','캐시','Cash'],['other','소비·기타','Use & other'],['npc','NPC 판매 이득','Better sold to NPC']].map(([id,ko,en])=>`<button type="button" data-category="${id}" aria-pressed="${id==='all'}">${tr(ko,en)}</button>`).join('')}</div><div class="hub-controls"><label class="mb-class">${tr('직업','Class')} <select id="mb-class">${[['','모든 직업','All classes'],['warrior','전사 전체','All warriors'],['fighter','파이터','Fighter'],['page','페이지','Page'],['spearman','스피어맨','Spearman'],['magician','마법사','Magician'],['bowman','궁수 전체','All bowmen'],['hunter','헌터','Hunter'],['crossbowman','석궁사수','Crossbowman'],['thief','도적 전체','All thieves'],['assassin','어쌔신','Assassin'],['bandit','시프','Bandit']].map(([v,ko,en])=>`<option value="${v}">${tr(ko,en)}</option>`).join('')}</select></label>
 <div class="mb-item-controls" id="mb-item-controls" hidden><label><input type="checkbox" id="mb-favorites"> ${tr('관심 아이템만','Wishlist only')}</label><label>${tr('정렬','Sort')} <select id="mb-item-sort"><option value="sales">${tr('거래 많은 순','Most traded')}</option><option value="active">${tr('판매 매물 많은 순','Most asking listings')}</option><option value="rising">${tr('24시간 많이 오른 순','Biggest 24h rise')}</option><option value="falling">${tr('24시간 많이 내린 순','Biggest 24h drop')}</option><option value="low">${tr('최저가 낮은 순','Lowest ask')}</option><option value="price">${tr('중앙값 낮은 순','Lowest median')}</option><option value="recent">${tr('최근 확인순','Recently seen')}</option><option value="name">${tr('이름순','Name')}</option></select></label></div>
-<details id="mb-list-controls" class="mb-filter-box"><summary>${tr('필터','Filters')} <small id="mb-filter-count">${tr('판매자 · 채널 · 방 · 상태 · 정렬','Seller · channel · room · status · sort')}</small></summary><div class="mb-list-controls"><label>${tr('판매자','Seller')}<input type="search" id="mb-seller" maxlength="13" placeholder="${tr('닉네임 검색','Search nickname')}"></label><label>${tr('채널','Channel')}<select id="mb-channel"><option value="">${t.filterChannel}</option>${Array.from({length:40},(_,i)=>`<option value="${i+1}">CH ${i+1}</option>`).join('')}</select></label><label>${tr('자유시장 방','Free Market room')}<select id="mb-room"><option value="">${t.filterRoom}</option>${Array.from({length:40},(_,i)=>`<option value="${i+1}">FM ${i+1}</option>`).join('')}</select></label><label>${tr('상태','Status')}<select id="mb-state"><option value="open">${tr('판매 중 · 최근 24시간','Asking · last 24h')}</option><option value="all">${tr('전체 기록','All records')}</option><option value="sold">${tr('판매 완료 표시','Marked sold')}</option><option value="stale">${tr('24시간 경과','Over 24h old')}</option></select></label><label>${tr('정렬','Sort')}<select id="mb-list-sort"><option value="recent">${t.sortRecent}</option><option value="price">${t.sortPrice}</option><option value="high">${tr('높은 가격순','Highest price')}</option></select></label></div></details>
+</div><details id="mb-list-controls" class="mb-filter-box"><summary>${tr('필터','Filters')} <small id="mb-filter-count">${tr('판매자 · 채널 · 방 · 상태 · 정렬','Seller · channel · room · status · sort')}</small></summary><div class="mb-list-controls"><label>${tr('판매자','Seller')}<input type="search" id="mb-seller" maxlength="13" placeholder="${tr('닉네임 검색','Search nickname')}"></label><label>${tr('채널','Channel')}<select id="mb-channel"><option value="">${t.filterChannel}</option>${Array.from({length:40},(_,i)=>`<option value="${i+1}">CH ${i+1}</option>`).join('')}</select></label><label>${tr('자유시장 방','Free Market room')}<select id="mb-room"><option value="">${t.filterRoom}</option>${Array.from({length:40},(_,i)=>`<option value="${i+1}">FM ${i+1}</option>`).join('')}</select></label><label>${tr('상태','Status')}<select id="mb-state"><option value="open">${tr('판매 중 · 최근 24시간','Asking · last 24h')}</option><option value="all">${tr('전체 기록','All records')}</option><option value="sold">${tr('판매 완료 표시','Marked sold')}</option><option value="stale">${tr('24시간 경과','Over 24h old')}</option></select></label><label>${tr('정렬','Sort')}<select id="mb-list-sort"><option value="recent">${t.sortRecent}</option><option value="price">${t.sortPrice}</option><option value="high">${tr('높은 가격순','Highest price')}</option></select></label></div></details>
 <div id="mb-report-controls" hidden><label>${tr('제보 종류','Report type')} <select id="mb-report-kind"><option value="">${tr('전체','All')}</option><option value="selling">${tr('판매가','Asking')}</option><option value="sold">${tr('판매 완료','Sold')}</option><option value="buying">${tr('구매 희망','Buying')}</option></select></label></div>
 <div id="mb-range" hidden><label>${tr('조회 기간','Time range')} <select id="mb-days"><option value="7">${tr('최근 7일','Last 7 days')}</option><option value="1">${tr('최근 24시간','Last 24 hours')}</option><option value="30">${tr('최근 30일','Last 30 days')}</option></select></label></div>
 <div id="mb-summary" class="mb-summary" hidden aria-label="${tr('검색한 아이템 시세 요약','Price summary for the search')}"></div><p class="muted note" id="mb-list-note"></p><p id="mb-count" role="status" class="muted note"></p><div class="mb-refresh-bar" id="mb-list-refresh" hidden><span id="mb-list-at"></span><button type="button" class="mb-reload" data-refresh-list><svg class="mb-reload-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3"/></svg>${tr('새로고침','Refresh')}</button></div><div id="mb-results" aria-busy="true"><ul class="skel-wrap skel-offers skel-list" aria-label="${t.loading}">${'<li><span class="skel" style="width:28px;height:28px;border-radius:8px"></span><span class="skel" style="width:34%;height:14px"></span><span class="skel" style="width:16%;height:14px;margin-left:auto"></span></li>'.repeat(10)}</ul></div><div id="mb-pagination" class="mb-pagination"></div><div class="mb-ad-mid" id="mb-ad-mid">${AD_MID}</div></section>
@@ -2599,7 +2604,7 @@ ${fixed ? '' : plusTeaser(lang, 'market')}
 ${collectionStatus(lang)}</div>`;
   return `<div class="${fixed ? 'mk market-browser mb-single' : 'wrap mk market-browser'}">
 ${fixed ? '' : statusTabs}<div class="mb-workspace" id="mb-workspace">${fixed ? '' : browser}<section id="mk-detail" class="panel mb-detail"${fixed ? '' : ' hidden'} aria-label="${tr('선택한 아이템','Selected item')}">${placeholder || ''}</section></div>
-${fixed ? openShopsBox(lang, 'item', true, fixed) : ''}
+${fixed ? openShopsBox(lang, 'item', true, fixed) : `<div class="hub-market-extras"><section class="mk-shops" id="mk-shops" hidden data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section>${plusTeaser(lang,'market')}</div>`}
 <dialog id="mb-shop" class="mb-shop"><div id="mb-shop-body"></div></dialog>
 ${fixed ? '' : ct}
 ${fixed ? `<template id="mb-offstage">${statusTabs}${browser}${ct}${foot}</template>` : foot}
@@ -2616,8 +2621,9 @@ function plusTeaser(lang, from) {
 
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
-  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('글클메(메이플스토리 클래식 월드) 자유시장 시세를 아이템별로 모았어요. 판매자·채널·방까지 한곳에서 봐요.', 'MapleStory Classic World Free Market prices by item, with sellers, channels and rooms in one place.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">● ${tr('내 상점 스캔', 'Scan my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p>${marketAnswer(lang)}</section>
+  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템을 검색하면 팔린 가격과 지금 파는 상점의 채널·방을 볼 수 있어요.', 'Look up an item for sold prices, sellers, channels and rooms.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">${navIcon('shop',20)} ${tr('내 상점 올리기', 'List my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><a href="#mk-shops" class="btn ghost">${tr('열린 상점','Open shops')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
 ${marketBrowser(lang, 0)}
+<div class="wrap">${marketAnswer(lang)}</div>
 ${marketSnapshot(lang)}
 ${marketSold(lang)}
 ${marketAuctionFaq(lang)}
@@ -3111,11 +3117,11 @@ const fmtDate = (d) => d.replaceAll('-', '. ') + '.';
 const GUIDE_T = {
   ko: { toolsChip: '같이 쓰는 도구', toolsHeading: '이 글과 같이 쓰는 도구', more: '다른 가이드', sources: '참고한 자료', byline: (g) => `GMS Hub 작성 · 처음 쓴 날 ${fmtDate(g.published)} · 수정 ${fmtDate(g.updated)}`,
     note: '잘못된 내용은 {mail}이나 {issues}로 알려 주세요.', issues: 'GitHub 이슈',
-    indexH1: '글클메 가이드', indexLead: '시작 준비부터 직업별 육성, 퀘스트와 거래까지. 필요한 단계의 가이드를 골라 보세요.',
+    indexH1: '글클메 가이드', indexLead: '직업이나 아이템 이름을 입력하세요. 관련 공략만 남아요.',
     indexTitle: '글클메 공략 모음: 직업 추천·육성·사냥터·퀘스트 | GMS Hub', indexDesc: '글클메 공략과 가이드 모음. 직업 추천, 직업별 육성과 스킬트리, 레벨별 사냥 동선, 퀘스트, 시세 보는 법까지.' },
   en: { toolsChip: 'Tools for this guide', toolsHeading: 'Tools to use with this guide', more: 'More guides', sources: 'Sources', byline: (g) => `By GMS Hub · Published ${g.published} · Updated ${g.updated}`,
     note: 'Report corrections to {mail} or on {issues}.', issues: 'GitHub issues',
-    indexH1: 'MapleStory Classic World Guides', indexLead: 'Getting started, class progression, quests and market tools. Choose the guide for your next step.',
+    indexH1: 'MapleStory Classic World Guides', indexLead: 'Type a class or an item name to filter the guides.',
     indexTitle: 'MapleStory Classic World Guides: Classes, Training, Quests & Kerning PQ | GMS Hub', indexDesc: 'MapleStory Classic World guides: every class build, where to train from level 1 to 70, quest walkthroughs, Kerning PQ and how to read Free Market prices.' }
 };
 // A guide written in both languages gets hreflang links and a language switch to its twin; a single-language guide has none.
@@ -3243,7 +3249,13 @@ function guidesIndexBody(lang) {
   return `<article class="wrap prose"><h1>${GUIDE_T[lang].indexH1}</h1>
 <p>${GUIDE_T[lang].indexLead}</p>
 <p class="newbie-entry"><a href="${href(langPath(lang, '/guides/newbie/'))}"><strong>${NEWBIE_HUB[lang].h1}</strong></a> ${lang === 'ko' ? '처음 시작했다면 여기부터 보세요. 용어 뜻과 읽는 순서를 모았어요.' : 'New to the game? Start here: shorthand explained and a reading order.'}</p>
+${hubFilter(lang,'공략 검색','Search guides')}
 <ul class="guide-list">${items}</ul></article>`;
+}
+
+function hubFilter(lang,ko,en) {
+  const label=lang==='ko'?ko:en;
+  return `<div class="hub-filter" hidden><input type="search" aria-label="${label}" placeholder="${label}" autocomplete="off"><output aria-live="polite"></output></div>`;
 }
 
 // ---------- write ----------
@@ -3377,7 +3389,7 @@ const IT = {
     indexTitle: '글클메 아이템 시세·DB: 주문서·무기·방어구·소비 시세 {n}개 | GMS Hub',
     indexDesc: '글로벌 메이플 클래식 월드 아이템 {n}개의 자유시장 시세, 드랍하는 몬스터, 기본 능력치를 분류별로 모았어요. 시세는 매일 갱신돼요.',
     indexH1: '아이템 DB',
-    indexLead: '시세가 있는 아이템 {p}개와 몬스터가 드랍하는 아이템을 합쳐 {n}개예요. 아이템을 누르면 시세 추이, 드랍 몬스터, 능력치를 볼 수 있어요.',
+    indexLead: '아이템 {n}개에서 이름으로 찾으세요. 아이템을 누르면 시세와 드랍 몬스터, 능력치가 나와요.',
     pricedH: '최근 시세가 있는 아이템',
     dropH: '드랍 아이템',
     titleDrop: '글클메 {name}: 드랍 몬스터·능력치·사냥 위치 | GMS Hub',
@@ -3428,7 +3440,7 @@ const IT = {
     indexTitle: 'MapleStory Classic World Item Database: Prices, Drops & Stats ({n} items) | GMS Hub',
     indexDesc: '{n} MapleStory Classic World items with Free Market prices, the monsters that drop them and base stats, grouped by type. Prices refresh daily.',
     indexH1: 'Item database',
-    indexLead: '{n} items: {p} with recent Free Market prices, plus every item a monster drops. Open one for its price trend, droppers and stats.',
+    indexLead: 'Search {n} items by name. Open one to see its price history, which monsters drop it and its stats.',
     pricedH: 'Items with recent prices',
     dropH: 'Monster drops',
     titleDrop: '{name}: Who Drops It, Stats & Where to Farm – MapleStory Classic World | GMS Hub',
@@ -3520,9 +3532,9 @@ function relatedItems(i) {
     .slice(0, 8);
 }
 
-const itemLink = (lang, i) => {
+const itemLink = (lang, i, searchable = false) => {
   const p = priceOf(i);
-  return `<li><a href="${href(langPath(lang, itemPath(i)))}">${itemIcon(i.id, 24)}<span>${esc(itemSeoName(lang, i))}</span><small>${p ? (nowOf(i) ? `${mesoText(lang, nowOf(i).median)} · ${fill(IT[lang].openN, { n: nowOf(i).open })}` : `${mesoText(lang, lastPrice(i))} · ${IT[lang].lastN}`) : itemInfoHtml(lang, i)}</small></a></li>`;
+  return `<li${searchable ? ` data-alias="${esc([i.ko,i.en].filter(Boolean).join(' '))}"` : ''}><a href="${href(langPath(lang, itemPath(i)))}">${itemIcon(i.id, 24)}<span>${esc(itemSeoName(lang, i))}</span><small>${p ? (nowOf(i) ? `${mesoText(lang, nowOf(i).median)} · ${fill(IT[lang].openN, { n: nowOf(i).open })}` : `${mesoText(lang, lastPrice(i))} · ${IT[lang].lastN}`) : itemInfoHtml(lang, i)}</small></a></li>`;
 };
 
 // Categories for the priced part of the item DB, so "글클메 주문서 시세"-style searches find a heading that matches.
@@ -3747,16 +3759,19 @@ ${itemQuests(lang, i)}
 function itemsIndexBody(lang) {
   const t = IT[lang];
   const n = ITEM_PAGES.length;
+  const catalog = [...PRICE_CATS, { slug: 'cash', ko: '캐시', en: 'Cash items',
+    items: PRICED.filter(i => i.cat === 'Cash' || (i.cat === 'Equip' && i.sub === 'Cash')) }];
   const group = (list, sort) => ['Equip', 'Use', 'Etc', 'Setup']
     .map((cat) => [cat, list.filter((i) => i.cat === cat).sort(sort)])
     .filter(([, l]) => l.length);
-  const section = (cat, list) => `<section class="panel"><h3>${t.cats[cat]} <small class="muted">${list.length}</small></h3><ul class="item-links">${list.map((i) => itemLink(lang, i)).join('')}</ul></section>`;
+  const section = (cat, list) => `<section class="panel"><h3>${t.cats[cat]} <small class="muted">${list.length}</small></h3><ul class="item-links">${list.map((i) => itemLink(lang, i, true)).join('')}</ul></section>`;
   const dropOnly = ITEM_PAGES.filter((i) => !priceOf(i));
   return `${pageHead(lang, 'coin', t.indexH1, fill(t.indexLead, { n, p: PRICED.length }))}
 <div class="wrap item-page">
+${hubFilter(lang,'아이템 이름 검색','Search by item name')}
 <h2>${t.pricedH}</h2>
-<nav class="chips item-cats" aria-label="${lang === 'ko' ? '분류' : 'Categories'}">${PRICE_CATS.filter((c) => c.items.length).map((c) => `<a class="chip" href="#${c.slug}">${esc(priceCatName(lang, c))} <small>${c.items.length}</small></a>`).join('')}</nav>
-${PRICE_CATS.filter((c) => c.items.length).map((c) => `<section class="panel" id="${c.slug}"><h3>${esc(lang === 'ko' ? `${c.ko} 시세` : `${c.en} prices`)} <small class="muted">${c.items.length}</small></h3><ul class="item-links">${c.items.map((i) => itemLink(lang, i)).join('')}</ul></section>`).join('\n')}
+<nav class="chips item-cats" aria-label="${lang === 'ko' ? '분류' : 'Categories'}">${catalog.filter((c) => c.items.length).map((c) => `<a class="chip" href="#${c.slug}">${esc(priceCatName(lang, c))} <small>${c.items.length}</small></a>`).join('')}</nav>
+${catalog.filter((c) => c.items.length).map((c) => `<section class="panel" id="${c.slug}"><h3>${esc(lang === 'ko' ? `${c.ko} 시세` : `${c.en} prices`)} <small class="muted">${c.items.length}</small></h3><ul class="item-links">${c.items.map((i) => itemLink(lang, i, true)).join('')}</ul></section>`).join('\n')}
 <h2>${t.dropH}</h2>
 ${group(dropOnly, (a, b) => (a.lv || 0) - (b.lv || 0) || a.id - b.id).map(([cat, list]) => section(cat, list)).join('\n')}
 <p class="muted small">${t.method}</p>
