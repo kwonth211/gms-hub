@@ -70,7 +70,7 @@ Schema: {"intent":"price"|"gear"|"item"|"monster"|"quest"|"training"|"skill"|"pa
 "stats" = stat values the asker states with a number (노목 공5 -> {"PAD":5}). "focus" = stats named without a number, or the stat their scrolls raise.
 A stat followed by % (덱10%, 공60%, 이속 10%) names the SCROLL used, not a stat value: put that stat in focus, never in stats.
 STAT keys: STR DEX INT LUK PAD MAD PDD MDD MHP MMP ACC EVA Speed Jump.
-Korean slang: N작 or N상 = N scroll successes ("2상" -> successes 2, "냄뚜 2상" -> 냄비 뚜껑 with successes 2), 업횟 N = N slots left, 초벌/노작 = clean (no scroll used), 떡작 = heavily scrolled, 정옵 = average base stats,
+English: "+N", "N passes" or "scrolled N times" = N scroll successes, never a stat ("+3 work gloves" -> successes 3, no stats). Korean slang: N작 or N상 = N scroll successes ("2상" -> successes 2, "냄뚜 2상" -> 냄비 뚜껑 with successes 2), 업횟 N = N slots left, 초벌/노작 = clean (no scroll used), 떡작 = heavily scrolled, 정옵 = average base stats,
 공 = PAD, 마/마력 = MAD, 덱 = DEX, 힘 = STR, 럭 = LUK, 인 = INT, 이속 = Speed, 점프 = Jump, 명중 = ACC, 회피 = EVA.
 "intent": price = what an item costs or where to buy it; monster = a monster's level, HP, EXP, where it lives or what it drops ("머쉬맘 어디 나와?", "주황버섯 드랍"); quest = how to do a quest ("아르웬 퀘스트 어떻게 해?", "장공 퀘스트"); training = where to hunt for a level or class ("35레벨 썬콜 사냥터"); skill = a class's skill tree, skill build or SP order ("클레릭 스킬트리", "썬콜 스킬 뭐 찍어"); gear = which equipment to wear or buy for a class or level ("썬콜 아이템 추천", "35 표도 장비 뭐 껴?", "클레릭 무기 추천"); item = facts about an item that are not its price: required level, stats, upgrade slots, NPC sell price, how to get it ("노목 몇 렙부터 껴?", "일비 어디서 구해?"); page = any other MapleStory Classic question a game info site can answer (job choice, scroll rates, boxes, crafting, maps, events, guides, calculators, news); other = small talk or unrelated to the game.
 "keywords" = 1-4 short search words for the question in Korean AND English ("전직 어디서 해?" -> ["전직","job advancement"]).
@@ -108,7 +108,7 @@ export async function parseQuestion(env, q, call = relayFetch(env), prev = null)
   const p = await parseRaw(env, q, call, prev);
   // Slots and successes only when the asker said them ("초벌 노목" must not become 업횟 7 by the model's guess).
   if (p && !/업횟|업글|업그레이드|슬롯|slot|upgrade/i.test(q) && !(prev && prev.slots_left !== null)) p.slots_left = null;
-  if (p && !/\d\s*(작|상|pass|success)/i.test(q) && !(prev && prev.successes !== null)) p.successes = null;
+  if (p && !/\d\s*(작|상|pass|success)|\+\s*\d|scrolled/i.test(q) && !(prev && prev.successes !== null)) p.successes = null;
   return p;
 }
 async function parseRaw(env, q, call, prev) {
@@ -241,7 +241,7 @@ export function answerText(item, p, a, ko = true, link = '') {
   const name = ko ? item.ko : item.en;
   const EN = { PAD: 'ATT', MAD: 'M.ATT', PDD: 'DEF', MDD: 'M.DEF', MHP: 'HP', MMP: 'MP', ACC: 'Accuracy', EVA: 'Avoid' };
   const want = [...Object.entries(p.stats).map(([k, v]) => (ko ? `${KO_STAT[k]} ${v}` : `${v} ${EN[k] || k}`)), ...p.focus.map((k) => (ko ? `${KO_STAT[k]} 주문서` : `${EN[k] || k} scrolls`)),
-    p.successes !== null ? (ko ? `${p.successes}작` : `${p.successes} passes`) : '', p.slots_left !== null ? (ko ? `업횟 ${p.slots_left}` : `${p.slots_left} slots left`) : '',
+    p.successes !== null ? (ko ? `${p.successes}작` : `+${p.successes}`) : '', p.slots_left !== null ? (ko ? `업횟 ${p.slots_left}` : `${p.slots_left} slots left`) : '',
     p.clean ? (ko ? '노작' : 'clean') : ''].filter(Boolean).join(' · ');
   if (!a) return ko ? `**${name}**: 최근 30일 동안 옵션이 읽힌 매물이 없어요.` : `**${name}**: no listings with read options in the last 30 days.`;
   // A scroll or potion has no options: the model's guessed stats are not shown.
@@ -251,11 +251,11 @@ export function answerText(item, p, a, ko = true, link = '') {
     : (ko ? `똑같은 옵션은 없어서 가장 가까운 매물 ${a.near}개로 봤어요.` : `No exact match; the ${a.near} closest listings.`));
   if (a.sold) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
   if (a.ask) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
-  if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${a.key}: `) + a.groups.map((g) => `${ko ? KO_STAT[a.key] : a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
+  if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${STAT_EN[a.key] || a.key}: `) + a.groups.map((g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
   for (const r of a.rows.slice(0, 3)) {
-    const st = Object.entries(r.stats).filter(([k]) => k === a.key).map(([k, v]) => `${ko ? KO_STAT[k] : k}${v}`).join(' ');
+    const st = Object.entries(r.stats).filter(([k]) => k === a.key).map(([k, v]) => `${ko ? KO_STAT[k] : STAT_EN[k] || k}${v}`).join(' ');
     const where = !r.sold && r.seller && r.channel != null ? ` · ${r.seller} · CH ${r.channel} ${ko ? '자유시장' : 'FM'} ${r.room}` : '';
-    const opt = r.ups === null ? (r.qty > 1 ? (ko ? `${nf(r.qty, ko)}개` : `×${r.qty}`) : '') : [st, ko ? `${r.ups}작` : `${r.ups} passes`, r.slots != null ? (ko ? `업횟${r.slots}` : `${r.slots} slots`) : ''].filter(Boolean).join(' ');
+    const opt = r.ups === null ? (r.qty > 1 ? (ko ? `${nf(r.qty, ko)}개` : `×${r.qty}`) : '') : [st, ko ? `${r.ups}작` : `+${r.ups}`, r.slots != null ? (ko ? `업횟${r.slots}` : `${r.slots} slots`) : ''].filter(Boolean).join(' ');
     lines.push(`- ${nf(r.price, ko)} ${r.sold ? (ko ? '팔림' : 'sold') : (ko ? '판매 중' : 'listed')}${opt ? ` · ${opt}` : ''}${where}`);
   }
   if (link) lines.push(ko ? `전체 매물: <${link}>` : `All listings: <${link}>`);
