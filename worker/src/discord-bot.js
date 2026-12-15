@@ -8,6 +8,7 @@ import {alertLimit} from './plus-access.js';
 import { searchEntries, indexEntry } from '../../assets/search-index.js';
 import { addAlert, listAlerts, removeAlert, sendDm, relayFeedback, parseAmount, priceLabel } from './discord-alerts.js';
 import { queueMegaAlerts } from './mega-alerts.js';
+import { addSaleAlert, listSaleAlerts, removeSaleAlert } from './sale-alerts.js';
 import { postFreeMega } from './free-mega.js';
 import { freeMegaToDiscord } from './discord.js';
 import { PARTY_TYPES, partyType, jobName } from '../../assets/party-model.js';
@@ -81,6 +82,13 @@ export const COMMANDS = [
     options: [{ type: 4, name: 'level', name_localizations: { ko: '레벨' }, description: 'Your level (1-200)', description_localizations: { ko: '내 레벨 (1-200)' }, required: true, min_value: 1, max_value: 200 },
       { type: 3, name: 'class', name_localizations: { ko: '직업' }, description: 'Your class', description_localizations: { ko: '내 직업' }, required: false,
         choices: Object.entries(JOBS).map(([value, [ko, en]]) => ({ name: en, name_localizations: { ko }, value })) }] },
+  { name: 'sales', name_localizations: { ko: '판매알림' }, description: 'Get a DM when items in your Free Market shop sell', description_localizations: { ko: '내 자유시장 상점 물건이 팔리면 DM으로 알림' },
+    options: [
+      { type: 1, name: 'on', name_localizations: { ko: '켜기' }, description: 'Turn on for your character', description_localizations: { ko: '내 캐릭터 상점 알림 켜기' },
+        options: [{ type: 3, name: 'character', name_localizations: { ko: '캐릭터' }, description: 'Character name (shop owner)', description_localizations: { ko: '상점 주인 캐릭터 이름' }, required: true, min_length: 2, max_length: 13 }] },
+      { type: 1, name: 'off', name_localizations: { ko: '끄기' }, description: 'Turn off for a character', description_localizations: { ko: '캐릭터 상점 알림 끄기' },
+        options: [{ type: 3, name: 'character', name_localizations: { ko: '캐릭터' }, description: 'Character name', description_localizations: { ko: '캐릭터 이름' }, required: true, min_length: 2, max_length: 13 }] },
+      { type: 1, name: 'list', name_localizations: { ko: '목록' }, description: 'Shops you get sale DMs for', description_localizations: { ko: '판매 알림 받는 상점' } }] },
   { name: 'alert', name_localizations: { ko: '알림' }, description: 'Get a DM when an item is sold at your price or named in a megaphone', description_localizations: { ko: '원하는 가격에 매물이나 확성기가 뜨면 DM으로 알림' },
     options: [
       { type: 1, name: 'add', name_localizations: { ko: '추가' }, description: 'Watch an item', description_localizations: { ko: '아이템 알림 추가' }, options: [{ type: 3, name: 'item', name_localizations: { ko: '아이템' }, description: 'Item name', description_localizations: { ko: '아이템 이름' }, required: true, autocomplete: true },
@@ -301,6 +309,20 @@ export async function handleInteraction(i, { prices, get, discord, fetcher, env 
 
   const hidden = (content) => reply({ content, flags: 64 });
   const label = (it) => (ko && it.ko ? `${it.ko} (${it.en})` : it.en);
+  if (name === 'sales') {
+    if (!env?.DISCORD_BOT_TOKEN || !user.id) return hidden(tr('판매 알림을 준비하고 있어요.', 'Sale alerts are not available yet.'));
+    const who = String(opt.character?.value || '').trim();
+    if (sub?.name === 'list') {
+      const { alerts } = await listSaleAlerts(env, user.id);
+      return hidden(alerts.length ? `${tr('판매 알림 받는 상점', 'Sale alerts on for')}: ${alerts.map((a) => `\`${a.seller}\``).join(', ')}` : tr('판매 알림을 켠 상점이 없어요. `/판매알림 켜기`로 내 캐릭터를 넣어 보세요.', 'No shops yet. Use `/sales on` with your character.'));
+    }
+    if (sub?.name === 'off') { await removeSaleAlert(env, user.id, who); return hidden(tr(`\`${who}\` 판매 알림을 껐어요.`, `Sale alerts for \`${who}\` are off.`)); }
+    const r = await addSaleAlert(env, user.id, who, lang);
+    if (r.error === 'bad seller') return hidden(tr('캐릭터 이름은 영문·숫자 2~13자예요.', 'Character names are 2 to 13 letters or digits.'));
+    if (r.error === 'limit') return hidden(tr(`판매 알림은 상점 ${r.max}곳까지예요. \`/판매알림 끄기\`로 하나를 먼저 꺼 주세요.`, `Up to ${r.max} shops. Turn one off first with \`/sales off\`.`));
+    return hidden(r.dm ? tr(`✓ \`${who}\` 판매 알림을 켰어요. 우리 수집기가 상점을 다시 볼 때 팔린 물건을 DM으로 알려 드려요.`, `✓ Sale alerts on for \`${who}\`. When our collector sees the shop again, the bot DMs you what sold.`)
+      : tr('켰지만 DM을 보내지 못했어요. 디스코드 설정에서 서버 멤버 DM 허용을 켜 주세요.', 'On, but the DM failed. Allow DMs from server members in Discord settings.'));
+  }
   if (name === 'alert') {
     if (!env?.DISCORD_BOT_TOKEN || !user.id) return hidden(tr('알림 기능을 준비하고 있어요.', 'Alerts are not available yet.'));
     if (sub?.name === 'list') {

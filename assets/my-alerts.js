@@ -1,3 +1,4 @@
+import { saleAlert } from './sale-alert.js';
 import { setupAlertCreate } from './alert-create.js';
 import { parseAlertPrice, escapeAlertHtml as esc, alertIcon as icon } from './my-alerts-model.js';
 
@@ -6,6 +7,7 @@ if (root) {
   const ko = document.documentElement.lang.startsWith('ko'), tr = (a, b) => ko ? a : b;
   const api = document.body.dataset.priceApi;
   const market = root.dataset.market, login = root.dataset.login;
+  saleAlert(root.querySelector('[data-sale-alerts]'), api, { form: true });
   const body = root.querySelector('[data-alert-list]'), status = root.querySelector('[data-alert-status]');
   const count = root.querySelector('[data-alert-count]'), refresh = root.querySelector('[data-alert-refresh]');
   const token = () => { try { return JSON.parse(localStorage.getItem('gms-account') || 'null')?.token || ''; } catch { return ''; } };

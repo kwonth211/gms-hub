@@ -102,3 +102,36 @@ test('scroll tier tint: Chaos is found even when the screen lifts its blue above
   assert.equal(scrollTier(icon([132, 118, 124]), row), 'Chaos'); // blue lifted over green
   assert.equal(scrollTier(icon([130, 121, 126]), row), 'Chaos');
 });
+
+test('sale alerts: a watched shop seen again tells sold slots, smaller stacks and items no longer there; closed shops say nothing', async () => {
+  const { ensureSaleAlerts, snapshotBefore, shopChanges, changeMessage } = await import('../worker/src/sale-alerts.js');
+  const e = environment();
+  await ensureSaleAlerts(e);
+  const t0 = Date.now() - 1200000, t1 = Date.now() - 5000;
+  const first = { channel: 3, room: 7, seen: stamp(t0), rows: [
+    { item: 4010004, price: 99, qty: 20, sold: false, seller: 'Aviya' },
+    { item: 2040801, price: 2444444, qty: 1, sold: false, seller: 'Aviya' },
+    { item: 2040801, price: 2500000, qty: 1, sold: false, seller: 'Aviya' },
+    { item: 2040801, price: 2600000, qty: 1, sold: false, seller: 'OtherShop' } ] };
+  assert.equal((await post(e, first)).status, 200);
+  e.sqlite.prepare("INSERT INTO sale_alerts (user_id, seller, lang, created) VALUES ('u1', 'aviya', 'ko', datetime('now'))").run();
+  const told = [];
+  const sales = { before: snapshotBefore, after: (before, ch, room, rows) => told.push({ before, ch, room, rows }) };
+  const second = { channel: 3, room: 7, seen: stamp(t1), rows: [
+    { item: 4010004, price: 99, qty: 15, sold: false, seller: 'Aviya' },
+    { item: 2040801, price: 2444444, qty: 1, sold: true, seller: 'Aviya' },
+    { item: 2040801, price: 2600000, qty: 1, sold: false, seller: 'OtherShop' } ] };
+  const r = await handleShopScan(new Request('https://test/internal/shop-scan', { method: 'POST', headers: { Authorization: 'Bearer scan-token' }, body: JSON.stringify(second) }), e, known, null, sales);
+  assert.equal(r.status, 200);
+  assert.equal(told.length, 1);
+  const prev = told[0].before.get('Aviya');
+  const ch = shopChanges(prev, second.rows.filter((x) => x.seller === 'Aviya'));
+  assert.deepEqual(ch.map((c) => [c.price, c.kind, c.n ?? null]).sort(), [[2444444, 'sold', null], [2500000, 'gone', null], [99, 'part', 5]].sort());
+  const msg = changeMessage('Aviya', 3, 7, ch, () => '장갑 공격력 주문서', true);
+  assert.match(msg, /5개 팔림, 남은 15개/); assert.match(msg, /빠졌어요/); assert.match(msg, /CH 3 자유시장 7/);
+  // A snapshot where the watched shop is absent (shop closed) gives no news.
+  const third = { channel: 3, room: 7, seen: stamp(Date.now() - 1000), rows: [{ item: 2040801, price: 2600000, qty: 1, sold: false, seller: 'OtherShop' }] };
+  told.length = 0;
+  await handleShopScan(new Request('https://test/internal/shop-scan', { method: 'POST', headers: { Authorization: 'Bearer scan-token' }, body: JSON.stringify(third) }), e, known, null, sales);
+  assert.equal(told.length, 0);
+});

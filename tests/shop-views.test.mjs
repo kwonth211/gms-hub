@@ -29,5 +29,5 @@ test('sale DM names each sold item with price and place, and links to turn it of
   assert.match(m, /팔렸어요/);
   assert.match(m, /\*\*발터2000\*\* — 170,000 메소 · CH 38 자유시장 5/);
   assert.match(m, /#2000002\*\* ×50 — 300 메소 \(개당\)/);
-  assert.match(m, /tools\/scan\/.*#sale-alert/);
+  assert.match(m, /alerts\/.*#sale-alerts/);
 });

@@ -28,7 +28,7 @@ export function validScan(body, known, now = Date.now()) {
   return true;
 }
 
-export async function handleShopScan(req, env, knownItems, onListings) {
+export async function handleShopScan(req, env, knownItems, onListings, sales) {
   if (!env.SHOP_SCAN_TOKEN) return reply({ error: 'collector not configured' }, 503);
   const auth = req.headers.get('Authorization') || '';
   if (auth.length > 256 || await digest(auth) !== await digest(`Bearer ${env.SHOP_SCAN_TOKEN}`)) return reply({ error: 'unauthorized' }, 401);
@@ -46,10 +46,13 @@ export async function handleShopScan(req, env, knownItems, onListings) {
     ON CONFLICT (seller,item,price,channel,room) DO UPDATE SET last_seen=excluded.last_seen, qty=excluded.qty, sold=excluded.sold, reporter=excluded.reporter,
     opts=COALESCE(excluded.opts, listings.opts)
     WHERE excluded.last_seen > listings.last_seen`);
+  // 판매 알림: what the watched sellers had here before this snapshot (never blocks the write).
+  const before = sales ? await sales.before(env, body.channel, body.room, body.seen, body.rows).catch(() => null) : null;
   try {
     const results = await env.DB.batch(body.rows.map((r) => stmt.bind(r.item, r.price, r.qty, r.sold ? 1 : 0, r.seller, body.channel, body.room, body.seen, body.seen, normalizeOptions(r.opts))));
     const changedRows = body.rows.filter((_, i) => results[i].meta.changes > 0);
     await refreshItemMarket(env, body.rows.map((r) => r.item)).catch(() => null);
+    if (before?.size) sales.after(before, body.channel, body.room, body.rows);
     if (onListings) onListings(changedRows.filter((r) => !r.sold).map((r) => ({ ...r, channel: body.channel, room: body.room })));
     return reply({ ok: true, accepted: body.rows.length, listingsChanged: changedRows.length });
   } catch (e) {

@@ -2,6 +2,19 @@
  "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
  "updates": [
   {
+   "id": "sale-alerts-collector",
+   "version": "0.11.2",
+   "level": "minor",
+   "date": "2026-12-15",
+   "path": "/alerts/#sale-alerts",
+   "ko": "판매 알림 — 내 상점 물건이 팔리면 디스코드 DM",
+   "en": "Sale alerts — a Discord DM when your shop sells",
+   "desc": {
+    "ko": "내 알림 페이지나 디스코드 /판매알림에서 캐릭터 이름만 넣으면 돼요. 상점 스캔을 안 해도, 수집기가 상점을 다시 볼 때 팔린 물건과 남은 개수를 알려 드려요.",
+    "en": "Enter your character name on My alerts or with /sales in Discord. No shop scan needed: when our collector sees your shop again, the bot DMs you what sold and how many are left."
+   }
+  },
+  {
    "id": "megaphone-keywords",
    "version": "0.11.1",
    "level": "minor",

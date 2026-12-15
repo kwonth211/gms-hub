@@ -7,9 +7,9 @@ const NAME = /^[A-Za-z0-9]{2,13}$/;
 const session = () => { try { const a = JSON.parse(localStorage.getItem('gms-account') || 'null'); return a?.token || null; } catch { return null; } };
 // Right after the Discord login the token is still in the address (#gmslogin=…) until account.js stores it.
 const waitSession = async () => { for (let i = 0; i < 30 && !session(); i++) await new Promise((r) => setTimeout(r, 100)); return session(); };
-const track = (n, p) => window.track?.(n, { page_type: location.pathname.includes('/shop') ? 'shop' : 'scan', ...p });
+const track = (n, p) => window.track?.(n, { page_type: location.pathname.includes('/shop') ? 'shop' : location.pathname.includes('/alerts') ? 'alerts' : 'scan', ...p });
 
-export function saleAlert(box, api) {
+export function saleAlert(box, api, opts = {}) {
   if (!box || !api) return { offer() {} };
   let seller = '', alerts = null, msg = '';
   const call = async (method, body, q = '') => {
@@ -30,7 +30,10 @@ export function saleAlert(box, api) {
       ? `<div class="sale-ask"><p><b>${tr('💬 디스코드로 판매 알림 받으시겠어요?', '💬 Get a Discord DM when something sells?')}</b><small>${tr(`<span translate="no">${esc(seller)}</span> 상점 물건이 팔리면 디스코드 DM으로 바로 알려 드려요.`, `When an item in <span translate="no">${esc(seller)}</span>'s shop sells, the bot DMs you right away.`)}</small></p>
 <div class="sale-btns"><button type="button" class="btn small-btn" data-sale="on">${tr('디스코드로 받기', 'Yes, DM me')}</button><button type="button" class="btn ghost small-btn" data-sale="no">${tr('괜찮아요', 'No thanks')}</button></div></div>` : '';
     const list = on.length ? `<p class="sale-on">🔔 ${tr('판매 알림 받는 상점', 'Sale alerts on for')} ${on.map((x) => `<span class="sale-chip" translate="no">${esc(x)} <button type="button" data-sale-off="${esc(x)}" aria-label="${esc(tr(`${x} 알림 끄기`, `Turn off alerts for ${x}`))}">${tr('끄기', 'Off')}</button></span>`).join('')}</p>` : '';
-    box.innerHTML = offer + list + (msg ? `<p class="sale-msg" role="status">${msg}</p>` : '');
+    // 알림 페이지 (owner 2026-12-15): anyone can turn it on by typing their character name, no scan needed.
+    const form = opts.form ? `<form class="sale-form" data-sale-form><p><b>${tr('💰 판매 알림', '💰 Sale alerts')}</b><small>${tr('내 캐릭터 이름을 넣으면, 우리 수집기가 상점을 다시 볼 때 팔린 물건을 디스코드 DM으로 알려 드려요. 상점 3곳까지.', 'Enter your character name. When our collector sees your shop again, the bot DMs you what sold. Up to 3 shops.')}</small></p>
+<div class="sale-btns"><input name="n" maxlength="13" autocomplete="off" placeholder="${tr('캐릭터 이름', 'Character name')}" aria-label="${tr('캐릭터 이름', 'Character name')}" required><button type="submit" class="btn small-btn">${tr('디스코드로 받기', 'DM me')}</button></div></form>` : '';
+    box.innerHTML = form + offer + list + (msg ? `<p class="sale-msg" role="status">${msg}</p>` : '');
     box.hidden = !box.innerHTML;
   };
   const turnOn = async (name) => {
@@ -47,6 +50,13 @@ export function saleAlert(box, api) {
       : tr('지금은 켜지 못했어요. 잠시 뒤 다시 눌러 주세요.', 'Could not turn it on right now. Try again shortly.');
     draw();
   };
+  box.addEventListener('submit', (e) => {
+    if (!e.target.matches('[data-sale-form]')) return;
+    e.preventDefault();
+    const n = e.target.n.value.trim();
+    if (!NAME.test(n)) { msg = tr('영문·숫자 2~13자로 적어 주세요.', 'Use 2 to 13 letters or digits.'); return draw(); }
+    seller = n; turnOn(n);
+  });
   box.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-sale],[data-sale-off]');
     if (!b) return;
@@ -57,6 +67,7 @@ export function saleAlert(box, api) {
     if (r.body.ok) { alerts = (alerts || []).filter((a) => a.seller.toLowerCase() !== name.toLowerCase()); msg = tr(`${esc(name)} 판매 알림을 껐어요.`, `Alerts for ${esc(name)} are off.`); track('sale_alert_off', {}); }
     draw();
   });
+  if (opts.form) draw();
   (async () => {
     const back = new URLSearchParams(location.search).get('sale');
     if (back && NAME.test(back)) {

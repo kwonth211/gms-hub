@@ -42,7 +42,7 @@ import { refreshRank, rankSnapshot, lookupCharacter } from './rank.js';
 import { noteScanShops, scanShops, refreshFaces, pruneScanShops } from './scan-shops.js';
 import { noteShopView, shopViews, pruneShopViews } from './shop-views.js';
 import { openShopsToDiscord } from './discord-shops.js';
-import { handleSaleAlerts, checkSaleAlerts, pruneSaleSent } from './sale-alerts.js';
+import { handleSaleAlerts, checkSaleAlerts, pruneSaleSent, snapshotBefore, notifySnapshot } from './sale-alerts.js';
 import { validRoom } from '../../assets/place.js';
 import { handleShopLink } from './shop-preview.js';
 import { trendsToDiscord, marketToDiscord, newsToDiscord, freeMegaToDiscord, freeMegaGoneFromDiscord } from './discord.js';
@@ -646,7 +646,7 @@ const api = {
     // The in-game shop collector sends one Free Market room at a time with its own token.
     if (url.pathname === '/internal/shop-scan') return handleShopScan(req, env, knownItems, (rows) => {
       if (rows.length && ctx?.waitUntil) ctx.waitUntil(itemLabel().then((nameOf) => notifyListings(env, rows, nameOf)).catch(() => null));
-    });
+    }, { before: snapshotBefore, after: (before, ch, room, rows) => ctx?.waitUntil?.(itemLabel().then((nameOf) => notifySnapshot(env, before, ch, room, rows, nameOf)).catch(() => null)) });
     if (url.pathname === '/internal/sold-sync') return handleSoldSync(req, env, knownItems, await ownerOnly(req, env));
     if (url.pathname === '/internal/market-boost') return handleMarketBoost(req, env);
     if (url.pathname === '/internal/mail/send' && req.method === 'POST') return handleSendMail(req, env);

@@ -5876,6 +5876,11 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .sale-ask p { margin: 0; display: grid; gap: 2px; }
 .sale-ask small { color: var(--text-2); font-size: .84rem; }
 .sale-btns { display: flex; gap: 6px; }
+.sale-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+.sale-form p { margin: 0; display: grid; gap: 2px; flex: 1 1 260px; }
+.sale-form small { color: var(--text-2); font-size: .84rem; }
+.sale-form .sale-btns { display: flex; gap: 6px; flex: 1 1 220px; }
+.sale-form input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; }
 .sale-on { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 700; font-size: .88rem; }
 .sale-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
 .sale-chip button { font: inherit; font-size: .74rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); cursor: pointer; }

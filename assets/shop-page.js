@@ -5,6 +5,7 @@ import { itemAttrs } from './item-attrs.js';
 import { optBadge, loadTips } from './opt-grade.js';
 import { placeLabel } from './place.js';
 import { countView } from './shop-view.js';
+import { saleAlert } from './sale-alert.js';
 
 const root = document.getElementById('shop-page');
 const api = document.body.dataset.priceApi;
@@ -94,9 +95,12 @@ async function show(name) {
 </header>
 <p class="shop-preview">${esc(line)}</p>
 <p class="shop-views" data-views hidden></p>
+<div class="sale-alert" data-sale-box hidden></div>
 <ul class="shop-items">${here.map(card).join('')}</ul>
 ${other.length ? `<details class="shop-other"><summary>${tr(`예전 위치에서 본 매물 ${other.length}개`, `${other.length} listings seen at earlier spots`)}</summary><ul class="shop-items">${other.map(card).join('')}</ul></details>` : ''}
 <p class="muted small">${tr('최근 24시간 안에 상점 스캔이나 수집기로 확인된 매물이에요. 가격은 판매자가 건 가격이고, 시세는 같은 아이템의 판매 중 중앙값이에요.', 'Listings seen by shop scans or the collector in the last 24 hours. Prices are what the seller asks; market is the median asking price of the same item.')}</p>`;
+  // 내 상점이면 판매 알림 (owner 2026-12-15): the same offer as after a scan.
+  saleAlert(body.querySelector('[data-sale-box]'), api).offer(name);
   // 상점 조회수 (owner 2026-12-13; every open counts since 12/14): the count tells the owner the link works.
   countView(api, name).then((n) => {
     const el = body.querySelector('[data-views]');
