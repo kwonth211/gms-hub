@@ -2,6 +2,19 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "live-count-right",
+      "version": "0.12.3",
+      "level": "patch",
+      "date": "2026-12-16",
+      "path": "/",
+      "ko": "실시간 접속자 수를 오른쪽으로 옮겼어요",
+      "en": "Live viewer count moved to the right",
+      "desc": {
+        "ko": "PC에서 화면 오른쪽 위 계정 메뉴 옆에 지금 접속한 인원이 보여요.",
+        "en": "On desktop, see how many people are online next to the account menu at the top right."
+      }
+    },
+    {
       "id": "hub-navigation",
       "version": "0.12.2",
       "level": "minor",

@@ -13,7 +13,19 @@ body {font-variant-numeric:tabular-nums}
 :focus-visible {outline:3px solid var(--focus);outline-offset:3px}
 .site-header {border-bottom-color:var(--line);box-shadow:0 2px 12px #14263705}
 .site-header .brand strong {font-size:1.24rem;letter-spacing:-.045em}
-.site-header .acct {margin-inline-start:auto}
+@media(min-width:761px) and (max-width:1279px){
+ .site-header :is(.presence,.acct,.header-alerts,.lang-menu) {order:1}
+}
+@media(min-width:761px) and (max-width:920px){
+ .site-header .header-inner {column-gap:6px}
+ .site-header .brand small,.site-header .hs-ai-open span {display:none}
+ .site-header .hs-ai-open {padding-inline:6px}
+}
+/* Only the first visible control should take up the space after search. */
+@media(min-width:761px){
+ .site-header .presence[hidden] ~ .acct,
+ .site-header .presence[hidden] ~ .acct[hidden] ~ .header-alerts {margin-inline-start:auto}
+}
 .site-header .acct-btn,.site-header .lang-current,.site-header .theme-toggle,.site-header .sb-open {border-color:var(--line);box-shadow:none}
 .site-header .hs-open {background:var(--panel-2);border-color:var(--line);box-shadow:none}
 .sb {background:var(--panel);border-color:var(--line)}
