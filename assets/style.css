@@ -6078,3 +6078,7 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mushie-ico { flex: none; width: 26px; height: 26px; object-fit: contain; }
 .td-ask { border-color: rgb(240 128 25 / .35); }
 .td-ask .plus-eyebrow { color: var(--accent, #a8510b); }
+/* Chat close button: stays at the top right while the conversation scrolls. */
+.ask-lab-out, .hs-ai .ask-lab-out { position: relative; }
+.ask-close { position: sticky; top: 0; float: right; z-index: 2; width: 30px; height: 30px; margin: -4px -4px 0 8px; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--text-2); font-size: 14px; line-height: 1; cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / .08); }
+.ask-close:hover { color: var(--text); border-color: var(--accent-line, #e9b27c); background: var(--accent-wash, #fbe8d2); }

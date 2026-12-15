@@ -92,6 +92,8 @@ function chatFor(out, input) {
   if (!out.dataset.askChat) {
     out.dataset.askChat = '1';
     out.addEventListener('click', (e) => {
+      // Close (owner 2026-12-15 "채팅창 닫기 버튼"): hides the box, keeps the conversation; the next question opens it again.
+      if (e.target.closest('[data-ask-close]')) { out.hidden = true; try { localStorage.setItem(SAVE + '-closed', '1'); } catch {} return; }
       if (!e.target.closest('[data-ask-new]')) return;
       chats.delete(out); out.innerHTML = ''; out.hidden = true;
       try { localStorage.removeItem(SAVE); } catch {}
@@ -105,8 +107,9 @@ export function restoreChat(out, input = null) {
   if (!out || busy || !isLoggedIn()) return;
   const chat = chatFor(out, input);
   if (!chat.turns.length) return;
-  out.hidden = false;
   drawChat(out, chat, false);
+  try { if (localStorage.getItem(SAVE + '-closed')) return; } catch {}
+  out.hidden = false;
   if (input && chat.prev) input.placeholder = FOLLOW_PH;
 }
 const FOLLOW_PH = tr('머쉬AI에게 이어서 물어보세요 (예: 공6은? 업횟 2개면?)', 'Ask Mushie AI a follow-up (e.g. "and 6 attack?")');
@@ -114,7 +117,7 @@ const FOLLOW_PH = tr('머쉬AI에게 이어서 물어보세요 (예: 공6은? �
 const MUSHIE_IMG = new URL('logo-256.webp', import.meta.url).href;
 const who = () => `<span class="ask-who"><img src="${MUSHIE_IMG}" width="22" height="22" alt="">${tr('머쉬AI', 'Mushie AI')}</span>`;
 function drawChat(out, chat, live) {
-  out.innerHTML = `<div class="ask-chat">${chat.turns.map((x, i) => `<p class="ask-q">${esc(x.q)}</p><div class="ask-a">${who()}<div${i === chat.turns.length - 1 && live ? ' data-live' : ''}>${x.html || ''}</div></div>`).join('')}</div>`
+  out.innerHTML = `<button type="button" class="ask-close" data-ask-close aria-label="${tr('대화창 닫기', 'Close chat')}" title="${tr('닫기 (대화는 남아요)', 'Close (the chat is kept)')}">✕</button><div class="ask-chat">${chat.turns.map((x, i) => `<p class="ask-q">${esc(x.q)}</p><div class="ask-a">${who()}<div${i === chat.turns.length - 1 && live ? ' data-live' : ''}>${x.html || ''}</div></div>`).join('')}</div>`
     + (chat.turns.length && !live ? `<button type="button" class="ask-new" data-ask-new>${tr('↺ 새로 묻기', '↺ New question')}</button>` : '');
   out.scrollTop = out.scrollHeight;
   return out.querySelector('[data-live]');
@@ -124,6 +127,7 @@ export async function runAsk(q, out, left, place = 'home', input = null) {
   q = String(q || '').trim();
   if (q.length < 2 || busy) return;
   out.hidden = false;
+  try { localStorage.removeItem(SAVE + '-closed'); } catch {}
   if (!isLoggedIn()) { out.innerHTML = loginHtml(); return; }
   const chat = chatFor(out, input);
   chat.turns.push({ q, html: '' });
