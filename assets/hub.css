@@ -251,13 +251,13 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  html {scroll-padding-block:95px calc(var(--hub-dock) + 15px)}
  body {padding-bottom:var(--hub-dock)}
  body .site-header .tabs {display:none}
- body .site-header .header-inner {display:flex;gap:5px;min-height:56px;padding:6px 12px}
+ body .site-header .header-inner {display:flex;flex-wrap:nowrap;gap:5px;min-height:56px;padding:6px 12px}
  body .header-inner .brand {flex:1;margin:0}
  .header-inner .brand img {width:32px;height:32px}
  body .site-header .acct {margin:0}
  .site-header .brand>span,.site-header .hs-ai-open {display:none}
  /* Keep the search and live count together before the account, even on narrow screens. */
- .site-header .presence {order:1;margin:0;gap:4px;padding:4px 7px;font-size:.75rem;line-height:1.3;min-height:32px}
+ .site-header .presence {order:1;flex-flow:row nowrap;white-space:nowrap;margin:0;gap:4px;padding:4px 7px;font-size:.75rem;line-height:1.3;min-height:32px}
  .site-header .presence .pr-now {display:inline;font-size:.71rem;font-weight:650}
  .site-header .presence .pr-label {display:none}
  .site-header .presence .pr-dot {width:7px;height:7px;animation:none}
@@ -367,19 +367,24 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  .mb-catalog tr.mb-ad-gap,.mb-catalog tr.mb-ad-gap td {width:100%;display:block!important}
 }
 @media(max-width:460px){
- :lang(ja) .site-header .presence:not([hidden]) {flex-direction:column;justify-content:center;gap:0;padding:2px;border-radius:10px}
- :lang(ja) .site-header .presence .pr-dot {display:none}
- :lang(ja) .site-header .presence .pr-now {font-size:10px;color:var(--danger)}
+ .site-header .presence:lang(ja) {gap:2px;padding-inline:3px}
+ .site-header .presence:lang(ja) .pr-now {font-size:10px;letter-spacing:-.06em}
 }
 @media(max-width:400px){
  body .site-header .header-inner {gap:3px;padding-inline:6px}
  .site-header .presence {padding-inline:5px;gap:3px}
 }
-/* Stack the label and number when a long translation or large count would push the language menu down. */
 @media(max-width:375px){
- .site-header .presence:not([hidden]) {flex-direction:column;justify-content:center;gap:0;min-width:52px;padding:2px 4px;border-radius:10px}
- .site-header .presence .pr-dot {display:none}
- .site-header .presence .pr-now {font-size:.65rem;color:var(--danger)}
+ body .site-header .header-inner {gap:2px;padding-inline:3px}
+ .site-header .header-inner :is(.sb-open,.hs-open,.acct-btn,.header-alerts,.lang-current) {box-sizing:border-box;width:min(10vw,36px);min-width:0;padding-inline:0;justify-content:center}
+ .site-header .lang-current {text-align:center}
+ .site-header .lang-current::after {display:none}
+}
+@media(max-width:350px){
+ .site-header .header-inner .brand img {width:28px;height:28px}
+ .site-header .header-inner .brand {min-width:28px}
+ .site-header .presence {padding-inline:4px;font-size:.7rem}
+ .site-header .presence [data-site] {font-size:.75rem}
 }
 @media(max-width:360px){
  body[data-page=monster] .monster-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
