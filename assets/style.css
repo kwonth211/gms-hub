@@ -6085,3 +6085,12 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 /* Market page head: today's sold prices in one line (answer first). */
 .mb-answer { margin: 8px 0 0; font-size: .86rem; color: var(--text-2); line-height: 1.6; }
 .mb-answer b { color: var(--text); }
+/* Chat layout v3 (owner 2026-12-15 "질문이 잘 안 보인다, 답변을 박스로 묶고 질문은 그대로"): the question is plain bold
+   text with a Q mark, the answer sits in its own bordered box under the Mushie AI name. */
+.ask-q { justify-self: stretch; max-width: none; margin: 4px 0 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font-size: 1rem; font-weight: 800; line-height: 1.45; display: flex; gap: 8px; align-items: baseline; }
+.ask-q::before { content: 'Q'; flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--accent-fill, #f08019); color: #1c2130; font-size: .78rem; font-weight: 900; transform: translateY(2px); }
+.ask-a { justify-self: stretch; }
+.ask-a > div { margin-top: 2px; padding: 10px 13px; border: 1px solid var(--line); border-left: 3px solid var(--accent-fill, #f08019); border-radius: 10px; background: var(--panel-2, rgb(0 0 0 / .03)); }
+.ask-chat { gap: 8px; }
+@media (max-width: 780px) { .ask-q { max-width: none; font-size: .95rem; } .ask-a > div { padding: 9px 11px; } }
+.ask-a + .ask-q { margin-top: 12px; }
