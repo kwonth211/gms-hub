@@ -72,7 +72,7 @@ direct test 모드에서는 `BILLING_TEST_USERS`에 포함된 로그인 계정�
 
 ## 매물 계산
 
-최근 24시간 판매 호가 중 다른 판매자별 최저값 하나씩을 고르고, 최소 5명의 중앙값보다 20% 이상 낮은 매물을 찾는다. 최근 2시간 안에 확인된 매물만 쓰고 판매·소멸 기록은 뺀다. 장비는 능력치와 강화 상태가 같아야 하며 정보가 없으면 제외한다. 최근 20,000개를 읽고 최대 60개를 보여 주며 5분 캐시한다.
+최근 24시간 판매 호가 중 다른 판매자별 최저값 하나씩을 고르고, 최소 5명의 중앙값보다 20% 이상 낮고 1만 메소 이상 싼 매물을 찾는다. 아끼는 메소가 큰 순서로 보여 준다(2026-12-15, 할인율 순이면 잡템이 60칸을 다 채웠다). 최근 2시간 안에 확인된 매물만 쓰고 판매·소멸 기록은 뺀다. 장비는 능력치와 강화 상태가 같아야 하며 정보가 없으면 제외한다. 최근 20,000개를 읽고 최대 60개를 보여 주며 5분 캐시한다.
 
 공식 문서: [PayApp API](https://docs.payapp.kr/dev_center01.html), [PayApp 구비서류](https://www.payapp.kr/homepage/guide/guide3.html), [PayPal Orders](https://developer.paypal.com/api/orders/v2/), [PayPal Webhooks](https://developer.paypal.com/api/webhooks/v1/).
 

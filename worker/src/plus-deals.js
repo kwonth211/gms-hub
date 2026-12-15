@@ -9,6 +9,7 @@ function group(r) {
   if(!o?.stats || !Object.keys(o.stats).length || !Number.isInteger(o.slots) || !Number.isInteger(o.used))return null;
   return `${r.item}:${stable(o)}`;
 }
+export const MIN_SAVING=10000;
 export function findDeals(rows, now=Date.now()) {
   const cutoff=stamp(now-864e5), fresh=stamp(now-2*36e5), end=stamp(now), groups=new Map();
   for(const r of rows){
@@ -24,17 +25,19 @@ export function findDeals(rows, now=Date.now()) {
     for(const other of rs)if(other.seller!==r.seller)shops.set(other.seller,Math.min(shops.get(other.seller)??Infinity,other.price));
     if(shops.size<5)continue;
     const reference=median([...shops.values()]), discount=Math.floor((1-r.price/reference)*100);
-    if(discount<20)continue;
+    // A deal has to save real money (owner 2026-12-15): ranked by percent, 18-meso etc drops and 2,000-meso junk scrolls
+    // filled all 60 slots and hid a 444k glove at 150k. Now at least MIN_SAVING meso, biggest saving first.
+    if(discount<20||reference-r.price<MIN_SAVING)continue;
     deals.push({id:r.id,item:r.item,price:r.price,reference,discount,saving:reference-r.price,sellers:shops.size,seller:r.seller,channel:r.channel,room:r.room,seen:r.seen,opts:r.item<2000000?JSON.parse(r.opts):null});
   }
-  return deals.sort((a,b)=>b.discount-a.discount||b.saving-a.saving).slice(0,60);
+  return deals.sort((a,b)=>b.saving-a.saving||b.discount-a.discount).slice(0,60);
 }
 // Built only by the cron (refreshDeals, every 15 min): the 24 h listing read is ~200k rows, and running it inside
 // visitor requests let several requests rebuild it at once and overload D1 (owner 2026-12-08). Requests read the
 // stored copy, however old; only a missing copy is built in the request (first run after a fresh database).
 export async function refreshDeals(env,now=Date.now()){
   const {results}=await env.DB.prepare('SELECT id,item,price,sold,seller,channel,room,last_seen AS seen,opts,gone_at FROM listings WHERE last_seen>=? AND last_seen<=? AND sold=0 ORDER BY last_seen DESC LIMIT 20000').bind(stamp(now-864e5),stamp(now)).all();
-  const deals=findDeals(results,now), data={at:now,deals,count:deals.length,items:new Set(deals.map(r=>r.item)).size,maxDiscount:deals[0]?.discount??null};
+  const deals=findDeals(results,now), data={at:now,deals,count:deals.length,items:new Set(deals.map(r=>r.item)).size,maxDiscount:deals.length?Math.max(...deals.map(r=>r.discount)):null};
   data.gone=await goneDeals(env,deals,now).catch(()=>[]);
   await env.DB.prepare("INSERT OR REPLACE INTO snapshots(key,json,at) VALUES('plus-deals-v1',?,?)").bind(JSON.stringify(data),String(now)).run();
   return data;

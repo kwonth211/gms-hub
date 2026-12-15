@@ -77,7 +77,7 @@ test('forged webhook cannot grant access; provider response is authoritative',as
  }finally{e.sqlite.close();}
 });
 test('deal matching excludes sold, stale, gone and missing-option equipment; one seller cannot inflate baseline',()=>{
- const now=Date.now(),seen=new Date(now).toISOString().slice(0,19).replace('T',' '),rows=Array.from({length:7},(_,i)=>({id:i,item:2040804,price:i?100:70,sold:0,seen,seller:'seller-'+i,channel:1,room:1}));
+ const now=Date.now(),seen=new Date(now).toISOString().slice(0,19).replace('T',' '),rows=Array.from({length:7},(_,i)=>({id:i,item:2040804,price:i?100000:70000,sold:0,seen,seller:'seller-'+i,channel:1,room:1}));
  assert.equal(findDeals(rows,now).length,1);
  for(const patch of [{sold:1},{gone_at:seen},{seen:'2000-01-01 00:00:00'}])assert.equal(findDeals(rows.map((r,i)=>i?r:{...r,...patch}),now).length,0);
  assert.equal(findDeals(rows.map(r=>({...r,item:1082000})),now).length,0);
@@ -117,4 +117,11 @@ test('PayPal uses the USD price and its own merchant key, ignoring browser suppl
  e.PAYMENT_FETCH=async(url,init)=>{assert.equal(init.headers.Authorization,`Basic ${btoa('test_gsk_usd:')}`);return Response.json({orderId:o.id,paymentKey:'paypal-paid',currency:'USD',totalAmount:2,status:'DONE',approvedAt:new Date().toISOString()});};
  const result=await handlePlus(request('/billing/confirm',t,{orderId:o.id,paymentKey:'paypal-paid',amount:2}),e,{});assert.equal(result.status,200);assert.equal((await result.json()).test,true);assert.equal((await entitlement(e,user)).active,false);
  }finally{e.sqlite.close();}
+});
+
+test('deals must save at least MIN_SAVING meso and the biggest saving comes first',()=>{
+ const now=Date.now(),seen=new Date(now).toISOString().slice(0,19).replace('T',' ');
+ const shop=(item,ref,deal)=>Array.from({length:7},(_,i)=>({id:item*10+i,item,price:i?ref:deal,sold:0,seen,seller:`s${item}-${i}`,channel:1,room:1}));
+ const d=findDeals([...shop(4000012,45,18),...shop(2040002,30000,20000),...shop(2040804,400000,150000)],now);
+ assert.deepEqual(d.map(x=>x.item),[2040804,2040002]);
 });
