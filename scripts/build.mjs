@@ -3932,7 +3932,7 @@ for (const lang of LANGS) {
     const ko = lang === 'ko', home = defs.home;
     const ex = ko ? ['노목 공5 얼마?', '장공 10퍼 시세', '머쉬맘 어디 나와?', '클레릭 스킬트리', '35레벨 썬콜 사냥터'] : ['Work Gloves 5 attack price?', 'Where is Mushmom?', 'Level 35 ice mage training spot'];
     const box = `<div class="ask-lab" data-ask-lab>
-<form class="search-box ask-lab-form"><span aria-hidden="true">✦</span><input name="q" type="text" autocomplete="off" maxlength="200" placeholder="${esc(ko ? '시세, 옵션, 아이템, 몬스터, 퀘스트, 사냥터, 스킬트리… 무엇이든 물어보세요' : 'Ask anything: prices, options, monsters, quests, training…')}" aria-label="${esc(ko ? 'AI에게 물어보기' : 'Ask AI')}"><button type="submit" class="search-submit">${ko ? '물어보기' : 'Ask'}</button></form>
+<form class="search-box ask-lab-form"><span aria-hidden="true">✦</span><input name="q" type="text" autocomplete="off" maxlength="200" placeholder="${esc(ko ? '무엇이든 물어보세요: 시세, 옵션, 몬스터, 퀘스트, 스킬트리…' : 'Ask anything: prices, options, monsters, quests, skills…')}" aria-label="${esc(ko ? 'AI에게 물어보기' : 'Ask AI')}"><button type="submit" class="search-submit">${ko ? '물어보기' : 'Ask'}</button></form>
 <div class="ask-lab-ex">${ex.map((q) => `<button type="button" data-ask-example="${esc(q)}">${esc(q)}</button>`).join('')}</div>
 <div class="ask-lab-out" data-ask-out aria-live="polite" hidden></div>
 <p class="ask-lab-left" data-ask-left hidden></p>

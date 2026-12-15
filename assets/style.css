@@ -6023,3 +6023,18 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .ask-a::before { content: '✦ AI'; display: block; margin-bottom: 2px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; background: linear-gradient(90deg, #7c3aed, #6366f1); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* Phones: the hero title sits right above the search box, so the bubble hangs below the switch instead. */
 @media (max-width: 780px) { .hero-wide .ask-tip { bottom: auto; top: calc(100% + 8px); } .hero-wide .ask-tip::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #7c3aed; } }
+/* Phones (owner 12/15 "모바일에서 깨지는 거 같은데"): grid and flex children default to their content width, so a long answer
+   line or the input's own size pushed the AI box past the card. Every level may shrink to the card width. */
+[data-ask-pane], .ask-lab, .ask-lab > *, .ask-chat, .ask-chat > *, .ask-lab-form, .hs-ai, .hs-ai > * { min-width: 0; max-width: 100%; }
+.ask-lab, .ask-chat { grid-template-columns: minmax(0, 1fr); }
+.ask-lab-form input, .hs-form input { min-width: 0; width: 100%; flex: 1 1 0; }
+.ask-lab-out, .ask-a, .ask-q { overflow-wrap: anywhere; word-break: break-word; }
+.ask-a a { word-break: break-all; }
+@media (max-width: 780px) {
+  .ask-lab-ex { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -14px; padding-right: 14px; }
+  .ask-lab-ex::-webkit-scrollbar { display: none; }
+  .ask-lab-ex button { flex: none; }
+  .ask-lab-form button[type=submit] { padding-inline: 12px; }
+  .ask-lab-out { max-height: 60vh; padding: 12px; font-size: .88rem; }
+  .ask-q { max-width: 92%; }
+}
