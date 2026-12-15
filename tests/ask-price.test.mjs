@@ -31,6 +31,11 @@ test('prices come from listings: same options first, value groups, joke asks lef
   // 노목 노작 at 222,222 among 1.1m+ copies: bait or misread, left out (owner 2026-12-15).
   const c = priceAnswer([g({ PDD: 6 }, 0, 5, 222222, 0, true), ...[1111111, 1150000, 1300000, 1400000].map((v) => g({ PDD: 6 }, 0, 5, v, 0, true))], { stats: {}, focus: [], successes: null, slots_left: null, clean: true });
   assert.equal(c.ask.min, 1111111);
+  // 노작 노목 (crit 1) at about 2,000; bonus crit 2 copies at 1m+ are named apart, never mixed in (owner 2026-12-15).
+  const w = (crt, price, sold = 0) => g({ PDD: 6, CRT: crt }, 0, 5, price, sold, true);
+  const d = priceAnswer([w(1, 1999, 1), w(1, 2222, 1), w(1, 1800), w(1, 2000), w(1, 2100), w(2, 1150000, 1), w(2, 1399999)], { stats: {}, focus: [], successes: null, slots_left: null, clean: true });
+  assert.equal(d.sold.max, 2222);
+  assert.equal(d.bonus.mid, 1150000);
   const text = answerText(items[0], { stats: {}, focus: ['PAD'], successes: 4, slots_left: null, clean: null }, b, true, 'https://gms-hub.com/ko/market/?item=1082000');
   assert.match(text, /노가다 목장갑/); assert.match(text, /공5 250만/); assert.match(text, /공8 1,500만/);
 });

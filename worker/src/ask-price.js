@@ -224,7 +224,19 @@ export function priceAnswer(rows, p) {
   const clean = rows.filter((r) => r.opts.clean).map((r) => r.opts.stats || {});
   const base = Object.fromEntries(STATS.map((k) => [k, clean.length ? med(clean.map((c) => c[k] || 0)) : 0]));
   const stat = (r, k) => (r.opts.stats || {})[k] || 0;
-  let pool = rows;
+  let pool = rows, bonus = null;
+  // Clean copies with a bonus crit roll are their own item (owner 2026-12-15: 노작 노목 2,000 vs 크리 +1 노목 115만,
+  // the collector reads both right). A plain "노작" question answers the normal roll and names the bonus price apart.
+  // The plain roll is the lowest crit that at least two clean copies show (bonus copies can outnumber them in a sample).
+  const crts = clean.map((c) => c.CRT || 0), baseCrt = [...new Set(crts)].filter((v) => v > 0).sort((x, y) => x - y).find((v) => crts.filter((c) => c === v).length >= 2) || 0;
+  if (p.clean === true && !Object.keys(p.stats).length && !p.focus.length && baseCrt) {
+    const extra = rows.filter((r) => r.opts.clean && stat(r, 'CRT') > baseCrt);
+    if (extra.length >= 2) {
+      pool = rows.filter((r) => stat(r, 'CRT') === baseCrt);
+      const ps = extra.filter((r) => r.sold).map((r) => r.price), as = extra.filter((r) => !r.sold).map((r) => r.price);
+      bonus = { k: 'CRT', base: baseCrt, mid: med(ps.length ? ps : as), sold: ps.length > 0, n: ps.length || as.length };
+    }
+  }
   if (p.focus.length && p.successes) pool = rows.filter((r) => p.focus.every((k) => stat(r, k) - base[k] >= p.successes));
   if (!pool.length) pool = rows;
   const score = (r) => {
@@ -253,7 +265,7 @@ export function priceAnswer(rows, p) {
   const groups = {};
   if (k) for (const r of near) (groups[stat(r, k)] ||= []).push(r.price);
   return {
-    exact: best <= 0.5, total: rows.length, near: near.length, key: k || null,
+    exact: best <= 0.5, total: rows.length, near: near.length, key: k || null, bonus,
     sold: sold.length ? { min: Math.min(...sold), max: Math.max(...sold), mid: med(sold), n: sold.length } : null,
     ask: ask.length ? { min: Math.min(...ask), max: Math.max(...ask), mid: med(ask), n: ask.length } : null,
     groups: Object.keys(groups).length > 1 ? Object.entries(groups).map(([v, ps]) => ({ v: Number(v), mid: med(ps), n: ps.length })).sort((a, b) => a.v - b.v) : [],
@@ -279,6 +291,7 @@ export function answerText(item, p, a, ko = true, link = '') {
     : (ko ? `똑같은 옵션은 없어서 가장 가까운 매물 ${a.near}개로 봤어요.` : `No exact match; the ${a.near} closest listings.`));
   if (a.sold) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
   if (a.ask) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
+  if (a.bonus) lines.push(ko ? `✨ 크리 보너스 붙은 노작(크리 ${a.bonus.base + 1} 이상)은 따로 거래돼요: **${man(a.bonus.mid, ko)}** (${a.bonus.sold ? '팔린 가격' : '판매 중'}, ${a.bonus.n}건)` : `✨ Clean copies with bonus crit (${a.bonus.base + 1}+) sell apart: **${nf(a.bonus.mid)}** (${a.bonus.sold ? 'sold' : 'asking'}, ${a.bonus.n})`);
   if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${STAT_EN[a.key] || a.key}: `) + a.groups.map((g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
   for (const r of a.rows.slice(0, 3)) {
     const st = Object.entries(r.stats).filter(([k]) => k === a.key).map(([k, v]) => `${ko ? KO_STAT[k] : STAT_EN[k] || k}${v}`).join(' ');
@@ -495,7 +508,15 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   const item = findItem(list, p);
   if (!item) return { error: 'item', parsed: p, text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?` : `Could not find that item${p.item_en ? ` (${p.item_en})` : ''}. Ask with the in-game name, e.g. "Work Gloves 5 attack price?"` };
   const res = await browseListings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' }));
-  const a = priceAnswer(res.rows || [], p);
+  // The newest 100 of a busy item cover a few hours and can miss the cheap plain copies (노작 노목 2,000 among 크리+1 at
+  // 115만, owner 2026-12-15): a clean question also reads the 100 cheapest of the last 7 days.
+  let rows = res.rows || [];
+  if (p.clean === true) {
+    const cheap = await browseListings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '7', limit: '100', sort: 'price' })).catch(() => ({ rows: [] }));
+    const seen = new Set(rows.map((r) => r.id));
+    rows = [...rows, ...(cheap.rows || []).filter((r) => !seen.has(r.id))];
+  }
+  const a = priceAnswer(rows, p);
   const link = `https://gms-hub.com/${ko ? 'ko' : 'en'}/market/?item=${item.id}`;
   return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) };
 }

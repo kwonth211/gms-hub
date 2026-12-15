@@ -37,7 +37,13 @@ async function ask(q, lang, prev) {
   const item = findItem(ITEMS, p);
   if (!item) return [200, { error: 'item', parsed: p, allowance: allowance(), text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요.` : 'Could not find that item.' }];
   const r = await fetch(`${LIVE}/market/listings?item=${item.id}&state=all&days=30&limit=100`, { headers: SITE }).then((x) => x.json());
-  const a = priceAnswer(r.rows || [], p);
+  let rows = r.rows || [];
+  if (p.clean === true) {
+    const c = await fetch(`${LIVE}/market/listings?item=${item.id}&state=all&days=7&limit=100&sort=price`, { headers: SITE }).then((x) => x.json()).catch(() => ({ rows: [] }));
+    const seen = new Set(rows.map((x) => x.id));
+    rows = [...rows, ...(c.rows || []).filter((x) => !seen.has(x.id))];
+  }
+  const a = priceAnswer(rows, p);
   return [200, { ok: true, parsed: p, item, allowance: allowance(), text: answerText(item, p, a, ko, `https://gms-hub.com/${ko ? 'ko' : 'en'}/market/?item=${item.id}`) }];
 }
 
