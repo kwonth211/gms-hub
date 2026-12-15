@@ -2,6 +2,19 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "hub-blue",
+      "version": "0.12.4",
+      "level": "minor",
+      "date": "2026-12-16",
+      "path": "/items/",
+      "ko": "도감에 바로가기를 넣고 검색창과 버튼을 키웠어요",
+      "en": "New section links and larger search controls",
+      "desc": {
+        "ko": "도감에서 위쪽 바로가기를 누르면 드랍과 출현 위치로 바로 이동해요. 검색창과 선택한 필터는 파란색으로 보여요.",
+        "en": "Jump to drops and spawn locations from database entries. Look for blue search boxes and selected filters."
+      }
+    },
+    {
       "id": "live-count-right",
       "version": "0.12.3",
       "level": "patch",

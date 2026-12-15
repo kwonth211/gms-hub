@@ -124,7 +124,7 @@ ${tree({ job: j.job, poolNo: 2, builds: j.builds, title: tr(`${L(j)} (2차)`, `$
   return `<link rel="stylesheet" href="__SK_CSS__">
 <div class="sk">
 <section class="sk-hero wrap"><h1>${tr('글클메 스킬트리 정석', 'Skill builds for every job')}</h1>
-<p>${tr('직업별로 가장 많이 쓰는 스킬 찍는 순서예요. 레벨을 움직이면 그 레벨에 스킬 창이 어떻게 찍혀 있는지 보여요.', 'The most used SP order for every job. Drag the level to see your skill window at that level.')}</p>
+<p>${tr('직업을 고르고 레벨을 맞추세요. 그때까지 각 스킬에 몇 포인트를 찍는지 스킬 창에 나와요.', 'Choose a job and set your level to see how many points to put in each skill.')}</p>
 ${picker}</section>
 <div hidden><span data-tpl="advance">${tr('%L레벨 전직: %S', 'Level %L job advance: %S')}</span><span data-tpl="at">${tr('%L레벨에 찍을 것: %S', 'At level %L: %S')}</span><span data-tpl="done">${tr('%L레벨: 이미 다 찍었어요', 'Level %L: everything is already spent')}</span></div>
 <div class="wrap sk-body">${data.classes.map(classSec).join('\n')}</div>

@@ -98,6 +98,12 @@ export function mapDetail({ lang, l, maps, url, itemUrl, routes, accuracy, notes
 ${statusTag(l, ko)}
 </section>
 <div class="wrap map-page">
+<nav class="section-links" aria-label="${ko ? '상세 정보' : 'On this page'}">
+${layout ? `<a href="#map-view">${ko ? '맵 지도' : 'Map'}</a>` : ''}
+<a href="#map-mobs">${ko ? '몬스터' : 'Monsters'}</a><a href="#map-drops">${ko ? '드랍 아이템' : 'Drops'}</a>
+${routeList ? `<a href="#map-routes">${ko ? '사냥 경로' : 'Training routes'}</a>` : ''}
+${nearby.length ? `<a href="#map-nearby">${ko ? '주변 맵' : 'Nearby maps'}</a>` : ''}
+</nav>
 <dl class="monster-hunt-stats">
 <div><dt>${ko ? '몬스터 레벨' : 'Monster levels'}</dt><dd>${l.minLv === l.maxLv ? l.minLv : `${l.minLv}–${l.maxLv}`}</dd></div>
 <div><dt>${ko ? '출현 지점' : 'Spawn points'}</dt><dd>${l.total}</dd></div>
@@ -105,13 +111,13 @@ ${statusTag(l, ko)}
 <div><dt>${ko ? '한 바퀴 EXP' : 'EXP per full clear'}</dt><dd>${nf(l.clearExp)}</dd><small>${ko ? '모든 출현 지점을 한 번씩 잡았을 때, 파티·버프 제외' : 'Every spawn point killed once, before party or buff bonuses'}</small></div>
 </dl>
 ${mapView({ lang, l, lay: layout, url })}
-<section class="panel"><h2>${ko ? '나오는 몬스터' : 'Monsters on this map'}</h2>
+<section class="panel" id="map-mobs"><h2>${ko ? '나오는 몬스터' : 'Monsters on this map'}</h2>
 <div class="table-wrap"><table class="data"><thead><tr><th>${ko ? '몬스터' : 'Monster'}</th><th>${ko ? '레벨' : 'Level'}</th><th>HP</th><th>EXP</th><th>${ko ? '출현 지점' : 'Spawns'}</th><th>${ko ? '확정 명중' : 'Sure-hit accuracy'}</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="muted note">${ko ? '확정 명중은 몬스터와 같은 레벨일 때 빗나가지 않는 데 필요한 명중이에요. 몇 방 컷 계산기와 같은 공식이에요.' : 'Sure-hit accuracy is what you need at the monster’s own level to never miss, from the same formula as the hits-to-kill calculator.'}</p></section>
-<section class="panel"><h2>${ko ? '이 맵에서 얻는 드랍' : 'Drops on this map'}</h2>
+<section class="panel" id="map-drops"><h2>${ko ? '이 맵에서 얻는 드랍' : 'Drops on this map'}</h2>
 <p class="muted note">${ko ? '플레이어 드랍 제보로 모은 목록이에요.' : 'From player drop reports.'}</p>${dropList}</section>
-${routeList ? `<section class="panel"><h2>${ko ? '이 맵 몬스터가 나오는 사냥 경로' : 'Training routes with these monsters'}</h2>${routeList}</section>` : ''}
-${nearby.length ? `<section class="panel"><h2>${ko ? '같은 지역의 비슷한 맵' : 'Similar maps nearby'}</h2><ul class="monster-routes">${nearby.map((x) => `<li><a href="${link(mapPath(x))}"><strong>${esc(mapName(x, lang))}</strong><small>Lv. ${x.minLv}–${x.maxLv}</small></a></li>`).join('')}</ul></section>` : ''}
+${routeList ? `<section class="panel" id="map-routes"><h2>${ko ? '이 맵 몬스터가 나오는 사냥 경로' : 'Training routes with these monsters'}</h2>${routeList}</section>` : ''}
+${nearby.length ? `<section class="panel" id="map-nearby"><h2>${ko ? '같은 지역의 비슷한 맵' : 'Similar maps nearby'}</h2><ul class="monster-routes">${nearby.map((x) => `<li><a href="${link(mapPath(x))}"><strong>${esc(mapName(x, lang))}</strong><small>Lv. ${x.minLv}–${x.maxLv}</small></a></li>`).join('')}</ul></section>` : ''}
 <p class="muted small">${ko ? '출현 지점과 능력치는 게임 클라이언트 데이터, 드랍은 유저 제보를 정리했어요.' : 'Spawn points and stats come from the game client data; drops are player reports.'}</p>
 </div>`;
 }
@@ -122,7 +128,7 @@ export function mapIndex({ lang, maps, url }) {
   const regions = [...new Set(maps.map((l) => l.region))];
   const open = maps.filter((l) => l.availability === 'open');
   return `<section class="page-head wrap"><h1>${ko ? '맵 도감' : 'Map database'}</h1>
-<p class="lead">${ko ? `사냥할 수 있는 맵 ${open.length}곳의 몬스터, 레벨, 출현 지점, 드랍을 정리했어요. 몬스터 레벨이 낮은 맵부터 보여 줘요.` : `${open.length} huntable maps with their monsters, levels, spawn points and drops, lowest level first.`}</p></section>
+<p class="lead">${ko ? `몬스터 레벨이 낮은 순으로 사냥터 ${open.length}곳을 모았어요. 맵을 누르면 몬스터 출현 지점과 드랍 아이템이 나와요.` : `${open.length} huntable maps with their monsters, levels, spawn points and drops, lowest level first.`}</p></section>
 <div class="wrap map-page">
 ${regions
   .map((r) => {

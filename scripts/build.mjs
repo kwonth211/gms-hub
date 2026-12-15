@@ -111,7 +111,7 @@ const T = {
     homeDesc: '글클메 경매장처럼 쓰는 실시간 자유시장 시세·확성기, 직업별 사냥터 추천, 퀘스트 공략, 몬스터 드랍·장비 DB, 스킬트리를 한곳에서 찾아요.',
     heroKicker: '글클메 유저를 위한 길잡이',
     heroTitle: '오늘은 뭘 찾으세요?',
-    heroSub: '아이템 이름으로 팔린 가격과 파는 곳을 찾으세요.',
+    heroSub: '장공을 검색하면 얼마에 팔렸는지, 지금 어디서 파는지 나와요.',
     searchPlaceholder: '아이템, 몬스터, 사냥터 검색',
     statSites: '수록 사이트',
     statCats: '카테고리',
@@ -151,7 +151,7 @@ const T = {
     trTitle: "글클메 사냥터 추천·정리: 레벨별·직업별 (표도·창맨·썬콜·클레릭) | GMS Hub",
     trDesc: "35 표도, 45 클레릭, 52 스피어맨처럼 레벨과 직업을 고르면 갈 사냥터가 나와요. 진입 조건, 층별 동선, 물약 비용, 다음에 옮길 레벨까지 알려 줘요.",
     trH1: "레벨별·직업별 사냥터 추천",
-    trLead: "레벨과 직업을 고르세요. 지금 잡기 좋은 몬스터부터 다음에 갈 사냥터까지 보여 드려요.",
+    trLead: "레벨과 직업을 고르세요. 지금 잡을 몬스터와 다음에 갈 사냥터가 나와요.",
     level: '내 레벨',
     showSpots: '찾기',
     trResultTitle: '{lv}레벨 추천 사냥터',
@@ -179,7 +179,7 @@ const T = {
     scTitle: '글클메 주문서 확률 계산기: 하급 100%·중급 60%·상급 10%·혼돈 10% | GMS Hub',
     scDesc: '글로벌 메이플스토리 클래식 월드 주문서 성공률(Lesser 100%, Intermediate 60%, Greater 10%, Chaos 10%)로 성공 횟수 분포, 파괴 확률, 평균 상승치를 계산해요.',
     scH1: '주문서 계산기',
-    scLead: '자료에 적힌 성공률을 입력값으로 사용한 확률 모델이에요.',
+    scLead: '주문서와 바를 개수를 고르세요. 몇 장씩 성공할 확률이 얼마인지 나와요.',
     scTier: '주문서 등급',
     scLadder: '주문서 종류 (상승치)',
     scCustom: '직접 입력',
@@ -351,7 +351,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     homeDesc: `MapleStory Classic World database and tools: who drops what, live Free Market prices, training spots for your class and level, quests, maps and bosses. Training routes come from Korean and English player guides.`,
     heroKicker: 'MapleStory Classic World database',
     heroTitle: 'What are you looking for?',
-    heroSub: 'Look up an item to see what it sold for and where to buy it.',
+    heroSub: 'Search for Gloves Attack to see past sales and shops selling it now.',
     searchPlaceholder: 'Search items, monsters and guides',
     statSites: 'Sites',
     statCats: 'Categories',
@@ -419,7 +419,7 @@ ${config.adfit ? `<p>지금 사이트에 보이는 광고는 카카오의 광고
     scTitle: 'MapleStory Classic World Scroll Success Rates: 100%, 60%, 10% & Chaos Calculator | GMS Hub',
     scDesc: 'Classic World scroll odds (Lesser 100%, Intermediate 60%, Greater 10%, Chaos 10%): pass distribution, boom chance and expected stat gain.',
     scH1: 'Scroll Calculator',
-    scLead: 'Works out scroll odds from preset success rates. Check them against the item tooltip in game.',
+    scLead: 'Pick a scroll and the number to use. See the odds for each number of successes.',
     scTier: 'Scroll tier',
     scLadder: 'Scroll type (gain)',
     scCustom: 'Custom',
@@ -884,7 +884,7 @@ function header(lang, pagePath, only) {
   ];
   const tradeItems = [
     ['/trade/', 'megaphone', ko ? '팝니다·삽니다' : 'Buy and sell board'],
-    ['/tools/scan/', 'shop', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
+    ['/tools/scan/', 'shop', ko ? '내 상점 올리기' : 'List my shop'],
     ['/tools/sell/', 'coin', ko ? '팔릴 가격' : 'Price that sells'],
     ['/tools/scroll-profit/', 'scroll', ko ? '작 손익' : 'Scroll profit'],
     ['/tools/scroll/', 'star', t.navScroll],
@@ -999,7 +999,7 @@ function sidebar(lang, pagePath) {
       ['/plus/', ko ? '급매 레이더' : 'Deal radar', 'Plus']]],
     ['shop', ko ? '거래' : 'Trade', [
       ['/trade/', ko ? '팝니다·삽니다' : 'Buy and sell board'],
-      ['/tools/scan/', ko ? '내 상점 스캔 올리기' : 'Upload my shop scan'],
+      ['/tools/scan/', ko ? '내 상점 올리기' : 'List my shop'],
       ['/shop/', ko ? '내 상점 페이지' : 'My shop page'],
       ['/tools/sell/', ko ? '팔릴 가격' : 'Price that sells'],
       ['/tools/scroll-profit/', ko ? '작 손익' : 'Scroll profit'],
@@ -1096,7 +1096,7 @@ function contributorsBody(lang, modal = false) {
   return `<section class="${modal ? 'ct-page in-modal' : 'wrap ct-page'}" data-contributors${modal ? ' data-lazy' : ''} data-api="${esc(config.voteApi)}" data-lang="${lang}">
 ${modal ? `<button type="button" class="ct-close" data-ct-close aria-label="${ko ? '닫기' : 'Close'}">×</button>` : ''}<p class="eyebrow">${ko ? '함께 만드는 시세' : 'Built together'}</p>
 ${modal ? '<h2>' : '<h1>'}${ko ? '🏆 기여자 순위' : '🏆 Top contributors'}${modal ? '</h2>' : '</h1>'}
-<p class="lead">${ko ? '상점 스캔으로 아이템을 올리거나 팔린 매물을 알려 주면 모두가 보는 시세가 더 정확해져요. 많이 올린 순서대로 보여 줘요. 디스코드로 로그인하고 올리면 여기와 디스코드 시세 채널에 이름이 올라가요.' : 'Uploading shop scans and reporting sold listings keeps everyone\'s prices accurate. The most uploaded items come first. Log in with Discord and your name shows here and in the Discord market channel.'}</p>
+<p class="lead">${ko ? '상점을 스캔하거나 팔린 매물을 알려 준 횟수로 순위를 매겨요. 디스코드로 로그인하면 여기와 디스코드 시세 채널에 이름이 올라가요.' : 'Uploading shop scans and reporting sold listings keeps everyone\'s prices accurate. The most uploaded items come first. Log in with Discord and your name shows here and in the Discord market channel.'}</p>
 <div class="ct-actions"><a class="btn" href="${href(langPath(lang, '/tools/scan/'))}">${ko ? '📸 상점 스캔 올리기' : '📸 Upload a shop scan'}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/?view=listings'))}">${ko ? '✅ 팔린 매물 알려 주기' : '✅ Report sold listings'}</a></div>
 <div class="ct-me" data-ct-me hidden></div>
 <div class="seg ct-tabs" role="group"><button type="button" data-ct-tab="all" aria-pressed="true">${ko ? '전체 순위' : 'All time'}</button><button type="button" data-ct-tab="week" aria-pressed="false">${ko ? '최근 7일' : 'Last 7 days'}</button></div>
@@ -2201,9 +2201,9 @@ ${jsonScript('exp-data', { lang, t: { ...t.i, stats: t.stats, log: t.log, me: t.
 const SCAN = {
   ko: {
     title: '글클메 상점 스캔: 화면 공유로 자유시장 시세 올리기 | GMS Hub',
-    h1: '상점 스캔',
+    h1: '내 상점 올리기',
     cardDesc: '메이플 창을 공유하면 열어 본 상점의 시세가 자동으로 올라가요. PC 크롬 전용.',
-    lead: '내 상점을 열고 메이플 창을 공유하세요. 상점 위치와 물건이 24시간 동안 시세와 거래 게시판에 떠요.',
+    lead: '상점을 열고 메이플 창을 공유하세요. 상점 위치와 판매 아이템이 시세와 거래 게시판에 24시간 동안 떠요.',
     steps: [
       ['창 모드 추천', '게임 언어는 영어로, 메이플은 창 모드로 두세요. 맥에서는 크롬도 창 모드로 두세요. 전체 화면에서 플레이할 땐 공유 목록의 ‘전체 화면’에서 모니터를 고르세요.'],
       ['채널·방 선택', '아래에서 현재 채널과 자유시장 방을 선택하세요. 자동 인식도 사용할 수 있어요. 직접 선택했다면 이동할 때 바꿔 주세요.'],
@@ -2258,7 +2258,7 @@ const SCAN = {
   },
   en: {
     title: 'Shop Scan: Share Your Screen to Add Free Market Prices | GMS Hub',
-    h1: 'Shop Scan',
+    h1: 'List my shop',
     cardDesc: 'Share your game window and the shops you open become price data. Chrome on a computer.',
     lead: 'Open your shop and share MapleStory. Your location and items appear on the market and trade board for 24 hours.',
     steps: [
@@ -2330,7 +2330,7 @@ function scanBody(lang) {
   const steps = t.steps.map(([h, d], n) => `<li><b>${n + 1}</b><strong>${esc(h)}</strong><span>${esc(d)}</span></li>`).join('');
   return `${pageHead(lang, 'megaphone', t.h1, t.lead)}
 <div class="wrap scan">
-<div class="panel scan-device-note" id="scan-device-note" hidden role="note"><strong>${lang === 'ko' ? '상점 스캔은 PC 크롬·엣지에서만 돼요.' : 'Shop scanning works only in Chrome or Edge on a computer.'}</strong><p>${lang === 'ko' ? '휴대폰·태블릿 브라우저는 게임 화면 공유를 지원하지 않아요. 이 페이지 주소를 PC에서 열어 주세요. 시세는 휴대폰에서도 실시간 시세 메뉴로 볼 수 있어요.' : 'Phone and tablet browsers cannot share a game window. Open this page on a computer; prices are still available on Live Market from any device.'}</p><p><button type="button" class="btn small-btn" id="scan-copy-link">${lang === 'ko' ? '이 페이지 링크 복사' : 'Copy this page link'}</button> <a class="btn ghost small-btn" href="${href(langPath(lang, '/tools/market/'))}">${lang === 'ko' ? '실시간 시세 보기' : 'Open Live Market'}</a> <span class="share-status" id="scan-copy-status" role="status"></span></p></div>
+<div class="panel scan-device-note" id="scan-device-note" hidden role="note"><strong>${lang === 'ko' ? '상점 스캔은 PC 크롬·엣지에서만 돼요.' : 'Shop scanning works only in Chrome or Edge on a computer.'}</strong><p>${lang === 'ko' ? '휴대폰·태블릿 브라우저는 게임 화면 공유를 지원하지 않아요. 이 페이지 주소를 PC에서 열어 주세요. 시세는 휴대폰에서도 실시간 시세 메뉴로 볼 수 있어요.' : 'Phone and tablet browsers cannot share a game window. Open this page on a computer; prices are still available on Live Market from any device.'}</p><p><button type="button" class="btn small-btn" id="scan-copy-link">${lang === 'ko' ? 'PC에서 열 링크 복사' : 'Copy link for desktop'}</button> <a class="btn ghost small-btn" href="${href(langPath(lang, '/tools/market/'))}">${lang === 'ko' ? '실시간 시세 보기' : 'Open Live Market'}</a> <span class="share-status" id="scan-copy-status" role="status"></span></p></div>
 <div class="hub-flow">${(lang==='ko'?['상점 위치 입력','메이플 창 공유','등록 결과 확인']:['Set location','Share MapleStory','Check listings']).map((x,i)=>`<span><b>${i+1}</b>${x}</span>`).join('')}</div>
 <div class="panel scan-panel">
 <fieldset class="scan-location"><legend>${lang === 'ko' ? '현재 상점 위치' : 'Current shop location'}</legend>
@@ -2511,7 +2511,7 @@ const MK = {
   ko: {
     title: '글클메 경매장·시세: 자유시장 실시간 가격·추이·지금 파는 곳 | GMS Hub',
     desc: '글클메(메이플 클래식 월드) 경매장 대신 쓰는 자유시장 실시간 시세. 아이템 이름으로 검색하면 최저가, 판매 완료 중앙값, 7일 가격 추이, 지금 파는 상점의 채널·방이 바로 나와요.',
-    h1: '글클메 실시간 시세',
+    h1: '실시간 시세',
     lead: '유저들이 스캔한 자유시장 상점을 모아 아이템별 시세를 보여 줘요. 아이템을 검색해 보세요.',
     placeholder: '아이템 이름 (예: 장갑 공격력, 일비, 메탈 완드)',
     stats: { listings: '24시간 매물', shops: '상점', items: '아이템', sold: '판매 확인' },
@@ -2621,7 +2621,7 @@ function plusTeaser(lang, from) {
 
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
-  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템을 검색하면 팔린 가격과 지금 파는 상점의 채널·방을 볼 수 있어요.', 'Look up an item for sold prices, sellers, channels and rooms.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">${navIcon('shop',20)} ${tr('내 상점 올리기', 'List my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><a href="#mk-shops" class="btn ghost">${tr('열린 상점','Open shops')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
+  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템을 검색하세요. 팔린 가격과 지금 파는 상점의 채널·방이 나와요.', 'Look up an item for sold prices, sellers, channels and rooms.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">${navIcon('shop',20)} ${tr('내 상점 올리기', 'List my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><a href="#mk-shops" class="btn ghost">${tr('열린 상점 보기','Open shops')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
 ${marketBrowser(lang, 0)}
 <div class="wrap">${marketAnswer(lang)}</div>
 ${marketSnapshot(lang)}
@@ -3117,7 +3117,7 @@ const fmtDate = (d) => d.replaceAll('-', '. ') + '.';
 const GUIDE_T = {
   ko: { toolsChip: '같이 쓰는 도구', toolsHeading: '이 글과 같이 쓰는 도구', more: '다른 가이드', sources: '참고한 자료', byline: (g) => `GMS Hub 작성 · 처음 쓴 날 ${fmtDate(g.published)} · 수정 ${fmtDate(g.updated)}`,
     note: '잘못된 내용은 {mail}이나 {issues}로 알려 주세요.', issues: 'GitHub 이슈',
-    indexH1: '글클메 가이드', indexLead: '직업이나 아이템 이름을 입력하세요. 관련 공략만 남아요.',
+    indexH1: '글클메 가이드', indexLead: '직업이나 아이템 이름으로 공략을 찾으세요.',
     indexTitle: '글클메 공략 모음: 직업 추천·육성·사냥터·퀘스트 | GMS Hub', indexDesc: '글클메 공략과 가이드 모음. 직업 추천, 직업별 육성과 스킬트리, 레벨별 사냥 동선, 퀘스트, 시세 보는 법까지.' },
   en: { toolsChip: 'Tools for this guide', toolsHeading: 'Tools to use with this guide', more: 'More guides', sources: 'Sources', byline: (g) => `By GMS Hub · Published ${g.published} · Updated ${g.updated}`,
     note: 'Report corrections to {mail} or on {issues}.', issues: 'GitHub issues',
@@ -3389,7 +3389,7 @@ const IT = {
     indexTitle: '글클메 아이템 시세·DB: 주문서·무기·방어구·소비 시세 {n}개 | GMS Hub',
     indexDesc: '글로벌 메이플 클래식 월드 아이템 {n}개의 자유시장 시세, 드랍하는 몬스터, 기본 능력치를 분류별로 모았어요. 시세는 매일 갱신돼요.',
     indexH1: '아이템 DB',
-    indexLead: '아이템 {n}개에서 이름으로 찾으세요. 아이템을 누르면 시세와 드랍 몬스터, 능력치가 나와요.',
+    indexLead: '아이템 {n}개를 이름으로 검색하세요. 아이템을 누르면 시세와 능력치, 드랍하는 몬스터가 나와요.',
     pricedH: '최근 시세가 있는 아이템',
     dropH: '드랍 아이템',
     titleDrop: '글클메 {name}: 드랍 몬스터·능력치·사냥 위치 | GMS Hub',
@@ -3483,7 +3483,7 @@ function dropMonsters(lang, i) {
   const rows = (DROP_INDEX.get(i.id) || []).slice().sort((a, b) => (a.m.status === 'active' ? 0 : 1) - (b.m.status === 'active' ? 0 : 1) || a.m.lv - b.m.lv);
   if (!rows.length) return '';
   const status = (m) => m.status === 'active' ? '' : `<span class="monster-tag status-${m.status}">${m.status === 'upcoming' ? (ko ? '11/18 개방' : 'Opens Nov 18') : (ko ? '미개방' : 'Unreleased')}</span>`;
-  return `<section class="panel item-drop-mobs"><h2>${ko ? '드랍하는 몬스터' : 'Dropped by'} <small class="muted">${rows.length}</small></h2>
+  return `<section class="panel item-drop-mobs" id="item-drops"><h2>${ko ? '드랍하는 몬스터' : 'Dropped by'} <small class="muted">${rows.length}</small></h2>
 <p class="muted note"><button type="button" class="info-link" data-info="drop-reports">ⓘ ${ko ? '드랍 제보는 어떻게 모아요?' : 'Where do drop lists come from?'}</button></p>
 <ul class="monster-related">${rows.map(({ m, confidence }) => `<li><a href="${href(langPath(lang, monsterPath(m)))}"><img class="monster-sprite" src="${href(`/assets/monsters/${m.id}.gif`)}" width="64" height="64" alt="" loading="lazy"><span><strong>${esc(monsterName(m, lang))}</strong><small>Lv. ${m.lv} · HP ${new Intl.NumberFormat('en-US').format(m.hp)} · ${confidence === 'repeated' ? (ko ? '반복 제보' : 'Repeated reports') : (ko ? '제보 적음' : 'Limited reports')}</small>${status(m)}${farmMaps(lang, m)}</span></a></li>`).join('')}</ul></section>`;
 }
@@ -3521,7 +3521,7 @@ function itemQuests(lang, i) {
   const give = QUESTS.filter((q) => !q.expired && q.gets.some((x) => x.id === i.id));
   if (!need.length && !give.length) return '';
   const list = (qs) => `<ul class="monster-routes">${qs.slice(0, 12).map((q) => { const inner = `<strong>${esc(q.name)}</strong><small>${q.lv ? `<span>Lv. ${q.lv}</span>` : ''}<span>${esc(questArea(q.area, lang))}</span></small>`; return `<li>${questPath(q) ? `<a href="${href(langPath(lang, questPath(q)))}">${inner}</a>` : `<span>${inner}</span>`}</li>`; }).join('')}</ul>`;
-  return `<section class="panel">${need.length ? `<h2>${ko ? '이 아이템이 필요한 퀘스트' : 'Quests that need it'} <small class="muted">${need.length}</small></h2>${list(need)}` : ''}${give.length ? `<h2>${ko ? '보상으로 주는 퀘스트' : 'Quest rewards'} <small class="muted">${give.length}</small></h2>${list(give)}` : ''}</section>`;
+  return `<section class="panel" id="item-quests">${need.length ? `<h2>${ko ? '이 아이템이 필요한 퀘스트' : 'Quests that need it'} <small class="muted">${need.length}</small></h2>${list(need)}` : ''}${give.length ? `<h2>${ko ? '보상으로 주는 퀘스트' : 'Quest rewards'} <small class="muted">${give.length}</small></h2>${list(give)}` : ''}</section>`;
 }
 
 // Same type first, then nearest level; only items with a page are linked.
@@ -3731,6 +3731,17 @@ function itemBody(lang, i) {
     ...itemStats(lang, i)
   ].filter(Boolean);
   const dropOnly = !p && DROP_INDEX.has(i.id);
+  const drops = dropMonsters(lang, i);
+  const quests = itemQuests(lang, i);
+  const ko = lang === 'ko';
+  const sections = [
+    p && ['mk-detail', ko ? '시세' : 'Prices'],
+    dropOnly && drops && ['item-drops', ko ? '드랍 몬스터' : 'Dropped by'],
+    ['item-info', t.infoH],
+    !dropOnly && drops && ['item-drops', ko ? '드랍 몬스터' : 'Dropped by'],
+    quests && ['item-quests', ko ? '퀘스트' : 'Quests'],
+    ['item-related', ko ? '비슷한 아이템' : 'Similar items']
+  ].filter(Boolean);
   const tools = [
     i.cat === 'Use' && /\bScroll\b/.test(i.en) ? `<a href="${href(langPath(lang, '/tools/scroll/'))}">${t.scrollTool}</a>` : '',
     i.cat === 'Equip' && WEAPON_SUB.test(i.sub || '') ? `<a href="${href(langPath(lang, '/tools/damage/'))}">${t.damageTool}</a>` : ''
@@ -3742,15 +3753,16 @@ function itemBody(lang, i) {
 <p class="lead">${esc(itemLead(lang, i))}</p>
 </section>
 <div class="wrap item-page">
-${dropOnly ? dropMonsters(lang, i) : ''}
+<nav class="section-links" aria-label="${ko ? '상세 정보' : 'On this page'}">${sections.map(([id, label]) => `<a href="#${id}">${label}</a>`).join('')}</nav>
+${dropOnly ? drops : ''}
 ${p ? marketBrowser(lang, i.id, `<div class="item-price">${price}</div>`) : ``}
 ${p ? plusTeaser(lang, 'item') : ''}
 ${itemAnswersHtml(lang, i)}
-<section class="panel item-info"><h2>${t.infoH}</h2><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+<section class="panel item-info" id="item-info"><h2>${t.infoH}</h2><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 ${tools.length ? `<h3>${t.tools}</h3><p>${tools.join(' · ')}</p>` : ''}</section>
-${dropOnly ? '' : dropMonsters(lang, i)}
-${itemQuests(lang, i)}
-<section class="panel"><h2>${t.related}</h2><ul class="item-links">${relatedItems(i).map((x) => itemLink(lang, x)).join('')}</ul></section>
+${dropOnly ? '' : drops}
+${quests}
+<section class="panel" id="item-related"><h2>${t.related}</h2><ul class="item-links">${relatedItems(i).map((x) => itemLink(lang, x)).join('')}</ul></section>
 <p class="muted small"><button type="button" class="info-link" data-info="item-method" data-sites="${esc(JSON.stringify(PRICE_SITES.map((x) => ({ name: x.name, url: x.url.replace('{id}', i.id).replace('{en}', encodeURIComponent(i.en)) }))))}">ⓘ ${lang === 'ko' ? '시세는 어떻게 계산해요?' : 'How are prices worked out?'}</button></p>
 </div>
 `;
@@ -4030,7 +4042,7 @@ for (const lang of LANGS) {
       body: `<section class="wrap shop-page" id="shop-page" data-item-pages="${esc(href(`/assets/item-pages.json?v=${BUILD_DATE}`))}" data-items-base="${esc(href(langPath(lang, '/items/')))}">
 <p class="crumbs"><a href="${href(langPath(lang, '/tools/market/'))}">${ko ? '실시간 시세' : 'Live market'}</a></p>
 <h1>${ko ? '상점 페이지' : 'Shop page'}</h1>
-<p class="lead">${ko ? '상점 스캔으로 올린 상점을 링크 하나로 보여 줘요. 확성기, 디스코드, 커뮤니티에 링크를 붙이면 사려는 사람이 위치와 물건, 가격을 한눈에 봐요.' : 'A shop uploaded with Shop Scan, on one link. Paste it in megaphones, Discord or forums and buyers see where you are, what you sell and the prices at a glance.'}</p>
+<p class="lead">${ko ? '상점을 스캔하고 링크를 고확이나 디스코드에 붙이세요. 링크를 열면 상점 위치와 판매 아이템, 가격이 나와요.' : 'A shop uploaded with Shop Scan, on one link. Paste it in megaphones, Discord or forums and buyers see where you are, what you sell and the prices at a glance.'}</p>
 <div data-shop-body></div>
 ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : 'After this shop', links: [
   pageStep(lang, '/tools/scan/', 'shop', ['내 상점 링크 만들기', 'Make your own shop link'], ['상점 스캔으로 내 상점을 올리면 이런 링크가 바로 생겨요.', 'Scan your shop and you get a link like this one.'], 'scan', true),
@@ -4266,7 +4278,7 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
         lang, pageKey: 'population', pagePath: '/population/', modules: ['population.js'],
         title: lang === 'ko' ? '글클메 동접·인구수: 망했나? 매시간 숫자로 보는 클래식 월드 | GMS Hub' : 'MapleStory Classic World Population & Player Count: Is It Dying? | GMS Hub',
         desc: lang === 'ko' ? '글클메 망함? 하루에 확성기를 외치는 사람 수, 윈디아·제니스 캐릭터 수, 붐비는 시간, 자유시장에 열린 상점 수를 매시간 그래프로 보여 줘요.' : 'Is MapleStory Classic World dying? Players sending megaphones each day, characters on Windia and Zenith, the busiest hours and open Free Market shops, charted hourly.',
-        body: populationBody({ lang, data: popData, link, head: pageHead(lang, 'mushroom', lang === 'ko' ? '글클메 동접·인구수' : 'Classic World population', lang === 'ko' ? '글클메 망했냐는 질문에 게임 안 숫자로 답해요. 확성기를 외치는 사람, 캐릭터 수, 붐비는 시간을 매시간 새로 그려요.' : 'Is Classic World dying? Answered with numbers from inside the game: who sends megaphones, how many characters there are, and when it is busiest, redrawn every hour.') }),
+        body: populationBody({ lang, data: popData, link, head: pageHead(lang, 'mushroom', lang === 'ko' ? '글클메 동접·인구수' : 'Classic World population', lang === 'ko' ? '언제 가장 붐비는지 그래프에서 확인하세요. 고확을 쓴 사람 수와 캐릭터 수를 매시간 갱신해요.' : 'Find the busiest hours in Classic World. Counts of characters and megaphone users update every hour.') }),
         ld: [breadcrumbLd(lang, popName, '/population/'), { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: populationFaq(lang, popData).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]
       }));
     }
@@ -4359,7 +4371,7 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
         ko ? '글클메 쌀먹 사냥터: 레벨별 돈 되는 몬스터와 드랍 시세 | GMS Hub' : 'MapleStory Classic World Meso Farming: Monsters With the Most Valuable Drops | GMS Hub',
         ko ? '글클메 쌀먹(메소 벌이) 사냥터 찾기. 내 레벨 근처 몬스터를 지금 자유시장 시세로 비싼 드랍이 있는 순서로 보여 줘요. 드랍마다 개당 메소, 많이 나오는 맵까지.' : 'Monsters near your level ranked by what their drops sell for on the Free Market right now, with the price per item and where they spawn.',
         ko ? '메소 벌이 사냥터' : 'Meso farming spots',
-        ko ? '메소 벌이에 좋은 몬스터를 찾는 페이지예요. 레벨을 넣으면 그 근처 몬스터가 떨어뜨리는 아이템 중 지금 시세가 높은 것부터 보여 줘요. 가격은 아이템 1개당 최근 판매 완료 가격이고, 실제로 팔린 기록이 있는 아이템만 올려요. 드랍 확률은 알 수 없어서 "떨어지면 돈이 되는 것"만 알려 줘요. 드랍 목록은 플레이어 제보로 만들어서 빠진 아이템이 있으면 버섯 도우미로 알려 주세요.' : 'Enter a level to see the monsters around it, ranked by the market price of what they drop. Prices are per item, from recent sales, and only items that actually sold are listed. Drop rates are unknown, so this shows what is worth money if it drops. Drop lists come from player reports: if a drop is missing, tell us through the mushroom helper.']
+        ko ? '레벨을 입력하세요. 비슷한 레벨의 몬스터가 드랍하는 아이템을 최근에 비싸게 팔린 순서로 보여 줘요. 가격은 한 개 기준이고 실제로 팔린 아이템만 나와요. 드랍 확률은 알 수 없어요. 드랍 목록은 플레이어 제보로 만들어서 빠진 아이템이 있으면 버섯 도우미로 알려 주세요.' : 'Enter a level to see the monsters around it, ranked by the market price of what they drop. Prices are per item, from recent sales, and only items that actually sold are listed. Drop rates are unknown, so this shows what is worth money if it drops. Drop lists come from player reports: if a drop is missing, tell us through the mushroom helper.']
     ];
     // What the page says without scripts (2026-11-23, AdSense: the built page had 200 characters of text). A table of the
     // monsters whose drops sell for the most in each level band at build-time prices, then how to read the tool. The tool

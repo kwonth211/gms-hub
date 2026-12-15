@@ -8,7 +8,7 @@ export function alertsBody({ lang, items, market, login, bot }) {
   return `<section class="wrap alerts-page" data-my-alerts data-market="${market}" data-login="${login}" data-items="${items}">
 <p class="alerts-breadcrumb"><a href="${market}">${tr('실시간 시세', 'Live market')}</a><span aria-hidden="true">/</span>${tr('내 알림', 'My alerts')}</p>
 <header class="alerts-hero">
-  <div class="alerts-hero-copy"><p class="alerts-eyebrow">MY WATCHLIST</p><h1>${tr('내 알림', 'My alerts')}<span class="alerts-free" data-alert-plan>FREE</span></h1><p>${tr('원하는 가격이 오면, 디스코드로.', 'Your price. Your item. Straight to Discord.')}<br><span>${tr('켜 둔 알림을 모아 보고, 조건을 간편하게 바꾸세요.', 'Keep your watchlist in one place and fine-tune your alerts.')}</span></p>
+  <div class="alerts-hero-copy"><p class="alerts-eyebrow">MY WATCHLIST</p><h1>${tr('내 알림', 'My alerts')}<span class="alerts-free" data-alert-plan>FREE</span></h1><p>${tr('원하는 가격에 매물이 뜨면 디스코드로 알려 드려요.', 'Get a Discord message when a listing hits your price.')}<br><span>${tr('아이템을 고르고 알림을 받을 가격을 정하세요.', 'Pick an item and set your target price.')}</span></p>
   <button type="button" class="alerts-button alerts-primary" data-alert-create>${icon('plus')}${tr('새 알림 추가', 'Add an alert')}</button></div>
   <div class="alerts-hero-art" aria-hidden="true"><div class="alerts-orbit"></div><div class="alerts-bell-tile">${icon('bell')}<span></span></div><div class="alerts-art-note">${icon('check')}<span>RIGHT PRICE. RIGHT TIME.</span></div></div>
 </header>

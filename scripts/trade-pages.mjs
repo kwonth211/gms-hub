@@ -23,7 +23,7 @@ export function sellBody({ lang, api, itemsUrl, marketUrl, megaphoneUrl }) {
   return `${hero({
     key: 'sell', tag: t('올리기 전에 10초', '10 seconds before you list'), h1: t('얼마에 올려야 팔릴까', 'What price sells?'),
     lead: t('아이템을 고르고 올릴 값을 적으세요. 최근 7일 동안 그 값에 나온 매물이 몇 개나 팔렸는지, 지금 올리면 몇 번째로 싼지 바로 나와요.', 'Pick an item and type your price. You get how many listings at that price sold over the last 7 days, and where yours would stand among what is on sale now.'),
-    placeholder: t('아이템 이름 (예: 장공 60%)', 'Item name (e.g. Gloves Attack 60%)'), pickLabel: t('아이템 찾기', 'Find an item'), quickLabel: t('많이 팔린 아이템', 'Selling most'),
+    placeholder: t('아이템 이름 (예: 장공 60%)', 'Item name'), pickLabel: t('아이템 찾기', 'Find an item'), quickLabel: t('많이 팔린 아이템', 'Selling most'),
     steps: [['bag', t('아이템 고르기', 'Pick the item'), t('이름, 초성, 줄임말 다 돼요.', 'Names and common short forms work.')],
       ['coin', t('값 적기', 'Type a price'), t('150만, 1.5m처럼 적어도 읽어요.', '1.5m and 250k are read too.')],
       ['star', t('팔린 비율 보기', 'Read the share sold'), t('막대를 누르면 그 값대로 바뀌어요.', 'Tap a bar to jump to that price.')]]
@@ -75,7 +75,7 @@ export function scrollProfitBody({ lang, api, itemsUrl, dataUrl, marketUrl, forg
   return `${hero({
     key: 'scroll', tag: t('바르기 전에 10초', '10 seconds before you scroll'), h1: t('작 손익 계산기', 'Scroll profit calculator'),
     lead: t('장비, 주문서, 개수를 고르세요. 지금 시세로 쓰는 돈, 나오는 장비, 다 팔았을 때 남는 돈이 바로 나와요.', 'Pick a piece, a scroll and how many. You get what you spend at today\'s prices, what comes out, and what is left after selling it all.'),
-    placeholder: t('장비 이름 (예: 노가다 목장갑)', 'Gear name (e.g. Work Gloves)'), pickLabel: t('장비 찾기', 'Find a piece of gear'), quickLabel: t('많이 거래되는 장비', 'Traded most'),
+    placeholder: t('장비 이름 (예: 노목)', 'Gear name'), pickLabel: t('장비 찾기', 'Find a piece of gear'), quickLabel: t('많이 거래되는 장비', 'Traded most'),
     steps: [['bag', t('장비 고르기', 'Pick the gear'), t('장갑, 무기, 방어구 다 돼요.', 'Gloves, weapons and armour.')],
       ['scroll', t('주문서 눌러서 채우기', 'Tap scrolls into the slots'), t('누를 때마다 한 장씩 들어가요.', 'One scroll per tap.')],
       ['coin', t('개수 넣고 남는 돈 보기', 'Set the amount, read what is left'), t('값은 전부 직접 고칠 수 있어요.', 'Every price can be edited.')]]
@@ -135,17 +135,17 @@ export function tradeBoardBody({ lang, api, itemsUrl, marketUrl, megaphoneUrl, s
   return `<section class="trd-hero trd-hero-board"><div class="wrap trd-hero-in">
 <div class="trd-hero-text"><span class="trd-tag">${spriteSvg('shop', 18)}${t('무료 · 로그인 없이', 'Free · no login')}</span>
 <h1>${t('팝니다·삽니다 장터', 'Buy and sell market')}</h1>
-<p class="lead">${t('아이템 이름으로 거래 글을 찾으세요. 올린 가격이 시세보다 싼지 비싼지 바로 볼 수 있어요.', 'Find buy and sell posts by item name. See how each offer compares with the market price.')}</p>
-<p class="trd-hero-cta"><button type="button" class="btn" data-tb-open>${spriteSvg('megaphone', 18)}<span>${t('팝니다·삽니다 올리기', 'Post a line')}</span></button></p></div>
+<p class="lead">${t('아이템 이름을 검색하세요. 거래 글마다 시세보다 얼마나 싸거나 비싼지 나와요.', 'Find buy and sell posts by item name. See how each offer compares with the market price.')}</p>
+<p class="trd-hero-cta"><button type="button" class="btn" data-tb-open>${spriteSvg('megaphone', 18)}<span>${t('거래 글 올리기', 'Post an offer')}</span></button></p></div>
 <div class="trd-stats-row">${stat('all', 'shop', t('올라온 글', 'posts'))}${stat('sell', 'coin', t('팝니다', 'selling'))}${stat('buy', 'bag', t('삽니다', 'buying'))}${stat('shops', 'shop', t('스캔된 상점', 'scanned shops'))}</div>
 </div></section>
 <div class="wrap trd-page" id="tb-page" data-api="${esc(api)}" data-items="${esc(itemsUrl)}" data-market="${esc(marketUrl)}">
-<form class="panel trd-post" id="tb-form" autocomplete="off" aria-label="${t('팝니다·삽니다 올리기', 'Post a buy or sell line')}" hidden>
+<form class="panel trd-post" id="tb-form" autocomplete="off" aria-label="${t('거래 글 올리기', 'Post a buy or sell line')}" hidden>
 <div class="trd-post-title"><h2>${t('올리기', 'Post')}</h2><button type="button" class="btn ghost small-btn" id="tb-close" aria-label="${t('올리기 닫기', 'Close the form')}">×</button></div>
 <div class="trd-post-grid">
 <div class="trd-post-main">
 <div class="trd-intent" role="group" aria-label="${t('종류', 'Kind')}"><button type="button" data-intent="sell" aria-pressed="true">${t('팝니다', 'Selling')}</button><button type="button" data-intent="buy" aria-pressed="false">${t('삽니다', 'Buying')}</button></div>
-<div class="trd-pick"><label class="trd-search-box">${SEARCH}<input id="trd-q" class="trd-search" type="search" role="combobox" aria-expanded="false" aria-controls="trd-opts" aria-autocomplete="list" placeholder="${t('아이템 이름 (예: 장공 60%)', 'Item name (e.g. Gloves Attack 60%)')}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="${t('아이템 찾기', 'Find an item')}"></label>
+<div class="trd-pick"><label class="trd-search-box">${SEARCH}<input id="trd-q" class="trd-search" type="search" role="combobox" aria-expanded="false" aria-controls="trd-opts" aria-autocomplete="list" placeholder="${t('아이템 이름 (예: 장공 60%)', 'Item name')}" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="${t('아이템 찾기', 'Find an item')}"></label>
 <ul class="trd-opts" id="trd-opts" role="listbox" aria-label="${t('아이템 찾기', 'Find an item')}" hidden></ul></div>
 <div class="trd-picked" id="tb-picked" hidden></div>
 <label class="trd-money"><span id="tb-price-label">${t('팔 값 (한 개)', 'Price for one')}</span><input id="tb-price" inputmode="decimal" autocomplete="off"><em>${t('메소', 'mesos')}</em></label>
@@ -209,7 +209,7 @@ export function owlBody({ lang, api, itemsUrl, marketUrl, tradeUrl, scanUrl }) {
   return `${hero({
     key: 'owl', tag: t('미네르바의 부엉이처럼', 'Like the Owl of Minerva'), h1: t('글클메 부엉이: 이 아이템 어디서 팔아?', 'MapleStory Classic Owl: who sells it?'),
     lead: t('아이템 이름을 넣으면 지금 자유시장에서 그 아이템을 파는 상점이 싼 순서로 나와요. 채널과 방 번호를 보고 바로 가서 사세요.', 'Type an item and every Free Market shop selling it now comes up, cheapest first, with channel and room. Go straight there and buy.'),
-    placeholder: t('찾을 아이템 (예: 장공 10%, 일비, 메탈 완드)', 'Item to find (e.g. Gloves Attack 10%, Ilbi)'), pickLabel: t('아이템 찾기', 'Find an item'), quickLabel: t('많이 찾는 아이템', 'Searched most'),
+    placeholder: t('아이템 이름 (예: 일비)', 'Item name'), pickLabel: t('아이템 찾기', 'Find an item'), quickLabel: t('많이 찾는 아이템', 'Searched most'),
     steps: [['bag', t('아이템 고르기', 'Pick the item'), t('이름, 초성, 줄임말 다 돼요.', 'Names and short forms work.')],
       ['coin', t('싼 상점 보기', 'See the cheapest'), t('시세보다 얼마나 싼지 같이 나와요.', 'Each price shows how far it is from the market.')],
       ['megaphone', t('찾아가서 사기', 'Go and buy'), t('채널·방으로 가거나 귓말을 복사하세요.', 'Go to the channel and room, or copy a whisper.')]]

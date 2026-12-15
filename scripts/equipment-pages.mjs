@@ -116,7 +116,7 @@ export function equipmentIndexBody(ctx, all) {
   }).join('');
   const shared = all.filter((e) => !e.job);
   return `<section class="page-head wrap"><h1>${ko ? '장비 찾기' : 'Equipment finder'}</h1><p class="lead">${ko
-    ? `지금 글클메에서 얻을 수 있는 장비 ${all.length}개를 직업, 부위, 레벨로 찾아요. 어느 몬스터가 떨어뜨리는지, 어떤 퀘스트가 주는지도 같이 보여요.`
+    ? `직업, 부위, 레벨로 장비 ${all.length}개를 검색하세요. 장비를 얻을 수 있는 몬스터와 퀘스트도 나와요.`
     : `${all.length} pieces of gear you can actually get in Classic World, by class, slot and level, with the monsters that drop them and the quests that give them.`}</p></section>
 <div class="wrap eq-page" data-eq>
 <div class="tool-cards">${cards}</div>

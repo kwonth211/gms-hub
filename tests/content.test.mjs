@@ -472,3 +472,17 @@ test('both built pages keep free alerts and no ads, with a Free/Plus comparison 
     assert.match(html,/plus-compare-title/);assert.match(html,/30/);assert.match(html,/10/);
   }
 });
+
+test('database shortcuts point to unique sections in every localized entry type', () => {
+  for (const lang of ['ko', 'en', 'ja', 'zh']) {
+    for (const entry of ['items/1032007-emerald-earrings', 'maps/10004030', 'monsters/61']) {
+      const html = read(`dist/${lang}/${entry}/index.html`);
+      const menus = [...html.matchAll(/<nav class="[^"]*section-links[^"]*"[^>]*>([\s\S]*?)<\/nav>/g)];
+      assert.equal(menus.length, 1, lang + '/' + entry);
+      const links = [...menus[0][1].matchAll(/href="#([^"]+)"/g)].map(m => m[1]);
+      assert.ok(links.length >= 2);
+      assert.equal(new Set(links).size, links.length);
+      for (const id of links) assert.equal(html.split(` id="${id}"`).length, 2, entry + '#' + id);
+    }
+  }
+});
