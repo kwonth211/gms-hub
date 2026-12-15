@@ -28,6 +28,7 @@ async function ask(q, lang, prev) {
   const p = await parseQuestion({ GEMINI_KEY: KEY }, String(q || '').slice(0, 200), call, prev && typeof prev === 'object' ? cleanParse(JSON.stringify(prev)) : null);
   if (!p) return [200, { error: 'busy', allowance: allowance(), text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now.' }];
   if (!again) { used++; seen.add(key); }
+  p.q = String(q || '');
   if (p.intent !== 'price') {
     const r = kbRoute(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-kb.json'), 'utf8')), p, ko, ITEMS);
     if (r) return [200, { ...r, allowance: allowance() }];

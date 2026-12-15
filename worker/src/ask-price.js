@@ -325,6 +325,9 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
     return null;
   }
   if (p.intent === 'training') {
+    // "메소 벌기 좋은 사냥터" without a level: the meso-farm page ranks monsters by what their drops sell for, per level band.
+    const meso = /메소|돈|meso|money/i.test(String(p.q || '') + ' ' + qs.join(' '));
+    if (!p.level && meso) return { text: (ko ? '💰 **메소 벌기 좋은 사냥터**\n레벨대마다 드랍템이 비싸게 팔리는 몬스터 순위가 있어요. 레벨을 알려 주면 그 레벨 사냥터를 바로 골라 드려요. 예: 40레벨 메소 사냥터' : '💰 **Meso farming spots**\nMonsters ranked by what their drops sell for, per level band. Tell me your level for spots at it, e.g. "level 40 meso farming".') + `\n${ko ? '레벨대별 메소 사냥터' : 'Meso farming by level'}: <${base}/tools/meso-farm/>` };
     if (!p.level) return { text: (ko ? '레벨을 같이 알려 주세요. 예: 35레벨 썬콜 사냥터 어디?' : 'Tell me your level too, e.g. "level 35 ice mage training spot?"') + `\n${ko ? '레벨·직업별 사냥터 추천' : 'Training spots by level and class'}: <${base}/tools/training/>` };
     const fam = JOB_FAMILY[p.job] || null;
     // Routes made for the asker's class come first, then routes for everyone.
@@ -333,7 +336,9 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
     const band = [[1, 10], [11, 20], [21, 30], [31, 40], [41, 50], [51, 60], [61, 80]].find(([a, b]) => p.level >= a && p.level <= b);
     const link = band ? `${base}/tools/training/level-${band[0]}-${band[1]}/` : `${base}/tools/training/`;
     if (!fit.length) return { text: (ko ? `${p.level}레벨에 맞는 사냥터를 아직 정리하지 못했어요.` : `No spots listed for level ${p.level} yet.`) + `\n<${link}>` };
-    return { text: (ko ? `⚔️ **${p.level}레벨 사냥터**\n` : `⚔️ **Training at level ${p.level}**\n`) + fit.slice(0, 4).map((r) => `- **${L(r.title)}** (Lv ${r.min}~${r.max}${r.party === 'solo' ? (ko ? ' · 솔로' : ' · solo') : r.party === 'preferred' ? (ko ? ' · 파티 추천' : ' · party') : ''}) · ${(ko ? r.mobs : r.mobsEn || r.mobs).slice(0, 3).join(', ')}\n  ${L(r.summary)}`).join('\n') + `\n${ko ? '전체 추천' : 'All spots'}: <${link}>` };
+    const r = { text: (ko ? `⚔️ **${p.level}레벨 사냥터**\n` : `⚔️ **Training at level ${p.level}**\n`) + fit.slice(0, 4).map((r) => `- **${L(r.title)}** (Lv ${r.min}~${r.max}${r.party === 'solo' ? (ko ? ' · 솔로' : ' · solo') : r.party === 'preferred' ? (ko ? ' · 파티 추천' : ' · party') : ''}) · ${(ko ? r.mobs : r.mobsEn || r.mobs).slice(0, 3).join(', ')}\n  ${L(r.summary)}`).join('\n') + `\n${ko ? '전체 추천' : 'All spots'}: <${link}>` };
+    if (meso) r.text += `\n💰 ${ko ? `${p.level}레벨대 드랍템이 비싸게 팔리는 몬스터` : `Monsters whose drops sell best near level ${p.level}`}: <${base}/tools/meso-farm/>`;
+    return r;
   }
   if (p.intent === 'skill') {
     // A 2nd-job class (클레릭 = 230) gets its 1st-job build for that path plus the 2nd-job build; a 1st-job class gets its builds.
@@ -453,6 +458,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   if (!env.GEMINI_KEY) return { error: 'off' };
   const p = await parseQuestion(env, q, call, prev);
   if (!p) return { error: 'busy', text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now. Try again shortly.' };
+  p.q = q;
   if (p.intent !== 'price') {
     const r = kbRoute(await kbLoad().catch(() => null), p, ko, p.intent === 'item' ? await items() : null);
     if (r) return r;
