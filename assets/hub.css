@@ -39,7 +39,11 @@ body {font-variant-numeric:tabular-nums}
 .sb .sb-group>summary,.sb .sb-home {font-size:.94rem;min-height:44px}
 .sb .sb-group li a:hover,.sb .sb-group>summary:hover {background:var(--panel-2)}
 .sb-fav[data-empty] .sb-fav-hint {line-height:1.5;font-size:.76rem}
-.hub-dock {display:none}
+.hub-dock,.mg-ticker > .presence,.mg-tk-short {display:none}
+@media(max-width:380px) {
+ .mg-ticker:has(.presence:not([hidden])) .mg-tk-full {display:none}
+ .mg-ticker:has(.presence:not([hidden])) .mg-tk-short {display:inline}
+}
 .hero-search .hero-toy-hint {top:auto!important;bottom:9px;color:#164456;text-shadow:0 0 4px white,0 1px 2px white}
 main :is(.panel,.market-panel,.site-card,.tool-card,.monster-card,.item-card,.spot,.quest-card,.collection-status,.scan-steps li,.mk-shops .trd-shop) {
  box-shadow:var(--hub-shadow);border-color:var(--line)
@@ -256,6 +260,18 @@ main .tr-filters .tr-job:hover {border-color:var(--action-text)}
  .header-inner .brand img {width:32px;height:32px}
  body .site-header .acct {margin:0}
  .site-header .brand>span,.site-header .presence {display:none}
+ /* Reserve the right edge of the ticker, leaving the toolbar free for account actions. */
+ .mg-ticker > .presence:not([hidden]) {
+  display:flex;align-items:center;gap:5px;order:0;flex:none;margin:0;padding:0 10px;height:100%;
+  border:0;border-inline-start:1px solid #ffffff35;border-radius:0;background:var(--tk-bg);
+  color:var(--tk-hi);font-size:.75rem;line-height:1.25;font-weight:650
+ }
+ .mg-ticker .presence .pr-now {display:inline;color:var(--tk-ink);font-size:.71rem}
+ .mg-ticker .presence .pr-label {display:none}
+ .mg-ticker .presence .pr-dot {width:7px;height:7px;background:#ff646b;animation:none}
+ .mg-ticker .presence .pr-dot::before,.mg-ticker .presence .pr-dot::after {display:none}
+ .mg-ticker .presence [data-site] {animation:none;font-size:.82rem;font-weight:800}
+
  .site-header :is(.acct-btn,.theme-toggle,.hs-open,.lang-current,.hs-ai-open,.sb-open) {min-height:40px}
  .hub-dock {display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:36;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 18px #18335009;height:var(--hub-dock);padding-bottom:env(safe-area-inset-bottom,0px)}
  .hub-dock a {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font-size:.74rem;font-weight:680;color:var(--muted);text-decoration:none;position:relative;line-height:1.4}

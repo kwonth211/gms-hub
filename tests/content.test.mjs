@@ -486,3 +486,16 @@ test('database shortcuts point to unique sections in every localized entry type'
     }
   }
 });
+
+test('mobile ticker and desktop toolbar each have a hidden counter for the shared presence feed', () => {
+  for (const lang of ['ko', 'en', 'ja', 'zh']) {
+    const html = read(`dist/${lang}/index.html`);
+    const ticker = html.slice(html.indexOf('<div class="mg-ticker"'), html.indexOf('<header class="site-header"'));
+    const header = html.slice(html.indexOf('<header class="site-header"'), html.indexOf('<main>'));
+    for (const region of [ticker, header]) {
+      assert.match(region, /class="presence" hidden>[^]*?<b data-site>0<\/b>/);
+      assert.equal(region.split('data-site>').length, 2);
+    }
+    assert.ok(ticker.indexOf('class="presence"') > ticker.indexOf('class="mg-tk-run"'));
+  }
+});

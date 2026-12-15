@@ -1138,11 +1138,10 @@ const SPECULATION = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches:
 function megaTicker(lang) {
   const ko = lang === 'ko';
   const url = href(langPath(lang, '/megaphone/'));
-  return `<div class="mg-ticker" data-href="${url}" data-lang="${lang}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}"><a class="mg-tk-label" href="${url}">${spriteSvg('megaphone', 18)}${ko ? '실시간 고확' : 'Live megaphones'}</a><div class="mg-tk-track" aria-label="${ko ? '최근 게임 확성기' : 'Latest game megaphones'}"><div class="mg-tk-run"></div></div><template class="mg-tk-icon">${spriteSvg('megaphone', 14)}</template></div>`;
+  return `<div class="mg-ticker" data-href="${url}" data-lang="${lang}" data-market="${esc(href(langPath(lang, '/tools/market/')))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}"><a class="mg-tk-label" href="${url}">${spriteSvg('megaphone', 18)}<span class="mg-tk-full">${ko ? '실시간 고확' : 'Live megaphones'}</span><span class="mg-tk-short">${ko ? '고확' : 'Megas'}</span></a><div class="mg-tk-track" aria-label="${ko ? '최근 게임 확성기' : 'Latest game megaphones'}"><div class="mg-tk-run"></div></div>${presencePill(lang)}<template class="mg-tk-icon">${spriteSvg('megaphone', 14)}</template></div>`;
 }
 
-// Live viewer count (assets/common.js fills it from the worker's presence room). Hidden until someone else is on the site,
-// and it only ever shows the real number of open pages.
+// The ticker on phones and the header on desktop share one presence connection in common.js.
 function presencePill(lang) {
   return lang === 'ko'
     ? '<p class="presence" hidden><i class="pr-dot" aria-hidden="true"></i><span class="pr-now">실시간</span><span class="pr-count"><b data-site>0</b>명</span><span class="pr-label"> 접속 중</span></p>'
