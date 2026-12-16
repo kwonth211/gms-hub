@@ -1289,6 +1289,9 @@ export default {
     // are noted (owner, 2026-12-08): AdSense rejected four times, each 5–6 days after submitting, with no site reason, and
     // we could not tell whether its crawler (Mediapartners-Google) ever opened a page. GET /internal/gcrawl lists them.
     if (new URL(req.url).hostname === 'gms-hub.com' && (path === '/' || path.startsWith('/ko/') || path.startsWith('/en/') || path === '/ko' || path === '/en')) {
+      // Mushie AI answers before 12/16 linked /ko|en/market/?item=… (no such page); send them to the market tool.
+      const mk = path.match(/^\/(ko|en)\/market\/?$/);
+      if (mk) return Response.redirect(`https://gms-hub.com/${mk[1]}/tools/market/${new URL(req.url).search}`, 301);
       if (GOOGLE_UA.test(req.headers.get('User-Agent') || '')) logBlock(env, req, 'gcrawl');
       return fetch(req);
     }

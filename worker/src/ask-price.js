@@ -518,13 +518,13 @@ export function itemInfo(kb, item, ko, site = 'https://gms-hub.com') {
   const d = kb.items?.[item.id];
   const base = `${site}/${ko ? 'ko' : 'en'}`;
   const name = ko ? item.ko || item.en : item.en;
-  if (!d) return { text: `🔎 **${name}**\n${ko ? '시세' : 'Prices'}: <${base}/market/?item=${item.id}>` };
+  if (!d) return { text: `🔎 **${name}**\n${ko ? '시세' : 'Prices'}: <${base}/tools/market/?item=${item.id}>` };
   const inc = d.inc ? Object.entries(d.inc).map(([k, v]) => `${ko ? STAT_KO[k] || k : STAT_EN[k] || k} +${v}`).join(', ') : '';
   return { text: [`🔎 **${name}**${d.lv ? ` · ${ko ? `${d.lv}레벨부터` : `Lv ${d.lv}`}` : ''}`,
     inc ? `📊 ${ko ? '기본 능력치' : 'Base stats'}: ${inc}${d.slots != null ? ` · ${ko ? `업횟 ${d.slots}` : `${d.slots} slots`}` : ''}` : '',
     d.sell ? `🏪 ${ko ? 'NPC 판매가' : 'NPC sell'}: ${nf(d.sell, ko)}` : '',
     d.by.length ? `🎁 ${ko ? '떨구는 몬스터' : 'Dropped by'}: ${d.by.map(([, k, e, lv]) => `${ko ? k : e}(Lv ${lv})`).join(', ')}` : '',
-    `${ko ? '자세히' : 'Details'}: <${base}/items/${d.p}/>`, `${ko ? '시세' : 'Prices'}: <${base}/market/?item=${item.id}>`].filter(Boolean).join('\n') };
+    `${ko ? '자세히' : 'Details'}: <${base}/items/${d.p}/>`, `${ko ? '시세' : 'Prices'}: <${base}/tools/market/?item=${item.id}>`].filter(Boolean).join('\n') };
 }
 const GEAR_WEAPONS = { 100: ['One-Handed Sword', 'Two-Handed Sword', 'One-Handed Axe', 'Two-Handed Axe', 'One-Handed Blunt Weapon', 'Two-Handed Blunt', 'Spear', 'Pole Arm'],
   110: ['One-Handed Sword', 'Two-Handed Sword', 'One-Handed Axe', 'Two-Handed Axe'], 120: ['One-Handed Sword', 'Two-Handed Sword', 'One-Handed Blunt Weapon', 'Two-Handed Blunt'], 130: ['Spear', 'Pole Arm'],
@@ -651,7 +651,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     else capNote = ko ? `\n⚠️ ${man(p.max_price, ko)} 이하로 파는 매물은 지금 없어요. 위는 조건에 가장 가까운 매물이에요.` : `\n⚠️ Nothing listed at or under ${nf(p.max_price)} right now; above are the closest listings.`;
   }
   const a = priceAnswer(rows, p);
-  const link = `https://gms-hub.com/${ko ? 'ko' : 'en'}/market/?item=${item.id}`;
+  const link = `https://gms-hub.com/${ko ? 'ko' : 'en'}/tools/market/?item=${item.id}`;
   // A scroll named without its grade ("전신 dex", 12/15 answered only 하급): the other grades' prices too.
   let grades = '';
   const stem = /scroll/i.test(item.en || '') && !/\d\s*(%|퍼)|하급|중급|상급|혼돈|lesser|intermediate|advanced|chaos/i.test(q) ? String(item.en).split(':')[0] : '';
@@ -687,7 +687,7 @@ async function gearTypeAnswer(env, kb, p, ko) {
     const res = await listings(env, new URLSearchParams({ item: String(g[0]), state: 'all', days: '30', limit: '100' })).catch(() => ({ rows: [] }));
     const a = (res.rows || []).length ? priceAnswer(res.rows, p) : null;
     const mid = a && (a.sold || a.ask);
-    lines.push(`- **${ko ? g[1] : g[2]}**: ${mid ? `${a.sold ? (ko ? '팔린 가격' : 'sold') : (ko ? '판매 중' : 'asking')} ${man(mid.mid, ko)} (${mid.n}${ko ? '건' : ''})${a.exact ? '' : (ko ? ' · 가장 가까운 옵션' : ' · closest options')}` : (ko ? '최근 30일 매물 없음' : 'no listings in 30 days')} · <${base}/market/?item=${g[0]}>`);
+    lines.push(`- **${ko ? g[1] : g[2]}**: ${mid ? `${a.sold ? (ko ? '팔린 가격' : 'sold') : (ko ? '판매 중' : 'asking')} ${man(mid.mid, ko)} (${mid.n}${ko ? '건' : ''})${a.exact ? '' : (ko ? ' · 가장 가까운 옵션' : ' · closest options')}` : (ko ? '최근 30일 매물 없음' : 'no listings in 30 days')} · <${base}/tools/market/?item=${g[0]}>`);
   }
   return { ok: true, parsed: p, text: lines.join('\n') };
 }
