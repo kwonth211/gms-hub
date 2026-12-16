@@ -8,6 +8,7 @@ import { spriteSvg, heroScene, spriteDataPng } from './sprites.mjs';
 import { monsterIndex, monsterDetail, monsterPath, monsterName, mapPath, bossIndex } from './monster-pages.mjs';
 import { buildWorkbooks } from './workbooks.mjs';
 import { collectMaps, mapDetail, mapIndex, mapName, regionName } from './map-pages.mjs';
+import { buildAskDocs } from './build-ask-docs.mjs';
 import { NEWBIE_HUB, NEWBIE_PAGES, newbiePath, newbieHubBody, newbiePageBody, newbieTermsLd, newbieRoadmap } from './newbie-pages.mjs';
 import { collectQuests, questIndex, questBestBody, questMoneyBody, questPath, questName, setQuestGuides, areaName as questArea } from './quest-pages.mjs';
 import { questGuideData, questGuideBody } from './quest-guide.mjs';
@@ -5126,4 +5127,6 @@ write('assets/ask-kb.json', JSON.stringify({
   })(),
   routes: training.routes.map((r) => ({ id: r.id, min: r.level.min, max: r.level.max, jobs: r.jobs, party: r.party, title: r.title, summary: r.summary, mobs: r.mobs.map((m) => m.ko), mobsEn: r.mobs.map((m) => m.en) })),
 }));
+// Mushie AI reading list: every page and data card as short passages (scripts/build-ask-docs.mjs), after all pages exist.
+console.log(`ask-docs: ${buildAskDocs(out)} passages`);
 console.log(`Built ${PAGES.length * LANGS.length} pages + ${MONSTERS.monsters.length * LANGS.length} monster pages + ${MAPS.length * LANGS.length} map pages + ${ITEM_PAGES.length * LANGS.length} item pages, ${SITE_COUNT} sites into dist/ (${BUILD_DATE})`);

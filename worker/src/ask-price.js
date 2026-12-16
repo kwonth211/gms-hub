@@ -6,6 +6,7 @@
 import { browseListings } from './market-browser.js';
 import { entitlement } from './plus-access.js';
 import { indexEntry, searchEntries, koreanScrollQuery } from '../../assets/search-index.js';
+import { ragAnswer } from './ask-rag.js';
 
 // Daily questions by plan (owner 2026-12-15: "무료는 0번 디스코드 5번 2900원 50번"). Counted per Discord account per KST day.
 export const ASK_LOGIN = 5, ASK_PLUS = 50;
@@ -296,7 +297,7 @@ const nf = (n, ko) => Number(n).toLocaleString(ko ? 'ko-KR' : 'en-US');
 // 31,500만 reads badly: 1억 and up is written in 억 (3.15억), below in 만 (85만).
 const man = (n, ko) => (!ko || n < 10000 ? nf(n, ko) : n >= 1e8 ? `${(Math.round(n / 1e6) / 100).toLocaleString('ko-KR')}억` : `${(Math.round(n / 1000) / 10).toLocaleString('ko-KR')}만`);
 export function answerText(item, p, a, ko = true, link = '') {
-  const name = ko ? item.ko : item.en;
+  const name = (ko ? item.ko || item.en : item.en || item.ko) || `#${item.id}`;
   const EN = { PAD: 'ATT', MAD: 'M.ATT', PDD: 'DEF', MDD: 'M.DEF', MHP: 'HP', MMP: 'MP', ACC: 'Accuracy', EVA: 'Avoid', CRT: 'Crit' };
   const want = [...Object.entries(p.stats).map(([k, v]) => (ko ? `${KO_STAT[k]} ${v}` : `${v} ${EN[k] || k}`)), ...p.focus.map((k) => (ko ? `${KO_STAT[k]} 주문서` : `${EN[k] || k} scrolls`)),
     p.successes !== null ? (ko ? `${p.successes}작` : `+${p.successes}`) : '', p.slots_left !== null ? (ko ? `업횟 ${p.slots_left}` : `${p.slots_left} slots left`) : '',
@@ -592,12 +593,19 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   q = String(q || '').trim().slice(0, 200);
   if (q.length < 2) return { error: 'empty' };
   if (!env.GEMINI_KEY) return { error: 'off' };
+  call ||= relayFetch(env);
   const p = await parseQuestion(env, q, call, prev);
   if (!p) return { error: 'busy', text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now. Try again shortly.' };
   p.q = q;
+  // Everything but a price: the rule-based answer, then the model rewrites it with the site's passages (ask-rag.js).
+  // A small-talk question with no matching passage keeps the short "what I answer" note.
+  const rag = async (rule) => {
+    const g = await ragAnswer({ q, p, ko, call, models: MODELS, rule: rule?.ok ? rule.text : null }).catch(() => null);
+    return g && !g.none ? { ok: true, parsed: p, text: g.text, rag: true } : g?.none && !rule?.ok ? { error: 'item', parsed: p, text: g.text, rag: true } : null;
+  };
   if (p.intent !== 'price') {
     const r = kbRoute(await kbLoad().catch(() => null), p, ko, await items());
-    if (r) return r;
+    if (r) return (p.intent === 'other' && r.text === OTHER(ko) ? null : await rag(r)) || r;
   }
   const list = await items();
   let item = findItem(list, p);
@@ -616,6 +624,8 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   if (!item && p.intent === 'price') {
     const kb = await kbLoad().catch(() => null);
     const a = kb && (kbAnswer(kb, { ...p, intent: 'monster' }, ko) || kbAnswer(kb, { ...p, intent: 'quest' }, ko));
+    const g = await rag(a ? { ok: true, text: a.text } : null);
+    if (g?.ok) return g;
     if (a) return { ok: true, parsed: p, text: a.text };
   }
   if (!item) return { error: 'item', parsed: p, text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?` : `Could not find that item${p.item_en ? ` (${p.item_en})` : ''}. Ask with the in-game name, e.g. "Work Gloves 5 attack price?"` };

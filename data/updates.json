@@ -2,6 +2,19 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "mushie-reads-site",
+      "version": "0.12.8",
+      "level": "patch",
+      "date": "2026-12-16",
+      "path": "/",
+      "ko": "머쉬AI가 사이트 글을 읽고 답해요",
+      "en": "Mushie AI answers from the whole site",
+      "desc": {
+        "ko": "머쉬AI가 공략, 퀘스트, 몬스터, 맵, 아이템 설명을 모두 찾아 읽고 질문에 맞춰 답해요. \"커파 1단계 정답\", \"나무 심기 몇 개 모아?\"처럼 물으면 그 부분만 골라 알려 주고, 근거 페이지 링크를 붙여요. 사이트에 없는 내용은 지어내지 않고 없다고 말해요. 시세는 지금처럼 실제 매물로 계산해요.",
+        "en": "Mushie AI now reads our guides, quests, monsters, maps and items and answers your exact question, like \"KPQ stage 1 answers\" or \"how many saplings for Planting Trees\", with a link to the page. It says so when the site has nothing, and prices still come from live listings."
+      }
+    },
+    {
       "id": "mushie-quests-ko",
       "version": "0.12.7",
       "level": "patch",

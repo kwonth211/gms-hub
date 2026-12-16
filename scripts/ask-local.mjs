@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { askKey, askPrice, cleanParse, setKbLoader, setListings, ASK_LOGIN, ASK_PLUS } from '../worker/src/ask-price.js';
+import { setDocsLoader } from '../worker/src/ask-rag.js';
 
 const ROOT = path.resolve('dist'), LIVE = 'https://gms-hub-votes.kwonth211.workers.dev';
 const KEY = fs.readFileSync(path.join(os.homedir(), '.config/gms-hub/gemini-key'), 'utf8').trim();
@@ -32,6 +33,7 @@ async function ask(q, lang, prev) {
   return [200, { ...r, allowance: allowance() }];
 }
 setKbLoader(async () => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-kb.json'), 'utf8')));
+setDocsLoader(async () => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-docs.json'), 'utf8')).docs);
 setListings(async (env, params) => fetch(`${LIVE}/market/listings?${params}`, { headers: SITE }).then((x) => x.json()));
 
 http.createServer(async (req, res) => {
