@@ -6139,3 +6139,6 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .scan-ask-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}
 .scan-ask-grid button{min-height:40px;border-radius:8px;border:1px solid var(--line,#ccc);background:var(--panel,#fff);color:inherit;font-weight:700;font-size:1rem;cursor:pointer}
 .scan-ask-grid button:hover,.scan-ask-grid button:focus-visible{border-color:#e8772e;background:#e8772e;color:#fff}
+/* Mushie AI box (owner 12/16 "포커스창 안 나오게, 안 이쁘다"): no ring inside the box while typing; the box keeps its own border. */
+.ask-lab-form input:focus, .ask-lab-form input:focus-visible, .hs-form input:focus, .hs-form input:focus-visible { outline: none !important; box-shadow: none !important; }
+.search-box.ask-lab-form:focus-within { box-shadow: none; }
