@@ -638,6 +638,12 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     const seen = new Set(rows.map((r) => r.id));
     rows = [...rows, ...(cheap.rows || []).filter((r) => !seen.has(r.id))];
   }
+  // "장갑 공격력 주문서 10퍼 퀘스트" (12/16, answered with the scroll's price): the quests that give or need that item.
+  if (/퀘스트|퀘(?![가-힣])|quest/i.test(q)) {
+    const kb = await kbLoad().catch(() => null);
+    const qa = kb && kbAnswer(kb, { ...p, intent: 'quest', q: item.ko || item.en, topic: null, topic_ko: null, topic_en: null, keywords: [item.en, item.ko].filter(Boolean) }, ko);
+    if (qa && /퀘스트 아이템|quest item|주는 퀘스트|모아 오는 퀘스트|give it|ask for it/.test(qa.text)) return (await rag({ ok: true, text: qa.text })) || { ok: true, parsed: p, text: qa.text };
+  }
   // "100만 이하로 팔고 있는 곳" (12/16): only listings at or under the ceiling, still for sale.
   let capNote = '';
   if (p.max_price) {

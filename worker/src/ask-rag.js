@@ -134,5 +134,8 @@ export async function ragAnswer({ q, p, ko, call, models, rule = null, debug = n
   const nums = (text.replace(/<[^>]+>/g, '').match(/\d[\d,]{2,}/g) || []).map((n) => n.replace(/,/g, ''));
   if (nums.some((n) => !all.includes(n))) { debug?.('numbers', nums.filter((n) => !all.includes(n)), text); return null; }
   if (!/<https:\/\/gms-hub\.com/.test(text)) { const u = sources.find((s) => s.url)?.url; if (u) text += `\n${ko ? '자세히' : 'Details'}: <${u}>`; }
+  // "네," only answers a yes/no question ("30 파이터 사냥터 알려줘" got "네, …" on 12/16).
+  const yesNo = /(줌|돼|되나|나요|있어|있나|맞아|가능|떨궈|떨어뜨려|줘\s*\?|해\s*\?)\s*\??\s*$/.test(q.trim()) && !/(알려|찾아|보여|추천해|가르쳐|정리해)\s*줘/.test(q);
+  if (!yesNo) text = text.replace(/^(네|아니요),\s*/, '').replace(/^(Yes|No),\s*/, '');
   return { text: text.replace(/\n{3,}/g, '\n\n'), sources };
 }
