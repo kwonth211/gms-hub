@@ -108,3 +108,15 @@ load();
 bar.hidden = false;
 root.classList.add('qc-js');
 paint();
+// "/quests/#q10422" (a quest named by the AI search): open that card and bring it into view.
+const openHash = () => {
+  const id = (location.hash.match(/^#q(\d+)$/) || [])[1];
+  const row = id && rows.find((r) => r.dataset.q === id && r.offsetParent !== null) || (id && rows.find((r) => r.dataset.q === id));
+  if (!row) return;
+  row.hidden = false;
+  const d = row.querySelector('details');
+  if (d) d.open = true;
+  row.scrollIntoView({ block: 'center' });
+};
+openHash();
+addEventListener('hashchange', openHash);

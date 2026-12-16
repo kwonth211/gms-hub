@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { askKey, parseQuestion, cleanParse, findItem, priceAnswer, answerText, kbRoute, ASK_LOGIN, ASK_PLUS } from '../worker/src/ask-price.js';
+import { askKey, askPrice, cleanParse, setKbLoader, setListings, ASK_LOGIN, ASK_PLUS } from '../worker/src/ask-price.js';
 
 const ROOT = path.resolve('dist'), LIVE = 'https://gms-hub-votes.kwonth211.workers.dev';
 const KEY = fs.readFileSync(path.join(os.homedir(), '.config/gms-hub/gemini-key'), 'utf8').trim();
@@ -26,26 +26,13 @@ async function ask(q, lang, prev) {
   const allowance = () => ({ plus: PLUS, limit: LIMIT, used, left: Math.max(0, LIMIT - used) });
   const key = askKey(q, prev), again = seen.has(key);
   if (used >= LIMIT && !again) return [429, { error: 'quota', allowance: allowance(), text: ko ? `오늘 질문 ${LIMIT}번을 다 썼어요.` : `You used all ${LIMIT} questions today.` }];
-  const p = await parseQuestion({ GEMINI_KEY: KEY }, String(q || '').slice(0, 200), call, prev && typeof prev === 'object' ? cleanParse(JSON.stringify(prev)) : null);
-  if (!p) return [200, { error: 'busy', allowance: allowance(), text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now.' }];
+  // The worker's own askPrice, with listings from the live worker and the knowledge file from dist/ (no mirrored logic).
   if (!again) { used++; seen.add(key); }
-  p.q = String(q || '');
-  if (p.intent !== 'price') {
-    const r = kbRoute(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-kb.json'), 'utf8')), p, ko, ITEMS);
-    if (r) return [200, { ...r, allowance: allowance() }];
-  }
-  const item = findItem(ITEMS, p);
-  if (!item) return [200, { error: 'item', parsed: p, allowance: allowance(), text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요.` : 'Could not find that item.' }];
-  const r = await fetch(`${LIVE}/market/listings?item=${item.id}&state=all&days=30&limit=100`, { headers: SITE }).then((x) => x.json());
-  let rows = r.rows || [];
-  if (p.clean === true) {
-    const c = await fetch(`${LIVE}/market/listings?item=${item.id}&state=all&days=7&limit=100&sort=price`, { headers: SITE }).then((x) => x.json()).catch(() => ({ rows: [] }));
-    const seen = new Set(rows.map((x) => x.id));
-    rows = [...rows, ...(c.rows || []).filter((x) => !seen.has(x.id))];
-  }
-  const a = priceAnswer(rows, p);
-  return [200, { ok: true, parsed: p, item, allowance: allowance(), text: answerText(item, p, a, ko, `https://gms-hub.com/${ko ? 'ko' : 'en'}/market/?item=${item.id}`) }];
+  const r = await askPrice({ GEMINI_KEY: KEY }, String(q || ''), lang, async () => ITEMS, call, prev && typeof prev === 'object' ? cleanParse(JSON.stringify(prev)) : null);
+  return [200, { ...r, allowance: allowance() }];
 }
+setKbLoader(async () => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-kb.json'), 'utf8')));
+setListings(async (env, params) => fetch(`${LIVE}/market/listings?${params}`, { headers: SITE }).then((x) => x.json()));
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');

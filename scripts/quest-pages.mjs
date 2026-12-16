@@ -11,7 +11,8 @@ let GUIDE_OF = new Map();
 export const setQuestGuides = (map) => { GUIDE_OF = map; };
 export const questPath = (q) => (GUIDE_OF.has(q.id) ? `/quests/${GUIDE_OF.get(q.id)}/` : null);
 // A quest's name, linked to its guide when it has one.
-export const questName = (q, link, attrs = '') => { const p = questPath(q); return p ? `<a href="${link(p)}"${attrs}>${esc(q.name)}</a>` : `<span${attrs}>${esc(q.name)}</span>`; };
+// Korean pages show the Korean client name (data/quest-names.json) with the English one on hover.
+export const questName = (q, link, attrs = '', ko = false) => { const p = questPath(q), n = esc(ko && q.ko ? q.ko : q.name), a = ko && q.ko ? `${attrs} title="${esc(q.name)}"` : attrs; return p ? `<a href="${link(p)}"${a}>${n}</a>` : `<span${a}>${n}</span>`; };
 const AREA_KO = {
   'Maple Island': '메이플 아일랜드', 'Lith Harbor': '리스항구', Henesys: '헤네시스', Ellinia: '엘리니아', Perion: '페리온', 'Kerning City': '커닝시티',
   Sleepywood: '슬리피우드', 'Florina Beach': '플로리나 비치', 'Victoria Island': '빅토리아 아일랜드', 'Forgotten Hollow': '포가튼 할로우',
@@ -27,12 +28,12 @@ function jobsLabel(jobs, lang) {
   return fam.map((f) => JOB[lang === 'ko' ? 'ko' : 'en'][f] || f).join(', ');
 }
 
-export function collectQuests(raw, { buildDate }) {
+export function collectQuests(raw, { buildDate, names = {} }) {
   const quests = raw.quests.map((q) => {
     const s = q.requirementToStart || {}, c = q.requirementToComplete || {}, r = q.rewardOnComplete || {};
     return {
       // A few client names carry U+FFFD where a non-breaking space was lost in encoding.
-      id: q.id, name: q.name.replace(/\uFFFD/g, ' ').replace(/ {2,}/g, ' ').trim(), area: q.areaName || 'Victoria Island',
+      id: q.id, name: q.name.replace(/\uFFFD/g, ' ').replace(/ {2,}/g, ' ').trim(), ko: names[q.id] || null, area: q.areaName || 'Victoria Island',
       lv: s.levelMinimum || 0, jobs: s.jobs || [], startNpc: s.npcId, endNpc: c.npcId,
       prereq: (s.quests || []).filter((x) => x.state === 2).map((x) => x.id),
       bring: (c.items || []).filter((i) => i.count > 0), hunt: c.mobs || [],
@@ -171,7 +172,7 @@ export function questCard(c, q, { rank = 0, money = null } = {}) {
     money ? [ko ? '남는 메소' : 'Profit', `<b class="qc-net">+${kmoney(money.net, ko)}</b>`] : null
   ].filter(Boolean);
   const rewards = `${facts.length ? `<dl class="qc-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${q.gets.length ? `<ul class="qc-items">${q.gets.map((g) => itemLi(g, false)).join('')}</ul>${onePick ? `<p class="qc-note">${q.gets.some((g) => g.job != null) ? (ko ? '직업에 맞는 하나를 받아요.' : 'You get the one for your class.') : ko ? `${q.gets.length}개 중 하나를 받아요.${money && money.priced.length > 1 ? ' 보상 값은 평균이에요.' : ''}` : `You get one of these ${q.gets.length}.${money && money.priced.length > 1 ? ' The reward value is their average.' : ''}`}</p>` : ''}` : ''}${!facts.length && !q.gets.length ? `<p>${ko ? '보상 정보가 없어요.' : 'No listed reward.'}</p>` : ''}`;
-  const ref = (id) => { const x = c.byId.get(id); return x ? `<li data-ref="${x.id}">${questName(x, c.link, ' translate="no"')}${x.lv ? ` <small>Lv. ${x.lv}</small>` : ''}</li>` : ''; };
+  const ref = (id) => { const x = c.byId.get(id); return x ? `<li data-ref="${x.id}">${questName(x, c.link, ' translate="no"', ko)}${x.lv ? ` <small>Lv. ${x.lv}</small>` : ''}</li>` : ''; };
   const info = [
     [ko ? '지역' : 'Area', esc(area)],
     [ko ? '시작 레벨' : 'Start level', q.lv ? `Lv. ${q.lv}` : (ko ? '제한 없음' : 'Any')],
@@ -186,7 +187,7 @@ export function questCard(c, q, { rank = 0, money = null } = {}) {
   return `<li class="qc${rank ? ` qc-r${rank}` : ''}${q.expired ? ' is-expired' : ''}" data-q="${q.id}" data-lv="${q.lv || 1}" data-exp="${q.exp}"${money ? ` data-net="${money.net}"` : ''}><details><summary>
 <input type="checkbox" class="qc-box" aria-label="${ko ? '이 퀘스트 완료 표시' : 'Mark this quest done'}">
 <span class="qc-who"><span class="qc-rank">${rank ? `<span class="qc-medal${rank <= 3 ? ` m${rank}` : ''}">${rank}</span>` : ''}<span class="qc-lv">Lv. ${q.lv || 1}</span></span><span class="qc-face">${npcId != null ? `<img class="qc-npc" src="https://maplestory.io/api/MCW/1/npc/${npcId}/icon" alt="" loading="lazy" decoding="async">` : ''}</span></span>
-<span class="qc-title"><b>${questName(q, c.link, ' translate="no"')}${tags}</b><small>${who.map((w, i) => (i === 1 ? `<span translate="no">${esc(w)}</span>` : esc(w))).join(' · ')}</small></span>
+<span class="qc-title"><b>${questName(q, c.link, ' translate="no"', ko)}${tags}</b><small>${who.map((w, i) => (i === 1 ? `<span translate="no">${esc(w)}</span>` : esc(w))).join(' · ')}</small></span>
 <span class="qc-meta"><span class="qc-need"><i class="qc-lab">${ko ? '조건' : 'Needs'}</i>${need}</span><span class="qc-pay"><i class="qc-lab">${money ? (ko ? '남는 메소' : 'Profit') : (ko ? '보상' : 'Reward')}</i>${pay}</span></span>
 <span class="qc-chev" aria-hidden="true"></span></summary>
 <div class="qc-body"><div><h3>${ko ? '해야 할 일' : 'What to do'}</h3>${todo}${q.starts.filter((i) => !q.bring.some((b) => b.id === i.id)).length ? `<h4>${ko ? '시작할 때 받는 아이템' : 'Given at the start'}</h4><ul class="qc-items">${q.starts.filter((i) => !q.bring.some((b) => b.id === i.id)).map((g) => itemLi(g, false)).join('')}</ul>` : ''}</div>

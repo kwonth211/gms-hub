@@ -2,6 +2,19 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "mushie-quests-ko",
+      "version": "0.12.7",
+      "level": "patch",
+      "date": "2026-12-16",
+      "path": "/quests/",
+      "ko": "퀘스트 이름을 한국어로, 머쉬AI 답 보강",
+      "en": "Mushie AI answers quests, drops and gear kinds",
+      "desc": {
+        "ko": "퀘스트 목록에 한국어 이름이 보여요. 머쉬AI에 \"나무 심기\"처럼 퀘스트 이름을 물으면 시작 NPC, 모아 올 것, 보상을 바로 알려 줘요. \"식물 샘플\" 같은 퀘스트 아이템은 그걸 모으는 퀘스트를 찾아 줘요. \"타우로스피어가 일비 줘?\"에는 네·아니요부터 답해요. \"40제 아대 3작\"은 그 레벨 아대를 종류별로 시세와 함께 보여 줘요. \"노목 노작 100만 이하\"는 그 값 아래로 파는 매물만 골라 줘요. 주문서는 다른 등급 값도 같이 나와요.",
+        "en": "Ask Mushie AI a quest name for its start NPC, what to bring and rewards. Ask about a quest item to see which quests need it. \"Does Mushmom drop Ilbi?\" gets a yes or no first. \"Level 40 claw +7\" lists each level 40 claw with its price. \"Under 1m\" shows only listings at or below that price. Scrolls show the other grades' prices too."
+      }
+    },
+    {
       "id": "mobile-mushie-ask",
       "version": "0.12.6",
       "level": "patch",

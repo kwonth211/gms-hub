@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-23",
- "source": "https://maplestory.io/api/MCW/1/item",
+ "updated": "2026-12-16",
+ "source": "https://maplestory.io/api/MCW/1.2/item",
  "items": {
   "4031000": {
    "en": "Sera's Mirror",
@@ -113,6 +113,14 @@
   "4031027": {
    "en": "Hero's Gladius",
    "ko": "영웅의 글라디우스"
+  },
+  "4031028": {
+   "en": "Zelya's Map Fragment",
+   "ko": "젤리아의 지도 조각"
+  },
+  "4031029": {
+   "en": "Ominous Rotten Branch",
+   "ko": "불길한 썩은 나뭇가지"
   },
   "4031030": {
    "en": "Rina's Unagi Special",
@@ -286,6 +294,10 @@
    "en": "Glowing Mushroom",
    "ko": "빛나는 버섯"
   },
+  "4031088": {
+   "en": "Rotten Root Fragment",
+   "ko": "썩은 뿌리 조각"
+  },
   "4031089": {
    "en": "Lewis's Letter",
    "ko": "루이스의 편지"
@@ -301,6 +313,10 @@
   "4031092": {
    "en": "Chief Stan's Letter",
    "ko": "촌장 스탄의 편지"
+  },
+  "4031093": {
+   "en": "Luminous Magical Resonance",
+   "ko": "빛나는 마법 공명"
   },
   "4031111": {
    "en": "Mrs. Ming Ming's Cooking Recipe",
@@ -410,14 +426,45 @@
    "en": "Very Dry Branch",
    "ko": "바짝 마른 나뭇가지"
   },
+  "4031138": {
+   "en": "Glowspore Lamp",
+   "ko": "빛나는 포자 램프"
+  },
+  "4031139": {
+   "en": "Winter Supply Bundle",
+   "ko": "겨울 보급품 꾸러미"
+  },
   "4031140": {
-   "en": "Hearthkeeper's Journal"
+   "en": "Hearthkeeper's Journal",
+   "ko": "불씨지기의 일지"
   },
   "4031141": {
-   "en": "Elda's Name-Charm"
+   "en": "Elda's Name-Charm",
+   "ko": "엘다의 이름 부적"
   },
   "4031142": {
-   "en": "Elda's Last Message"
+   "en": "Elda's Last Message",
+   "ko": "엘다의 마지막 메시지"
+  },
+  "4031143": {
+   "en": "Alston's Ledger Page",
+   "ko": "올스턴의 장부 페이지"
+  },
+  "4031144": {
+   "en": "Untainted Mushroom Cap",
+   "ko": "오염되지 않은 버섯 갓"
+  },
+  "4031145": {
+   "en": "Myen's Ward Scrolls",
+   "ko": "미엔의 결계 주문서"
+  },
+  "4031151": {
+   "en": "Maple Leaf",
+   "ko": "단풍잎"
+  },
+  "4031250": {
+   "en": "Glowspore Ward",
+   "ko": "빛나는 포자 결계"
   }
  }
 }

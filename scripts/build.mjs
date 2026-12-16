@@ -624,7 +624,7 @@ const MAPS = collectMaps(MONSTERS.monsters);
 // Map pictures and coordinates (scripts/fetch-map-layouts.py); a map without them simply has no map section.
 const MAP_LAYOUTS = fs.existsSync(path.join(root, 'data/map-layouts.json')) ? readJson('data/map-layouts.json').maps : {};
 const QUEST_RAW = readJson('data/quests-raw.json');
-const QUESTS = collectQuests(QUEST_RAW, { buildDate: BUILD_DATE });
+const QUESTS = collectQuests(QUEST_RAW, { buildDate: BUILD_DATE, names: readJson('data/quest-names.json').ko });
 // Names of quest-only items (scripts/fetch-quest-items.mjs); they are not in items.json because they cannot be traded.
 const QUEST_ITEMS = readJson('data/quest-items.json').items;
 // Quest guides (/quests/<slug>/), one per data/quest-guides/*.json: steps from the client's quest data, places, routes and
@@ -4232,7 +4232,7 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
       mobPic: (id) => (MOB_GIF.has(id) ? href(`/assets/monsters/${id}.gif`) : null) };
     write(path.join(lang, 'quests', 'index.html'), page({
       lang, pageKey: 'quests', pagePath: '/quests/',
-      title: lang === 'ko' ? '글클메 퀘스트 정리: 레벨별 퀘스트 343개·보상·필요 아이템 | GMS Hub' : 'MapleStory Classic World Quests: Levels, Rewards & Requirements | GMS Hub',
+      title: lang === 'ko' ? `글클메 퀘스트 정리: 레벨별 퀘스트 ${QUESTS.filter((q) => !q.expired).length}개·보상·필요 아이템 | GMS Hub` : 'MapleStory Classic World Quests: Levels, Rewards & Requirements | GMS Hub',
       desc: lang === 'ko' ? `글로벌 메이플스토리 클래식 월드 퀘스트 ${QUESTS.length}개를 지역별로 정리했어요. 시작 레벨, 모아 올 아이템과 그 아이템을 떨어뜨리는 몬스터, 보상 EXP와 메소까지.` : `All ${QUESTS.length} MapleStory Classic World quests by area: start level, items to bring and who drops them, monsters to hunt, EXP and meso rewards.`,
       body: questIndex({ c: questCtx, quests: QUESTS, guides: QUEST_GUIDES, promo: hhPromo(lang) }), modules: ['quest-check.js'],
       ld: [breadcrumbLd(lang, lang === 'ko' ? '퀘스트' : 'Quests', '/quests/')]
@@ -5107,11 +5107,23 @@ write('assets/ask-kb.json', JSON.stringify({
     .filter(Boolean),
   mobs: MONSTERS.monsters.filter((m) => m.status !== 'unplaced').map((m) => ({ id: m.id, ko: m.ko, en: m.en, aka: m.aka || [], lv: m.lv, hp: m.hp, exp: m.exp, boss: !!m.boss,
     locs: (m.locations || []).filter((l) => l.availability === 'open').slice(0, 3).map((l) => [l.ko || l.en, l.en]),
-    drops: (m.drops || []).slice(0, 10).map((d) => [d.itemId, d.ko || d.en, d.en]) })),
+    // Every drop (the answer shows 8), so "타우로스피어가 일비 줘?" can be answered no with confidence.
+    drops: (m.drops || []).slice(0, 80).map((d) => [d.itemId, d.ko || d.en, d.en]) })),
   guides: [...QUEST_GUIDES.map(({ guide: g, data }) => ({ slug: g.slug, title: g.title, h1: g.h1, lead: g.lead, level: g.level, ids: data.chains.flatMap((c) => c.steps.map((s) => s.id)) })),
     { slug: 'best-meso', title: { ko: '돈 버는 퀘스트 순위', en: 'Best meso quests' }, aka: ['돈 버는 퀘스트', '메소 퀘스트', '돈퀘', 'meso quest'], lead: { ko: '메소가 가장 많이 남는 퀘스트를 순서대로 모았어요.', en: 'Quests that leave the most meso, ranked.' }, level: { ko: '전 레벨', en: 'All levels' }, ids: [] },
     { slug: 'best-exp', title: { ko: '경험치 퀘스트 순위', en: 'Best EXP quests' }, aka: ['경험치 퀘스트', '경험치 많이 주는 퀘스트', '경퀘', 'exp quest'], lead: { ko: '경험치를 가장 많이 주는 퀘스트를 순서대로 모았어요.', en: 'Quests that give the most EXP, ranked.' }, level: { ko: '전 레벨', en: 'All levels' }, ids: [] }],
-  quests: QUESTS.filter((q) => !q.expired).map((q) => [q.id, q.name, q.area, q.lv]),
+  // Quests with both names and what the quest card shows (start NPC, what to bring or hunt, rewards), so the AI search can
+  // answer "나무 심기" or "식물 샘플" itself (12/16: only English names were known and these fell through to wrong pages).
+  quests: (() => {
+    const itemById = new Map(itemsData.items.map((i) => [i.id, i])), mobById = new Map(MONSTERS.monsters.map((m) => [m.id, m]));
+    const iname = (id) => { const i = itemById.get(id) || QUEST_ITEMS[id]; return i ? [i.ko || i.en, i.en] : null; };
+    const npc = (id) => { const n = id != null && QUEST_RAW.npcs[id]; return n ? [n.ko || n.en, n.en] : null; };
+    const list = (xs, nm) => xs.map((x) => { const n = nm(x.id); return n ? [...n, Math.abs(x.count)] : null; }).filter(Boolean);
+    return QUESTS.filter((q) => !q.expired).map((q) => ({ id: q.id, en: q.name, ko: q.ko, area: [questArea(q.area, 'ko'), q.area], lv: q.lv,
+      npc: npc(q.startNpc), end: q.endNpc !== q.startNpc ? npc(q.endNpc) : null, bring: list(q.bring, iname),
+      hunt: list(q.hunt, (id) => { const m = mobById.get(id); return m ? [m.ko || m.en, m.en] : null; }),
+      exp: q.exp, meso: q.meso, gets: list(q.gets, iname), guide: questPath(q) }));
+  })(),
   routes: training.routes.map((r) => ({ id: r.id, min: r.level.min, max: r.level.max, jobs: r.jobs, party: r.party, title: r.title, summary: r.summary, mobs: r.mobs.map((m) => m.ko), mobsEn: r.mobs.map((m) => m.en) })),
 }));
 console.log(`Built ${PAGES.length * LANGS.length} pages + ${MONSTERS.monsters.length * LANGS.length} monster pages + ${MAPS.length * LANGS.length} map pages + ${ITEM_PAGES.length * LANGS.length} item pages, ${SITE_COUNT} sites into dist/ (${BUILD_DATE})`);

@@ -97,3 +97,25 @@ test('the same question again is free; gear picks what the class can wear', asyn
   assert.match(t, /위저드 완드/); assert.doesNotMatch(t, /보닌|높은 완드|방패/); assert.match(t, /법사 모자/); assert.match(t, /equipment\/magician\//);
   assert.match(kbAnswer(kb, { ...base, intent: 'gear', job: null, level: 35 }, true).text, /직업을 같이/);
 });
+
+test('quests by Korean name, quest items, drop yes/no and page matches that cover the question (12/16 misses)', async () => {
+  const { kbAnswer, cleanParse } = await import('../worker/src/ask-price.js');
+  const q = (id, ko, en, extra = {}) => ({ id, ko, en, area: ['페리온', 'Perion'], lv: 17, npc: ['윈스턴', 'Winston'], end: null, bring: [], hunt: [], exp: 982, meso: 555, gets: [], guide: null, ...extra });
+  const kb = { mobs: [{ id: 53, ko: '타우로스피어', en: 'Taurospear', aka: [], lv: 75, hp: 1, exp: 1, boss: false, locs: [], drops: [[4000001, '타우로스피어의 뿔', 'Taurospear Horn']] },
+    { id: 700000, ko: '머쉬맘', en: 'Mushmom', aka: [], lv: 40, hp: 1, exp: 1, boss: true, locs: [['다른 사람의 집', 'House']], drops: [[2070005, '일비 표창', 'Ilbi Throwing-Stars']] }],
+    guides: [], routes: [], quests: [q(10407, '식물 화석 연구', 'Research on Plant Fossils', { bring: [['식물 샘플', 'Plant Sample', 8]] }), q(10410, '화석 연구 진행 상황', 'Progress on Fossil Research'), q(10422, '나무 심기', 'Planting Trees', { bring: [['묘목', 'Sapling', 50]] })],
+    pages: [['ko', '/report/', '글클메 주간 리포트: 이번 주 오른 템', '한 주 시세'], ['en', '/guides/shumi/', 'Shumi jump quests', 'skill points and jumps']] };
+  const base = { stats: {}, focus: [], successes: null, slots_left: null, clean: null, item_ko: null, item_en: null, keywords: [] };
+  const t = (p, ko = true) => kbAnswer(kb, { ...base, ...p }, ko)?.text || '';
+  assert.match(t({ intent: 'quest', q: '나무 심기', topic: '나무 심기' }), /나무 심기\*\* \(Planting Trees\)[\s\S]*묘목 50개[\s\S]*quests\/#q10422/);
+  assert.match(t({ intent: 'quest', q: '화석 연구 진행', topic: '화석 연구' }), /화석 연구 진행 상황/);
+  assert.match(t({ intent: 'quest', q: '식물 샘플', topic: '식물 샘플' }), /모아 오는 퀘스트:\n- 식물 화석 연구/);
+  assert.match(t({ intent: 'monster', topic: '타우로스피어', item_ko: '일비 표창' }), /^❌ 아니요[\s\S]*머쉬맘/);
+  assert.match(t({ intent: 'monster', topic: '머쉬맘', item_ko: '일비 표창' }), /^✅ 네/);
+  assert.match(t({ intent: 'page', keywords: ['주간리포트', 'weekly report'] }), /\/ko\/report\//);
+  assert.equal(t({ intent: 'page', keywords: ['pet mp skill'] }, false), '');
+  // "크리 1상옵" is a crit value, not one scroll success; a price ceiling and a gear kind are read.
+  const p = cleanParse('{"intent":"price","stats":{"CRT":1},"clean":true,"max_price":1000000,"gear_type":"claw","level":40}');
+  assert.deepEqual([p.stats, p.max_price, p.gear_type, p.level], [{ CRT: 1 }, 1000000, 'claw', 40]);
+  assert.equal(cleanParse('{"gear_type":"rocket"}').gear_type, null);
+});

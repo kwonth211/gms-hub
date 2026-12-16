@@ -85,15 +85,22 @@ export async function askForUser(env, user, q, lang, items, prev = null) {
   return { ...r, allowance: allow };
 }
 
+// gear_type (parsed) -> item sub-category names in items.json.
+const GEAR_TYPES = { claw: ['Claw'], dagger: ['Dagger'], bow: ['Bow'], crossbow: ['Crossbow'], wand: ['Wand'], staff: ['Staff'], spear: ['Spear'], polearm: ['Pole Arm'],
+  '1h-sword': ['One-Handed Sword'], '2h-sword': ['Two-Handed Sword'], '1h-axe': ['One-Handed Axe'], '2h-axe': ['Two-Handed Axe'], '1h-blunt': ['One-Handed Blunt Weapon'], '2h-blunt': ['Two-Handed Blunt'],
+  shield: ['Shield'], hat: ['Hat'], top: ['Top'], bottom: ['Bottom'], overall: ['Overall'], shoes: ['Shoes'], glove: ['Glove'], cape: ['Cape'], earrings: ['Earrings'] };
 const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const STATS = ['STR', 'DEX', 'INT', 'LUK', 'PAD', 'MAD', 'PDD', 'MDD', 'MHP', 'MMP', 'ACC', 'EVA', 'Speed', 'Jump'];
-const KO_STAT = { STR: '힘', DEX: '덱', INT: '인트', LUK: '럭', PAD: '공', MAD: '마', PDD: '물방', MDD: '마방', MHP: 'HP', MMP: 'MP', ACC: '명중', EVA: '회피', Speed: '이속', Jump: '점프' };
+const KO_STAT = { CRT: '크리', STR: '힘', DEX: '덱', INT: '인트', LUK: '럭', PAD: '공', MAD: '마', PDD: '물방', MDD: '마방', MHP: 'HP', MMP: 'MP', ACC: '명중', EVA: '회피', Speed: '이속', Jump: '점프' };
 export const PROMPT = `Output one JSON object only, nothing else. Parse this MapleStory Classic (GMS) Free Market price question.
-Schema: {"intent":"price"|"gear"|"item"|"monster"|"quest"|"training"|"skill"|"page"|"other","keywords":[str],"topic":str|null,"topic_ko":str|null,"topic_en":str|null,"level":int|null,"job":str|null,"item_query":str|null,"item_ko":str|null,"item_en":str|null,"stats":{STAT:int},"focus":[STAT],"successes":int|null,"slots_left":int|null,"clean":bool|null}
+Schema: {"intent":"price"|"gear"|"item"|"monster"|"quest"|"training"|"skill"|"page"|"other","keywords":[str],"topic":str|null,"topic_ko":str|null,"topic_en":str|null,"level":int|null,"job":str|null,"item_query":str|null,"item_ko":str|null,"item_en":str|null,"stats":{STAT:int},"focus":[STAT],"successes":int|null,"slots_left":int|null,"clean":bool|null,"max_price":int|null,"gear_type":str|null}
 "stats" = stat values the asker states with a number (노목 공5 -> {"PAD":5}). "focus" = stats named without a number, or the stat their scrolls raise.
 A stat followed by % (덱10%, 공60%, 이속 10%) names the SCROLL used, not a stat value: put that stat in focus, never in stats.
-STAT keys: STR DEX INT LUK PAD MAD PDD MDD MHP MMP ACC EVA Speed Jump.
-English: "+N", "N passes" or "scrolled N times" = N scroll successes, never a stat ("+3 work gloves" -> successes 3, no stats). Korean slang: N작 or N상 = N scroll successes ("2상" -> successes 2, "냄뚜 2상" -> 냄비 뚜껑 with successes 2), 업횟 N = N slots left, 초벌/노작 = clean (no scroll used), 떡작 = heavily scrolled, 정옵 = average base stats,
+STAT keys: STR DEX INT LUK PAD MAD PDD MDD MHP MMP ACC EVA Speed Jump CRT (CRT = critical rate: 크리, 크리티컬, crit).
+"N상옵" or "N 상옵" names a bonus stat value, never scroll successes ("크리 1상옵" -> stats {"CRT":1}).
+"max_price" = a price ceiling in meso ("100만 이하" -> 1000000, "under 2m" -> 2000000, "5천 이하" -> 5000).
+"gear_type" = the weapon or armor kind when the asker names a kind and a level instead of an item ("level 40 claw", "40제 아대", "35제 활"): one of claw dagger bow crossbow wand staff spear polearm 1h-sword 2h-sword 1h-axe 2h-axe 1h-blunt 2h-blunt shield hat top bottom overall shoes glove cape earrings; then "level" = that required level and item names stay null.
+English: "+N", "N passes" or "scrolled N times" = N scroll successes, never a stat ("+3 work gloves" -> successes 3, no stats). "X with N passes of a 60% attack scroll" asks for X scrolled N times: the item is X (focus PAD, successes N), not the scroll. Korean slang: N작 or N상 = N scroll successes ("2상" -> successes 2, "냄뚜 2상" -> 냄비 뚜껑 with successes 2), 업횟 N = N slots left, 초벌/노작 = clean (no scroll used), 떡작 = heavily scrolled, 정옵 = average base stats,
 공 = PAD, 마/마력 = MAD, 덱 = DEX, 힘 = STR, 럭 = LUK, 인 = INT, 이속 = Speed, 점프 = Jump, 명중 = ACC, 회피 = EVA.
 "intent": price = what an item costs or where to buy it; monster = a monster's level, HP, EXP, where it lives or what it drops ("머쉬맘 어디 나와?", "주황버섯 드랍"); quest = how to do a quest ("아르웬 퀘스트 어떻게 해?", "장공 퀘스트"); training = where to hunt for a level or class ("35레벨 썬콜 사냥터"); skill = a class's skill tree, skill build or SP order ("클레릭 스킬트리", "썬콜 스킬 뭐 찍어"); gear = which equipment to wear or buy for a class or level ("썬콜 아이템 추천", "35 표도 장비 뭐 껴?", "클레릭 무기 추천"); item = facts about an item that are not its price: required level, stats, upgrade slots, NPC sell price, how to get it ("노목 몇 렙부터 껴?", "일비 어디서 구해?"); page = any other MapleStory Classic question a game info site can answer (job choice, scroll rates, boxes, crafting, maps, events, guides, calculators, news); other = small talk or unrelated to the game.
 "keywords" = 1-4 short search words for the question in Korean AND English ("전직 어디서 해?" -> ["전직","job advancement"]).
@@ -131,7 +138,7 @@ export async function parseQuestion(env, q, call = relayFetch(env), prev = null)
   const p = await parseRaw(env, q, call, prev);
   // Slots and successes only when the asker said them ("초벌 노목" must not become 업횟 7 by the model's guess).
   if (p && !/업횟|업글|업그레이드|슬롯|slot|upgrade/i.test(q) && !(prev && prev.slots_left !== null)) p.slots_left = null;
-  if (p && !/\d\s*(작|상|pass|success)|\+\s*\d|scrolled/i.test(q) && !(prev && prev.successes !== null)) p.successes = null;
+  if (p && !/\d\s*(작|상(?!옵)|pass|success)|\+\s*\d|scrolled/i.test(q) && !(prev && prev.successes !== null)) p.successes = null;
   return p;
 }
 async function parseRaw(env, q, call, prev) {
@@ -155,7 +162,7 @@ export function cleanParse(text) {
   let raw; try { raw = JSON.parse(text.slice(i, j + 1)); } catch { return null; }
   const int = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);
   const stats = {};
-  for (const [k, v] of Object.entries(raw.stats || {})) if (STATS.includes(k) && int(v, -99, 5000) !== null) stats[k] = v;
+  for (const [k, v] of Object.entries(raw.stats || {})) if ((STATS.includes(k) || k === 'CRT') && int(v, -99, 5000) !== null) stats[k] = v;
   const INTENTS = ['price', 'gear', 'item', 'monster', 'quest', 'training', 'skill', 'page', 'other'];
   const s40 = (v) => (typeof v === 'string' ? v.slice(0, 40) : null);
   return {
@@ -167,6 +174,7 @@ export function cleanParse(text) {
     item_en: typeof raw.item_en === 'string' ? raw.item_en.slice(0, 60) : null,
     stats, focus: (Array.isArray(raw.focus) ? raw.focus : []).filter((k) => STATS.includes(k) && !(k in stats)).slice(0, 3),
     successes: int(raw.successes, 0, 20), slots_left: int(raw.slots_left, 0, 20), clean: typeof raw.clean === 'boolean' ? raw.clean : null,
+    max_price: int(raw.max_price, 1, 1e11), gear_type: typeof raw.gear_type === 'string' && GEAR_TYPES[raw.gear_type] ? raw.gear_type : null,
   };
 }
 
@@ -289,10 +297,10 @@ const nf = (n, ko) => Number(n).toLocaleString(ko ? 'ko-KR' : 'en-US');
 const man = (n, ko) => (!ko || n < 10000 ? nf(n, ko) : n >= 1e8 ? `${(Math.round(n / 1e6) / 100).toLocaleString('ko-KR')}억` : `${(Math.round(n / 1000) / 10).toLocaleString('ko-KR')}만`);
 export function answerText(item, p, a, ko = true, link = '') {
   const name = ko ? item.ko : item.en;
-  const EN = { PAD: 'ATT', MAD: 'M.ATT', PDD: 'DEF', MDD: 'M.DEF', MHP: 'HP', MMP: 'MP', ACC: 'Accuracy', EVA: 'Avoid' };
+  const EN = { PAD: 'ATT', MAD: 'M.ATT', PDD: 'DEF', MDD: 'M.DEF', MHP: 'HP', MMP: 'MP', ACC: 'Accuracy', EVA: 'Avoid', CRT: 'Crit' };
   const want = [...Object.entries(p.stats).map(([k, v]) => (ko ? `${KO_STAT[k]} ${v}` : `${v} ${EN[k] || k}`)), ...p.focus.map((k) => (ko ? `${KO_STAT[k]} 주문서` : `${EN[k] || k} scrolls`)),
     p.successes !== null ? (ko ? `${p.successes}작` : `+${p.successes}`) : '', p.slots_left !== null ? (ko ? `업횟 ${p.slots_left}` : `${p.slots_left} slots left`) : '',
-    p.clean ? (ko ? '노작' : 'clean') : ''].filter(Boolean).join(' · ');
+    p.clean ? (ko ? '노작' : 'clean') : '', p.max_price ? (ko ? `${man(p.max_price, ko)} 이하` : `under ${nf(p.max_price)}`) : ''].filter(Boolean).join(' · ');
   if (!a) return ko ? `**${name}**: 최근 30일 동안 옵션이 읽힌 매물이 없어요.` : `**${name}**: no listings with read options in the last 30 days.`;
   // A scroll or potion has no options: the model's guessed stats are not shown.
   const lines = [`🔎 **${name}**${want && !a.plain ? ` · ${want}` : ''}`];
@@ -342,7 +350,22 @@ const nameHit = (names, qs) => {
   }
   return null;
 };
+const questLink = (x, base) => (x.guide ? `${base}${x.guide}` : `${base}/quests/#q${x.id}`);
+function questCard(x, ko, base) {
+  const L = (pair) => (ko ? pair[0] : pair[1]), many = (list) => list.map((i) => `${L(i)} ${nf(i[2], ko)}${ko ? '개' : ''}`).join(', ');
+  const gets = x.gets.length > 4 ? `${many(x.gets.slice(0, 3))} ${ko ? `외 ${x.gets.length - 3}가지 (직업에 맞는 것)` : `and ${x.gets.length - 3} more (by class)`}` : many(x.gets);
+  const pay = [x.exp ? `EXP ${nf(x.exp, ko)}` : '', x.meso ? `${ko ? '메소' : 'meso'} ${nf(x.meso, ko)}` : '', gets].filter(Boolean).join(' · ');
+  return { text: [`📜 **${ko ? x.ko || x.en : x.en}**${ko && x.ko ? ` (${x.en})` : ''} · Lv ${x.lv || 1} · ${L(x.area)}`,
+    x.npc ? `🙋 ${ko ? '시작' : 'Start'}: ${L(x.npc)}${x.end ? ` → ${ko ? '완료' : 'turn in'}: ${L(x.end)}` : ''}` : '',
+    x.bring.length ? `📦 ${ko ? '모아 올 것' : 'Bring'}: ${many(x.bring)}` : '',
+    x.hunt.length ? `⚔️ ${ko ? '잡을 몬스터' : 'Hunt'}: ${x.hunt.map((m) => `${L(m)} ${nf(m[2], ko)}${ko ? '마리' : ''}`).join(', ')}` : '',
+    !x.bring.length && !x.hunt.length ? (ko ? '💬 NPC와 대화하거나 물건을 전달하면 끝나요.' : '💬 Done by talking to the NPC or delivering something.') : '',
+    pay ? `🎁 ${ko ? '보상' : 'Reward'}: ${pay}` : '',
+    `${x.guide ? (ko ? '단계별 공략' : 'Step-by-step guide') : (ko ? '퀘스트 도감' : 'Quest list')}: <${questLink(x, base)}>`].filter(Boolean).join('\n') };
+}
 export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
+  // A knowledge file from before 12/16 lists quests as [id, name, area, lv] (the cached copy can outlive a deploy).
+  if (Array.isArray(kb.quests?.[0])) kb.quests = kb.quests.map(([id, en, area, lv]) => ({ id, en, ko: null, area: [area, area], lv, npc: null, end: null, bring: [], hunt: [], exp: 0, meso: 0, gets: [], guide: null }));
   const L = (o) => (o ? (ko ? o.ko || o.en : o.en || o.ko) : '');
   const base = `${site}/${ko ? 'ko' : 'en'}`;
   const qs = [p.topic, p.topic_ko, p.topic_en, p.item_ko, p.item_en, ...(p.keywords || [])].filter(Boolean);
@@ -354,14 +377,20 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
       for (const q of qs) { const hit = searchEntries(kb._mobIndex, String(q).replace(/드랍템?|드롭|어디|체력|경험치/g, '').trim())[0]; if (hit) { mob = kb.mobs.find((m) => m.id === hit.id); break; } }
     }
     // "빨간 달팽이 껍질 누가 떨궈?": the monsters dropping that item.
+    let verdict = '';
     if (p.item_ko || p.item_en) {
       const it = norm(p.item_ko || p.item_en);
-      const droppers = kb.mobs.filter((m) => m.drops.some(([, k, e]) => norm(k) === it || norm(e) === it || (it.length >= 3 && (norm(k).includes(it) || norm(e).includes(it)))));
-      if (droppers.length && (!mob || !mob.drops.some(([, k, e]) => norm(k).includes(it) || norm(e).includes(it))))
-        return { text: (ko ? `🎁 **${p.item_ko || p.item_en}** 떨구는 몬스터:\n` : `🎁 Monsters that drop **${p.item_en || p.item_ko}**:\n`) + droppers.slice(0, 6).map((m) => `- ${L(m)} · Lv ${m.lv}${m.locs[0] ? ` · ${ko ? m.locs[0][0] : m.locs[0][1]}` : ''} · <${base}/monsters/${m.id}/>`).join('\n') };
+      const has = (m) => m.drops.some(([, k, e]) => norm(k) === it || norm(e) === it || (it.length >= 3 && (norm(k).includes(it) || norm(e).includes(it))));
+      const droppers = kb.mobs.filter(has);
+      const whoDrops = droppers.slice(0, 6).map((m) => `- ${L(m)} · Lv ${m.lv}${m.locs[0] ? ` · ${ko ? m.locs[0][0] : m.locs[0][1]}` : ''} · <${base}/monsters/${m.id}/>`).join('\n');
+      const itName = ko ? p.item_ko || p.item_en : p.item_en || p.item_ko;
+      // "타우로스피어가 일비 줘?" (12/15: answered only with who drops 일비, so the asker asked again): yes or no first.
+      if (mob && has(mob)) verdict = ko ? `✅ 네, ${L(mob)}는 ${itName}을(를) 떨궈요.` : `✅ Yes, ${L(mob)} drops ${itName}.`;
+      else if (mob) verdict = (ko ? `❌ 아니요, ${L(mob)}는 ${itName}을(를) 안 떨궈요.` : `❌ No, ${L(mob)} does not drop ${itName}.`) + (droppers.length ? (ko ? `\n🎁 ${itName} 떨구는 몬스터:\n` : `\n🎁 Monsters that drop ${itName}:\n`) + whoDrops : '');
+      else if (droppers.length) return { text: (ko ? `🎁 **${itName}** 떨구는 몬스터:\n` : `🎁 Monsters that drop **${itName}**:\n`) + whoDrops };
     }
     if (!mob) return null;
-    return { text: [`👾 **${L(mob)}**${mob.boss ? (ko ? ' (보스)' : ' (boss)') : ''} · Lv ${mob.lv} · HP ${nf(mob.hp, ko)} · ${ko ? '경험치' : 'EXP'} ${nf(mob.exp, ko)}`,
+    return { text: [verdict,`👾 **${L(mob)}**${mob.boss ? (ko ? ' (보스)' : ' (boss)') : ''} · Lv ${mob.lv} · HP ${nf(mob.hp, ko)} · ${ko ? '경험치' : 'EXP'} ${nf(mob.exp, ko)}`,
       mob.locs.length ? `📍 ${ko ? '나오는 곳' : 'Found in'}: ${mob.locs.map((l) => (ko ? l[0] : l[1])).join(', ')}` : '',
       mob.drops.length ? `🎁 ${ko ? '드랍' : 'Drops'}: ${mob.drops.slice(0, 8).map((d) => (ko ? d[1] : d[2])).join(', ')}` : '',
       `${ko ? '자세히' : 'Details'}: <${base}/monsters/${mob.id}/>`].filter(Boolean).join('\n') };
@@ -372,8 +401,27 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
       // "커파" sits in brackets: "동료의 증명 공략 (커파 귀고리 60%)".
       || nameHit(kb.guides.map((x) => [x, [x.title.ko, x.title.en]]), qs);
     if (g) return { text: `📜 **${L(g.title)}** · ${L(g.level)}\n${L(g.lead)}\n${ko ? '단계별 공략' : 'Step-by-step guide'}: <${base}/quests/${g.slug}/>` };
-    const q = nameHit(kb.quests.map((x) => [x, [x[1]]]), qs);
-    if (q) return { text: `📜 **${q[1]}**${q[3] ? ` · Lv ${q[3]}` : ''}${q[2] ? ` · ${q[2]}` : ''}\n${ko ? '조건·보상·필요 아이템은 퀘스트 도감에 있어요' : 'Requirements, rewards and items are in the quest list'}: <${base}/quests/>` };
+    // Every quest by its Korean or English client name ("나무 심기", "발굴단원 샨의 부탁"), then one slipped letter.
+    // The asker's own words first: the model may shorten "화석 연구 진행" to "화석 연구", which names another quest.
+    // Small talk ("안녕") is checked against the asker's own words only, never the model's guesses.
+    let q = nameHit(kb.quests.map((x) => [x, [x.ko, x.en]]), [String(p.q || '').replace(/[?!.~]+$/, ''), ...(p.strict ? [] : qs)].filter(Boolean));
+    if (!q) {
+      kb._questIndex ||= kb.quests.map((x) => indexEntry({ type: 'quest', id: x.id, title: x.ko || x.en, names: [x.ko, x.en] }));
+      // Long names only: a slipped letter in "hello" is not the quest "Welcome to the Hollow".
+      if (!p.strict) for (const w of qs.filter((w) => { const n = norm(String(w).replace(FILLER, '')); return /[가-힣]/.test(n) ? n.length >= 3 : n.length >= 7; })) { const hit = searchEntries(kb._questIndex, String(w).replace(FILLER, '').trim())[0]; if (hit) { q = kb.quests.find((x) => x.id === hit.id); break; } }
+    }
+    if (q) return questCard(q, ko, base);
+    // A quest item ("식물 샘플"): the quests that ask for it or hand it out.
+    const want = (p.strict ? [p.q] : [p.q, ...qs]).filter(Boolean).map((w) => norm(String(w).replace(FILLER, ''))).filter((w) => w.length >= 2);
+    const named = (list) => list.some(([k, e]) => want.includes(norm(k)) || want.includes(norm(e)));
+    const needs = kb.quests.filter((x) => named(x.bring)), gives = kb.quests.filter((x) => named(x.gets) && !needs.includes(x));
+    if (needs.length || gives.length) {
+      const it = [...needs.flatMap((x) => x.bring), ...gives.flatMap((x) => x.gets)].find(([k, e]) => want.includes(norm(k)) || want.includes(norm(e)));
+      const line = (x) => `- ${ko ? x.ko || x.en : x.en} · Lv ${x.lv} · ${ko ? x.area[0] : x.area[1]}${x.npc ? ` · ${ko ? x.npc[0] : x.npc[1]}` : ''} · <${questLink(x, base)}>`;
+      return { text: [`📦 **${ko ? it[0] : it[1]}**${ko ? ' · 퀘스트 아이템' : ' · quest item'}`,
+        needs.length ? (ko ? '이 아이템을 모아 오는 퀘스트:' : 'Quests that ask for it:') : '', ...needs.slice(0, 4).map(line),
+        gives.length ? (ko ? '이 아이템을 주는 퀘스트:' : 'Quests that give it:') : '', ...gives.slice(0, 3).map(line)].filter(Boolean).join('\n') };
+    }
     return null;
   }
   if (p.intent === 'training') {
@@ -447,14 +495,23 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
       // A word in the title's head (before the colon) is what the page is about: "2차 전직: …" beats "궁수 육성: …, 2차 전직".
       const ti = norm(x[2]), head = norm(x[2].split(/[:：]/)[0]), de = norm(x[3]);
       return [x, words.reduce((n, w) => n + (ti.includes(w) ? 3 : 0) + (head.includes(w) ? 2 : 0) + (de.includes(w) ? 1 : 0), 0) - x[1].split('/').length * 0.1];
-    }).filter(([, n]) => n >= 2.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    }).filter(([, n]) => n >= 2.5)
+      // Most of the asked words must be on the page ("Pet mp skill" landed on a jump-quest guide that only says "skill", 12/16).
+      // Counted per asked phrase (the Korean and the English one each): a phrase counts when all its words are on the page.
+      .filter(([x]) => {
+        const hay = norm(x[2]) + ' ' + norm(x[3]);
+        const groups = [p.topic, p.topic_ko, p.topic_en, ...(p.keywords || [])].filter(Boolean).map((w) => [norm(w), ...String(w).split(/[\s·:,/]+/).map(norm).filter(Boolean)]);
+        const hit = (g) => hay.includes(g[0]) || g.slice(1).every((w) => hay.includes(w.replace(/(의|와|과|을|를|은|는)$/, '')));
+        return groups.filter(hit).length >= Math.ceil(groups.length / 2);
+      })
+      .sort((a, b) => b[1] - a[1]).slice(0, 3);
     if (!scored.length) return null;
     return { text: (ko ? '📚 이 페이지에 답이 있어요:\n' : '📚 These pages answer it:\n') + scored.map(([x]) => `- **${x[2]}**${x[3] ? `\n  ${x[3]}` : ''}\n  <${site}/${lang}${x[1] === '/' ? '/' : x[1]}>`).join('\n') };
   }
   return null;
 }
 // Facts about one item (not its price): level, stats, slots, NPC price, who drops it.
-const STAT_EN = { PAD: 'ATT', MAD: 'M.ATT', PDD: 'DEF', MDD: 'M.DEF', ACC: 'ACC' };
+const STAT_EN = { PAD: 'ATT', MAD: 'M.ATT', PDD: 'DEF', MDD: 'M.DEF', ACC: 'ACC', CRT: 'Crit' };
 const STAT_KO = { STR: '힘', DEX: '덱스', INT: '인트', LUK: '럭', PAD: '공격력', MAD: '마력', PDD: '물방', MDD: '마방', ACC: '명중', EVA: '회피', MHP: 'HP', MMP: 'MP', Speed: '이속', Jump: '점프' };
 export function itemInfo(kb, item, ko, site = 'https://gms-hub.com') {
   const d = kb.items?.[item.id];
@@ -501,9 +558,11 @@ export function kbRoute(kb, p, ko, list) {
     if (it && kb && it.cat === 'Equip') return { ok: true, parsed: p, text: itemInfo(kb, it, ko).text };
     if (it) return null;
   }
+  // "전신 dex" read as a gear question without a class: the words name a scroll, so it is a price question.
+  if (p.intent === 'gear' && !p.job && list) { const it = findItem(list, p); if (it && it.cat !== 'Equip') return null; }
   if (!kb) return { ok: true, parsed: p, text: OTHER(ko) };
   // "커파 하는 법" is read as a page question, but a quest guide named by those words answers it better.
-  const a = (p.intent === 'page' ? kbAnswer(kb, { ...p, intent: 'quest' }, ko) : null) || kbAnswer(kb, p, ko) || (p.intent !== 'page' && p.intent !== 'other' ? kbAnswer(kb, { ...p, intent: 'page' }, ko) : null);
+  const a = (p.intent === 'page' || p.intent === 'other' ? kbAnswer(kb, { ...p, intent: 'quest', strict: p.intent === 'other' }, ko) : null) || kbAnswer(kb, p, ko) || (p.intent !== 'page' && p.intent !== 'other' ? kbAnswer(kb, { ...p, intent: 'page' }, ko) : null);
   if (a) return { ok: true, parsed: p, text: a.text };
   if (p.intent === 'other') return { ok: true, parsed: p, text: OTHER(ko) };
   // Nothing in the guides, but the words name an item ("실타래" read as a monster question, 12/15): answer its price.
@@ -525,6 +584,9 @@ let kbLoad = async () => {
   return kbCache;
 };
 export const setKbLoader = (fn) => { kbLoad = fn; };
+// The local test server (scripts/ask-local.mjs) reads listings from the live worker instead of D1.
+let listings = browseListings;
+export const setListings = (fn) => { listings = fn; };
 export async function askPrice(env, q, lang, items, call, prev = null) {
   const ko = lang !== 'en';
   q = String(q || '').trim().slice(0, 200);
@@ -538,7 +600,18 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     if (r) return r;
   }
   const list = await items();
-  const item = findItem(list, p);
+  let item = findItem(list, p);
+  // A follow-up that names a new item ("+4 slain" after a claw question, 12/15) can lose it in the merge: read it fresh.
+  if (!item && prev) {
+    const fresh = await parseQuestion(env, q, call, null);
+    if (fresh) { fresh.q = q; const it = findItem(list, fresh); if (it || fresh.gear_type) { Object.assign(p, fresh); item = it; } }
+  }
+  // "level 40 claw with 7 passes of 60% attack": no item name, a kind and a level. Each item of that kind and level, priced.
+  if (!item && p.gear_type && p.level) {
+    const kb = await kbLoad().catch(() => null);
+    const r = kb && await gearTypeAnswer(env, kb, p, ko);
+    if (r) return r;
+  }
   // A price question with no item name may still be a monster, quest or page question ("타우로마시스 드랍" read as price).
   if (!item && p.intent === 'price') {
     const kb = await kbLoad().catch(() => null);
@@ -546,18 +619,62 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     if (a) return { ok: true, parsed: p, text: a.text };
   }
   if (!item) return { error: 'item', parsed: p, text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?` : `Could not find that item${p.item_en ? ` (${p.item_en})` : ''}. Ask with the in-game name, e.g. "Work Gloves 5 attack price?"` };
-  const res = await browseListings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' }));
+  const res = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' }));
   // The newest 100 of a busy item cover a few hours and can miss the cheap plain copies (노작 노목 2,000 among 크리+1 at
   // 115만, owner 2026-12-15): a clean question also reads the 100 cheapest of the last 7 days.
   let rows = res.rows || [];
   if (p.clean === true) {
-    const cheap = await browseListings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '7', limit: '100', sort: 'price' })).catch(() => ({ rows: [] }));
+    const cheap = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '7', limit: '100', sort: 'price' })).catch(() => ({ rows: [] }));
     const seen = new Set(rows.map((r) => r.id));
     rows = [...rows, ...(cheap.rows || []).filter((r) => !seen.has(r.id))];
   }
+  // "100만 이하로 팔고 있는 곳" (12/16): only listings at or under the ceiling, still for sale.
+  let capNote = '';
+  if (p.max_price) {
+    const under = rows.filter((r) => !r.sold && r.price <= p.max_price);
+    if (under.length) rows = under;
+    else capNote = ko ? `\n⚠️ ${man(p.max_price, ko)} 이하로 파는 매물은 지금 없어요. 위는 조건에 가장 가까운 매물이에요.` : `\n⚠️ Nothing listed at or under ${nf(p.max_price)} right now; above are the closest listings.`;
+  }
   const a = priceAnswer(rows, p);
   const link = `https://gms-hub.com/${ko ? 'ko' : 'en'}/market/?item=${item.id}`;
-  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) };
+  // A scroll named without its grade ("전신 dex", 12/15 answered only 하급): the other grades' prices too.
+  let grades = '';
+  const stem = /scroll/i.test(item.en || '') && !/\d\s*(%|퍼)|하급|중급|상급|혼돈|lesser|intermediate|advanced|chaos/i.test(q) ? String(item.en).split(':')[0] : '';
+  if (stem) {
+    const sib = list.filter((i) => i.id !== item.id && String(i.en || '').split(':')[0] === stem).slice(0, 3);
+    const parts = [];
+    for (const s of sib) {
+      const r = await listings(env, new URLSearchParams({ item: String(s.id), state: 'all', days: '30', limit: '60' })).catch(() => ({ rows: [] }));
+      const pa = plainAnswer(r.rows || []), m = pa && (pa.sold || pa.ask);
+      parts.push(`${(ko ? s.ko || s.en : s.en).split(/[:：]\s*/).pop()} ${m ? man(m.mid, ko) : (ko ? '매물 없음' : 'no listings')}`);
+    }
+    if (parts.length) grades = `\n📜 ${ko ? '다른 등급' : 'Other grades'}: ${parts.join(' · ')}`;
+  }
+  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades };
+}
+
+// Items of one kind at one required level (kb.gear rows: [id, ko, en, sub, lv, job, inc, slots, median, source]), up to
+// three with listings, each priced with the asked scrolls.
+async function gearTypeAnswer(env, kb, p, ko) {
+  const subs = GEAR_TYPES[p.gear_type] || [];
+  const kind = kb.gear.filter((g) => subs.includes(g[3]));
+  if (!kind.length) return null;
+  const lv = kind.some((g) => g[4] === p.level) ? p.level : kind.map((g) => g[4]).filter((v) => v <= p.level).sort((a, b) => b - a)[0];
+  const pick = kind.filter((g) => g[4] === lv).sort((a, b) => (b[8] ? 1 : 0) - (a[8] ? 1 : 0)).slice(0, 3);
+  if (!pick.length) return null;
+  const base = `https://gms-hub.com/${ko ? 'ko' : 'en'}`;
+  const GEAR_KO = { claw: '아대', dagger: '단검', bow: '활', crossbow: '석궁', wand: '완드', staff: '스태프', spear: '창', polearm: '폴암', '1h-sword': '한손검', '2h-sword': '두손검',
+    '1h-axe': '한손도끼', '2h-axe': '두손도끼', '1h-blunt': '한손둔기', '2h-blunt': '두손둔기', shield: '방패', hat: '모자', top: '상의', bottom: '하의', overall: '한벌옷', shoes: '신발', glove: '장갑', cape: '망토', earrings: '귀고리' };
+  const want = [p.successes !== null ? (ko ? `${p.successes}작` : `+${p.successes}`) : '', ...Object.entries(p.stats).map(([k, v]) => (ko ? `${KO_STAT[k] || k}${v}` : `${STAT_EN[k] || k} ${v}`)), p.clean ? (ko ? '노작' : 'clean') : ''].filter(Boolean).join(' · ');
+  const lines = [ko ? `🔎 **${lv}레벨 ${GEAR_KO[p.gear_type] || p.gear_type}**${want ? ` · ${want}` : ''} · ${pick.length}종${lv !== p.level ? ` (${p.level}레벨 장비는 없어서 ${lv}레벨로 봤어요)` : ''}`
+    : `🔎 **Level ${lv} ${p.gear_type}**${want ? ` · ${want}` : ''} · ${pick.length} items${lv !== p.level ? ` (none at level ${p.level}; showing level ${lv})` : ''}`];
+  for (const g of pick) {
+    const res = await listings(env, new URLSearchParams({ item: String(g[0]), state: 'all', days: '30', limit: '100' })).catch(() => ({ rows: [] }));
+    const a = (res.rows || []).length ? priceAnswer(res.rows, p) : null;
+    const mid = a && (a.sold || a.ask);
+    lines.push(`- **${ko ? g[1] : g[2]}**: ${mid ? `${a.sold ? (ko ? '팔린 가격' : 'sold') : (ko ? '판매 중' : 'asking')} ${man(mid.mid, ko)} (${mid.n}${ko ? '건' : ''})${a.exact ? '' : (ko ? ' · 가장 가까운 옵션' : ' · closest options')}` : (ko ? '최근 30일 매물 없음' : 'no listings in 30 days')} · <${base}/market/?item=${g[0]}>`);
+  }
+  return { ok: true, parsed: p, text: lines.join('\n') };
 }
 
 export async function handleAskPrice(req, env, cors, items, readSession) {
