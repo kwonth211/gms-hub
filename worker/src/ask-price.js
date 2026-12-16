@@ -624,9 +624,8 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   if (!item && p.intent === 'price') {
     const kb = await kbLoad().catch(() => null);
     const a = kb && (kbAnswer(kb, { ...p, intent: 'monster' }, ko) || kbAnswer(kb, { ...p, intent: 'quest' }, ko));
-    const g = await rag(a ? { ok: true, text: a.text } : null);
-    if (g?.ok) return g;
-    if (a) return { ok: true, parsed: p, text: a.text };
+    // An unknown item in a price question stays "item not found" (no guessing from pages); a monster or quest answer is reworded.
+    if (a) return (await rag({ ok: true, text: a.text })) || { ok: true, parsed: p, text: a.text };
   }
   if (!item) return { error: 'item', parsed: p, text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?` : `Could not find that item${p.item_en ? ` (${p.item_en})` : ''}. Ask with the in-game name, e.g. "Work Gloves 5 attack price?"` };
   const res = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' }));
