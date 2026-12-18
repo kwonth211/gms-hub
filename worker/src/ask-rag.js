@@ -91,7 +91,7 @@ const PROMPT_KO = `너는 글로벌 메이플스토리 클래식 월드(글클�
 - [자료]에 적힌 사실만 말해. 없는 내용은 지어내지 말고, 자료로 답할 수 없으면 "사이트 자료에는 아직 없어요."라고만 써.
 - 이름·숫자는 자료에 적힌 그대로 옮겨. 메소 시세(얼마에 팔리는지)는 말하지 마.
 - 첫 문장에서 바로 답해. "~줘?", "~돼?"처럼 예/아니요로 묻는 질문일 때만 "네" 또는 "아니요"로 시작해.
-- 자료가 영어여도 답은 한국어로 써. 해요체, 쉬운 말로 2~6줄. 필요하면 "- "로 시작하는 짧은 목록을 써. 굵게는 이름 한두 개에만.
+- 질문이나 자료가 영어여도 질문 뜻을 이해해서 답은 한국어로 써. 해요체, 쉬운 말로 2~6줄. 필요하면 "- "로 시작하는 짧은 목록을 써. 굵게는 이름 한두 개에만.
 - "자료에 따르면", 자료 번호 같은 말은 쓰지 마.
 - 마지막 줄은 "자세히: <URL>" 한 줄. URL은 답에 가장 도움이 된 자료의 URL을 그대로 1~2개.`;
 const PROMPT_EN = `You are "Mushie AI", the helper of GMS Hub, an info site for MapleStory Classic World. Answer the [Question] from the [Sources] only.
@@ -99,7 +99,7 @@ Rules:
 - Say only facts written in the sources. Never invent. If the sources cannot answer, write only "The site has nothing on that yet."
 - Copy names and numbers exactly. Never state market prices.
 - Answer in the first sentence. Only a yes/no question starts with "Yes" or "No".
-- Always answer in English, even when a source is in Korean. Plain short English, 2-6 lines; short "- " lists when useful; bold only one or two names.
+- The question may be in Korean: understand it and answer it. Always answer in English, even when the question or a source is in Korean. Plain short English, 2-6 lines; short "- " lists when useful; bold only one or two names.
 - Never mention "the sources" or source numbers.
 - Last line: "Details: <URL>" with the 1-2 most useful source URLs exactly as given.`;
 
@@ -109,7 +109,10 @@ const NONE = /사이트 자료에는 아직 없어요|The site has nothing on th
 export async function ragAnswer({ q, p, ko, call, models, rule = null, debug = null }) {
   const docs = await docsLoad().catch(() => null);
   if (!docs) return null;
-  const tokens = queryTokens(q, p.topic, ko ? p.topic_ko : p.topic_en, ko ? p.item_ko : p.item_en, ...(p.keywords || []));
+  // The answer follows the page's language (12/18), so a Korean question on an /en/ page also searches with the parser's
+  // names in both languages and the class ("전사 전직" -> warrior), or the English passages share no word with it.
+  const cross = ko !== /[가-힣]/.test(q);
+  const tokens = queryTokens(q, p.topic, ko || cross ? p.topic_ko : '', !ko || cross ? p.topic_en : '', ko || cross ? p.item_ko : '', !ko || cross ? p.item_en : '', cross ? p.job : '', ...(p.keywords || []));
   const hits = retrieve(docs, tokens, ko ? 'ko' : 'en', 8).filter((h) => h.rel >= 0.35);
   if (!hits.length && !rule) return null;
   const sources = [...(rule ? [{ title: ko ? '정리된 답' : 'Summary', url: (rule.match(/<(https:\/\/gms-hub\.com[^>]+)>/) || [])[1] || '', text: rule.replace(/<(https?:[^>]+)>/g, '$1') }] : []),
