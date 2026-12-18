@@ -65,9 +65,9 @@ async function logAsk(env, user, q, lang, prev, r, again, ms) {
   if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ask_log WHERE at < ?').bind(Date.now() - 30 * 864e5).run();
 }
 export async function askForUser(env, user, q, lang, items, prev = null) {
-  // Answer in the question's language (owner 2026-12-15 "영어로 물었는데 한국말로 답하는데?"): no Hangul at all = English.
-  if (/[a-z]{3}/i.test(String(q || '')) && !/[가-힣]/.test(String(q || ''))) lang = 'en';
-  else if (/[가-힣]/.test(String(q || ''))) lang = 'ko';
+  // Answer in the asking page's language (owner 2026-12-18 "질문하는 페이지 위주로 답변언어"): /ko/ pages answer in Korean,
+  // /en/ pages in English, whatever script the question is typed in. Only a call without a page language reads the question.
+  if (lang !== 'ko' && lang !== 'en') lang = /[가-힣]/.test(String(q || '')) || !/[a-z]{3}/i.test(String(q || '')) ? 'ko' : 'en';
   const ko = lang !== 'en';
   const key = askKey(q, prev);
   const [allow, again] = await Promise.all([askAllowance(env, user), askedBefore(env, user, key).catch(() => false)]);

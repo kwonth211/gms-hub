@@ -733,7 +733,7 @@ const api = {
         prices: (id) => api.fetch(new Request(`https://internal.invalid/prices?ids=${id}`), env, ctx).then((r) => r.json()),
         // Read-only site API (listings, catalog, megaphones) for /listings, /movers and /megaphone; same edge caches.
         get: (p) => api.fetch(new Request(`https://internal.invalid${p}`), env, ctx).then((r) => (r.ok ? r.json() : null)),
-        ask: (user, q, lang) => askForUser(env, user, q, lang, itemRows), later: (work) => ctx?.waitUntil?.(work) });
+        ask: (user, q) => askForUser(env, user, q, null, itemRows), // Discord has no page: the question's own script picks the language. later: (work) => ctx?.waitUntil?.(work) });
     }
     if (url.pathname === '/internal/megaphone') {
       const allow = { ...corsHeaders(req.headers.get('Origin') || ''), 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
