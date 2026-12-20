@@ -400,6 +400,8 @@ const live = document.getElementById('live-market');
 const LIVE_ROWS = 15;
 const LIVE_REFRESH_MS = 60000;
 const RECENT_REFRESH_MS = 20000;
+// Plus gets its own undelayed feed (never edge-cached), read every 10 s; one indexed read of 30 rows.
+const refreshMs = () => (Object.keys(globalThis.gmsPlusAuth?.() || {}).length ? 10000 : RECENT_REFRESH_MS);
 const lang = document.documentElement.lang;
 const liveRtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
 const dayFmt = new Intl.DateTimeFormat(lang, { month: 'numeric', day: 'numeric' });
@@ -540,7 +542,9 @@ function renderTop(top, byId) {
 // The newest listings, kept long (LIVE_ROWS) and fed in like a live feed: listings that arrived since the last refresh
 // (and on the first draw the newest few) drop in one at a time at the top, spread over the time until the next refresh,
 // while the oldest row slides out. "12초 전" ticks every second, and a thin bar shows when the next refresh comes.
-const rowKey = (r) => `${r.item}|${r.seller}|${r.price}|${r.seen}`;
+// One listing = item, seller, price. Not the seen time: a listing the collector sees again is not a new one (it used to
+// re-enter the queue every pass and push real new listings minutes back, owner 2026-12-20 "실시간매물 올라오는 속도가 느리다").
+const rowKey = (r) => `${r.item}|${r.seller}|${r.price}`;
 let shownRows = null, pendingRows = [], dripTimer = 0, liveById = null, liveCatalog = null, liveCatalogLoaded = 0;
 const FIRST_DRIP = 4;
 
@@ -611,9 +615,21 @@ function renderRecent(rows, byId) {
   // Later refreshes: only listings not yet on screen or waiting, oldest first at the end of the queue.
   const known = new Set([...shownRows, ...pendingRows].map(rowKey));
   const fresh = all.filter((r) => !known.has(rowKey(r)));
-  if (fresh.length) {
-    pendingRows = [...fresh, ...pendingRows].slice(0, LIVE_ROWS);
-    scheduleDrip(RECENT_REFRESH_MS * 0.8);
+  // A few new ones slide in one by one; a whole shop's batch (or a backlog) goes on top at once, newest first, so the
+  // top row is always the newest listing the server has.
+  if (fresh.length > 3 || pendingRows.length + fresh.length > 3) {
+    clearInterval(dripTimer);
+    const keep = new Set(fresh.map(rowKey).concat(pendingRows.map(rowKey)));
+    const top = all.filter((r) => keep.has(rowKey(r)));
+    pendingRows = [];
+    shownRows = [...top, ...shownRows.filter((r) => !keep.has(rowKey(r)))].slice(0, LIVE_ROWS);
+    list.innerHTML = shownRows.map((r, i) => recentRow(r, byId.get(r.item), i < top.length)).join('');
+    setTimeout(() => list.querySelectorAll('li.fresh').forEach((el) => el.classList.remove('fresh')), 6000);
+    const note = document.getElementById('live-fresh');
+    if (note) { note.textContent = liveText.fresh.replace('{n}', top.length); note.hidden = false; clearTimeout(dripOne.t); dripOne.t = setTimeout(() => (note.hidden = true), 4000); }
+  } else if (fresh.length) {
+    pendingRows = [...fresh, ...pendingRows];
+    scheduleDrip(Math.min(6000, refreshMs() * 0.6));
   }
   return shownRows.length + pendingRows.length;
 }
@@ -628,7 +644,7 @@ setInterval(() => {
   const checked = document.getElementById('recent-ago');
   if (checked) checked.textContent = liveText.checked.replace('{t}', ago(new Date(lastRefresh).toISOString().slice(0, 19).replace('T', ' ')));
   const bar = document.getElementById('live-next');
-  if (bar) bar.style.setProperty('--p', Math.min(1, (Date.now() - lastRefresh) / RECENT_REFRESH_MS).toFixed(3));
+  if (bar) bar.style.setProperty('--p', Math.min(1, (Date.now() - lastRefresh) / refreshMs()).toFixed(3));
 }, 1000);
 
 // ?preview=market shows the section with made-up numbers (clearly labelled) so it can be reviewed before real scans exist.
@@ -721,7 +737,8 @@ if (live) {
       if (rows) renderRecent(rows, liveById);
     } catch {}
   };
-  setInterval(refreshRecent, RECENT_REFRESH_MS);
+  const loopRecent = () => setTimeout(async () => { await refreshRecent(); loopRecent(); }, refreshMs());
+  loopRecent();
   refreshLive();
   setInterval(refreshLive, LIVE_REFRESH_MS);
   document.addEventListener('visibilitychange', refreshLive);

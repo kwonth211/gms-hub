@@ -1036,12 +1036,14 @@ const api = {
       // Plus members get the feed without the five-minute delay (owner, 2026-12-08), never from the shared cache.
       const live = await plusViewer(env, req, readSession);
       const { results } = await env.DB.prepare(
-        `SELECT item, price, qty, sold, seller, channel, room, last_seen AS seen, opts FROM listings ${live ? '' : `WHERE last_seen <= datetime('now', '-5 minutes') OR reporter NOT IN ${OWN_COLLECTORS}`} ORDER BY last_seen DESC, id DESC LIMIT ?`
+        // Newest listings by when they first showed up (owner 2026-12-20 "실시간매물 올라오는 속도가 느리다"): ordered by
+        // last_seen, every shop the collector read again went back on top and pushed the new listings minutes down.
+        `SELECT item, price, qty, sold, seller, channel, room, first_seen AS seen, opts FROM listings ${live ? '' : `WHERE first_seen <= datetime('now', '-5 minutes') OR reporter NOT IN ${OWN_COLLECTORS}`} ORDER BY first_seen DESC, id DESC LIMIT ?`
       )
         .bind(Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 30)))
         .all();
-      // The collectors' part of the feed is the market as of five minutes ago (free visitors' delay): nothing they saw in
-      // the last five minutes, new or seen again. Players' own scans show at once. Options (when the shop reader sent them) go out parsed, so the home feed can show them.
+      // The collectors' part of the feed is the market as of five minutes ago (free visitors' delay): nothing they first saw
+      // in the last five minutes. Players' own scans show at once. Options (when the shop reader sent them) go out parsed, so the home feed can show them.
       return json(results.map(({ opts, ...r }) => (opts ? { ...r, opts: parseOptions(opts) } : r)), cors, 200, live ? 'private, no-store' : 'public, max-age=20');
     }
 
