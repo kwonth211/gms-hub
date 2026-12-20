@@ -109,6 +109,7 @@ For monster/quest: "topic" = the name as typed, "topic_ko"/"topic_en" = the full
 "level" = a character level mentioned; "job" = one of warrior fighter page spearman mage fire ice cleric archer hunter crossbow thief assassin bandit pirate. Korean class slang: 전사=warrior, 파이터/검사=fighter, 페이지=page, 창/창맨/스피어맨=spearman, 법사/마법사=mage, 불독=fire, 썬콜=ice, 클레릭/힐러=cleric, 궁수=archer, 헌터/활=hunter, 석궁/사수=crossbow, 도적=thief, 표도/어쌔신=assassin, 시프/칼도/단도=bandit, 해적=pirate.
 "item_query" = the item words exactly as the user typed them, with any scroll % kept ("장공 10퍼 얼마" -> "장공 10%", "노목 공5" -> "노목").
 Scroll questions (장공 10%, 장공60, 귀작 혼돈, 투속 10%): the item IS the scroll; leave stats and focus empty.
+Party quest slang: 커파/커닝 파퀘/커닝 보너스퀘/보너스파퀘/악어팟 = Kerning City Party Quest (intent quest, topic_ko "커닝시티 파티퀘스트", topic_en "Kerning City Party Quest"), never the Kerning citizenship quests. 전직 = job advancement (intent page, topic_ko "전직", topic_en "job advancement").
 Item nicknames: 노목 = 노가다 목장갑 (Work Gloves), 냄뚜 = 냄비 뚜껑. Give item_ko as the full Korean in-game name and item_en as the GMS English name if you know it; null when you do not know the item.
 Question: `;
 
@@ -133,6 +134,7 @@ export const PROMPT_FOLLOW = PROMPT.replace(/\nQuestion: $/, '') + `
 This is a follow-up in a chat. Start from the previous query and change only what the new message changes
 ("업횟 2개면?" -> slots_left 2; "4작은?" -> successes 4; "공6은?" -> stats PAD 6; a new item name replaces the item). A new kind of question ("아이템 추천" after a training question) changes intent but keeps level and job. Output the full updated query.
 Previous query: `;
+const STAT_WORDS = { CRT: '크리티컬|크리|crit(?:ical)?', PAD: '공격력|공|att(?:ack)?', MAD: '마력|마|m\\.?att', STR: '힘|str', DEX: '덱스|덱|dex', INT: '인트|int', LUK: '럭|luk', ACC: '명중|acc', EVA: '회피|avoid' };
 const memo = new Map();
 // prev: the query read from the earlier question in the same chat ("업횟 2개면?" keeps the item and changes one thing).
 export async function parseQuestion(env, q, call = relayFetch(env), prev = null) {
@@ -140,6 +142,14 @@ export async function parseQuestion(env, q, call = relayFetch(env), prev = null)
   // Slots and successes only when the asker said them ("초벌 노목" must not become 업횟 7 by the model's guess).
   if (p && !/업횟|업글|업그레이드|슬롯|slot|upgrade/i.test(q) && !(prev && prev.slots_left !== null)) p.slots_left = null;
   if (p && !/\d\s*(작|상(?!옵)|pass|success)|\+\s*\d|scrolled/i.test(q) && !(prev && prev.successes !== null)) p.successes = null;
+  // A stat value typed in the message wins over the model's reading (12/20 log: follow-up "크리 2 업횟 5 말이야" came back
+  // CRT 1 from the previous turn and priced the 2,000 plain gloves instead of the ~1.2m crit-2 ones). Only stats the model
+  // already put in the query are corrected, so "공60포" (a 60% scroll) never turns into attack 60.
+  if (p?.stats) for (const k of Object.keys(p.stats)) {
+    const re = STAT_WORDS[k];
+    const m = re && q.match(new RegExp(`(?:${re})\\s*(?:확률\\s*)?\\+?(\\d{1,3})(?!\\s*(?:%|퍼|포|프로|\\d))`, 'i'));
+    if (m) p.stats[k] = Number(m[1]);
+  }
   return p;
 }
 async function parseRaw(env, q, call, prev) {

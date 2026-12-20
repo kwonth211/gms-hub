@@ -73,7 +73,11 @@ export function retrieve(docs, tokens, lang, k = 8) {
   const mine = rank(docs.filter((d) => d.lang === lang), tokens, idf, max), other = rank(docs.filter((d) => d.lang !== lang), tokens, idf, max);
   const out = [], seen = new Set();
   const add = (d, s) => { out.push({ ...d, score: s, rel: max ? s / max : 0 }); };
-  for (const [key, list] of mine) { if (out.length >= k - 2) break; seen.add(key); for (const [d, s] of list.slice(0, 2)) add(d, s); }
+  // One passage per page first, then second passages: three class guides with two passages each pushed the page that
+  // answers out of the eight (12/20: "전사 전직" on /en/ lost the second-job guide to the Bowman and Magician guides).
+  const top = [...mine].slice(0, k - 2);
+  for (const [key, list] of top) { seen.add(key); add(...list[0]); }
+  for (const [, list] of top) { if (out.length >= k - 2) break; if (list[1] && list[1][1] >= list[0][1] * 0.6) add(...list[1]); }
   let extra = 0;
   for (const [key, list] of other) {
     if (extra >= 2 || out.length >= k) break;
@@ -113,13 +117,19 @@ export async function ragAnswer({ q, p, ko, call, models, rule = null, debug = n
   // names in both languages and the class ("전사 전직" -> warrior), or the English passages share no word with it.
   const cross = ko !== /[가-힣]/.test(q);
   const tokens = queryTokens(q, p.topic, ko || cross ? p.topic_ko : '', !ko || cross ? p.topic_en : '', ko || cross ? p.item_ko : '', !ko || cross ? p.item_en : '', cross ? p.job : '', ...(p.keywords || []));
-  const hits = retrieve(docs, tokens, ko ? 'ko' : 'en', 8).filter((h) => h.rel >= 0.35);
+  // Cross-language: pieces the asked language's pages never contain ("보너", "스퀘" against English pages) only lower every
+  // score (12/20: "커닝 보너스퀘" on /en/ found the KPQ guide at 0.23 and dropped it), so they leave the search.
+  const want = ko ? 'ko' : 'en';
+  const used = cross ? tokens.filter((t) => docs.some((d) => d.lang === want && (d.x.includes(t) || d.t.includes(t)))) : tokens;
+  const hits = retrieve(docs, used.length ? used : tokens, want, 8).filter((h) => h.rel >= 0.35);
   if (!hits.length && !rule) return null;
   const sources = [...(rule ? [{ title: ko ? '정리된 답' : 'Summary', url: (rule.match(/<(https:\/\/gms-hub\.com[^>]+)>/) || [])[1] || '', text: rule.replace(/<(https?:[^>]+)>/g, '$1') }] : []),
     // Links point to the asked language's copy of the page (the site mirrors every path under /ko/ and /en/).
     ...hits.map((h) => ({ title: h.title, url: SITE + h.url.replace(/^\/(ko|en)\//, `/${ko ? 'ko' : 'en'}/`), text: h.text }))];
   const body = sources.map((s, i) => `[${i + 1}] ${s.title}${s.url ? ` (${s.url})` : ''}\n${s.text}`).join('\n\n');
-  const prompt = `${ko ? PROMPT_KO : PROMPT_EN}\n\n[${ko ? '질문' : 'Question'}]\n${q}\n\n[${ko ? '자료' : 'Sources'}]\n${body}`;
+  // A question in the other language carries the parser's name for its topic, so the model links it to the sources.
+  const gloss = cross ? [ko ? p.topic_ko : p.topic_en, cross && !ko && p.job ? p.job : ''].filter(Boolean).join(', ') : '';
+  const prompt = `${ko ? PROMPT_KO : PROMPT_EN}\n\n[${ko ? '질문' : 'Question'}]\n${q}${gloss ? ` (${gloss})` : ''}\n\n[${ko ? '자료' : 'Sources'}]\n${body}`;
   let text = '';
   for (const model of models) {
     const r = await call(model, { contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700 } }).catch(() => null);
