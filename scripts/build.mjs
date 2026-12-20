@@ -2509,9 +2509,10 @@ ${jsonScript('dm-data', { lang, t: { ...t.i, hits: t.hits, never: t.never, lines
 // and where to buy it now; next to the live top 10 and the scrolling feed of scanned listings.
 const MK = {
   ko: {
-    title: '글클메 경매장·시세: 자유시장 실시간 가격·추이·지금 파는 곳 | GMS Hub',
+    // '글클메 시세' leads again (12/20): with '경매장·' put in front on 12/13, Naver dropped this page for 글클메 시세 within days.
+    title: '글클메 시세·경매장: 자유시장 실시간 가격·추이·지금 파는 곳 | GMS Hub',
     desc: '글클메(메이플 클래식 월드) 경매장 대신 쓰는 자유시장 실시간 시세. 아이템 이름으로 검색하면 최저가, 판매 완료 중앙값, 7일 가격 추이, 지금 파는 상점의 채널·방이 바로 나와요.',
-    h1: '실시간 시세',
+    h1: '글클메 실시간 시세',
     lead: '유저들이 스캔한 자유시장 상점을 모아 아이템별 시세를 보여 줘요. 아이템을 검색해 보세요.',
     placeholder: '아이템 이름 (예: 장갑 공격력, 일비, 메탈 완드)',
     stats: { listings: '24시간 매물', shops: '상점', items: '아이템', sold: '판매 확인' },
