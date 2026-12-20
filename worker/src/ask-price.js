@@ -276,7 +276,8 @@ export function priceAnswer(rows, p) {
   // Joke asks (over 4x the middle asking price) and bait or misread prices (under a quarter of it, owner 2026-12-15
   // "노목 노작 가격이 이상한데": a 222,222 clean Work Gloves among 1.1–1.7m ones) stay out of every number.
   const asks = near.filter((r) => !r.sold).map((r) => r.price);
-  if (asks.length >= 3) { const m = med(asks); near = near.filter((r) => r.sold || r.price <= m * 4); }
+  // Sold prices get the same band (12/20: crit-2 Work Gloves showed sold 4.4만~4,600만, a 399만 middle above the 132만 asks).
+  if (asks.length >= 3) { const m = med(asks); near = near.filter((r) => (r.sold ? r.price >= m / 4 : true) && r.price <= m * 4); }
   // The low cut compares like with like: within one value of the grouped stat (+4 gloves at 5 and 8 attack are far apart).
   const gk = [...Object.keys(p.stats), ...p.focus][0], same = {};
   for (const r of near) if (!r.sold) (same[gk ? stat(r, gk) : 0] ||= []).push(r.price);
