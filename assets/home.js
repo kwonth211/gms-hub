@@ -401,7 +401,14 @@ const LIVE_ROWS = 15;
 const LIVE_REFRESH_MS = 60000;
 const RECENT_REFRESH_MS = 20000;
 // Plus gets its own undelayed feed (never edge-cached), read every 10 s; one indexed read of 30 rows.
-const refreshMs = () => (Object.keys(globalThis.gmsPlusAuth?.() || {}).length ? 10000 : RECENT_REFRESH_MS);
+// Plus header read straight from storage too: home.js can run before account.js defines gmsPlusAuth, and the first feed
+// then came out five minutes late. no-store: the browser must not hand a Plus request the free list it cached (public, 20 s).
+const plusInit = () => {
+  let h = globalThis.gmsPlusAuth?.();
+  if (!h) try { const a = JSON.parse(localStorage.getItem('gms-account') || 'null'); h = a?.token && Number(localStorage.getItem('gms-plus')) > Date.now() ? { Authorization: `Bearer ${a.token}` } : {}; } catch { h = {}; }
+  return h.Authorization ? { headers: h, cache: 'no-store' } : {};
+};
+const refreshMs = () => (plusInit().headers ? 10000 : RECENT_REFRESH_MS);
 const lang = document.documentElement.lang;
 const liveRtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
 const dayFmt = new Intl.DateTimeFormat(lang, { month: 'numeric', day: 'numeric' });
@@ -676,7 +683,7 @@ function previewData() {
 async function refreshLive() {
   if (!live || !live.dataset.api || document.hidden) return;
   try {
-    const get = (path) => fetch(`${live.dataset.api}${path}`, path === '/listings/recent' ? { headers: globalThis.gmsPlusAuth?.() || {} } : undefined).then((r) => (r.ok ? r.json() : null));
+    const get = (path) => fetch(`${live.dataset.api}${path}`, path === '/listings/recent' ? plusInit() : undefined).then((r) => (r.ok ? r.json() : null));
     const [top, recent, reference] = PREVIEW
       ? [...previewData(), null, await loadItems()]
       : await Promise.all([get('/market/top'), get('/listings/recent'), liveCatalog && Date.now() - liveCatalogLoaded < 300000 ? liveCatalog : fetch(`${live.dataset.api}/market/catalog`, { signal: AbortSignal.timeout(8000) }).then(r => r.ok ? r.json() : null).then(data => { liveCatalogLoaded = Date.now(); return data; }).catch(() => liveCatalog), loadItems()]);
@@ -731,7 +738,7 @@ if (live) {
   const refreshRecent = async () => {
     if (!liveById || !live.dataset.api || PREVIEW || document.hidden) return;
     try {
-      const rows = await fetch(`${live.dataset.api}/listings/recent`, { headers: globalThis.gmsPlusAuth?.() || {} }).then((r) => (r.ok ? r.json() : null));
+      const rows = await fetch(`${live.dataset.api}/listings/recent`, plusInit()).then((r) => (r.ok ? r.json() : null));
       lastRefresh = Date.now();
       if (rows?.some((r) => r.opts)) await loadOptTips();
       if (rows) renderRecent(rows, liveById);
