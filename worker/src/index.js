@@ -1340,6 +1340,9 @@ export default {
     }
     // Site chat has no page any more, so its socket route is closed (the room code stays in presence.js).
     if (path === '/chat') return new Response('not found', { status: 404 });
+    // Meta's crawler runs our pages in a real browser and opened ~1,000 live-count sockets an hour (12/21 tail: /en/megaphone/
+    // reloaded all day from Meta Platforms addresses), which more than doubled the Durable Object bill. It gets no socket.
+    if (path === '/presence' && /^(Meta Platforms|Facebook)/i.test(String(req.cf?.asOrganization || ''))) return new Response('no', { status: 403 });
     const live = path === '/presence';
     count('q');
     if (live) count('d');
