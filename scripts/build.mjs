@@ -2203,7 +2203,7 @@ const SCAN = {
     title: '글클메 상점 스캔: 화면 공유로 자유시장 시세 올리기 | GMS Hub',
     h1: '내 상점 올리기',
     cardDesc: '메이플 창을 공유하면 열어 본 상점의 시세가 자동으로 올라가요. PC 크롬 전용.',
-    lead: '상점을 열고 메이플 창을 공유하세요. 상점 위치와 판매 아이템이 시세와 거래 게시판에 24시간 동안 떠요.',
+    lead: '상점을 열고 메이플 창을 공유하세요. 시세와 거래 게시판에 내 상점이 7일 동안 떠요. 물건이나 위치가 바뀌면 다시 스캔하세요.',
     steps: [
       ['창 모드 추천', '게임 언어는 영어로, 메이플은 창 모드로 두세요. 맥에서는 크롬도 창 모드로 두세요. 전체 화면에서 플레이할 땐 공유 목록의 ‘전체 화면’에서 모니터를 고르세요.'],
       ['채널·방 선택', '아래에서 현재 채널과 자유시장 방을 선택하세요. 자동 인식도 사용할 수 있어요. 직접 선택했다면 이동할 때 바꿔 주세요.'],
@@ -2260,7 +2260,7 @@ const SCAN = {
     title: 'Shop Scan: Share Your Screen to Add Free Market Prices | GMS Hub',
     h1: 'List my shop',
     cardDesc: 'Share your game window and the shops you open become price data. Chrome on a computer.',
-    lead: 'Open your shop and share MapleStory. Your location and items appear on the market and trade board for 24 hours.',
+    lead: 'Open your shop and share MapleStory. Your shop stays on the market and trade board for 7 days. Scan again when you move or change stock.',
     steps: [
       ['Windowed mode works best', 'Windowed mode is read most accurately. Full screen works too: pick your monitor under "Entire screen" in the share dialog. Keep the game in English. Window size and screen scaling are handled automatically. On a Mac, sharing a window needs both Chrome and MapleStory out of full screen.'],
       ['Choose channel and room', 'Select your current channel and Free Market room below, or use automatic detection. Update manual selections when you move.'],
