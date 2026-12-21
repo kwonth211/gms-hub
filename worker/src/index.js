@@ -992,10 +992,12 @@ const api = {
     // 상점 스캔으로 올라온 상점 for /trade/ (scan-shops.js): a 5-minute snapshot, edge-cached a minute.
     if (url.pathname === '/market/scan-shops' && req.method === 'GET') {
       try {
-        let data = await freshSnapshot(env, 'scan-shops', 5);
+        const days = url.searchParams.get('days') === '7' ? 7 : 1;
+        const key = days === 7 ? 'scan-shops-week' : 'scan-shops';
+        let data = await freshSnapshot(env, key, 5);
         if (!data) {
-          data = await scanShops(env);
-          await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES ('scan-shops',?,datetime('now'))").bind(JSON.stringify(data)).run();
+          data = await scanShops(env, days);
+          await env.DB.prepare("INSERT OR REPLACE INTO snapshots (key,json,at) VALUES (?,?,datetime('now'))").bind(key, JSON.stringify(data)).run();
         }
         return json(data, cors, 200, 'public, max-age=60');
       } catch (e) { noteError(req, e); return json({ error: 'shops unavailable' }, cors, 503); }

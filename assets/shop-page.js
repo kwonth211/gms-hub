@@ -4,6 +4,7 @@
 import { itemAttrs } from './item-attrs.js';
 import { optBadge, loadTips } from './opt-grade.js';
 import { placeLabel } from './place.js';
+import { visibleShop } from './shop-directory.js';
 import { countView } from './shop-view.js';
 import { saleAlert } from './sale-alert.js';
 
@@ -48,6 +49,15 @@ async function show(name) {
   const rows = data.rows || [];
   track('shop_page_view', { seller_found: rows.length ? 1 : 0, listings: rows.length });
   if (!rows.length) {
+    // Older shop links still lead to the last scan without counting it as current stock.
+    const directory = await fetch(`${api}/market/scan-shops?days=7`).then(r => r.ok ? r.json() : null).catch(() => null);
+    const last = directory?.shops?.find(s => visibleShop(s) && s.seller.toLowerCase() === name.toLowerCase());
+    if (last) {
+      body.innerHTML = `<div class="shop-empty"><p><strong>${esc(last.seller)}</strong> · ${tr('최근 7일 스캔 기록', 'Shop scan from the past 7 days')}</p>
+<p>${tr('이동하기 전에 귓말로 재고와 위치를 물어보세요.', 'Whisper to check stock and location before you travel.')}</p>
+<p><a class="btn" href="../trade/?shop=${encodeURIComponent(last.seller)}">${tr('마지막 스캔 보기', 'View last scan')}</a> <a class="btn ghost" href="../tools/scan/">${tr('내 상점 스캔', 'Scan my shop')}</a></p></div>`;
+      return;
+    }
     body.innerHTML = `<div class="shop-empty"><p><strong>${esc(name)}</strong>${tr('의 상점에서 최근 24시간 안에 확인된 매물이 없어요.', ' has no listings seen in the last 24 hours.')}</p>
 <p>${tr('상점 스캔으로 내 상점을 올리면 바로 여기에 보여요.', 'Scan your shop and it shows up here right away.')}</p>
 <p><a class="btn" href="../tools/scan/">${tr('내 상점 스캔', 'Scan my shop')}</a></p></div>`;

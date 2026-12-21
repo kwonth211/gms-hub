@@ -1,5 +1,5 @@
 // 상점 스캔으로 올라온 상점 (owner 2026-11-26: "상점 스캔에서 올라온 매물들", shown at the top of /trade/): the shops a
-// visitor's Shop Scan upload touched in the last day, each with what it sells now and its owner's picture.
+// visitor's Shop Scan upload touched in the last day (seven days for the directory), each with its last inventory and its owner's picture.
 //   GET /market/scan-shops -> { at, shops: [{ seller, ch, room, at, seen, face: { photo, level, job } | null,
 //                                             items: [[item, price, qty, sold, opts|null]] }] }
 // Reads stay small: scan_shops holds a few dozen rows a day, and each shop's listings come through the
@@ -31,13 +31,19 @@ export async function noteScanShops(env, rows) {
 
 const parse = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
-export async function scanShops(env) {
-  const since = `-${WINDOW_H} hours`;
-  const { results: shops } = await env.DB.prepare(`SELECT s.seller, s.channel, s.room, s.at, s.title, f.photo, f.level, f.job FROM scan_shops s
-    LEFT JOIN seller_faces f ON f.key = lower(s.seller) WHERE s.at >= datetime('now', ?) ORDER BY s.at DESC LIMIT ?`).bind(since, MAX_SHOPS).all();
+// Keep current listings and Discord on the original day window. The site opts into the directory.
+export async function scanShops(env, days = 1) {
+  const week = days === 7;
+  const since = week ? '-7 days' : `-${WINDOW_H} hours`;
+  const { results: shops } = await env.DB.prepare(`WITH ranked AS (
+      SELECT seller,channel,room,at,title,ROW_NUMBER() OVER (PARTITION BY lower(seller) ORDER BY at DESC, rowid DESC) AS pos
+      FROM scan_shops WHERE at >= datetime('now', ?)
+    )
+    SELECT s.seller, s.channel, s.room, s.at, s.title, f.photo, f.level, f.job FROM ranked s
+    LEFT JOIN seller_faces f ON f.key = lower(s.seller) WHERE s.pos=1 ORDER BY s.at DESC, s.seller LIMIT ?`).bind(since, week ? 240 : MAX_SHOPS).all();
   if (!shops.length) return { at: new Date().toISOString(), shops: [] };
   const { results: rows } = await env.DB.prepare(`SELECT l.seller, l.channel, l.room, l.item, l.price, l.qty, l.sold, l.last_seen AS seen, l.opts
-    FROM json_each(?) AS k JOIN listings AS l ON l.seller = json_extract(k.value, '$[0]') AND l.channel = json_extract(k.value, '$[1]')
+    FROM json_each(?) AS k CROSS JOIN listings AS l ON l.seller = json_extract(k.value, '$[0]') AND l.channel = json_extract(k.value, '$[1]')
     AND l.room = json_extract(k.value, '$[2]') AND l.last_seen >= datetime('now', ?)`)
     .bind(JSON.stringify(shops.map((s) => [s.seller, s.channel, s.room])), since).all();
   const by = new Map(shops.map((s) => [`${s.seller}|${s.channel}|${s.room}`, {
@@ -60,12 +66,8 @@ export async function scanShops(env) {
     const cut = new Date(Date.parse(`${shop.seen.replace(' ', 'T')}Z`) - LATEST_MIN * 60000).toISOString().slice(0, 19).replace('T', ' ');
     shop.items = shop.items.filter((i) => i[5] >= cut).map((i) => i.slice(0, 5));
   }
-  // A character runs one shop at a time: when the same seller was scanned somewhere newer, the older place is closed.
-  const newest = new Map();
-  for (const s of by.values()) { const k = s.seller.toLowerCase(), o = newest.get(k); if (!o || s.at > o.at) newest.set(k, s); }
-  // Every shop Shop Scan recognised in the window is listed, sold-out ones too (owner 2026-11-29: his scanned shop was
-  // hidden because every row read lately was sold); open items first, the dearest first.
-  const list = [...by.values()].filter((s) => newest.get(s.seller.toLowerCase()) === s && s.items.length);
+  // Deduplicate before the limit, so moving booths neither crowds out other owners nor revives an old location.
+  const list = [...by.values()].filter(s => s.items.length);
   for (const s of list) s.items.sort((a, b) => a[3] - b[3] || b[1] - a[1]);
   list.sort((a, b) => (a.seen < b.seen ? 1 : a.seen > b.seen ? -1 : 0));
   // Today's viewers per shop (shop-views.js) and this week's top uploaders (stored hourly by leaderboardToDiscord),

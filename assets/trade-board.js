@@ -8,6 +8,7 @@ import { uniqueListings, sellCurve, bandAt, sellAdvice, rankAmong, medianPrice }
 import { ko, tr, esc, nf, icon, money, mesos, pct, pips, track, getJson, moneyInput, picker, priceSlider, versus, ago } from './trade-ui.js';
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
+import { checkedAt, recentShop, visibleShop } from './shop-directory.js';
 import { countView } from './shop-view.js';
 import { priceRows, inPriceBasis } from './price-basis.js';
 
@@ -164,7 +165,7 @@ function drawBoard() {
 // Shop Scan items as board rows: kind 상점, the seller with channel and room, the time of the last scan, and a button
 // that opens the shop window. Gear gets no 정가 badge (its options decide the price).
 function shopRows() {
-  return shops.flatMap((s, i) => onSale(s).map(([id, price, qty], k) => ({ id: `s${i}-${k}`, shop: i, intent: 'sell', item: id, price, qty, nick: s.seller, channel: s.ch, room: s.room, at: s.at })));
+  return shops.flatMap((s, i) => (recentShop(s) ? onSale(s) : []).map(([id, price, qty], k) => ({ id: `s${i}-${k}`, shop: i, intent: 'sell', item: id, price, qty, nick: s.seller, channel: s.ch, room: s.room, at: s.at })));
 }
 function shopRowHtml(r) {
   const m = refs.get(r.item), v = r.price && m && byId.get(r.item)?.cat !== 'Equip' ? against(r.price, m) : null;
@@ -216,7 +217,7 @@ async function poll() {
 }
 
 // ---------- shops from Shop Scan (owner 2026-11-26) ----------
-// The shops people uploaded with Shop Scan in the last day (worker /market/scan-shops): a row of shop cards at the top,
+// The shops people uploaded with Shop Scan in the last week (worker /market/scan-shops): a row of shop cards at the top,
 // each opening a window like the game's personal shop with what it sells, how many and for how much.
 let shops = [], shopsAll = false;
 const SHOW_SHOPS = 12;
@@ -242,19 +243,19 @@ function drawShops() {
   const list = shopsAll ? shops : shops.slice(0, SHOW_SHOPS);
   box.innerHTML = list.map((s) => {
     // A sold-out shop still shows (owner 2026-11-29): its sold goods on the sign, and "다 팔림" instead of a count.
-    const open = onSale(s), items = open.length ? open : s.items, more = items.length - 3;
+    const old = !recentShop(s), open = onSale(s), items = open.length ? open : s.items, more = items.length - 3;
     const first = byId.get(items[0]?.[0])?.name || '';
     // The sign shows the shop's own title when Shop Scan read it, as in game; otherwise what it sells.
     const title = s.title || (items.length > 1 ? tr(`${first} 외 ${nf.format(items.length - 1)}개`, `${first} +${nf.format(items.length - 1)} more`) : first);
     // Built like the game's hired-merchant booth: thatched roof, the sign board with the shop's goods, the bar with a coin,
     // the owner between two posts behind the counter, and the black name tag under it.
-    return `<button type="button" class="trd-shop ${wood(s)}" data-shop="${shops.indexOf(s)}" aria-label="${esc(open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
+    return `<button type="button" class="trd-shop ${wood(s)}" data-shop="${shops.indexOf(s)}" aria-label="${esc(old ? tr(`${s.seller}의 상점, ${ago(checkedAt(s))} 스캔, 재고 확인 필요`, `${s.seller}'s shop, scanned ${ago(checkedAt(s))}, check stock`) : open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0], 18)).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face(s, 96)}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name">${esc(s.seller)}</span>${rankBadge(s)}
 <span class="trd-shop-where">${esc(where(s))}${s.face?.level ? ` · Lv.${s.face.level}` : ''}</span>
-<span class="trd-shop-foot">${open.length ? tr(`${nf.format(open.length)}개 판매 중`, `${nf.format(open.length)} on sale`) : tr('다 팔림', 'Sold out')} · ${tr(`${ago(s.at)} 확인`, `seen ${ago(s.at)}`)}</span></button>`;
+<span class="trd-shop-foot">${old && open.length ? tr('재고 확인', 'Check stock') : open.length ? tr(`${nf.format(open.length)}개 판매 중`, `${nf.format(open.length)} on sale`) : tr('다 팔림', 'Sold out')} · ${tr(`${ago(checkedAt(s))} 확인`, `seen ${ago(checkedAt(s))}`)}</span></button>`;
   }).join('');
   const rest = shops.length - SHOW_SHOPS;
   $('tb-shops-more').hidden = rest <= 0;
@@ -266,12 +267,14 @@ const rank = new Map();
 const rankBadge = (s) => { const r = rank.get(String(s.seller).toLowerCase()); return r ? `<span class="mks-rank${r <= 3 ? ` r${r}` : ''}" title="${esc(tr(`이번 주 기여자 ${r}위`, `#${r} contributor this week`))}">${r <= 3 ? ['🥇', '🥈', '🥉'][r - 1] : ''}${tr(`기여 ${r}위`, `#${r} uploader`)}</span>` : ''; };
 async function openShop(s) {
   const dlg = $('tb-shopdlg'), body = $('tb-shopdlg-body');
+  dlg.dataset.shop = s.seller;
   let views = s.views || 0;
-  countView(api, s.seller).then((n) => { if (n) { views = n; s.views = n; if (dlg.open) draw(); } });
+  countView(api, s.seller).then((n) => { if (n) { views = n; s.views = n; if (dlg.open && dlg.dataset.shop === s.seller) draw(); } });
   const draw = () => {
+    const old = !recentShop(s);
     const rows = s.items.map(([id, price, qty, sold, opts]) => {
       // Gear prices depend on the piece's options: only a clean piece is measured against the (clean-copy) market price.
-      const m = refs.get(id), v = !sold && m && (byId.get(id)?.cat !== 'Equip' || inPriceBasis(id, opts)) ? versus(price, m) : null;
+      const m = refs.get(id), v = !old && !sold && m && (byId.get(id)?.cat !== 'Equip' || inPriceBasis(id, opts)) ? versus(price, m) : null;
       const extra = opts ? optionSummary(opts, ko) : '';
       const short = v ? (v.side === 'same' ? tr('시세', 'market') : `${v.diff > 0 ? '+' : '−'}${Math.round(Math.abs(v.diff))}%`) : '';
       return `<li class="trd-si${sold ? ' sold' : ''}"><span class="trd-si-icon"${itemAttrs(id, opts, 'listing')}>${icon(id, 32)}${qty > 1 ? `<b>${nf.format(qty)}</b>` : ''}</span>
@@ -281,23 +284,24 @@ async function openShop(s) {
     }).join('');
     dlg.className = `trd-shopdlg ${wood(s)}`;
     body.innerHTML = `<div class="trd-shopdlg-head">${face(s, 56)}<div><h2 id="tb-shopdlg-h">${esc(tr(`${s.seller}의 상점`, `${s.seller}'s shop`))}</h2>
-${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>${esc(where(s))}${s.face?.job ? ` · ${esc(s.face.job)}` : ''}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(s.at)}`, `last seen ${ago(s.at)}`)}</p></div>
+${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>${esc(where(s))}${s.face?.job ? ` · ${esc(s.face.job)}` : ''}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(checkedAt(s))}`, `last seen ${ago(checkedAt(s))}`)}</p></div>
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
+${old ? `<p class="mks-warning">${tr('마지막 스캔 뒤 하루가 지났어요. 이동하기 전에 귓말로 재고와 위치를 물어보세요.', 'Scanned over a day ago. Whisper the seller to check stock and location before you travel.')}</p>` : ''}
 <ul class="trd-silist">${rows}</ul>
 <div class="trd-shopdlg-foot"><button type="button" class="btn small-btn" data-whisper="${esc(s.seller)}">${tr('귓말 복사', 'Copy whisper')}</button>
 ${views ? `<span class="mks-dlg-views">${tr(`오늘 이 상점을 ${nf.format(views)}번 봤어요`, `Viewed ${nf.format(views)} times today`)}</span>` : ''}
-<span class="muted small">${tr('값 옆 %는 시세보다 얼마나 비싸고 싼지예요. 게임에서 사기 전에 다시 확인하세요.', 'The % is how far each price is from the market. Check again in game before you buy.')}</span></div>`;
+<span class="muted small">${old ? tr('마지막 스캔 때의 가격이에요.', 'Prices at the last scan.') : tr('값 옆 %는 시세보다 얼마나 비싸고 싼지예요. 게임에서 사기 전에 다시 확인하세요.', 'The % is how far each price is from the market. Check again in game before you buy.')}</span></div>`;
   };
   draw();
   if (!dlg.open) dlg.showModal();
   track('trade_shop_open', { page_type: 'trade', items: onSale(s).length });
   await loadRefs(s.items.map(([item]) => ({ item })));
-  if (dlg.open) draw();
+  if (dlg.open && dlg.dataset.shop === s.seller) draw();
 }
 async function loadShops() {
   let failed = false;
-  try { const d = await getJson(`${api}/market/scan-shops`); shops = d.shops || []; (d.top || []).forEach((r, i) => { if (r.name && !rank.has(r.name.toLowerCase())) rank.set(r.name.toLowerCase(), i + 1); }); } catch { shops = []; failed = true; }
-  // Open shops = checked with Shop Scan in the last 24 hours and still holding unsold items (the same list as the cards).
+  try { const d = await getJson(`${api}/market/scan-shops?days=7`); shops = (d.shops || []).filter(s => visibleShop(s)); (d.top || []).forEach((r, i) => { if (r.name && !rank.has(r.name.toLowerCase())) rank.set(r.name.toLowerCase(), i + 1); }); } catch { shops = []; failed = true; }
+  // Count all booths, while the live trade feed includes only recent scans.
   const st = $('tb-stat-shops');
   if (st) { st.removeAttribute('aria-busy'); st.textContent = failed ? '–' : nf.format(shops.length); }
   shops.sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -305,6 +309,13 @@ async function loadShops() {
   // A shop chip on the market page links here as ?shop=<name>: its window opens right away.
   const want = new URLSearchParams(location.search).get('shop')?.toLowerCase();
   const hit = want && shops.find((s) => String(s.seller).toLowerCase() === want);
+  if (want && !hit && !failed) {
+    const message = document.createElement('p');
+    message.className = 'mks-warning';
+    message.textContent = tr('최근 7일 동안 이 상점의 스캔 기록이 없어요.', 'No scan for this shop in the last 7 days.');
+    $('tb-shops').before(message);
+    message.scrollIntoView({block:'center'});
+  }
   if (hit) { $('tb-shops').scrollIntoView({ block: 'start' }); openShop(hit); }
   drawBoard();
   loadRefs(shopRows()).then(drawBoard);

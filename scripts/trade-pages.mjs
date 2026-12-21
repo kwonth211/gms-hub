@@ -165,7 +165,7 @@ export function tradeBoardBody({ lang, api, itemsUrl, marketUrl, megaphoneUrl, s
 <section class="panel trd-shops" id="tb-shops" aria-labelledby="tb-shops-h" hidden>
 <div class="trd-shops-head"><h2 id="tb-shops-h">${spriteSvg('shop', 22)}${t('상점 스캔으로 올라온 상점', 'Shops from Shop Scan')} <small id="tb-shops-n"></small></h2>
 <a class="trd-shops-add" href="${esc(scanUrl)}">${t('내 상점도 올리기', 'Add my shop')} →</a></div>
-<p class="muted small">${t('최근 24시간 안에 상점 스캔으로 확인됐고 안 팔린 물건이 남은 상점이에요. 누르면 파는 물건과 값이 나와요.', 'Shops checked with Shop Scan in the last 24 hours that still have unsold items. Tap one to see what it sells.')}</p>
+<p class="muted small">${t('최근 7일간 스캔한 상점이에요. 간판을 눌러 물건과 가격을 보세요. 아래 거래 목록에는 24시간 이내 매물만 떠요.', 'Tap a shop scanned in the past 7 days to see its items and prices. Only shop listings from the last 24 hours appear in the trade feed.')}</p>
 <div class="trd-shop-row" id="tb-shop-list" aria-busy="true"></div>
 <button type="button" class="trd-report trd-shops-more" id="tb-shops-more" hidden></button>
 <p class="muted small trd-shops-credit" id="tb-shops-credit" hidden>${t('캐릭터 모습: <a href="https://classicrank.com" target="_blank" rel="noopener">ClassicRank</a>', 'Character pictures: <a href="https://classicrank.com" target="_blank" rel="noopener">ClassicRank</a>')}</p>

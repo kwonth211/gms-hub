@@ -1572,7 +1572,7 @@ ${sections}
 // home and where sellers are, so more people scan theirs). withCta puts a "내 상점 올리기" booth first.
 function openShopsBox(lang, place, withCta = true, item = 0) {
   const ko = lang === 'ko';
-  return `<section class="mk-shops mk-shops-wide" id="${item ? 'mk-shops-item' : 'mk-shops'}" hidden data-place="${place}"${item ? ` data-item="${item}"` : ''}${place === 'home' ? ` data-top="${href(langPath(lang, '/contributors/'))}"` : ''} data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}"${withCta ? ` data-scan="${esc(href(langPath(lang, '/tools/scan/')))}"` : ''} aria-label="${ko ? '지금 열린 상점' : 'Open shops now'}"></section>`;
+  return `<section class="mk-shops mk-shops-wide" id="${item ? 'mk-shops-item' : 'mk-shops'}" hidden data-place="${place}"${item ? ` data-item="${item}"` : ''}${place === 'home' ? ` data-top="${href(langPath(lang, '/contributors/'))}"` : ''} data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" data-items="${esc(href(`/assets/items.json?v=${BUILD_DATE}-c`))}" data-market="${esc(href(langPath(lang, '/tools/market/')))}"${withCta ? ` data-scan="${esc(href(langPath(lang, '/tools/scan/')))}"` : ''} aria-label="${ko ? '스캔 상점' : 'Scanned shops'}"></section>`;
 }
 
 function marketStories(lang) {
@@ -2364,7 +2364,7 @@ function scanBody(lang) {
 </div>
 <ol class="scan-steps">${steps}</ol>
 <section class="panel scan-perks"><h2>${lang === 'ko' ? '올리면 내 상점이 이렇게 보여요' : 'What you get for scanning'}</h2><ul>
-<li>${lang === 'ko' ? `<a href="${href(langPath(lang, '/tools/market/'))}">실시간 시세</a>와 <a href="${href(langPath(lang, '/trade/'))}">팝니다·삽니다</a>에 24시간 동안 내 상점 간판이 떠요. 누르면 물건과 값이 한 창에 나와요.` : `Your booth shows for 24 hours on <a href="${href(langPath(lang, '/tools/market/'))}">live prices</a> and on the <a href="${href(langPath(lang, '/trade/'))}">buy and sell board</a>. One tap opens your goods and prices.`}</li>
+<li>${lang === 'ko' ? `<a href="${href(langPath(lang, '/tools/market/'))}">실시간 시세</a>와 <a href="${href(langPath(lang, '/trade/'))}">팝니다·삽니다</a>에 7일 동안 내 상점 간판이 떠요. 다시 스캔하면 맨 위로 올라와요.` : `Your booth shows for 7 days on <a href="${href(langPath(lang, '/tools/market/'))}">live prices</a> and on the <a href="${href(langPath(lang, '/trade/'))}">buy and sell board</a>. Scan again to move it to the top.`}</li>
 <li>${lang === 'ko' ? '아이템 시세의 매물 목록에서 내 매물 옆에 <b>직접 스캔</b> 표시가 붙어요. 상점 주인이 직접 올린 매물이라는 뜻이에요.' : 'Your listings carry an <b>Owner scan</b> badge in every item\'s listing table, so buyers know the goods are really there.'}</li>
 <li>${lang === 'ko' ? '내 상점 링크가 생겨요. 확성기나 디스코드에 붙이면 위치·물건·값이 한눈에 보여요.' : 'You get your own shop link to paste in megaphones or Discord.'}</li>
 <li>${lang === 'ko' ? `디스코드로 로그인하고 올리면 <a href="${href(langPath(lang, '/contributors/'))}">기여자 순위</a>에 이름이 올라가요.` : `Log in with Discord and your name goes on the <a href="${href(langPath(lang, '/contributors/'))}">contributor board</a>.`}</li>
@@ -2605,7 +2605,7 @@ function marketBrowser(lang, fixed, placeholder) {
 ${collectionStatus(lang)}</div>`;
   return `<div class="${fixed ? 'mk market-browser mb-single' : 'wrap mk market-browser'}">
 ${fixed ? '' : statusTabs}<div class="mb-workspace" id="mb-workspace">${fixed ? '' : browser}<section id="mk-detail" class="panel mb-detail"${fixed ? '' : ' hidden'} aria-label="${tr('선택한 아이템','Selected item')}">${placeholder || ''}</section></div>
-${fixed ? openShopsBox(lang, 'item', true, fixed) : `<div class="hub-market-extras"><section class="mk-shops" id="mk-shops" hidden data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section>${plusTeaser(lang,'market')}</div>`}
+${fixed ? openShopsBox(lang, 'item', true, fixed) : `<div class="hub-market-extras"><section class="mk-shops" id="mk-shops" hidden data-place="market" data-scan="${esc(href(langPath(lang, '/tools/scan/')))}" data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section>${plusTeaser(lang,'market')}</div>`}
 <dialog id="mb-shop" class="mb-shop"><div id="mb-shop-body"></div></dialog>
 ${fixed ? '' : ct}
 ${fixed ? `<template id="mb-offstage">${statusTabs}${browser}${ct}${foot}</template>` : foot}
@@ -2622,7 +2622,7 @@ function plusTeaser(lang, from) {
 
 function marketBody(lang) {
   const t = MK[lang], tr = (ko,en) => lang === 'ko' ? ko : en;
-  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템을 검색하세요. 팔린 가격과 지금 파는 상점의 채널·방이 나와요.', 'Look up an item for sold prices, sellers, channels and rooms.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">${navIcon('shop',20)} ${tr('내 상점 올리기', 'List my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><a href="#mk-shops" class="btn ghost">${tr('열린 상점 보기','Open shops')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
+  return `<section class="wrap mb-page-head"><h1>${spriteSvg('coin',28)} ${t.h1}</h1><p>${tr('아이템을 검색하세요. 팔린 가격과 지금 파는 상점의 채널·방이 나와요.', 'Look up an item for sold prices, sellers, channels and rooms.')}</p><p class="mb-head-actions"><a class="btn mb-scan-cta" href="${href(langPath(lang, '/tools/scan/'))}" data-scan-cta="market-head">${navIcon('shop',20)} ${tr('내 상점 올리기', 'List my shop')}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/market/today/'))}">${tr('오늘의 시세 리포트', "Today's price report")}</a><a class="btn ghost" href="${href(langPath(lang, '/tools/sell/'))}">${tr('팔릴 가격 계산기', 'Price that sells')}</a><a href="#mk-shops" class="btn ghost">${tr('상점 보기','Browse shops')}</a><button type="button" class="btn ghost" data-ct-open>🏆 ${tr('기여자 순위', 'Top contributors')}</button></p></section>
 ${marketBrowser(lang, 0)}
 <div class="wrap">${marketAnswer(lang)}</div>
 ${marketSnapshot(lang)}
@@ -2638,13 +2638,13 @@ const AUCTION_FAQ = {
   ko: [
     ['글클메에 경매장이 있나요?', '없어요. 글클메(메이플 클래식 월드)는 옛날 메이플처럼 자유시장 개인 상점에서만 사고팔아요. 이 페이지가 자유시장 상점 매물을 아이템별로 모아 두니까, 경매장처럼 아이템 이름으로 검색해서 최저가와 파는 곳(채널·방)을 바로 찾으세요.'],
     ['글클메 경매장 사이트는 어디예요?', '여기 GMS Hub 실시간 시세를 쓰세요. 위 검색창에 아이템 이름을 넣으면 지금 파는 매물이 싼 순서로 나오고, 판매자 이름을 눌러 상점 위치를 보고 귓말을 복사할 수 있어요. 갖고 싶은 아이템은 가격 알림을 걸어 두면 원하는 값 아래로 올라올 때 알려 드려요.'],
-    ['경매장처럼 내 물건을 올려서 팔려면 어떻게 해요?', '자유시장에 상점을 열고 상점 스캔으로 화면을 한 번 공유하세요. 내 상점 간판이 이 페이지 맨 위와 홈, 디스코드 #지금-열린-상점 채널에 24시간 떠요. 값은 팔릴 가격 계산기로 정하고, 판매 알림을 켜면 팔렸을 때 디스코드 DM이 와요.'],
+    ['경매장처럼 내 물건을 올려서 팔려면 어떻게 해요?', '자유시장에 상점을 열고 상점 스캔으로 화면을 한 번 공유하세요. 홈과 시세 페이지에는 상점이 7일 동안 떠요. 디스코드 #지금-열린-상점 채널에는 최근 24시간 안에 스캔한 상점만 떠요. 값은 팔릴 가격 계산기로 정하고, 판매 알림을 켜면 팔렸을 때 디스코드 DM이 와요.'],
     ['경매장 시세는 얼마나 정확해요?', '판매 중 값과 팔린 값을 따로 보여 줘요. 실제로 손에 쥐는 값은 판매 완료 중앙값에 가까워요. 매물이 적은 아이템은 7일 가격 추이와 매물 하나하나의 점을 같이 보고 값을 정하세요.'],
   ],
   en: [
     ['Is there an auction house in MapleStory Classic World?', 'No. Like old-school MapleStory, Classic World trades only through player shops in the Free Market. This page gathers those shop listings by item, so you can search an item like an auction house and see the lowest price and where it is sold (channel and room).'],
     ['What can I use as a MapleStory Classic auction house site?', 'Use GMS Hub live prices. Type an item name above to list what is on sale now, cheapest first; open a seller to see the shop location and copy a whisper. Set a price alert to hear when an item is listed under your price.'],
-    ['How do I list my items like on an auction house?', 'Open a shop in the Free Market and share your screen once with Shop Scan. Your booth shows at the top of this page, on home and in the Discord #open-shops channel for 24 hours. Pick a price with the sell price check, and turn on sale alerts for a Discord DM when something sells.'],
+    ['How do I list my items like on an auction house?', 'Open a shop in the Free Market and share your screen once with Shop Scan. Your booth stays on the market and home pages for 7 days. Discord’s #open-shops channel shows scans from the last 24 hours. Pick a price with the sell price check, and turn on sale alerts for a Discord DM when something sells.'],
     ['How accurate are these prices?', 'Asking and sold prices are shown apart; what you actually get is close to the sold median. For items with few listings, read the 7-day trend and the individual listing dots before you set a price.'],
   ],
 };

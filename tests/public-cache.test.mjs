@@ -32,6 +32,7 @@ test('ignored query parameters and trailing duplicate values cannot create extra
 test('listing filters, report kinds and item-specific data never share the wrong cached response', async () => {
   await withCache(async () => {
     const pairs = [
+      ['/market/scan-shops', '/market/scan-shops?days=7'],
       ['/market/listings?item=2040801', '/market/listings?item=2040802'],
       ['/market/listings?ids=2040801', '/market/listings?ids=2040802'],
       ['/market/listings?seller=Seller&exact=1', '/market/listings?seller=Seller&exact=0'],

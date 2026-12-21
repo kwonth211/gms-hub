@@ -2,6 +2,20 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "shop-directory-week",
+      "version": "0.12.12",
+      "level": "minor",
+      "date": "2026-12-21",
+      "highlight": true,
+      "path": "/tools/market/#mk-shops",
+      "ko": "내 상점이 7일간 떠요",
+      "en": "Your shop stays listed for 7 days",
+      "desc": {
+        "ko": "시세 페이지에서 아이템이나 판매자 이름으로 상점을 찾으세요. 간판을 누르면 상점 링크를 복사할 수 있어요. 내 상점을 다시 스캔하면 맨 위로 올라와요.",
+        "en": "Search shops by item or seller on the market page. Open a shop to copy its link. Scan yours again to move it to the top."
+      }
+    },
+    {
       "id": "mushie-option-numbers",
       "version": "0.12.11",
       "level": "patch",

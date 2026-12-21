@@ -6142,3 +6142,25 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 /* Mushie AI box (owner 12/16 "포커스창 안 나오게, 안 이쁘다"): no ring inside the box while typing; the box keeps its own border. */
 .ask-lab-form input:focus, .ask-lab-form input:focus-visible, .hs-form input:focus, .hs-form input:focus-visible { outline: none !important; box-shadow: none !important; }
 .search-box.ask-lab-form:focus-within { box-shadow: none; }
+
+/* Scanned shops share the same booth art on the market and trade pages. */
+.mk-shops { scroll-margin-top: 96px; }
+.mk-shops .mks-head { align-items: center; }
+.mk-shops .mks-head .mks-add { color: var(--accent-ink); min-height: 44px; font-size: .88rem; }
+.mks-tools, .mks-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 12px; }
+.mks-tools input, .mks-tools button { min-height: 44px; padding: 9px 12px; border: 1px solid var(--line-strong); border-radius: 11px; color: var(--text); background: var(--panel); font: inherit; }
+.mks-tools input { min-width: 0; flex: 1 1 230px; max-width: 430px; font-size: 1rem; }
+.mks-tools button { font-size: .86rem; font-weight: 750; cursor: pointer; }
+.mks-tools button:hover, .mks-tools button[aria-pressed=true] { color: var(--accent-2); border-color: var(--accent-fill); background: var(--accent-soft); }
+.mks-tools :focus-visible, .mk-shops a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mks-result { color: var(--text-2); font-size: .85rem; }
+.mks-old { color: var(--text-2); }
+.mks-warning { margin: 8px; padding: 10px 12px; color: var(--text); background: var(--accent-soft); border-radius: 10px; font-size: .89rem; line-height: 1.55; }
+.mk-shops .mks-more, .trd-shopdlg-foot [data-shop-link] { min-height: 44px; }
+@media (max-width: 600px) {
+  .mk-shops .mks-head h2 small { display: block; margin: 3px 0 0; }
+  .mks-tools input { flex-basis: 100%; max-width: none; }
+}
+.mks-board { text-align: right; font-size: .84rem; }
+.mks-board a { display: inline-flex; min-height: 44px; align-items: center; }
+.mk-shops .trd-booth-board { word-break: normal; overflow-wrap: anywhere; }

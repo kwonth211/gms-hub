@@ -117,3 +117,55 @@ test('a new seller in an upload gets a picture right away; one already looked up
   assert.equal(r.found, 2);
   assert.equal(e.sqlite.prepare("SELECT photo FROM seller_faces WHERE key='newseller1'").get().photo, 'https://x/NewSeller1.png');
 });
+
+import { recentShop, visibleShop, searchShops } from '../assets/shop-directory.js';
+
+test('a seven-day booth is not a live listing or a fresh Discord post', async () => {
+  const env = environment();
+  for (const [seller,hours] of [['Fresh',3],['Older',25],['Week',167],['Gone',169]]) {
+    add(env, seller, 1082002, 4000000, {ago:hours*60});
+    env.sqlite.prepare("INSERT INTO scan_shops (seller, channel, room, at) VALUES (?,3,7,datetime('now',?))").run(seller,`-${hours} hours`);
+  }
+  const booths = async days => (await scanShops(env, days)).shops.map(s => s.seller);
+  assert.deepEqual(await booths(), ['Fresh']);
+  assert.deepEqual(await booths(30), ['Fresh']);
+  assert.deepEqual(await booths(7), ['Fresh','Older','Week']);
+  await noteScanShops(env, [{seller:'Older',channel:6,room:8}]);
+  // No resurrected booth at the old location while the new location lacks inventory.
+  assert.deepEqual(await booths(7), ['Fresh','Week']);
+  add(env, 'Older', 1082003, 101, {ch:6, room:8, ago:1});
+  add(env, 'Older', 1082004, 102, {ch:6, room:8, ago:2000});
+  const [newest] = (await scanShops(env,7)).shops;
+  assert.deepEqual([newest.seller,newest.ch,newest.room],['Older',6,8]);
+  assert.deepEqual(newest.items.map(i => i[0]), [1082003]);
+});
+
+test('moving stalls do not exhaust the weekly limit before sellers are deduplicated', async () => {
+  const e=environment();
+  const post=e.sqlite.prepare("INSERT INTO scan_shops (seller, channel, room, at) VALUES (?,?,?,datetime('now',?))");
+  for(let i=1;i<=80;i++) {
+    const seller='Shop'+i;
+    for(let room=1;room<=4;room++) post.run(seller,3,room,`-${5-room} minutes`);
+    add(e,seller,1082002,500,{room:4,ago:1});
+  }
+  const {shops}=await scanShops(e,7);
+  assert.equal(shops.length,80);
+  assert(shops.every(s=>s.room===4));
+});
+
+test('directory honors exact cutoffs, bilingual item search, seller, sign and unsold inventory', () => {
+  const now=Date.UTC(2026,11,21,12);
+  const make=hours=>({seller:'Shop'+hours,at:new Date(now-hours*36e5).toISOString().slice(0,19).replace('T',' '),ch:3,room:8,title:'Cheap Gear',items:[[1,11,1,0],[2,50,1,1]]});
+  const list=[make(23),make(24),make(167),make(168)];
+  const labels=new Map([[1,'노가다 목장갑|Work Gloves'],[2,'뇌전 수리검|Steely Throwing Knives']]);
+  const find=(q,recent=false)=>searchShops(list,q,recent,labels,now).map(s=>s.seller);
+  assert(!recentShop(make(24),now));
+  assert(!recentShop({...make(1),seen:make(30).at},now));
+  assert(!visibleShop(make(168),now));
+  assert(!visibleShop({...make(23),at:'invalid'},now));
+  assert.deepEqual(find('목장갑'),['Shop23','Shop24','Shop167']);
+  assert.deepEqual(find('Gloves WORK',true),['Shop23']);
+  assert.deepEqual(find('cheap Shop24'),['Shop24']);
+  assert.deepEqual(find('ch3 fm8 Shop167'),['Shop167']);
+  assert.deepEqual(find('뇌전'),[]);
+});

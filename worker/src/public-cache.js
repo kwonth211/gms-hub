@@ -11,7 +11,7 @@ const parameters = new Map([
   ['/market/reports', ['limit', 'page', 'days', 'item', 'kind', 'ids']],
   ['/market/history', ['id', 'opts', 'stat', 'val', 'scroll', 'gte']], ['/market/status', []], ['/rank', []], ['/rank/lookup', ['name']],
   ['/megaphones', ['id', 'after', 'limit', 'item', 'party']], ['/megaphones/stats', []], ['/scam', []],
-  ['/free-megas', ['id', 'after', 'limit']], ['/market/scan-shops', []], ['/report/raw', []], ['/news', []], ['/plus/summary', []]
+  ['/free-megas', ['id', 'after', 'limit']], ['/market/scan-shops', ['days']], ['/report/raw', []], ['/news', []], ['/plus/summary', []]
 ]);
 export async function cachedPublicResponse(req, load, ctx) {
   const url = new URL(req.url);
@@ -19,6 +19,7 @@ export async function cachedPublicResponse(req, load, ctx) {
   const query = new URLSearchParams(url.search);
   url.search = '';
   for (const name of parameters.get(url.pathname)) {
+    if (url.pathname === '/market/scan-shops' && query.get(name) !== '7') continue;
     if (REPEATED.has(name)) for (const v of query.getAll(name)) url.searchParams.append(name, v);
     else if (query.has(name)) url.searchParams.set(name, query.get(name));
   }
