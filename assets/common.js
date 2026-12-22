@@ -617,8 +617,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   update();
 })();
 
-// Coupang Partners row (build.mjs coupangRow): which pick was opened, from which page.
-document.addEventListener('click', (e) => {
-  const a = e.target.closest?.('a[data-cp]');
-  if (a) window.track?.('coupang_click', { item: a.dataset.cp, page: document.body.dataset.page || '' });
-});
+// Coupang Partners banner (build.mjs cpFrame): a click inside the cross-origin frame shows as the page losing focus to it.
+addEventListener('blur', () => setTimeout(() => {
+  const f = document.activeElement;
+  if (f?.classList?.contains('cp-frame')) window.track?.('coupang_click', { place: f.closest('.ad-rail') ? 'rail' : 'end', page: document.body.dataset.page || '' });
+}, 0));

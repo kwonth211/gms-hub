@@ -6165,16 +6165,9 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mks-board a { display: inline-flex; min-height: 44px; align-items: center; }
 .mk-shops .trd-booth-board { word-break: normal; overflow-wrap: anywhere; }
 
-/* Coupang Partners row (Korean pages, end of page; build.mjs coupangRow). Quiet: small text, no images, one line of four. */
-.cp-row { margin-top: 28px; margin-bottom: 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
-.cp-head { margin: 0 0 8px; font-size: .78rem; font-weight: 700; color: var(--muted); }
-.cp-head span { margin-left: 4px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; font-size: .68rem; font-weight: 600; }
-.cp-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.cp-list a { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: inherit; text-decoration: none; }
-.cp-list a:hover { border-color: var(--line-strong); }
-.cp-list b { font-size: 1.05rem; font-weight: 400; }
-.cp-list span { display: flex; flex-direction: column; min-width: 0; }
-.cp-list strong { overflow: hidden; font-size: .8rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.cp-list small { overflow: hidden; color: var(--muted); font-size: .7rem; white-space: nowrap; text-overflow: ellipsis; }
-.cp-note { margin: 8px 0 0; color: var(--muted); font-size: .68rem; }
-@media (max-width: 759px) { .cp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Coupang Partners banner in the ad places (build.mjs coupangRail/coupangSlot). */
+.cp-frame { display: block; max-width: 100%; margin: 0 auto; border: 0; }
+.cp-slot .cp-mobile { display: none; }
+@media (max-width: 759px) { .cp-slot .cp-pc { display: none; } .cp-slot .cp-mobile { display: block; } }
+.cp-note { margin: 6px auto 0; color: var(--muted); font-size: .66rem; line-height: 1.4; }
+.ad-rail .cp-note { width: 160px; }
