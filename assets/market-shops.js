@@ -39,6 +39,17 @@ if (box) {
 <span class="trd-shop-where">${tr('게임 화면 공유 1번', 'Share your game window')}</span>
 <span class="trd-shop-foot">${tr('7일간 노출', 'Listed for 7 days')}</span></a>`;
   let shops = [], shown = 0, query = '', recent = false;
+  // Market page: the section sits closed above the prices. Links to #mk-shops open it.
+  const fold = box.closest('.mks-fold');
+  let resetPage = () => {};
+  if (fold) {
+    const reveal = () => { if (location.hash === '#' + box.id) fold.open = true; };
+    reveal();
+    addEventListener('hashchange', reveal);
+    document.addEventListener('click', (e) => { if (e.target.closest?.(`a[href="#${box.id}"]`)) fold.open = true; });
+    // A closed box has no width, so count the booths per row once it is open.
+    fold.addEventListener('toggle', () => { if (!fold.open) return; resetPage(); window.track?.('market_shops_fold', { page_type: place }); });
+  }
   const names = new Map(), labels = new Map();
   // Ranked uploaders (owner 2026-12-13: "랭킹에 들어간 사람은 뱃지"): this week's top ten by in-game name, 1-3 as medals.
   const rank = new Map();
@@ -111,6 +122,15 @@ if (box) {
     }
     if (!shops.length && !scan && !directory) return;
     const dayCount = shops.filter(s => recentShop(s)).length;
+    if (fold) {
+      // "Open now" means scanned within a day, the same rule as Discord's open-shops channel.
+      recent = dayCount > 0;
+      const list = recent ? shops.filter(s => recentShop(s)) : shops;
+      const label = fold.querySelector('[data-mks-count]');
+      if (!recent) fold.querySelector('[data-mks-title]').textContent = tr('스캔 상점', 'Scanned shops');
+      if (list.length) label.textContent = recent ? tr(`${nf.format(list.length)}곳`, nf.format(list.length)) : tr(`최근 7일 ${nf.format(list.length)}곳`, `${nf.format(list.length)} in 7 days`);
+      fold.querySelector('[data-mks-names]').textContent = list.slice(0, 5).map(s => s.seller).join(' · ');
+    }
     const sub = shops.length ? tr(`최근 7일 ${shops.length}곳 · 24시간 이내 ${dayCount}곳`, `${shops.length} in 7 days · ${dayCount} in 24h`) : tr('아직 등록된 상점이 없어요', 'No shops yet');
     const lead = scan ? `<p class="mks-lead">${tr('내 상점을 스캔하면 7일간 보여요. 다시 스캔하면 목록 맨 위로 올라와요.', 'Scan your shop to list it for 7 days. Scan again to move it to the top.')}</p>` : '';
     const register = directory && scan ? `<a class="btn small-btn mks-add" href="${esc(scan)}" data-scan-cta="shops-market" data-discover="shops_scan" data-discover-place="market">${tr('내 상점 스캔','Scan my shop')}</a>` : '';
@@ -123,7 +143,7 @@ if (box) {
     }
     const filters = directory && shops.length ? `<div class="mks-tools">
       <input type="search" autocomplete="off" aria-label="${tr('상점 검색','Search shops')}" placeholder="${tr('아이템, 판매자, 간판 검색','Search items, sellers or signs')}">
-      <button type="button" aria-pressed="false" class="mks-day">${tr('24시간 이내', 'Last 24h')}</button>
+      <button type="button" aria-pressed="${recent}" class="mks-day">${tr('24시간 이내', 'Last 24h')}</button>
       <button type="button" class="mks-reset" hidden>${tr('초기화','Reset')}</button>
       <span class="mks-result" role="status"></span></div>` : '';
     // This week's top uploaders (home only): a small thank-you row that also says scanning is noticed.
@@ -133,7 +153,7 @@ if (box) {
     const h = itemId ? tr(`이 아이템 파는 상점 <small>${nf.format(shops.length)}곳 · 싼 순서</small>`, `Shops selling this <small>${nf.format(shops.length)} · cheapest first</small>`) : `${tr('스캔 상점', 'Scanned shops')} <small>${sub}</small>`;
     box.innerHTML = `<div class="mks-head"><h2>${h}</h2>${register || board}</div>${itemId ? '' : lead}${topRow}${filters}<div class="mks-grid"></div><button type="button" class="mks-more" hidden></button>${register ? `<div class="mks-board">${board}</div>` : ''}`;
     box.hidden = false;
-    const resetPage = () => { shown = perRow(); draw(); };
+    resetPage = () => { shown = perRow() * (fold ? 2 : 1); draw(); };
     resetPage();
     if (filters) {
       const input = box.querySelector('.mks-tools input'), day = box.querySelector('.mks-day');

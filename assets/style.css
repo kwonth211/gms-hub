@@ -6261,3 +6261,16 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .market-browser .mb-status button { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1; min-height: 44px; }
   .market-browser:has(#mb-item-controls:not([hidden])) #mb-list-note { display: none; }
 }
+
+/* Open shops bar above the market prices (owner 2026-12-22): closed it is one 44px line, a tap opens the section in place. */
+.mks-fold { margin: 10px 0; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); }
+.mks-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; list-style: none; cursor: var(--cur-hand, pointer); font-size: .9rem; }
+.mks-fold > summary::-webkit-details-marker { display: none; }
+.mks-fold > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 2px 0 auto; border: solid var(--text-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.mks-fold[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.mks-fold > summary:hover { color: var(--accent-2); }
+.mks-fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 11px; }
+.mks-fold-t { display: inline-flex; flex: none; align-items: center; gap: 6px; font-weight: 800; }
+.mks-fold-t b { color: var(--accent-2); }
+.mks-fold-names { min-width: 0; overflow: hidden; color: var(--muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.mks-fold .mk-shops { margin: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
