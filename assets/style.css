@@ -6246,9 +6246,18 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .market-browser .mb-categories { flex-wrap: nowrap; overflow-x: auto; margin: 8px -12px; padding: 0 12px 2px; scrollbar-width: none; }
   .market-browser .mb-categories::-webkit-scrollbar { display: none; }
   .market-browser .mb-categories button { flex: none; white-space: nowrap; padding: 6px 11px; }
-  .market-browser .hub-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .market-browser .mb-class { margin: 0; }
-  .market-browser .mb-item-controls { display: flex; align-items: center; gap: 10px; margin: 0; }
+  /* Class, sort and wishlist on one line: the selects say what they are, so their labels go (still read aloud). */
+  .market-browser .hub-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .market-browser .mb-class, .market-browser .mb-item-controls label:has(select) { margin: 0; gap: 0; font-size: 0; }
+  .market-browser .mb-item-controls { display: flex; flex-wrap: nowrap; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; margin: 0; }
   .market-browser .mb-item-controls[hidden] { display: none; }
-  .market-browser .mb-item-controls select, .market-browser .mb-class select { max-width: 9.5rem; min-height: 36px; }
+  .market-browser .mb-item-controls label:has(select) { order: -1; min-width: 0; }
+  .market-browser .mb-item-controls label:has(input) { flex: none; font-size: .75rem; white-space: nowrap; }
+  .market-browser .hub-controls select { min-height: 36px; padding: 4px 6px; font-size: .8rem; }
+  .market-browser .mb-class select { width: 6.2rem; }
+  .market-browser .mb-item-controls select { width: 7.2rem; }
+  /* The refresh button shares the tab row. The status line above it stays for errors and the list time. */
+  .market-browser .mb-status { position: relative; min-height: 20px; }
+  .market-browser .mb-status button { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1; min-height: 44px; }
+  .market-browser:has(#mb-item-controls:not([hidden])) #mb-list-note { display: none; }
 }
