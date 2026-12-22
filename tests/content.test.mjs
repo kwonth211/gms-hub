@@ -518,6 +518,8 @@ test('Coupang fills Korean ad slots only and stays out of Mushie passages', () =
       const rail = ko.match(new RegExp(`<div class="ad-rail ad-rail-${side}"[^>]*>[\\s\\S]*?</div>`))?.[0] || '';
       assert.match(rail, /data-ad-placement.*광고 · 쿠팡.*width="160" height="600".*loading="lazy".*일정액의 수수료/, path + side);
     }
+    const railId = (side) => ko.match(new RegExp(`data-cp-place="rail-${side}"[\\s\\S]*?widgets\\.html\\?id=(\\d+)`))?.[1];
+    assert.ok(railId('left') && railId('right') && railId('left') !== railId('right'), path + ' rails show different products');
     for (const place of ['mid', 'end']) assert.equal(ko.split(`data-cp-place="${place}"`).length, 2, path + place);
     assert.ok(!ko.includes('data-cp-place="top"'), path + ' no top banner (owner 12/22)');
     assert.equal(ko.includes('id="cp-feed"'), ['tools/market/', 'tools/training/'].includes(path));

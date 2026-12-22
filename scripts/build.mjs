@@ -1254,24 +1254,28 @@ function partnerRails(lang) {
 // Coupang Partners fills Korean ad pages while AdFit is off. Keep all widget URLs and disclosures here,
 // including the inert templates used by the results lists and the optional post-action card.
 const CP_NOTE = '<p class="cp-note">쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
-const cpFrame = (w, h, cls) => {
-  const { banner, tracking } = config.coupang || {};
+// Two product groups (owner 12/22: the left and right rails must not show the same products): `banner` = gaming gear,
+// `banner2` = desk setup. Places in CP_SECOND use the second group, so neighbouring slots differ on phones too.
+const CP_SECOND = new Set(['rail-right', 'feed', 'end']);
+const cpFrame = (place, w, h, cls) => {
+  const { banner: first, banner2, tracking } = config.coupang || {};
+  const banner = (CP_SECOND.has(place) && banner2) || first;
   return `<iframe class="${cls}" src="https://ads-partners.coupang.com/widgets.html?id=${banner}&amp;template=carousel&amp;trackingCode=${tracking}&amp;subId=&amp;width=${w}&amp;height=${h}&amp;tsource=" width="${w}" height="${h}" frameborder="0" scrolling="no" loading="lazy" referrerpolicy="unsafe-url" title="쿠팡 추천 상품"></iframe>`;
 };
 const cpOn = (lang, ads) => lang === 'ko' && ads && !!config.coupang?.banner;
 const CP_LABEL = '<span class="ad-label">광고 · 쿠팡</span>';
 function coupangRail() {
-  const rail = (side) => `<div class="ad-rail ad-rail-${side}" data-ad-placement data-cp-place="rail-${side}">${CP_LABEL}${cpFrame(160, 600, 'cp-frame')}${CP_NOTE}</div>`;
+  const rail = (side) => `<div class="ad-rail ad-rail-${side}" data-ad-placement data-cp-place="rail-${side}">${CP_LABEL}${cpFrame(`rail-${side}`, 160, 600, 'cp-frame')}${CP_NOTE}</div>`;
   return `<aside class="ad-rails cp-rails" data-ad-placement aria-label="광고">${rail('left')}${rail('right')}</aside>`;
 }
 function coupangSlot(place) {
   const top = place === 'top' ? ' ad-slot-top' : '';
-  return `<aside class="ad-slot cp-slot${top}" data-ad-placement data-cp-place="${place}" aria-label="광고">${CP_LABEL}${cpFrame(680, 140, 'cp-frame cp-pc')}${cpFrame(320, 100, 'cp-frame cp-mobile')}${place !== 'end' ? cpFrame(260, 100, 'cp-frame cp-small') : ''}${CP_NOTE}</aside>`;
+  return `<aside class="ad-slot cp-slot${top}" data-ad-placement data-cp-place="${place}" aria-label="광고">${CP_LABEL}${cpFrame(place, 680, 140, 'cp-frame cp-pc')}${cpFrame(place, 320, 100, 'cp-frame cp-mobile')}${place !== 'end' ? cpFrame(place, 260, 100, 'cp-frame cp-small') : ''}${CP_NOTE}</aside>`;
 }
 function coupangTemplates(key) {
   const feed = ['market', 'training'].includes(key) ? `<template id="cp-feed">${coupangSlot('feed')}</template>` : '';
   return `${feed}<template id="cp-action"><aside class="cp-action" data-ad-placement data-cp-place="action" aria-label="광고">
-${CP_LABEL}<button type="button" aria-label="광고 닫기">×</button>${cpFrame(320, 100, 'cp-frame')}${CP_NOTE}</aside></template>`;
+${CP_LABEL}<button type="button" aria-label="광고 닫기">×</button>${cpFrame('action', 320, 100, 'cp-frame')}${CP_NOTE}</aside></template>`;
 }
 // Extra breaks between complete sections. Keep these separate from AdFit's assigned units.
 const CP_BREAKS = {
