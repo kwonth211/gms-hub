@@ -147,3 +147,10 @@ test('deals read the whole 24 h in parts; members see a new find and lose a sold
  add(2040804,200000,'late',-120000);e.sqlite.prepare("UPDATE listings SET sold=1 WHERE seller='deal'").run();
  assert.deepEqual((await liveDeals(e,now+180000)).deals.map(d=>d.seller),['late']);
 });
+
+test('deals: joke asks set no going rate, and a price other shops undercut is no deal',()=>{
+ const now=Date.now(),seen=new Date(now-60000).toISOString().slice(0,19).replace('T',' ');
+ const run=prices=>findDeals(prices.map((price,i)=>({id:i+1,item:2040804,price,sold:0,seen,seller:'s'+i,channel:1,room:1})),now).map(d=>d.price);
+ assert.deepEqual(run([40,999,9999999,1111111111,1234567890,2000000000]),[]);
+ assert.deepEqual(run([35000,10000,20000,25000,60000,60000,60000,60000,60000]),[10000,20000]);
+});

@@ -45,16 +45,21 @@ export function priceBook(now=Date.now()){
       for(const x of byItem.get(item))if(x!==g&&noWorse(g.o,x.o))for(const [s,p] of x.shops)if(s!==seller)shops.set(s,Math.min(shops.get(s)??Infinity,p));
       if(shops.size<MIN_SELLERS)return null;
     }
-    let ref=median([...shops.values()]);
+    const asks=[...shops.values()].sort((a,b)=>a-b);
+    let ref=median(asks);
+    // Sellers who do not agree set no going rate: joke asks made a 40-meso Sword "worth" 1.1 billion (12/23).
+    if(ref>asks[Math.floor((asks.length-1)/4)]*4)return null;
+    // A deal is among the cheapest: at most one other shop in ten (always one) may ask the same or less.
+    const top=asks[Math.max(1,Math.floor(asks.length/10))]-1;
     // A strictly better copy on sale for less makes a higher reference meaningless (12/22: 8-attack gloves "worth" 9.4M
     // while 12-attack ones sold for 1.2M).
     if(g.o)for(const x of byItem.get(item))if(x!==g&&noWorse(x.o,g.o)&&!noWorse(g.o,x.o))for(const [s,p] of x.shops)if(s!==seller&&p<ref)ref=p;
-    return {ref:Math.round(ref),sellers:shops.size};
+    return {ref:Math.round(ref),sellers:shops.size,top};
   }
   function deals(){
     const best=new Map();
     for(const [r,g] of recent){
-      const v=reference(r.item,g,r.seller);if(!v||!isDeal(r.price,v.ref))continue;
+      const v=reference(r.item,g,r.seller);if(!v||r.price>v.top||!isDeal(r.price,v.ref))continue;
       // The same seller's identical copies are one line: the cheapest.
       const id=`${r.seller}|${keyOf(r).key}`,old=best.get(id);
       if(!old||r.price<old.price||(r.price===old.price&&r.seen>old.seen))best.set(id,dealOf(r,v.ref,v.sellers));
@@ -64,7 +69,7 @@ export function priceBook(now=Date.now()){
   // Going rates per key for the members' live pass between two cron runs.
   function refs(){
     const out={};
-    for(const [key,g] of groups){if(g.shops.size<=MIN_SELLERS)continue;const v=reference(Number(key.split(':')[0]),g,null);if(v&&v.ref>MIN_SAVING*1.25)out[key]=[v.ref,v.sellers-1];}
+    for(const [key,g] of groups){if(g.shops.size<=MIN_SELLERS)continue;const v=reference(Number(key.split(':')[0]),g,null);if(v&&v.ref>MIN_SAVING*1.25)out[key]=[v.ref,v.sellers-1,v.top];}
     return out;
   }
   return {add,deals,refs};
@@ -108,7 +113,7 @@ export async function liveDeals(env,now=Date.now()){
     for(const d of base.deals)if(!gone.has(d.id)&&d.seen>=fresh)put(d);
     for(const r of results){
       if(!Number.isSafeInteger(r.price)||r.price<1||(r.gone_at&&r.gone_at>=r.seen))continue;
-      const v=refs[group(r)?.key];if(v&&isDeal(r.price,v[0]))put(dealOf(r,v[0],v[1]));
+      const v=refs[group(r)?.key];if(v&&r.price<=v[2]&&isDeal(r.price,v[0]))put(dealOf(r,v[0],v[1]));
     }
     const data={...base,...summary([...best.values()].sort(order).slice(0,MAX_DEALS),now)};
     live={db:env.DB,t:now,data};return data;
