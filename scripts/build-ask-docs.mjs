@@ -10,7 +10,10 @@ const SKIP = new Set(['items', 'maps', 'monsters', 'sites', 'admin', 'lab', 'sub
 // Quest lists repeat the per-quest passages below; the guides under /quests/<slug>/ stay.
 const SKIP_PAGES = new Set(['quests/', 'quests/best-meso/', 'quests/best-exp/']);
 const MAX = 900;
-const clean = (s) => s.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<nav[\s\S]*?<\/nav>/g, ' ');
+const clean = (s) => s
+  .replace(/<li data-upd-page=[\s\S]*?<\/li>/g, row => row.includes('/updates/#ad-card"') ? ' ' : row)
+  .replace(/<aside\b[^>]*\bdata-ad-placement\b[^>]*>[\s\S]*?<\/aside>/g, ' ')
+  .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>|<nav[\s\S]*?<\/nav>/g, ' ');
 const text = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 // One page: its <main>, cut at h2/h3 headings; long sections cut again at sentence ends.

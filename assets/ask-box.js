@@ -147,7 +147,7 @@ export async function runAsk(q, out, left, place = 'home', input = null) {
   const slot = drawChat(out, chat, true);
   const stop = thinking(slot);
   window.track?.('ask_price', { page_type: place, ui_value: chat.prev ? 'follow' : 'new' });
-  let text = '';
+  let text = '', answered = false;
   try {
     let r, d;
     if (MOCK) ({ status: r, d } = await mockAsk(q)), (r = { status: r });
@@ -157,12 +157,14 @@ export async function runAsk(q, out, left, place = 'home', input = null) {
     text = d.text || tr('지금은 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not answer right now. Try again shortly.');
     if (d.parsed) chat.prev = d.parsed;
     await typeOut(slot, text);
+    answered = r.status === 200 && !!d.text && !d.error;
     if (d.error === 'quota' && !isLoggedIn()) slot.insertAdjacentHTML('beforeend', ` <a class="ask-login" href="${esc(loginUrl())}">${tr('디스코드로 로그인', 'Log in with Discord')}</a>`);
     if (d.allowance) show(d.allowance);
   } catch { stop(); text = tr('지금은 답하지 못했어요. 잠시 뒤 다시 물어봐 주세요.', 'Could not answer right now. Try again shortly.'); }
   Object.assign(chat.turns[chat.turns.length - 1], { text, html: askHtml(text) });
   saveChat(chat);
   drawChat(out, chat, false);
+  if (answered) window.gmsAfterAction?.('ask_answer', { out });
   if (input && chat.prev) input.placeholder = FOLLOW_PH;
   busy = false; out.removeAttribute('aria-busy');
   if (!mobile) input?.focus();

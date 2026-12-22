@@ -1237,9 +1237,9 @@ function withDownload(body, lang, pageKey, pagePath) {
   const re = /(<section class="(?:wrap )?(?:mb-)?page-head[\s\S]*?<\/section>)/;
   return re.test(body) ? body.replace(re, `$1${bar}${AD_TOP}`) : bar + body;
 }
-function withTopAd(body, ads) {
+function withTopAd(body, slot) {
   let out = body.includes(AD_TOP) ? body : body.replace(/(<section class="(?:wrap )?(?:mb-)?page-head[\s\S]*?<\/section>)/, `$1${AD_TOP}`);
-  out = out.replace(AD_TOP, ads ? adfitSlot('top') : '');
+  out = out.replace(AD_TOP, () => slot);
   return out.split(AD_TOP).join('');
 }
 // 2026-12-05 (owner): no partner banners. The GearUP game-booster card (middle slots outside Korean home/market/today,
@@ -1251,21 +1251,54 @@ function partnerRails(lang) {
   const html = rail(railLeft, 'left') + rail(railRight, 'right');
   return html ? `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${html}</aside>` : '';
 }
-// Coupang Partners banner (owner 2026-12-22: "컴퓨터 좋아할 만한 사람이 쓰는 제품, 너무 방해하지 않게", then "기존 광고 배너
-// 자리로"). One dynamic banner made in the Partners dashboard from 13 hand-picked gaming/PC products (banner id in
-// site.config.json coupang). It fills the AdFit places while AdFit is off: the right side rail (160x600, screens ≥1340px)
-// and the end-of-page slot (680x140 on PC, 320x100 on phones). Korean pages only (Coupang ships in Korea), same pages as
-// ads, hidden for Plus (data-ad-placement). The disclosure line is required by Coupang Partners and the Fair Trade Commission.
+// Coupang Partners fills Korean ad pages while AdFit is off. Keep all widget URLs and disclosures here,
+// including the inert templates used by the results lists and the optional post-action card.
 const CP_NOTE = '<p class="cp-note">쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
 const cpFrame = (w, h, cls) => {
   const { banner, tracking } = config.coupang || {};
   return `<iframe class="${cls}" src="https://ads-partners.coupang.com/widgets.html?id=${banner}&amp;template=carousel&amp;trackingCode=${tracking}&amp;subId=&amp;width=${w}&amp;height=${h}&amp;tsource=" width="${w}" height="${h}" frameborder="0" scrolling="no" loading="lazy" referrerpolicy="unsafe-url" title="쿠팡 추천 상품"></iframe>`;
 };
 const cpOn = (lang, ads) => lang === 'ko' && ads && !!config.coupang?.banner;
-const coupangRail = () => `<aside class="ad-rails cp-rails" data-ad-placement aria-label="광고"><div class="ad-rail ad-rail-right"><span class="ad-label">광고 · 쿠팡</span>${cpFrame(160, 600, 'cp-frame')}${CP_NOTE}</div></aside>`;
-const coupangSlot = () => `<aside class="ad-slot cp-slot" data-ad-placement aria-label="광고"><span class="ad-label">광고 · 쿠팡</span>${cpFrame(680, 140, 'cp-frame cp-pc')}${cpFrame(320, 100, 'cp-frame cp-mobile')}${CP_NOTE}</aside>`;
-function withMidAd(body, ads) {
-  return body.split(AD_MID).join(ads ? adfitSlot('mid') : '');
+const CP_LABEL = '<span class="ad-label">광고 · 쿠팡</span>';
+function coupangRail() {
+  const rail = (side) => `<div class="ad-rail ad-rail-${side}" data-ad-placement data-cp-place="rail-${side}">${CP_LABEL}${cpFrame(160, 600, 'cp-frame')}${CP_NOTE}</div>`;
+  return `<aside class="ad-rails cp-rails" data-ad-placement aria-label="광고">${rail('left')}${rail('right')}</aside>`;
+}
+function coupangSlot(place) {
+  const top = place === 'top' ? ' ad-slot-top' : '';
+  return `<aside class="ad-slot cp-slot${top}" data-ad-placement data-cp-place="${place}" aria-label="광고">${CP_LABEL}${cpFrame(680, 140, 'cp-frame cp-pc')}${cpFrame(320, 100, 'cp-frame cp-mobile')}${place !== 'end' ? cpFrame(260, 100, 'cp-frame cp-small') : ''}${CP_NOTE}</aside>`;
+}
+function coupangTemplates(key) {
+  const feed = ['market', 'training'].includes(key) ? `<template id="cp-feed">${coupangSlot('feed')}</template>` : '';
+  return `${feed}<template id="cp-action"><aside class="cp-action" data-ad-placement data-cp-place="action" aria-label="광고">
+${CP_LABEL}<button type="button" aria-label="광고 닫기">×</button>${cpFrame(320, 100, 'cp-frame')}${CP_NOTE}</aside></template>`;
+}
+// Extra breaks between complete sections. Keep these separate from AdFit's assigned units.
+const CP_TOP = {
+  home: '<div class="wrap hub-links">',
+  skills: '<nav class="sk-picker"',
+  'meso-farm': '<div aria-busy="true"',
+  forgottenHollow: '<section class="fh-legend'
+};
+const CP_BREAKS = {
+  training: '<section class="panel tr-rate-table-wrap"',
+  quests: '<section class="panel qc-sec" id="area-Henesys"',
+  questBest: '<section class="panel qc-sec" id="lv-21"',
+  questGuide: '<section class="panel gq-mats"',
+  guide: '<h2 id="section-4">',
+  monster: '<section id="monster-locations"',
+  map: '<section class="panel" id="map-drops"',
+  item: '<section class="panel item-info"',
+  damage: '<section class="wrap prose guide">',
+  forgottenHollow: '<section class="fh-sec wrap" id="monsters">',
+  'meso-farm': '<section class="wrap prose lab-static">'
+};
+function withMidAd(body, ads, cpAds, key) {
+  // Item pages reuse the market list in an invisible template. Only the actual market should get its list slot.
+  const slot = ads ? adfitSlot('mid') : cpAds && key !== 'item' && body.includes(AD_MID) ? coupangSlot('mid') : '';
+  const out = body.split(AD_MID).join(slot);
+  const marker = cpAds && CP_BREAKS[key];
+  return marker ? out.replace(marker, () => coupangSlot('mid') + marker) : out;
 }
 // The scam report page names players, so it carries no ad of any kind (2026-11-24).
 const ADS_WHEN_NOINDEX = new Set(['item', 'monster', 'map']);
@@ -1280,14 +1313,20 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
   // (noindex: thin item/map detail pages) carry none since 2026-11-17, for the AdSense review ("must pass", owner).
   // 2026-12-05 (owner, "수익이 없어서"): item, monster and map detail pages kept out of search carry AdFit too. They still
   // get no AdSense tag (head() leaves it off every noindex page).
-  const ads = (!noindex || ADS_WHEN_NOINDEX.has(pageKey)) && !NO_AD_PAGES.has(pageKey) && Object.values(config.adfit || {}).some(Boolean);
-  const cpAds = cpOn(lang, (!noindex || ADS_WHEN_NOINDEX.has(pageKey)) && !NO_AD_PAGES.has(pageKey));
+  const eligible = (!noindex || ADS_WHEN_NOINDEX.has(pageKey)) && !NO_AD_PAGES.has(pageKey);
+  const ads = eligible && Object.values(config.adfit || {}).some(Boolean);
+  const cpAds = !ads && cpOn(lang, eligible);
+  const top = ads ? adfitSlot('top') : cpAds ? coupangSlot('top') : '';
+  const marker = cpAds && CP_TOP[pageKey];
+  if (marker) body = body.replace(marker, AD_TOP + marker);
+  const content = withTopAd(withDownload(body, lang, pageKey, pagePath), top);
   const rails = (ads && (config.adfit?.railLeft || config.adfit?.railRight)) || cpAds;
   return `${head({ lang, title, desc, pagePath, ld, only, noindex, adsenseTag: !NO_ADSENSE_PAGES.has(pageKey) })}
 <body data-page="${pageKey}"${rails ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
 ${sidebar(lang, pagePath)}
 ${header(lang, pagePath, only)}
-<main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${cpAds && !ads ? coupangRail() : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}${cpAds && !ads ? coupangSlot() : ''}</main>
+<main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${cpAds ? coupangRail() : ''}${withMidAd(content, ads, cpAds, pageKey)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}${cpAds ? coupangSlot('end') : ''}</main>
+${cpAds ? coupangTemplates(pageKey) : ''}
 ${footer(lang)}
 <nav class="hub-dock" aria-label="${lang === 'ko' ? '주요 메뉴' : 'Quick navigation'}">
 ${[['/', 'mushroom','홈','Home'],['/tools/market/','coin','시세','Prices'],['/tools/training/','sword','사냥터','Training'],['/trade/','shop','거래','Trade'],['/alerts/','star','내 알림','Alerts']].map(([url,icon,k,e])=>`<a href="${href(langPath(lang,url))}"${pagePath===url?' aria-current="page"':''}>${navIcon(icon,22)}${lang==='ko'?k:e}</a>`).join('')}
@@ -1295,7 +1334,7 @@ ${[['/', 'mushroom','홈','Home'],['/tools/market/','coin','시세','Prices'],['
 <div data-help-npc hidden></div>
 ${lateScripts([
   [scriptSrc('journey-analytics.js')], [scriptSrc('analytics.js')], [scriptSrc('plus-analytics.js')], [scriptSrc('common.js')], [href(`/assets/feature-discovery.js?v=${moduleVersion}`), 1], [href(`/assets/header-search.js?v=${moduleVersion}`), 1],
-  ...(ads ? [[scriptSrc('adfit.js')]] : []),
+  ...(ads ? [[scriptSrc('adfit.js')]] : cpAds ? [[scriptSrc('coupang.js')]] : []),
   ...scripts.map((s) => [scriptSrc(s)]),
   ...modules.map((s) => [href(`/assets/${s}?v=${moduleVersion}`), 1]),
   ...(String(XL_BY_PAGE[pageKey] || '').startsWith('live:') || pageKey === 'questGuide' || XL_BY_PAGE[pageKey] ? [[href(`/assets/xlsx-live.js?v=${moduleVersion}`), 1]] : []),
@@ -1733,7 +1772,7 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 </nav>
 <a class="home-plus" href="${href(langPath(lang, '/plus/'))}" data-plus-only hidden><span class="home-plus-badge">✦ PLUS</span><span class="home-plus-text"><b>${lang === 'ko' ? '<span data-plus-name></span>님은 Plus 회원이에요' : 'You are a Plus member, <span data-plus-name></span>'}</b><small>${lang === 'ko' ? '지금 시세보다 20% 이상 싼 매물 <span data-plus-count>–</span>개 ' : '<span data-plus-count>–</span> listings 20%+ under market right now'}</small>${plusPerks(lang === 'ko', 'on')}</span><span class="home-plus-go">${lang === 'ko' ? '급매 보기' : 'See deals'} →</span></a>
 </div>
-${partnerRails(lang, 'home')}
+${partnerRails(lang)}
 ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.title[lang], monsters: r.monsters[lang], min: r.level.min, max: r.level.max,
   level: r.level, jobs: r.jobs, party: r.party, costTier: r.costTier, advanced: r.advanced,
   mobs: r.mobs.flatMap((m) => [m.ko, m.en]), href: href(langPath(lang, `/tools/training/?lv=${r.level.min}#route-${r.id}`)) })))}

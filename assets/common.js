@@ -620,5 +620,5 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // Coupang Partners banner (build.mjs cpFrame): a click inside the cross-origin frame shows as the page losing focus to it.
 addEventListener('blur', () => setTimeout(() => {
   const f = document.activeElement;
-  if (f?.classList?.contains('cp-frame')) window.track?.('coupang_click', { place: f.closest('.ad-rail') ? 'rail' : 'end', page: document.body.dataset.page || '' });
+  if (f?.classList?.contains('cp-frame')) window.track?.('coupang_click', { place: f.closest('[data-cp-place]')?.dataset.cpPlace || 'unknown', page: document.body.dataset.page || '' });
 }, 0));

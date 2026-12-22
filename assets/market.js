@@ -898,7 +898,8 @@ async function loadItem(id, { reset = true, source = "list" } = {}) {
   $("md-state").value = detailState.state;
   discordResult(id);
   detailPanels();
-  if (!FIXED && window.matchMedia("(max-width:1050px)").matches) $("mk-detail").scrollIntoView({behavior:"smooth",block:"start"});
+  // With both rails the panels can stack even on a desktop. Follow the actual grid layout.
+  if (!FIXED && getComputedStyle($("mk-detail")).gridRowStart === "1") $("mk-detail").scrollIntoView({behavior:"smooth",block:"start"});
   loadDetailRows();
   $("md-opt").addEventListener("change", () => {
     const v = $("md-opt").value;
@@ -1939,7 +1940,7 @@ initialize();
 // below the list, as the old end slot did.
 (() => {
   const box = $("mb-ad-mid"), results = $("mb-results"), panel = $("mb-browser");
-  if (!box || !results || !panel) return;
+  if (!box || !results || !panel || !box.querySelector(".kakao_ad_area")) return;
   const AFTER = 5; // was 10: two screens down, seen 8% of the time on phones and 17% on PC (AdFit, 2026-11-16)
   const place = () => {
     const ad = box.querySelector("ins.kakao_ad_area");

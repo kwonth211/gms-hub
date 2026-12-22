@@ -3158,7 +3158,7 @@ html:not(:lang(ko)) .tool-caret { display: none; }
 .mb-ad-mid .ad-slot { margin: 24px auto 0; }
 .mb-ad-mid.on { position: absolute; left: 0; right: 0; }
 .mb-ad-mid.on .ad-slot { margin: 0 auto; }
-.mb-workspace.has-selection .mb-ad-mid:not(.on) { height: 0; overflow: hidden; }
+.mb-workspace.has-selection .mb-ad-mid:not(.on, :has(.cp-slot)) { height: 0; overflow: hidden; }
 .mb-table tbody tr.mb-ad-gap, .mb-table tbody tr.mb-ad-gap:hover { background: var(--panel); cursor: var(--cur-hand, default); }
 /* The gap cell is also the last cell, which the split list hides (has-selection): it must stay. */
 .mb-table tr.mb-ad-gap td { padding: 0; display: table-cell !important; }
@@ -6165,9 +6165,63 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mks-board a { display: inline-flex; min-height: 44px; align-items: center; }
 .mk-shops .trd-booth-board { word-break: normal; overflow-wrap: anywhere; }
 
-/* Coupang Partners banner in the ad places (build.mjs coupangRail/coupangSlot). */
+/* Reserve both gutters on the actual main column, including the home illustration. The body's
+   available width already accounts for the sidebar, its resize animation and the scrollbar. */
+@media (min-width: 1340px) {
+  html:not([data-noads]) body[data-rails] main:has(> .cp-rails) {
+    position: relative; display: flow-root; max-width: min(1200px, 100% - 368px); margin-inline: auto; min-height: 730px;
+  }
+  /* The hero background grows with the AI conversation, beyond the hero's own width. */
+  main:has(> .cp-rails) .hero.hero-search::before { max-width: 100%; }
+  .cp-rails {
+    position: absolute; inset: 16px -168px; height: auto; display: flex; align-items: flex-start;
+    justify-content: space-between; pointer-events: none;
+  }
+  .cp-rails .ad-rail { position: static; flex: 0 0 160px; pointer-events: auto; }
+}
+@media (min-width: 1340px) and (min-height: 890px) {
+  .cp-rails .ad-rail { position: sticky; inset: calc(76px + var(--tk-h, 0px)) auto auto; }
+}
 .cp-frame { display: block; max-width: 100%; margin: 0 auto; border: 0; }
-.cp-slot .cp-mobile { display: none; }
-@media (max-width: 759px) { .cp-slot .cp-pc { display: none; } .cp-slot .cp-mobile { display: block; } }
-.cp-note { margin: 6px auto 0; color: var(--muted); font-size: .66rem; line-height: 1.4; }
-.ad-rail .cp-note { width: 160px; }
+.cp-slot { container: cp / inline-size; width: 100%; min-width: 0; }
+.cp-slot .cp-pc, .cp-slot .cp-small { display: none; }
+@container cp (min-width: 680px) {
+  .cp-slot .cp-pc { display: block; }
+  .cp-slot .cp-mobile { display: none; }
+}
+@container cp (width < 320px) {
+  .cp-slot:has(.cp-small) .cp-mobile { display: none; }
+  .cp-slot .cp-small { display: block; }
+}
+.cp-slot .cp-note, .cp-rails .cp-note, .cp-action .cp-note { margin: 6px auto 0; color: var(--muted); font-size: .72rem; line-height: 1.45; text-align: center; }
+.cp-slot[data-cp-place="feed"] { margin: 16px auto; }
+/* A wide table scrolls inside the split market panel. Fit the banner to its visible window. */
+#mb-results .mb-table-wrap:has(.cp-slot) { container-type: inline-size; }
+.mb-ad-gap .cp-slot { width: 100cqw; margin-inline: 0; position: sticky; left: 0; }
+@media (min-width: 1340px) {
+  .cp-rails ~ .market-browser { container: market / inline-size; }
+}
+@container market (width < 760px) {
+  #mb-workspace.has-selection { grid-template-columns: minmax(0, 1fr); }
+  #mb-workspace.has-selection :is(#mb-browser, .mb-detail) { position: static; max-height: none; overflow: visible; }
+  #mb-workspace.has-selection .mb-detail { grid-row: 1; }
+}
+@media (max-width: 600px) {
+  .mb-listings-table tbody tr.mb-ad-gap { display: block; padding: 0; }
+  .mb-listings-table tr.mb-ad-gap td { display: block !important; }
+}
+.cp-action {
+  position: fixed; right: 16px; bottom: 88px; z-index: 35; width: 346px; max-width: 100%;
+  padding: 0 12px 12px; border: 1px solid var(--line-strong); border-radius: 16px;
+  background: var(--panel); box-shadow: 0 6px 26px #0002;
+}
+.cp-action .ad-label { line-height: 46px; margin: 0; font-weight: 700; }
+.cp-action button {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0;
+  background: none; color: var(--text); font-size: 26px; border: none; border-radius: 14px; cursor: pointer;
+}
+.cp-action button:hover { background: var(--panel-2); }
+@media (max-width: 760px) {
+  .cp-action { right: 0; width: 100%; bottom: var(--hub-dock, 0px); border-radius: 16px 16px 0 0; padding-inline: 0; }
+  .cp-action .cp-note { max-width: 320px; }
+}

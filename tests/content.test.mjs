@@ -510,3 +510,26 @@ test('Mushie AI has submit buttons on mobile and loads the same chat module from
     assert.doesNotMatch(form, /method="dialog"/);
   }
 });
+
+test('Coupang fills Korean ad slots only and stays out of Mushie passages', () => {
+  for (const path of ['', 'tools/market/', 'tools/training/', 'quests/', 'monsters/8/', 'items/1002000-brown-skullcap/']) {
+    const ko = read(`dist/ko/${path}index.html`);
+    for (const side of ['left', 'right']) {
+      const rail = ko.match(new RegExp(`<div class="ad-rail ad-rail-${side}"[^>]*>[\\s\\S]*?</div>`))?.[0] || '';
+      assert.match(rail, /data-ad-placement.*광고 · 쿠팡.*width="160" height="600".*loading="lazy".*일정액의 수수료/, path + side);
+    }
+    for (const place of ['top', 'mid', 'end']) assert.equal(ko.split(`data-cp-place="${place}"`).length, 2, path + place);
+    assert.equal(ko.includes('id="cp-feed"'), ['tools/market/', 'tools/training/'].includes(path));
+    assert.doesNotMatch(read(`dist/en/${path}index.html`), /coupang|cp-frame|ad-rail-|쿠팡/i);
+  }
+  for (const path of ['plus', 'contact', 'scam']) assert.doesNotMatch(read(`dist/ko/${path}/index.html`), /cp-frame|coupang\.js/);
+  assert.ok(!/쿠팡|coupang|일정액의 수수료|검색 뒤 뜨는 광고/i.test(read('dist/assets/ask-docs.json')));
+});
+
+test('the optional Coupang card cannot open a page or redirect the visitor', () => {
+  const js = read('assets/coupang.js');
+  assert.doesNotMatch(js, /\bopen\s*\(|\blocation\s*(?:\.\s*(?:assign|replace)\s*\(|(?:\.\s*\w+\s*)?=)|\.click\s*\(/);
+  const card = read('dist/ko/index.html').match(/<template id="cp-action">([\s\S]*?)<\/template>/)[1];
+  assert.match(card, /data-ad-placement[\s\S]*광고 · 쿠팡[\s\S]*aria-label="광고 닫기">×<\/button>[\s\S]*loading="lazy"[\s\S]*일정액의 수수료/);
+  assert.doesNotMatch(card, /<a\b|onclick|href=/);
+});
