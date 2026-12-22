@@ -1274,12 +1274,6 @@ function coupangTemplates(key) {
 ${CP_LABEL}<button type="button" aria-label="광고 닫기">×</button>${cpFrame(320, 100, 'cp-frame')}${CP_NOTE}</aside></template>`;
 }
 // Extra breaks between complete sections. Keep these separate from AdFit's assigned units.
-const CP_TOP = {
-  home: '<div class="wrap hub-links">',
-  skills: '<nav class="sk-picker"',
-  'meso-farm': '<div aria-busy="true"',
-  forgottenHollow: '<section class="fh-legend'
-};
 const CP_BREAKS = {
   training: '<section class="panel tr-rate-table-wrap"',
   quests: '<section class="panel qc-sec" id="area-Henesys"',
@@ -1316,9 +1310,8 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
   const eligible = (!noindex || ADS_WHEN_NOINDEX.has(pageKey)) && !NO_AD_PAGES.has(pageKey);
   const ads = eligible && Object.values(config.adfit || {}).some(Boolean);
   const cpAds = !ads && cpOn(lang, eligible);
-  const top = ads ? adfitSlot('top') : cpAds ? coupangSlot('top') : '';
-  const marker = cpAds && CP_TOP[pageKey];
-  if (marker) body = body.replace(marker, AD_TOP + marker);
+  // Owner 12/22 ("상단 광고는 하나 빼자"): no Coupang banner at the top of the page; rails, mid and end stay.
+  const top = ads ? adfitSlot('top') : '';
   const content = withTopAd(withDownload(body, lang, pageKey, pagePath), top);
   const rails = (ads && (config.adfit?.railLeft || config.adfit?.railRight)) || cpAds;
   return `${head({ lang, title, desc, pagePath, ld, only, noindex, adsenseTag: !NO_ADSENSE_PAGES.has(pageKey) })}

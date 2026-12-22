@@ -110,7 +110,7 @@ For monster/quest: "topic" = the name as typed, "topic_ko"/"topic_en" = the full
 "item_query" = the item words exactly as the user typed them, with any scroll % kept ("장공 10퍼 얼마" -> "장공 10%", "노목 공5" -> "노목").
 Scroll questions (장공 10%, 장공60, 귀작 혼돈, 투속 10%): the item IS the scroll; leave stats and focus empty.
 Party quest slang: 커파/커닝 파퀘/커닝 보너스퀘/보너스파퀘/악어팟 = Kerning City Party Quest (intent quest, topic_ko "커닝시티 파티퀘스트", topic_en "Kerning City Party Quest"), never the Kerning citizenship quests. 전직 = job advancement (intent page, topic_ko "전직", topic_en "job advancement").
-Item nicknames: 노목 = 노가다 목장갑 (Work Gloves), 냄뚜 = 냄비 뚜껑. Give item_ko as the full Korean in-game name and item_en as the GMS English name if you know it; null when you do not know the item.
+Item nicknames: 노목 = 노가다 목장갑 (Work Gloves), 냄뚜 = 냄비 뚜껑, 태부 = 태극부채. Give item_ko as the full Korean in-game name and item_en as the GMS English name if you know it; null when you do not know the item.
 Question: `;
 
 // A plain object placed in western North America (locationHint), so the call never leaves from a refused region.
