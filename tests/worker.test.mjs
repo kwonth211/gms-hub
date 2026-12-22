@@ -341,14 +341,15 @@ test('/prices reads one day first and gives the same summary as reading all 14 d
   const ins = env.sqlite.prepare("INSERT INTO listings (item, price, sold, seller, channel, room, reporter, first_seen, last_seen, opts) VALUES (?, ?, ?, ?, 1, 1, 'collector:shop', datetime('now', ?), datetime('now', ?), ?)");
   let n = 0;
   const add = (item, price, sold, ago, opts = null) => ins.run(item, price, sold ? 1 : 0, 'S' + (++n), ago, ago, opts);
+  // Ages stay 2 hours off whole days: a row exactly 3 days old left the 3-day window when the clock ticked mid-test.
   // busy: plenty today. quiet: only older rows. thin equip: today has 2 clean copies, older days more clean ones.
   for (let i = 0; i < 6; i++) add(4000000, 100 + i, i % 2, `-${i} hours`);
-  for (let i = 0; i < 4; i++) add(4000000, 300, 0, `-${5 + i} days`);
-  for (let i = 0; i < 4; i++) add(4000001, 50 + i, 0, `-${2 + i} days`);
+  for (let i = 0; i < 4; i++) add(4000000, 300, 0, `-${(5 + i) * 24 - 2} hours`);
+  for (let i = 0; i < 4; i++) add(4000001, 50 + i, 0, `-${(2 + i) * 24 - 2} hours`);
   const clean = JSON.stringify({ used: 0, ups: 0, slots: 7 }), scrolled = JSON.stringify({ used: 2, ups: 2, slots: 5 });
   add(1302000, 1000, 0, '-1 hours', clean); add(1302000, 1100, 0, '-2 hours', clean);
   for (let i = 0; i < 4; i++) add(1302000, 9000, 0, `-${i + 1} hours`, scrolled);
-  for (let i = 0; i < 3; i++) add(1302000, 1200 + i, 0, `-${3 + i} days`, clean);
+  for (let i = 0; i < 3; i++) add(1302000, 1200 + i, 0, `-${(3 + i) * 24 - 2} hours`, clean);
   globalThis.fetch = async () => Response.json([[4000000, '', 'A'], [4000001, '', 'B'], [1302000, '', 'C']]);
   const ids = [4000000, 4000001, 1302000];
   const got = await (await worker.fetch(new Request('https://test.invalid/prices?ids=' + ids.join(','), { headers: { Origin: 'https://gms-hub.com' } }), env)).json();
