@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { askKey, askPrice, cleanParse, setKbLoader, setListings, ASK_LOGIN, ASK_PLUS } from '../worker/src/ask-price.js';
+import { askKey, askPrice, cleanPrev, withTurn, setKbLoader, setListings, ASK_LOGIN, ASK_PLUS } from '../worker/src/ask-price.js';
 import { setDocsLoader } from '../worker/src/ask-rag.js';
 
 const ROOT = path.resolve('dist'), LIVE = 'https://gms-hub-votes.kwonth211.workers.dev';
@@ -29,7 +29,7 @@ async function ask(q, lang, prev) {
   if (used >= LIMIT && !again) return [429, { error: 'quota', allowance: allowance(), text: ko ? `오늘 질문 ${LIMIT}번을 다 썼어요.` : `You used all ${LIMIT} questions today.` }];
   // The worker's own askPrice, with listings from the live worker and the knowledge file from dist/ (no mirrored logic).
   if (!again) { used++; seen.add(key); }
-  const r = await askPrice({ GEMINI_KEY: KEY }, String(q || ''), lang, async () => ITEMS, call, prev && typeof prev === 'object' ? cleanParse(JSON.stringify(prev)) : null);
+  const r = await askPrice({ GEMINI_KEY: KEY }, String(q || ''), lang, async () => ITEMS, call, cleanPrev(prev));
   return [200, { ...r, allowance: allowance() }];
 }
 setKbLoader(async () => JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/ask-kb.json'), 'utf8')));

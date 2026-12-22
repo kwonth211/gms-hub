@@ -43,7 +43,7 @@ export async function countAsk(env, user, now = Date.now()) {
 }
 // The same question asked again the same day is free (owner 2026-12-15 "동일한 질문을 한 거는 크레딧 차감 안 되게"):
 // spaces, ? ! . and case are ignored; a follow-up counts as the same only with the same earlier query.
-export const askKey = (q, prev) => String(q || '').toLowerCase().replace(/[\s?!.,~]+/g, '') + (prev ? `|${JSON.stringify(prev)}` : '');
+export const askKey = (q, prev) => String(q || '').toLowerCase().replace(/[\s?!.,~]+/g, '') + (prev ? `|${prev.ctx?.length ? norm(prev.ctx[prev.ctx.length - 1].q) + '|' : ''}${JSON.stringify({ ...prev, ctx: undefined, standalone: undefined })}` : '');
 let seenReady = null;
 async function askedBefore(env, user, key, now = Date.now()) {
   seenReady ||= env.DB.prepare('CREATE TABLE IF NOT EXISTS ask_seen (user_id TEXT NOT NULL, day TEXT NOT NULL, qkey TEXT NOT NULL, PRIMARY KEY (user_id, day, qkey))').run().catch((e) => { seenReady = null; throw e; });
@@ -64,6 +64,17 @@ async function logAsk(env, user, q, lang, prev, r, again, ms) {
     .bind(Date.now(), String(user), lang, String(q).slice(0, 200), prev ? 1 : 0, p.intent || null, r.ok ? 'ok' : r.error || 'none', String(r.text || '').slice(0, 1500), again ? 1 : 0, ms).run();
   if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM ask_log WHERE at < ?').bind(Date.now() - 30 * 864e5).run();
 }
+// The last turns of the chat, carried inside `parsed`: the page sends it back as `prev` with the next message, so "거기 어떻게
+// 가?" or "윈디아 서버만" is read with what was asked and answered before (owner 2026-12-23 "이전맥락을 이해를 못해").
+const TURNS = 3, cleanCtx = (v) => (Array.isArray(v) ? v : []).filter((x) => x && typeof x.q === 'string' && typeof x.a === 'string').slice(-TURNS).map((x) => ({ q: x.q.slice(0, 200), a: x.a.slice(0, 500) }));
+export function withTurn(parsed, prev, q, text) {
+  return parsed ? { ...parsed, ctx: cleanCtx([...(prev?.ctx || []), { q: String(q), a: String(text || '').replace(/<https?:[^>]+>/g, '').replace(/\*\*/g, '') }]) } : parsed;
+}
+export function cleanPrev(v) {
+  if (!v || typeof v !== 'object') return null;
+  const { ctx, ...rest } = v, p = cleanParse(JSON.stringify(rest).slice(0, 4000));
+  return p && { ...p, ctx: cleanCtx(ctx) };
+}
 export async function askForUser(env, user, q, lang, items, prev = null) {
   // Answer in the asking page's language (owner 2026-12-18 "질문하는 페이지 위주로 답변언어"): /ko/ pages answer in Korean,
   // /en/ pages in English, whatever script the question is typed in. Only a call without a page language reads the question.
@@ -83,7 +94,7 @@ export async function askForUser(env, user, q, lang, items, prev = null) {
   // Awaited: a promise left running after the response is cut off by the worker, so the row was never written.
   await logAsk(env, user, q, lang, prev, r, again, Date.now() - t0).catch(() => {});
   if ((r.ok || r.error === 'item') && !again) { await Promise.all([countAsk(env, user), markAsked(env, user, key).catch(() => {})]); allow.used++; if (!allow.unlimited) allow.left--; }
-  return { ...r, allowance: allow };
+  return { ...r, ...(r.parsed ? { parsed: withTurn(r.parsed, prev, q, r.text) } : {}), allowance: allow };
 }
 
 // gear_type (parsed) -> item sub-category names in items.json.
@@ -131,17 +142,23 @@ const relayFetch = (env) => async (model, body) => {
 };
 
 export const PROMPT_FOLLOW = PROMPT.replace(/\nQuestion: $/, '') + `
-This is a follow-up in a chat. Start from the previous query and change only what the new message changes
-("업횟 2개면?" -> slots_left 2; "4작은?" -> successes 4; "공6은?" -> stats PAD 6; a new item name replaces the item). A new kind of question ("아이템 추천" after a training question) changes intent but keeps level and job. Output the full updated query.
-Previous query: `;
+This is a chat. Read the new message together with the conversation, then output the query for what the user means NOW.
+Add one more field, "standalone": the new message rewritten as one full question that makes sense without the conversation, in the language of the new message. Replace words like 그거/거기/걔/그럼/이건/it/there/that one with the real names from the conversation, and keep the numbers the user typed.
+- It changes or narrows the earlier question ("업횟 2개면?" -> slots_left 2; "4작은?" -> successes 4; "공6은?" -> stats PAD 6; "40은?" after a level 35 training question -> level 40; "윈디아 서버만" after an item price -> the same item's price): keep everything else from the previous query.
+- It asks something else about what was just discussed ("거기 어떻게 가?", "걔는 뭐 떨궈?", "그거 어디서 구해?", "보상은?"): set the intent for the new question and the names (topic, topic_ko, topic_en, item_*) from the conversation, including names that appear only in the last answer. Drop stats, successes and slots.
+- A new item name replaces the item and drops the old stats. A new kind of question ("아이템 추천" after a training question) keeps level and job.
+- It has nothing to do with the conversation: ignore the conversation completely. Output the query for the new message alone and copy it to "standalone".
+`;
+const convo = (prev) => `Conversation (oldest first):\n${(prev.ctx || []).map((x) => `User: ${x.q}\nMushie: ${x.a}`).join('\n') || '(only the query is known)'}\nPrevious query: ${JSON.stringify({ ...prev, ctx: undefined, standalone: undefined })}`;
 const STAT_WORDS = { CRT: '크리티컬|크리|crit(?:ical)?', PAD: '공격력|공|att(?:ack)?', MAD: '마력|마|m\\.?att', STR: '힘|str', DEX: '덱스|덱|dex', INT: '인트|int', LUK: '럭|luk', ACC: '명중|acc', EVA: '회피|avoid' };
 const memo = new Map();
 // prev: the query read from the earlier question in the same chat ("업횟 2개면?" keeps the item and changes one thing).
 export async function parseQuestion(env, q, call = relayFetch(env), prev = null) {
   const p = await parseRaw(env, q, call, prev);
   // Slots and successes only when the asker said them ("초벌 노목" must not become 업횟 7 by the model's guess).
-  if (p && !/업횟|업글|업그레이드|슬롯|slot|upgrade/i.test(q) && !(prev && prev.slots_left !== null)) p.slots_left = null;
-  if (p && !/\d\s*(작|상(?!옵)|pass|success)|\+\s*\d|scrolled/i.test(q) && !(prev && prev.successes !== null)) p.successes = null;
+  const same = prev && p && (prev.item_en || prev.item_ko) && prev.item_en === p.item_en && prev.item_ko === p.item_ko;
+  if (p && !/업횟|업글|업그레이드|슬롯|slot|upgrade/i.test(q) && !(same && prev.slots_left !== null)) p.slots_left = null;
+  if (p && !/\d\s*(작|상(?!옵)|pass|success)|\+\s*\d|scrolled/i.test(q) && !(same && prev.successes !== null)) p.successes = null;
   // A stat value typed in the message wins over the model's reading (12/20 log: follow-up "크리 2 업횟 5 말이야" came back
   // CRT 1 from the previous turn and priced the 2,000 plain gloves instead of the ~1.2m crit-2 ones). Only stats the model
   // already put in the query are corrected, so "공60포" (a 60% scroll) never turns into attack 60.
@@ -154,10 +171,10 @@ export async function parseQuestion(env, q, call = relayFetch(env), prev = null)
 }
 async function parseRaw(env, q, call, prev) {
   const key = (prev ? JSON.stringify(prev) + '|' : '') + q.toLowerCase().replace(/\s+/g, ' ').trim();
-  const text0 = prev ? `${PROMPT_FOLLOW}${JSON.stringify(prev)}\nNew message: ${q}` : PROMPT + q;
+  const text0 = prev ? `${PROMPT_FOLLOW}${convo(prev)}\nNew message: ${q}` : PROMPT + q;
   if (memo.has(key)) return memo.get(key);
   for (const model of MODELS) {
-    const r = await call(model, { contents: [{ parts: [{ text: text0 }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 300 } }).catch(() => null);
+    const r = await call(model, { contents: [{ parts: [{ text: text0 }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0, maxOutputTokens: 450 } }).catch(() => null);
     if (!r?.ok) { console.log('ask-price model fail', model, r?.status, r ? (await r.text().catch(() => '')).slice(0, 200) : 'fetch error'); continue; } // 429 = that model's free day is used up: the next one has its own
     const d = await r.json().catch(() => null);
     const text = d?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
@@ -185,7 +202,7 @@ export function cleanParse(text) {
     item_en: typeof raw.item_en === 'string' ? raw.item_en.slice(0, 60) : null,
     stats, focus: (Array.isArray(raw.focus) ? raw.focus : []).filter((k) => STATS.includes(k) && !(k in stats)).slice(0, 3),
     successes: int(raw.successes, 0, 20), slots_left: int(raw.slots_left, 0, 20), clean: typeof raw.clean === 'boolean' ? raw.clean : null,
-    max_price: int(raw.max_price, 1, 1e11), gear_type: typeof raw.gear_type === 'string' && GEAR_TYPES[raw.gear_type] ? raw.gear_type : null,
+    max_price: int(raw.max_price, 1, 1e11), standalone: typeof raw.standalone === 'string' && raw.standalone.trim().length > 1 ? raw.standalone.trim().slice(0, 200) : null, gear_type: typeof raw.gear_type === 'string' && GEAR_TYPES[raw.gear_type] ? raw.gear_type : null,
   };
 }
 
@@ -208,6 +225,22 @@ export function findItem(items, p) {
   const raw = String(p.q || '').trim();
   if (raw && raw.length <= 16) { const s = siteSearch(items, raw); if (s) return s; }
   return null;
+}
+const plainName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣%]+/g, ' ').trim();
+// The item a question names and nothing else: its full name, or 3+ English words that all belong to one item (any grade of
+// one scroll). A monster, map or quest of the same name keeps the question.
+export function bareItem(items, q, kb = null) {
+  const n = plainName(q);
+  if (n.length < 2 || n.length > 60) return null;
+  const taken = (kb?.mobs || []).some((m) => [m.ko, m.en, ...(m.aka || [])].some((x) => plainName(x) === n)) || [...(kb?.maps || []), ...(kb?.quests || [])].some((m) => plainName(m.ko) === n || plainName(m.en) === n);
+  if (taken) return null;
+  const exact = items.find((i) => plainName(i.en) === n || plainName(i.ko) === n);
+  if (exact) return exact;
+  const words = n.split(' ');
+  if (words.length < 3 || /[가-힣]/.test(n)) return null;
+  const hits = items.filter((i) => { const w = plainName(i.en).split(' '); return words.every((x) => w.includes(x)); });
+  if (!hits.length || new Set(hits.map((i) => String(i.en).split(':')[0])).size > 1) return null;
+  return hits.find((i) => /intermediate/i.test(i.en)) || hits[0];
 }
 // items: [{ id, ko, en, cat }]. Partial names only when most of the name matches (Maple Sword never becomes plain Sword).
 function findItemByName(items, p) {
@@ -272,7 +305,9 @@ export function priceAnswer(rows, p) {
   };
   const scored = pool.map((r) => ({ r, s: score(r) }));
   const best = Math.min(...scored.map((x) => x.s));
-  let near = scored.filter((x) => x.s <= best + 2).map((x) => x.r);
+  // With a true match, only true matches count ("업횟 2개면?" 12/23: listed 0-slot gloves as "the same options" next to one
+  // real 2-slot pair). Without one, the closest few stand in and the answer says so.
+  let near = scored.filter((x) => x.s <= best + (best <= 0.5 ? 0.5 : 2)).map((x) => x.r);
   // Joke asks (over 4x the middle asking price) and bait or misread prices (under a quarter of it, owner 2026-12-15
   // "노목 노작 가격이 이상한데": a 222,222 clean Work Gloves among 1.1–1.7m ones) stay out of every number.
   const asks = near.filter((r) => !r.sold).map((r) => r.price);
@@ -618,7 +653,14 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   call ||= relayFetch(env);
   const p = await parseQuestion(env, q, call, prev);
   if (!p) return { error: 'busy', text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now. Try again shortly.' };
+  // From here on a follow-up is its full question: every rule, search and the writer read that, not the bare "거기 어떻게 가?".
+  const typed = q;
+  if (prev && p.standalone) q = p.standalone;
   p.q = q;
+  // Pages outside the site: that page was removed on 12/08 (12/22 log: asked where to click for wikis, DC and the official site).
+  if (/타\s?사이트|다른\s?사이트|외부\s?사이트|공식\s?(홈페이지|홈피|사이트)|official (web)?site/i.test(q)) return { ok: true, parsed: p, text: ko
+    ? '다른 사이트로 가는 메뉴는 지금 없어요. 공식 홈페이지는 검색창에 "MapleStory Classic World"를 치면 나와요.\n공식 공지는 GMS Hub 홈의 게임 공지에서 한국어로 볼 수 있어요: <https://gms-hub.com/ko/>'
+    : 'There is no menu for other sites right now. Search "MapleStory Classic World" for the official site.\nOfficial notices are on the GMS Hub home page: <https://gms-hub.com/en/>' };
   // Zenith (the second world, opened 11/18): the site's prices, listings and megaphones are Windia only (12/22 log:
   // "제니스" and "제니스서버 시세" got a Forgotten Hollow notice and a quest).
   const zenith = ZENITH.test(q);
@@ -629,6 +671,16 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     const g = await ragAnswer({ q, p, ko, call, models: MODELS, rule: rule?.ok ? rule.text : null }).catch(() => null);
     return g && !g.none ? { ok: true, parsed: p, text: g.text, rag: true } : g?.none && !rule?.ok ? { error: 'item', parsed: p, text: g.text, rag: true } : null;
   };
+  // An item's exact name as the whole question is that item's price, whatever the model made of it (12/22: "rower", a level 50
+  // crossbow, was taken for small talk; "earring crit damage" for a page question).
+  const kb0 = await kbLoad().catch(() => null), bare = bareItem(await items(), typed, kb0) || bareItem(await items(), q, kb0);
+  if (bare) Object.assign(p, { intent: 'price', item_query: null, item_ko: bare.ko || null, item_en: bare.en, gear_type: null });
+  // "일비 어디서 구해?": who drops it comes first, not its price (gear keeps its own card, which names the droppers).
+  if (p.intent === 'item' && /구해|구하|얻|떨[어구궈]|드[랍롭]|where.*(get|find|farm)|drops?\b/i.test(q)) {
+    const it = findItem(await items(), p);
+    const d = it && it.cat !== 'Equip' && kb0 && kbAnswer(kb0, { ...p, intent: 'monster', topic: null, topic_ko: null, topic_en: null, item_ko: it.ko, item_en: it.en, q: `${it.ko || it.en} ${ko ? '누가 떨궈' : 'who drops'}` }, ko);
+    if (d && /떨구는 몬스터|Monsters that drop/.test(d.text)) return { ok: true, parsed: { ...p, item_ko: it.ko, item_en: it.en }, text: d.text + (ko ? `\n💰 파는 곳과 시세: <https://gms-hub.com/ko/tools/market/?item=${it.id}>` : `\n💰 Shops and prices: <https://gms-hub.com/en/tools/market/?item=${it.id}>`) };
+  }
   if (p.intent !== 'price') {
     const r = kbRoute(await kbLoad().catch(() => null), p, ko, await items());
     if (r) return (p.intent === 'other' && r.text === OTHER(ko) ? null : await rag(r)) || r;
@@ -637,8 +689,8 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   let item = findItem(list, p);
   // A follow-up that names a new item ("+4 slain" after a claw question, 12/15) can lose it in the merge: read it fresh.
   if (!item && prev) {
-    const fresh = await parseQuestion(env, q, call, null);
-    if (fresh) { fresh.q = q; const it = findItem(list, fresh); if (it || fresh.gear_type) { Object.assign(p, fresh); item = it; } }
+    const fresh = await parseQuestion(env, typed, call, null);
+    if (fresh) { fresh.q = typed; const it = findItem(list, fresh); if (it || fresh.gear_type) { Object.assign(p, fresh); item = it; } }
   }
   // "level 40 claw with 7 passes of 60% attack": no item name, a kind and a level. Each item of that kind and level, priced.
   if (!item && p.gear_type && p.level) {
@@ -681,6 +733,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     else capNote = ko ? `\n⚠️ ${man(p.max_price, ko)} 이하로 파는 매물은 지금 없어요. 위는 조건에 가장 가까운 매물이에요.` : `\n⚠️ Nothing listed at or under ${nf(p.max_price)} right now; above are the closest listings.`;
   }
   const a = priceAnswer(rows, p);
+  if (prev && !capNote && /더\s?(싼|싸|저렴)|cheaper/i.test(q) && a?.ask) capNote = ko ? '\n👉 지금 파는 것 중에서는 맨 위 매물이 가장 싸요.' : '\n👉 The first listing above is the cheapest one on sale now.';
   const link = `https://gms-hub.com/${ko ? 'ko' : 'en'}/tools/market/?item=${item.id}`;
   // A scroll named without its grade ("전신 dex", 12/15 answered only 하급): the other grades' prices too.
   let grades = '';
@@ -695,7 +748,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     }
     if (parts.length) grades = `\n📜 ${ko ? '다른 등급' : 'Other grades'}: ${parts.join(' · ')}`;
   }
-  const worldNote = zenith ? `\n${ko ? '⚠️ 위 시세는 윈디아 월드 기준이에요. 제니스 시세는 아직 모으지 않아요.' : '⚠️ These prices are from Windia. Zenith prices are not collected yet.'}` : '';
+  const worldNote = zenith ? `\n${ko ? '⚠️ 위 시세는 윈디아 월드 기준이에요. 제니스 시세는 아직 모으지 않아요.' : '⚠️ These prices are from Windia. Zenith prices are not collected yet.'}` : /윈디아|windia/i.test(q) ? `\n${ko ? '🌐 모두 윈디아 월드 매물이에요.' : '🌐 All of these are Windia listings.'}` : '';
   return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + worldNote };
 }
 
@@ -738,7 +791,7 @@ export async function handleAskPrice(req, env, cors, items, readSession) {
     if (req.method !== 'POST') return out({ error: 'method' }, 405);
     const b = await req.json().catch(() => null);
     // A follow-up sends back the query the last answer was based on; it is cleaned like any model output.
-    const prev = b?.prev && typeof b.prev === 'object' ? cleanParse(JSON.stringify(b.prev).slice(0, 2000)) : null;
+    const prev = cleanPrev(b?.prev);
     const r = await askForUser(env, u, b?.q, b?.lang, items, prev);
     return out(r, r.error === 'empty' ? 400 : r.error === 'quota' ? 429 : 200);
   }

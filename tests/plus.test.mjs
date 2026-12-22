@@ -125,3 +125,25 @@ test('deals must save at least MIN_SAVING meso and the biggest saving comes firs
  const d=findDeals([...shop(4000012,45,18),...shop(2040002,30000,20000),...shop(2040804,400000,150000)],now);
  assert.deepEqual(d.map(x=>x.item),[2040804,2040002]);
 });
+
+test('deals: a better copy caps the reference, near-copies fill in, and one seller\'s identical copies are one line',()=>{
+ const now=Date.now(),seen=new Date(now-60000).toISOString().slice(0,19).replace('T',' ');
+ const o=(MAD,ups=0)=>JSON.stringify({stats:{MAD},slots:0,used:5,ups}),row=(id,price,seller,opts)=>({id,item:1082000,price,sold:0,seen,seller,opts,channel:1,room:1});
+ const asks=[...Array(6)].map((_,i)=>row(10+i,9000000,'a'+i,o(8)));
+ assert.equal(findDeals([row(1,1200000,'me',o(8)),...asks],now)[0].reference,9000000);
+ // 12 attack for 1.3M: paying 1.2M for 8 attack is no deal.
+ assert.equal(findDeals([row(1,1200000,'me',o(8)),...asks,row(2,1300000,'b',o(12))],now).some(d=>d.id===1),false);
+ // Only two identical copies, but five sellers ask more for worse ones.
+ const worse=[...Array(5)].map((_,i)=>row(30+i,2000000,'w'+i,o(7,i)));
+ assert.equal(findDeals([row(1,1000000,'me',o(9)),...worse],now)[0].reference,2000000);
+ assert.deepEqual(findDeals([row(1,1200000,'me',o(8)),row(3,1100000,'me',o(8)),...asks],now).map(d=>d.id),[3]);
+});
+test('deals read the whole 24 h in parts; members see a new find and lose a sold one before the next cron run',async()=>{
+ const {refreshDeals,liveDeals}=await import('../worker/src/plus-deals.js');
+ const e=plusEnv(),now=Date.now(),at=ms=>new Date(now-ms).toISOString().slice(0,19).replace('T',' ');
+ const add=(item,price,seller,ms)=>e.sqlite.prepare("INSERT INTO listings(item,price,sold,seller,channel,room,last_seen) VALUES(?,?,0,?,1,1,?)").run(item,price,seller,at(ms));
+ [1,5,9,14,19,23].forEach((h,i)=>add(2040804,400000,'s'+i,h*36e5));add(2040804,150000,'deal',30*60000);
+ const base=await refreshDeals(e,now);assert.deepEqual(base.deals.map(d=>[d.seller,d.sellers]),[['deal',6]]);
+ add(2040804,200000,'late',-120000);e.sqlite.prepare("UPDATE listings SET sold=1 WHERE seller='deal'").run();
+ assert.deepEqual((await liveDeals(e,now+180000)).deals.map(d=>d.seller),['late']);
+});

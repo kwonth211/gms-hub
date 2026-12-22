@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice } from '../worker/src/ask-price.js';
+import { cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev } from '../worker/src/ask-price.js';
 
 const items = [{ id: 1082000, ko: '노가다 목장갑', en: 'Work Gloves', cat: 'Equip' }, { id: 1302000, ko: '검', en: 'Sword', cat: 'Equip' }, { id: 1092003, ko: '냄비 뚜껑', en: 'Pan Lid', cat: 'Equip' }];
 const g = (stats, ups, slots, price, sold = 0, clean = false) => ({ price, sold, seen: '2026-12-15 01:00:00', opts: { stats, ups, slots, clean } });
@@ -118,4 +118,27 @@ test('quests by Korean name, quest items, drop yes/no and page matches that cove
   const p = cleanParse('{"intent":"price","stats":{"CRT":1},"clean":true,"max_price":1000000,"gear_type":"claw","level":40}');
   assert.deepEqual([p.stats, p.max_price, p.gear_type, p.level], [{ CRT: 1 }, 1000000, 'claw', 40]);
   assert.equal(cleanParse('{"gear_type":"rocket"}').gear_type, null);
+});
+
+test('a follow-up is read with the last questions and answers, and becomes one full question', async () => {
+  const first = withTurn({ intent: 'training', level: 40, job: 'ice', stats: {}, focus: [], keywords: [] }, null, '40레벨 썬콜 사냥터', '**위험한 골짜기**가 좋아요. <https://gms-hub.com/ko/x/>');
+  const prev = cleanPrev(JSON.parse(JSON.stringify(first)));
+  assert.deepEqual(prev.ctx, [{ q: '40레벨 썬콜 사냥터', a: '위험한 골짜기가 좋아요. ' }]);
+  let seen = '';
+  const call = async (m, body) => { seen = body.contents[0].parts[0].text; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"intent":"page","topic_ko":"위험한 골짜기","standalone":"위험한 골짜기 어떻게 가?"}' }] } }] })); };
+  const p = await parseQuestion({}, '거기 어떻게 가?', call, prev);
+  assert.match(seen, /Mushie: 위험한 골짜기가 좋아요/); assert.match(seen, /New message: 거기 어떻게 가\?/);
+  assert.equal(p.standalone, '위험한 골짜기 어떻게 가?');
+  let c = first; for (let i = 0; i < 6; i++) c = withTurn(c, c, 'q' + i, 'x'.repeat(2000));
+  assert.equal(c.ctx.length, 3); assert.equal(c.ctx[2].a.length, 500); assert.equal(c.ctx[2].q, 'q5');
+  assert.equal(cleanPrev('x'), null); assert.deepEqual(cleanPrev({ intent: 'price', ctx: [{ q: 1 }, null] }).ctx, []);
+});
+test('an exact item name is that item; a monster of the same name keeps the question', () => {
+  const list = [{ id: 1, en: 'Rower', ko: '로우어' }, { id: 2, en: 'Earring Crit. Damage Scroll: Lesser', ko: 'a' }, { id: 3, en: 'Earring Crit. Damage Scroll: Intermediate', ko: 'b' }, { id: 4, en: 'Earring STR Scroll: Lesser', ko: 'c' }];
+  assert.equal(bareItem(list, 'rower').id, 1); assert.equal(bareItem(list, 'earring crit damage').id, 3);
+  assert.equal(bareItem(list, 'crit damage'), null); assert.equal(bareItem(list, 'Rower', { mobs: [{ en: 'Rower' }] }), null);
+});
+test('with a real match, only real matches are counted', () => {
+  const a = priceAnswer([g({ PAD: 5 }, 2, 2, 8000000), g({ PAD: 5 }, 5, 0, 2222222), g({ PAD: 5 }, 5, 0, 2550000)], { stats: { PAD: 5 }, focus: [], successes: null, slots_left: 2, clean: null });
+  assert.equal(a.near, 1); assert.equal(a.rows[0].price, 8000000);
 });

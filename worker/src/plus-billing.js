@@ -4,7 +4,7 @@ export {entitlement} from './plus-access.js';
 import { directMethods, createDirectOrder, confirmDirectOrder, cancelDirectRenewal, cancelDirectCheckout, directWebhook } from './direct-payments.js';
 import { readSession } from './account.js';
 import { bankAccount, bankPending, createBankOrder, cancelBankOrder } from './bank-transfer.js';
-import { loadDeals, dealDistribution } from './plus-deals.js';
+import { loadDeals, liveDeals, dealDistribution } from './plus-deals.js';
 const PRICE=2900, USD=2, SITE='https://gms-hub.com';
 export function nextMonth(time){const d=new Date(time),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return +d;}
 const keyFor=(env,method)=>method==='paypal'?env.TOSS_USD_SECRET_KEY:method==='card'?env.TOSS_BILLING_SECRET_KEY:env.TOSS_SECRET_KEY;
@@ -87,7 +87,7 @@ export async function handlePlus(req,env,cors,nameOf=()=>null){
   const checkoutEnv=testAllowed?env:{...env,BILLING_MODE:'off'};
   const access=await entitlement(env,session?.u,now);
   if(path==='/plus/dashboard'&&req.method==='GET'){
-   const data=await loadDeals(env,now),lang=url.searchParams.get('lang')==='ko'?'ko':'en';
+   const data=await (access.active?liveDeals:loadDeals)(env,now),lang=url.searchParams.get('lang')==='ko'?'ko':'en';
    // Explicit public fields: adding a cached private field must never expose it to nonmembers.
    const summary={at:data.at,count:data.count,items:data.items,maxDiscount:data.maxDiscount};
    return out({...summary,access,...(access.active?{deals:data.deals.map(d=>({...d,name:nameOf(d.item,lang)||`#${d.item}`})),chart:dealDistribution(data.deals)}:{locked:true})},headers);
