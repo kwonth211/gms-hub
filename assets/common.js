@@ -616,3 +616,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   input.addEventListener('input', update);
   update();
 })();
+
+// Coupang Partners row (build.mjs coupangRow): which pick was opened, from which page.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[data-cp]');
+  if (a) window.track?.('coupang_click', { item: a.dataset.cp, page: document.body.dataset.page || '' });
+});

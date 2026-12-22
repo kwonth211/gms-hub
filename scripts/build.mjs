@@ -1251,6 +1251,19 @@ function partnerRails(lang) {
   const html = rail(railLeft, 'left') + rail(railRight, 'right');
   return html ? `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${html}</aside>` : '';
 }
+// Coupang Partners (owner 2026-12-22: "컴퓨터 좋아할 만한 사람이 쓰는 제품, 너무 방해하지 않게"). Korean pages only (Coupang
+// ships in Korea), one quiet row of four links at the end of the page, never on pages without ads, hidden for Plus
+// (data-ad-placement). The disclosure line is required by Coupang Partners and the Fair Trade Commission.
+const coupangPicks = readJson('data/coupang-picks.json').picks;
+function coupangRow(lang, pageKey, pagePath) {
+  if (lang !== 'ko' || NO_AD_PAGES.has(pageKey) || !coupangPicks.length) return '';
+  let h = 0;
+  for (const ch of String(pagePath)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const n = coupangPicks.length, start = h % n;
+  const four = Array.from({ length: Math.min(4, n) }, (_, i) => coupangPicks[(start + i) % n]);
+  return `<aside class="wrap cp-row" data-ad-placement aria-label="쿠팡 추천 장비"><p class="cp-head">게이머 장비 추천 <span>쿠팡</span></p><div class="cp-list">${four.map((x) =>
+    `<a href="${esc(x.url)}" target="_blank" rel="sponsored nofollow noopener" data-cp="${esc(x.id)}"><b aria-hidden="true">${x.icon}</b><span><strong>${esc(x.name)}</strong><small>${esc(x.tag)}</small></span></a>`).join('')}</div><p class="cp-note">이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></aside>`;
+}
 function withMidAd(body, ads) {
   return body.split(AD_MID).join(ads ? adfitSlot('mid') : '');
 }
@@ -1273,7 +1286,7 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
 <body data-page="${pageKey}"${rails ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
 ${sidebar(lang, pagePath)}
 ${header(lang, pagePath, only)}
-<main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}</main>
+<main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ads), ads)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}${coupangRow(lang, pageKey, pagePath)}</main>
 ${footer(lang)}
 <nav class="hub-dock" aria-label="${lang === 'ko' ? '주요 메뉴' : 'Quick navigation'}">
 ${[['/', 'mushroom','홈','Home'],['/tools/market/','coin','시세','Prices'],['/tools/training/','sword','사냥터','Training'],['/trade/','shop','거래','Trade'],['/alerts/','star','내 알림','Alerts']].map(([url,icon,k,e])=>`<a href="${href(langPath(lang,url))}"${pagePath===url?' aria-current="page"':''}>${navIcon(icon,22)}${lang==='ko'?k:e}</a>`).join('')}
