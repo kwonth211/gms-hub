@@ -563,7 +563,8 @@ export function mapAnswer(kb, p, ko, site = 'https://gms-hub.com') {
     `${ko ? '맵 지도·몬스터' : 'Map and monsters'}: <${base}/maps/${hit.id}/>`].filter(Boolean).join('\n') };
 }
 export function kbRoute(kb, p, ko, list) {
-  if (kb && (MAP_ASK.test(p.q || '') || ['page', 'other'].includes(p.intent))) { const m = mapAnswer(kb, p, ko); if (m) return { ok: true, parsed: p, text: m.text }; }
+  // A bare map name read as a training question with no level ("또 다른길", 12/22 answered "tell me your level"): the map card.
+  if (kb && (MAP_ASK.test(p.q || '') || ['page', 'other'].includes(p.intent) || (p.intent === 'training' && !p.level))) { const m = mapAnswer(kb, p, ko); if (m) return { ok: true, parsed: p, text: m.text }; }
   if (p.intent === 'item') {
     const it = list && findItem(list, p);
     // Etc and Use items (실타래, 주문서) are asked for their price; gear gets its stats card.
@@ -599,6 +600,16 @@ export const setKbLoader = (fn) => { kbLoad = fn; };
 // The local test server (scripts/ask-local.mjs) reads listings from the live worker instead of D1.
 let listings = browseListings;
 export const setListings = (fn) => { listings = fn; };
+const PRICE_WORDS = /^(시세|가격|얼마|매물|시장|price[s]?|cost|market|value|제니스|zenith|윈디아|windia|서버|server|월드|world)$/i;
+const PRICE_ASK = /시세|가격|얼마|매물|price|cost|worth/i;
+const ZENITH = /제니스|zenith/i;
+const zenithText = (ko, price) => (ko
+  ? [price ? '💱 GMS Hub 시세·매물·고확은 **윈디아** 월드 기준이에요. **제니스** 시세는 아직 모으지 않아요.' : '🌐 **제니스**는 11월 18일에 새로 열린 두 번째 월드예요. 공식 채널은 10개예요.',
+    price ? '윈디아 시세를 참고하려면 아이템 이름으로 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?' : 'GMS Hub 시세·매물·고확은 윈디아 기준이고, 제니스 시세는 아직 모으지 않아요.',
+    '두 월드를 합친 캐릭터 수: <https://gms-hub.com/ko/population/>']
+  : [price ? '💱 GMS Hub prices, listings and megaphones are from the **Windia** world. **Zenith** prices are not collected yet.' : '🌐 **Zenith** is the second world, opened on November 18 with 10 official channels.',
+    price ? 'For Windia prices, ask with an item name, e.g. "Work Gloves 5 attack price?"' : 'GMS Hub prices, listings and megaphones are from Windia; Zenith prices are not collected yet.',
+    'Characters in both worlds: <https://gms-hub.com/en/population/>']).join('\n');
 export async function askPrice(env, q, lang, items, call, prev = null) {
   const ko = lang !== 'en';
   q = String(q || '').trim().slice(0, 200);
@@ -608,6 +619,10 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   const p = await parseQuestion(env, q, call, prev);
   if (!p) return { error: 'busy', text: ko ? '지금은 질문을 읽지 못했어요. 잠시 뒤 다시 물어봐 주세요.' : 'Could not read the question right now. Try again shortly.' };
   p.q = q;
+  // Zenith (the second world, opened 11/18): the site's prices, listings and megaphones are Windia only (12/22 log:
+  // "제니스" and "제니스서버 시세" got a Forgotten Hollow notice and a quest).
+  const zenith = ZENITH.test(q);
+  if (zenith && !p.item_query && !p.item_ko && !p.item_en) return { ok: true, parsed: p, text: zenithText(ko, p.intent === 'price' || PRICE_ASK.test(q)) };
   // Everything but a price: the rule-based answer, then the model rewrites it with the site's passages (ask-rag.js).
   // A small-talk question with no matching passage keeps the short "what I answer" note.
   const rag = async (rule) => {
@@ -632,9 +647,13 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     if (r) return r;
   }
   // A price question with no item name may still be a monster, quest or page question ("타우로마시스 드랍" read as price).
-  if (!item && p.intent === 'price') {
+  // The price words themselves never pick a guide: "제니스서버 시세" (12/22) became keyword "price" and answered the quest
+  // "The Price of Information".
+  const named = (p.keywords || []).filter((k) => !PRICE_WORDS.test(String(k).trim()));
+  if (!item && p.intent === 'price' && named.length) {
     const kb = await kbLoad().catch(() => null);
-    const a = kb && (kbAnswer(kb, { ...p, intent: 'monster' }, ko) || kbAnswer(kb, { ...p, intent: 'quest' }, ko));
+    const pp = { ...p, keywords: named };
+    const a = kb && (kbAnswer(kb, { ...pp, intent: 'monster' }, ko) || kbAnswer(kb, { ...pp, intent: 'quest' }, ko));
     // An unknown item in a price question stays "item not found" (no guessing from pages); a monster or quest answer is reworded.
     if (a) return (await rag({ ok: true, text: a.text })) || { ok: true, parsed: p, text: a.text };
   }
@@ -676,7 +695,8 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     }
     if (parts.length) grades = `\n📜 ${ko ? '다른 등급' : 'Other grades'}: ${parts.join(' · ')}`;
   }
-  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades };
+  const worldNote = zenith ? `\n${ko ? '⚠️ 위 시세는 윈디아 월드 기준이에요. 제니스 시세는 아직 모으지 않아요.' : '⚠️ These prices are from Windia. Zenith prices are not collected yet.'}` : '';
+  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + worldNote };
 }
 
 // Items of one kind at one required level (kb.gear rows: [id, ko, en, sub, lv, job, inc, slots, median, source]), up to
