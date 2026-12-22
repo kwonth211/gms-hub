@@ -6226,3 +6226,29 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .cp-action { right: 0; width: 100%; bottom: var(--hub-dock, 0px); border-radius: 16px 16px 0 0; padding-inline: 0; }
   .cp-action .cp-note { max-width: 320px; }
 }
+
+/* 2026-12-22 (owner OK): market landing bounce 40% vs home 16%. On a phone the first screen held no price at all
+   (title, five buttons, tabs, Excel, search, eight category chips on two rows, class, sort). Squeeze the chrome so the
+   search box and the first price rows show on the first screen: one scrolling row of head buttons and of categories,
+   class + sort on one line, Excel (a desktop tool) off on phones. */
+@media (max-width: 759px) {
+  body[data-page="market"] .mb-page-head { padding-top: 10px; }
+  body[data-page="market"] .mb-page-head h1 { font-size: 1.3rem; margin-bottom: 2px; }
+  body[data-page="market"] .mb-page-head p:not(.mb-head-actions) { display: none; }
+  body[data-page="market"] .mb-head-actions { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
+  body[data-page="market"] .mb-head-actions::-webkit-scrollbar { display: none; }
+  body[data-page="market"] .mb-head-actions .btn { flex: none; white-space: nowrap; font-size: .8rem; padding: 7px 11px; min-height: 36px; }
+  body[data-page="market"] .dl-tools { display: none; }
+  .market-browser .mb-status { margin: 2px 0 6px; }
+  .market-browser .mb-tabs { margin-bottom: 8px; }
+  .market-browser .mb-tabs button { padding: 9px 12px; }
+  .market-browser .mb-browser { padding: 12px; }
+  .market-browser .mb-categories { flex-wrap: nowrap; overflow-x: auto; margin: 8px -12px; padding: 0 12px 2px; scrollbar-width: none; }
+  .market-browser .mb-categories::-webkit-scrollbar { display: none; }
+  .market-browser .mb-categories button { flex: none; white-space: nowrap; padding: 6px 11px; }
+  .market-browser .hub-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .market-browser .mb-class { margin: 0; }
+  .market-browser .mb-item-controls { display: flex; align-items: center; gap: 10px; margin: 0; }
+  .market-browser .mb-item-controls[hidden] { display: none; }
+  .market-browser .mb-item-controls select, .market-browser .mb-class select { max-width: 9.5rem; min-height: 36px; }
+}
