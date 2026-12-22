@@ -6169,16 +6169,17 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
    available width already accounts for the sidebar, its resize animation and the scrollbar. */
 @media (min-width: 1340px) {
   html:not([data-noads]) body[data-rails] main:has(> .cp-rails) {
-    position: relative; display: flow-root; max-width: min(1200px, 100% - 368px); margin-inline: auto; min-height: 730px;
+    position: relative; display: flow-root; max-width: min(1200px, 100% - 408px); margin-inline: auto; min-height: 730px;
   }
   /* The hero background grows with the AI conversation, beyond the hero's own width. */
   main:has(> .cp-rails) .hero.hero-search::before { max-width: 100%; }
   .cp-rails {
-    position: absolute; inset: 16px -168px; height: auto; display: flex; align-items: flex-start;
+    position: absolute; inset: 16px -188px; height: auto; display: flex; align-items: flex-start;
     justify-content: space-between; pointer-events: none;
   }
   .cp-rails .ad-rail { position: static; flex: 0 0 160px; pointer-events: auto; }
 }
+/* Owner 12/22: rails keep a 28px gap from the content and follow the scroll when the screen is tall enough. */
 @media (min-width: 1340px) and (min-height: 890px) {
   .cp-rails .ad-rail { position: sticky; inset: calc(76px + var(--tk-h, 0px)) auto auto; }
 }
