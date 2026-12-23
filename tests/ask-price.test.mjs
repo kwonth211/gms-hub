@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev } from '../worker/src/ask-price.js';
+import { sellPrice, sellText, cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev } from '../worker/src/ask-price.js';
 
 const items = [{ id: 1082000, ko: '노가다 목장갑', en: 'Work Gloves', cat: 'Equip' }, { id: 1302000, ko: '검', en: 'Sword', cat: 'Equip' }, { id: 1092003, ko: '냄비 뚜껑', en: 'Pan Lid', cat: 'Equip' }];
 const g = (stats, ups, slots, price, sold = 0, clean = false) => ({ price, sold, seen: '2026-12-15 01:00:00', opts: { stats, ups, slots, clean } });
@@ -141,4 +141,26 @@ test('an exact item name is that item; a monster of the same name keeps the ques
 test('with a real match, only real matches are counted', () => {
   const a = priceAnswer([g({ PAD: 5 }, 2, 2, 8000000), g({ PAD: 5 }, 5, 0, 2222222), g({ PAD: 5 }, 5, 0, 2550000)], { stats: { PAD: 5 }, focus: [], successes: null, slots_left: 2, clean: null });
   assert.equal(a.near, 1); assert.equal(a.rows[0].price, 8000000);
+});
+
+test('a recommended selling price: sold copies first, one lowball shop never sets it, thin data gives none', () => {
+  const now = Date.parse('2026-12-15T06:00:00Z');
+  const s = (price, sold = 0) => g({ PAD: 5 }, 4, 0, price, sold);
+  assert.deepEqual(sellPrice([s(2400000, 1), s(2500000, 1), s(2600000, 1), s(2450000)], now), { quick: 2450000, wait: 2500000, bySold: true, n: 3 });
+  assert.equal(sellPrice([s(2400000, 1), s(2500000, 1), s(2600000, 1), s(900000)], now).quick, 2400000);
+  assert.equal(sellPrice([s(1000), s(2000), s(3000)], now).bySold, false);
+  assert.equal(sellPrice([s(1000), s(2000)], now), null);
+  const a = { exact: true, groups: [], sell: { quick: 2000000, wait: 2500000, bySold: true, n: 5 } };
+  assert.equal(sellText(a, true), '💡 추천 판매가: 빨리 팔려면 **200만**, 기다려도 되면 **250만** (팔린 5건 기준)');
+  assert.match(sellText({ ...a, exact: false }, false), /closest options/);
+  const rows = [2400000, 2500000, 2600000].map((v) => s(v, 1)), p = { stats: { PAD: 5 }, focus: [], successes: null, slots_left: null, clean: null };
+  assert.match(answerText(items[0], p, priceAnswer(rows, p)), /추천 판매가/);
+  assert.doesNotMatch(answerText(items[0], { ...p, max_price: 3000000 }, priceAnswer(rows, p)), /추천 판매가/);
+});
+
+test('a bare gear name: unscrolled copies never form a value group of their own', () => {
+  const rows = [g({ PAD: 0, CRT: 2 }, 0, 5, 1150000, 1, true), g({ PAD: 0, CRT: 2 }, 0, 5, 1100000, 1, true), g({ PAD: 5 }, 5, 0, 2500000), g({ PAD: 5 }, 4, 0, 2600000), g({ PAD: 6 }, 5, 0, 3900000)];
+  const a = priceAnswer(rows, { stats: {}, focus: [], successes: null, slots_left: null, clean: null });
+  assert.deepEqual(a.groups.map((x) => x.v), [5, 6]);
+  assert.match(sellText({ ...a, clean: { mid: 1220, sell: { quick: 1220, wait: 1220, bySold: true, n: 53 } } }, true), /노작: \*\*1,220\*\*/);
 });

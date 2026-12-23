@@ -261,13 +261,44 @@ function findItemByName(items, p) {
 const med = (xs) => { const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
 // rows: listings with opts. Base stats = what clean copies show; a scroll's effect is the value above base.
 // Items without options (scrolls, ores, potions): the plain market answer, cheapest seller per shop first.
+// What to list it for (owner 12/23: "아이템을 이야기하면 판매 추천값까지"). Three sold copies set the going price; with fewer,
+// the asking prices do and the answer says so. The quick price also has to meet the cheapest copy seen in the last day, but
+// one lowball shop never drags it under what the cheaper quarter really sold for.
+const q25 = (xs) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 4)];
+const tidy = (n) => { const u = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 2); return Math.round(n / u) * u; };
+export function sellPrice(rows, now = Date.now()) {
+  const sold = rows.filter((r) => r.sold).map((r) => r.price), asks = rows.filter((r) => !r.sold).map((r) => r.price);
+  const fresh = rows.filter((r) => !r.sold && now - Date.parse(String(r.seen).replace(' ', 'T') + 'Z') < 86400000).map((r) => r.price);
+  const bySold = sold.length >= 3;
+  if (!bySold && asks.length < 3) return null;
+  const base = bySold ? sold : asks;
+  // Prices this far apart are not one item (a hidden roll we do not split by): no number beats a wrong one.
+  if ([...base].sort((x, y) => x - y)[Math.floor((base.length * 3) / 4)] > q25(base) * 5) return null;
+  const wait = med(base), low = fresh.length ? Math.min(...fresh) : wait;
+  const quick = Math.min(wait, Math.max(q25(base), low));
+  return { quick: tidy(quick), wait: tidy(wait), bySold, n: base.length };
+}
+export function sellText(a, ko) {
+  if (!a) return '';
+  const m = (v) => `**${ko ? man(v, ko) : nf(v)}**`;
+  const one = (s) => (s.quick >= s.wait * 0.95 ? m(s.wait) : ko ? `빨리 팔려면 ${m(s.quick)}, 기다려도 되면 ${m(s.wait)}` : `${m(s.quick)} to sell fast, ${m(s.wait)} if you can wait`);
+  const from = (s) => (s.bySold ? (ko ? `팔린 ${s.n}건 기준` : `from ${s.n} sold`) : (ko ? `팔린 기록이 적어 매물 ${s.n}개 기준` : `few sales, from ${s.n} listings`));
+  if (a.groups.length) {
+    const gs = a.groups.filter((g) => g.sell).sort((x, y) => y.n - x.n).slice(0, 4).sort((x, y) => x.v - y.v);
+    const clean = a.clean?.sell ? [`- ${ko ? '노작' : 'Clean'}: ${one(a.clean.sell)} (${from(a.clean.sell)})`] : [];
+    if (!gs.length && !clean.length) return '';
+    const label = (g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${ko ? '' : ' '}${g.v}`;
+    return `💡 ${ko ? '추천 판매가' : 'List it for'}\n${[...clean, ...gs.map((g) => `- ${label(g)}: ${one(g.sell)} (${from(g.sell)})`)].join('\n')}`;
+  }
+  return a.sell ? `💡 ${ko ? '추천 판매가' : 'List it for'}: ${one(a.sell)} (${from(a.sell)}${a.exact ? '' : ko ? ', 가장 가까운 옵션' : ', closest options'})` : '';
+}
 export function plainAnswer(rows) {
   if (!rows.length) return null;
   const sold = rows.filter((r) => r.sold).map((r) => r.price);
   let open = rows.filter((r) => !r.sold);
   if (open.length >= 3) { const m = med(open.map((r) => r.price)); open = open.filter((r) => r.price <= m * 4 && r.price >= m / 4); }
-  const ask = open.map((r) => r.price);
-  return { plain: true, exact: true, total: rows.length, near: rows.length, key: null, groups: [],
+  const ask = open.map((r) => r.price), mid = ask.length >= 3 ? med(ask) : 0;
+  return { plain: true, sell: sellPrice([...open, ...rows.filter((r) => r.sold && (!mid || (r.price >= mid / 4 && r.price <= mid * 4)))]), exact: true, total: rows.length, near: rows.length, key: null, groups: [],
     sold: sold.length ? { min: Math.min(...sold), max: Math.max(...sold), mid: med(sold), n: sold.length } : null,
     ask: ask.length ? { min: Math.min(...ask), max: Math.max(...ask), mid: med(ask), n: ask.length } : null,
     rows: [...open].sort((a, b) => a.price - b.price).slice(0, 5).map((r) => ({ price: r.price, qty: r.qty || 1, sold: false, stats: {}, ups: null, slots: null, seen: r.seen, seller: r.seller || null, channel: r.channel ?? null, room: r.room ?? null })) };
@@ -327,13 +358,16 @@ export function priceAnswer(rows, p) {
     auto = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0]?.[0] || null;
   }
   const k = [...Object.keys(p.stats), ...p.focus][0] || auto;
+  // Bonus crit copies sell far above the plain roll (see above), so they never set the recommended price.
+  const forSale = (rs) => sellPrice(baseCrt && p.stats.CRT == null && !p.focus.includes('CRT') ? rs.filter((r) => stat(r, 'CRT') <= baseCrt) : rs);
   const groups = {};
-  if (k) for (const r of near) (groups[stat(r, k)] ||= []).push(r.price);
+  // A bare name: unscrolled copies are priced apart (cleanPrice), so "공0" never mixes plain, bonus and failed ones.
+  if (k) for (const r of near) if (!auto || (r.opts.ups || 0) > 0) (groups[stat(r, k)] ||= []).push(r);
   return {
-    exact: best <= 0.5, total: rows.length, near: near.length, key: k || null, bonus, auto: !!(auto && !([...Object.keys(p.stats), ...p.focus][0])),
+    exact: best <= 0.5, sell: forSale(near), total: rows.length, near: near.length, key: k || null, bonus, auto: !!(auto && !([...Object.keys(p.stats), ...p.focus][0])),
     sold: sold.length ? { min: Math.min(...sold), max: Math.max(...sold), mid: med(sold), n: sold.length } : null,
     ask: ask.length ? { min: Math.min(...ask), max: Math.max(...ask), mid: med(ask), n: ask.length } : null,
-    groups: Object.keys(groups).length > 1 ? Object.entries(groups).map(([v, ps]) => ({ v: Number(v), mid: med(ps), n: ps.length })).sort((a, b) => a.v - b.v) : [],
+    groups: Object.keys(groups).length > (auto ? 0 : 1) ? Object.entries(groups).map(([v, ps]) => ({ v: Number(v), mid: med(ps.map((r) => r.price)), n: ps.length, sell: forSale(ps) })).sort((a, b) => a.v - b.v) : [],
     // Where to buy (owner 2026-12-15 "현재 시세와 파는 곳을 다 알려줍니다"): open listings first, cheapest first, with seller and place.
     rows: [...near].sort((a, b) => (a.sold - b.sold) || a.price - b.price).slice(0, 5).map((r) => ({ price: r.price, sold: !!r.sold, stats: r.opts.stats || {}, ups: r.opts.ups || 0, slots: r.opts.slots ?? null, seen: r.seen, seller: r.seller || null, channel: r.channel ?? null, room: r.room ?? null })),
   };
@@ -358,7 +392,10 @@ export function answerText(item, p, a, ko = true, link = '') {
   if (a.sold && !(a.auto && a.groups.length)) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
   if (a.ask && !(a.auto && a.groups.length)) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
   if (a.bonus) lines.push(ko ? `✨ 크리 보너스 붙은 노작(크리 ${a.bonus.base + 1} 이상)은 따로 거래돼요: **${man(a.bonus.mid, ko)}** (${a.bonus.sold ? '팔린 가격' : '판매 중'}, ${a.bonus.n}건)` : `✨ Clean copies with bonus crit (${a.bonus.base + 1}+) sell apart: **${nf(a.bonus.mid)}** (${a.bonus.sold ? 'sold' : 'asking'}, ${a.bonus.n})`);
-  if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${STAT_EN[a.key] || a.key}: `) + a.groups.map((g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
+  if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${STAT_EN[a.key] || a.key}: `) + (a.clean ? `${ko ? '노작' : 'clean'} ${man(a.clean.mid, ko)} · ` : '') + a.groups.map((g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
+  // Buyers with a ceiling get no selling price; gear with unread options mixes every roll, so it gets none either.
+  const sell = p.max_price || (a.plain && item.cat === 'Equip') ? '' : sellText(a, ko);
+  if (sell) lines.push(sell);
   for (const r of a.rows.slice(0, 3)) {
     const st = Object.entries(r.stats).filter(([k]) => k === a.key).map(([k, v]) => `${ko ? KO_STAT[k] : STAT_EN[k] || k}${v}`).join(' ');
     const where = !r.sold && r.seller && r.channel != null ? ` · ${r.seller} · CH ${r.channel} ${ko ? '자유시장' : 'FM'} ${r.room}` : '';
@@ -679,11 +716,16 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   if (p.intent === 'item' && /구해|구하|얻|떨[어구궈]|드[랍롭]|where.*(get|find|farm)|drops?\b/i.test(q)) {
     const it = findItem(await items(), p);
     const d = it && it.cat !== 'Equip' && kb0 && kbAnswer(kb0, { ...p, intent: 'monster', topic: null, topic_ko: null, topic_en: null, item_ko: it.ko, item_en: it.en, q: `${it.ko || it.en} ${ko ? '누가 떨궈' : 'who drops'}` }, ko);
-    if (d && /떨구는 몬스터|Monsters that drop/.test(d.text)) return { ok: true, parsed: { ...p, item_ko: it.ko, item_en: it.en }, text: d.text + (ko ? `\n💰 파는 곳과 시세: <https://gms-hub.com/ko/tools/market/?item=${it.id}>` : `\n💰 Shops and prices: <https://gms-hub.com/en/tools/market/?item=${it.id}>`) };
+    if (d && /떨구는 몬스터|Monsters that drop/.test(d.text)) return { ok: true, parsed: { ...p, item_ko: it.ko, item_en: it.en }, text: d.text + await sellNote(env, it, p, ko) + (ko ? `\n💰 파는 곳과 시세: <https://gms-hub.com/ko/tools/market/?item=${it.id}>` : `\n💰 Shops and prices: <https://gms-hub.com/en/tools/market/?item=${it.id}>`) };
   }
   if (p.intent !== 'price') {
     const r = kbRoute(await kbLoad().catch(() => null), p, ko, await items());
-    if (r) return (p.intent === 'other' && r.text === OTHER(ko) ? null : await rag(r)) || r;
+    if (r) {
+      const out = (p.intent === 'other' && r.text === OTHER(ko) ? null : await rag(r)) || r;
+      const names = [p.item_ko, p.item_en].filter(Boolean).map(norm);
+      const it = out.ok && names.length && ['item', 'gear', 'monster'].includes(p.intent) ? (await items()).find((i) => names.includes(norm(i.ko)) || names.includes(norm(i.en))) : null;
+      return it ? { ...out, text: out.text + await sellNote(env, it, p, ko) } : out;
+    }
   }
   const list = await items();
   let item = findItem(list, p);
@@ -714,11 +756,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   // The newest 100 of a busy item cover a few hours and can miss the cheap plain copies (노작 노목 2,000 among 크리+1 at
   // 115만, owner 2026-12-15): a clean question also reads the 100 cheapest of the last 7 days.
   let rows = res.rows || [];
-  if (p.clean === true) {
-    const cheap = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '7', limit: '100', sort: 'price' })).catch(() => ({ rows: [] }));
-    const seen = new Set(rows.map((r) => r.id));
-    rows = [...rows, ...(cheap.rows || []).filter((r) => !seen.has(r.id))];
-  }
+  if (p.clean === true) rows = await withCheap(env, item, rows);
   // "장갑 공격력 주문서 10퍼 퀘스트" (12/16, answered with the scroll's price): the quests that give or need that item.
   if (/퀘스트|퀘(?![가-힣])|quest/i.test(q)) {
     const kb = await kbLoad().catch(() => null);
@@ -732,7 +770,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     if (under.length) rows = under;
     else capNote = ko ? `\n⚠️ ${man(p.max_price, ko)} 이하로 파는 매물은 지금 없어요. 위는 조건에 가장 가까운 매물이에요.` : `\n⚠️ Nothing listed at or under ${nf(p.max_price)} right now; above are the closest listings.`;
   }
-  const a = priceAnswer(rows, p);
+  const a = await cleanPrice(env, item, rows, p, priceAnswer(rows, p));
   if (prev && !capNote && /더\s?(싼|싸|저렴)|cheaper/i.test(q) && a?.ask) capNote = ko ? '\n👉 지금 파는 것 중에서는 맨 위 매물이 가장 싸요.' : '\n👉 The first listing above is the cheapest one on sale now.';
   const link = `https://gms-hub.com/${ko ? 'ko' : 'en'}/tools/market/?item=${item.id}`;
   // A scroll named without its grade ("전신 dex", 12/15 answered only 하급): the other grades' prices too.
@@ -750,6 +788,29 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
   }
   const worldNote = zenith ? `\n${ko ? '⚠️ 위 시세는 윈디아 월드 기준이에요. 제니스 시세는 아직 모으지 않아요.' : '⚠️ These prices are from Windia. Zenith prices are not collected yet.'}` : /윈디아|windia/i.test(q) ? `\n${ko ? '🌐 모두 윈디아 월드 매물이에요.' : '🌐 All of these are Windia listings.'}` : '';
   return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + worldNote };
+}
+
+async function withCheap(env, item, rows) {
+  const cheap = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '7', limit: '100', sort: 'price' })).catch(() => ({ rows: [] }));
+  const seen = new Set(rows.map((r) => r.id));
+  return [...rows, ...(cheap.rows || []).filter((r) => !seen.has(r.id))];
+}
+// A bare gear name: its clean copies, read the way "노작" questions read them (12/23: 공0 said 80만 while clean Work Gloves
+// sold for 1,220, because the newest 100 listings held only bonus copies).
+async function cleanPrice(env, item, rows, p, a) {
+  if (!a?.auto || p.max_price) return a;
+  const c = priceAnswer(await withCheap(env, item, rows), { ...p, clean: true });
+  if (c && !c.plain && c.exact && (c.sold || c.ask)) a.clean = { mid: (c.sold || c.ask).mid, sell: c.sell };
+  return a;
+}
+
+// The recommended price under an answer that is about the item, not its price. Never costs the answer itself.
+async function sellNote(env, item, p, ko) {
+  if (!item) return '';
+  const res = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' })).catch(() => null);
+  const a = res?.rows?.length ? await cleanPrice(env, item, res.rows, p, priceAnswer(res.rows, p)) : null;
+  const t = a && !(a.plain && item.cat === 'Equip') ? sellText(a, ko) : '';
+  return t ? `\n${t}` : '';
 }
 
 // Items of one kind at one required level (kb.gear rows: [id, ko, en, sub, lv, job, inc, slots, median, source]), up to
