@@ -3,6 +3,7 @@
 // Static menus link a workbook made at build time (scripts/workbooks.mjs); this file only counts those clicks.
 import { xlsx } from './xlsx.js';
 import { subLabel } from './item-sub.js';
+import { typeGroups, pickedFirst, PER_TYPE } from './market-book.js';
 
 const API = document.body.dataset.priceApi;
 const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
@@ -33,12 +34,20 @@ const BOOKS = {
     const byRecords = [...cat.items].sort((a, b) => (b.records || 0) - (a.records || 0));
     const listCols = [{ h: L('순위', 'Rank'), t: 'int' }, ...catCols.slice(0, 3), ...catCols.slice(3, 8), { h: L('7일 기록 수', 'Records (7 days)'), t: 'int' }, catCols[8], catCols[9]];
     const listRow = (x, i) => { const it = items.get(x.item); return [i + 1, nm(x.item), subLabel(it?.cat, it?.sub, ko ? 'ko' : 'en'), it?.lv || null, x.typical ?? x.median, x.median, x.low, x.open, x.shops, x.records, kst(x.last), page(x.item)]; };
-    return [`market-prices-${lang}-${today()}`, [
+    // The category button pressed on the market page decides which sheet opens first.
+    const picked = document.querySelector('[data-category][aria-pressed="true"]')?.dataset.category;
+    const typeCols = [{ h: L('종류 안 순위', 'Rank in type'), t: 'int' }, ...listCols.slice(1)];
+    const typeSheets = typeGroups(cat.items, items, ko).map((g) => ({ key: g.key, name: g.name, title: L(`${g.name}: 종류마다 거래 많은 아이템 ${PER_TYPE}개`, `${g.name}: the ${PER_TYPE} most traded of each type`),
+      note: `${L('기준', 'As of')} ${kst(cat.asOf)} (${L('한국 시간', 'KST')}) · GMS Hub. ${L('‘세부 분류’ 칸의 화살표를 누르면 원하는 종류만 볼 수 있어요.', 'Click the arrow on “Type” to keep only the types you want.')}`,
+      cols: typeCols, rows: g.list.map(({ rank, row }) => listRow(row, rank - 1)) }));
+    const chosen = typeSheets.some((x) => x.key === picked) ? `${picked}-` : '';
+    return [`market-prices-${chosen}${lang}-${today()}`, pickedFirst([
       { name: L('거래 많은 아이템 TOP 100', 'Top 100 traded'), title: L('지난 7일 거래·매물이 많은 아이템 TOP 100', 'Top 100 items by records in the last 7 days'),
         note: `${L('기준', 'As of')} ${kst(cat.asOf)} (${L('한국 시간', 'KST')}) · GMS Hub. ${L('시세 = 실제 거래·매물 흐름으로 본 대표 가격, 최저가 = 지금 올라온 가장 싼 매물이에요.', 'Price = typical trading price; Lowest = cheapest listing now.')}`,
         cols: listCols, rows: byRecords.slice(0, 100).map(listRow) },
       { name: L('실시간 인기 TOP 10', 'Live top 10'), title: L('지금 가장 많이 거래되는 10개와 7일 가격 흐름', 'The 10 most traded right now, with 7 days of prices'), note: `${at}. ${L('날짜 칸은 그날 중간값이에요. 빈칸은 그날 기록이 없는 날이에요.', 'Date columns are that day\'s median; blank means no records that day.')}`, cols: topCols, rows: top.items.map(topRow) },
-    ]];
+      ...typeSheets
+    ], picked)];
   },
   async mega(ko, lang) {
     const L = (k, e) => (ko ? k : e);
