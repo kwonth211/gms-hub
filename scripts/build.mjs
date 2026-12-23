@@ -1258,9 +1258,9 @@ const CP_NOTE = '<p class="cp-note">쿠팡 파트너스 활동의 일환으로, 
 // `banner2` = desk setup. Places in CP_SECOND use the second group, so neighbouring slots differ on phones too.
 const CP_SECOND = new Set(['rail-right', 'feed', 'end']);
 const cpFrame = (place, w, h, cls) => {
-  const { banner: first, banner2, tracking } = config.coupang || {};
+  const { banner: first, banner2, tracking, subId = '' } = config.coupang || {};
   const banner = (CP_SECOND.has(place) && banner2) || first;
-  return `<iframe class="${cls}" src="https://ads-partners.coupang.com/widgets.html?id=${banner}&amp;template=carousel&amp;trackingCode=${tracking}&amp;subId=&amp;width=${w}&amp;height=${h}&amp;tsource=" width="${w}" height="${h}" frameborder="0" scrolling="no" loading="lazy" referrerpolicy="unsafe-url" title="쿠팡 추천 상품"></iframe>`;
+  return `<iframe class="${cls}" src="https://ads-partners.coupang.com/widgets.html?id=${banner}&amp;template=carousel&amp;trackingCode=${tracking}&amp;subId=${subId}&amp;width=${w}&amp;height=${h}&amp;tsource=" width="${w}" height="${h}" frameborder="0" scrolling="no" loading="lazy" referrerpolicy="unsafe-url" title="쿠팡 추천 상품"></iframe>`;
 };
 const cpOn = (lang, ads) => lang === 'ko' && ads && !!config.coupang?.banner;
 const CP_LABEL = '<span class="ad-label">광고 · 쿠팡</span>';
