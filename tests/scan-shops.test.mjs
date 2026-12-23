@@ -170,3 +170,16 @@ test('directory honors exact cutoffs, bilingual item search, seller, sign and un
   assert.deepEqual(find('ch3 fm8 Shop167'),['Shop167']);
   assert.deepEqual(find('뇌전'),[]);
 });
+
+// Owner 2026-12-24: every scanned shop stays in the lists for seven days; a shorter window is only an optional filter.
+test('the shop lists start with all seven days', async () => {
+  const { searchShops } = await import('../assets/shop-directory.js');
+  const now = Date.parse('2026-12-24T00:00:00Z');
+  const shop = (seller, days) => ({ seller, title: '', ch: 1, room: 1, at: new Date(now - days * 86400000).toISOString().slice(0, 19).replace('T', ' '), items: [[2000003, 220, 1, 0]] });
+  const shops = [shop('two', 2), shop('six', 6), shop('eight', 8)];
+  assert.deepEqual(searchShops(shops, '', false, new Map(), now).map((s) => s.seller), ['two', 'six']);
+  assert.deepEqual(searchShops(shops, '', true, new Map(), now).map((s) => s.seller), ['two']);
+  const src = fs.readFileSync(new URL('../assets/market-shops.js', import.meta.url), 'utf8');
+  assert.match(src, /query = '', recent = false;/);
+  assert.doesNotMatch(src, /recent = nearCount/);
+});

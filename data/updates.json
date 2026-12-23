@@ -33,11 +33,11 @@
       "level": "patch",
       "date": "2026-12-23",
       "path": "/tools/scan/",
-      "ko": "내 상점을 한 번 스캔하면 3일 동안 첫 화면에 보여요",
-      "en": "One scan keeps your shop up front for 3 days",
+      "ko": "내 상점을 한 번 스캔하면 7일 동안 보여요",
+      "en": "One scan keeps your shop listed for 7 days",
       "desc": {
-        "ko": "시세 페이지와 아이템 페이지에 최근 3일 상점이 바로 나와요. 24시간이 지난 상점에는 ‘재고 확인’이 붙으니 가기 전에 귓말로 물어보세요.",
-        "en": "Market and item pages now show shops from the last 3 days. Shops older than 24 hours say “Check stock”, so whisper the seller before you go."
+        "ko": "시세 페이지와 아이템 페이지에 최근 7일 상점이 바로 나와요. 24시간이 지난 상점에는 ‘재고 확인’이 붙으니 가기 전에 귓말로 물어보세요.",
+        "en": "Market and item pages now show shops from the last 7 days. Shops older than 24 hours say “Check stock”, so whisper the seller before you go."
       }
     },
     {
@@ -62,8 +62,8 @@
       "ko": "시세 페이지 맨 위에서 스캔 상점을 펼쳐 보세요",
       "en": "Open the shop list right above the market prices",
       "desc": {
-        "ko": "‘스캔 상점’을 누르면 최근 3일 안에 스캔한 상점이 펼쳐져요. 상점을 누르면 파는 물건과 가격이 나와요.",
-        "en": "Tap “Scanned shops” to see shops scanned in the last 3 days. Tap a shop for its items and prices."
+        "ko": "‘스캔 상점’을 누르면 최근 7일 안에 스캔한 상점이 펼쳐져요. 상점을 누르면 파는 물건과 가격이 나와요.",
+        "en": "Tap “Scanned shops” to see shops scanned in the last 7 days. Tap a shop for its items and prices."
       }
     },
     {
