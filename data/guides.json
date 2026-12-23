@@ -557,7 +557,7 @@
       "h1": "글클메 전사 육성: 스탯, 1차 스킬 순서, 무기, 1~70 사냥터",
       "desc": "글클메 전사 육성: 10레벨까지 STR, DEX는 무기 요구치만. 1차 스킬 순서, 레벨별 무기 시세, 1~70 사냥터, 몬스터별 필요 명중까지 한 번에 정리했어요.",
       "published": "2026-11-03",
-      "updated": "2026-11-26",
+      "updated": "2026-12-23",
       "sources": [
         {
           "title": "단풍항해",
@@ -596,7 +596,7 @@
       "h1": "글클메 궁수 1~30 육성: 스탯, 1차 스킬, 사냥터, 2차 전직",
       "desc": "글클메 궁수 1~30 육성: DEX·STR 찍는 법, 1차 스킬 순서, 레벨별 사냥터, 활·석궁 요구 스탯과 시세, 2차 전직 방법과 헌터·사수 고르기.",
       "published": "2026-11-03",
-      "updated": "2026-11-26",
+      "updated": "2026-12-23",
       "sources": [
         {
           "title": "용암갈매기",
@@ -630,7 +630,7 @@
       "h1": "글클메 마법사 1~30 육성: 1차 스킬 순서, 스탯, 사냥터, 2차 고르기",
       "desc": "마법사 1~30 육성: 1차 스킬 찍는 순서(에너지 볼트형·매직 클로형), INT·LUK 스탯, 완드 시세, 레벨별 사냥터, 불독·썬콜·클레릭 고르는 법.",
       "published": "2026-11-03",
-      "updated": "2026-11-26",
+      "updated": "2026-12-23",
       "sources": [
         {
           "title": "자동사냥",
@@ -1105,7 +1105,7 @@
       "h1": "Warrior build: stats, first-job skills, weapons and training 1–70",
       "desc": "MapleStory Classic World warrior build: STR to 10, DEX only to weapon needs, first-job skill order, weapon prices, training spots 1–70 and accuracy needed.",
       "published": "2026-11-09",
-      "updated": "2026-11-26",
+      "updated": "2026-12-23",
       "sources": [
         {
           "title": "단풍항해",
@@ -1300,7 +1300,7 @@
       "h1": "Bowman 1–30: stats, first-job skills, training and 2nd job",
       "desc": "Bowman 1–30 in MapleStory Classic World: stat build, first-job skill order, training spots by level, bow and crossbow stats, and the 2nd job test.",
       "published": "2026-11-09",
-      "updated": "2026-11-26",
+      "updated": "2026-12-23",
       "sources": [
         {
           "title": "용암갈매기",
@@ -1438,7 +1438,7 @@
       "h1": "Magician 1–30: first-job skills, stats, training and picking a 2nd job",
       "desc": "Magician 1–30: first job skill order (Energy Bolt or Magic Claw), INT/LUK stats, wand prices, where to train by level, and how to pick a second job.",
       "published": "2026-11-09",
-      "updated": "2026-11-26",
+      "updated": "2026-12-23",
       "sources": [
         {
           "title": "자동사냥",
