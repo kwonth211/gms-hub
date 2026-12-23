@@ -213,10 +213,17 @@ export async function postMegaphones(req, env, itemNames, onNew) {
     const previous=await env.DB.prepare('SELECT opts FROM megaphones WHERE hash = ? AND seen_at = ? AND channel IS ? AND nick = ? AND text = ?')
       .bind(hashes[i],stamp(row.seen),row.channel??null,row.nick,row.text).first();
     if(!previous)continue;
-    const merged=enrichOptions(previous.opts,row.opts);
-    if(!merged||merged===previous.opts)continue;
-    const result = await env.DB.prepare('UPDATE megaphones SET opts = ? WHERE hash = ? AND seen_at = ? AND channel IS ? AND nick = ? AND text = ? AND opts IS ?')
-      .bind(merged, hashes[i], stamp(row.seen), row.channel ?? null, row.nick, row.text,previous.opts).run();
+    // The collector may learn from the item's own tooltip that the chat link name was misread
+    // ("Fairy Wand" read as "Ice Wand"). It sends the corrected text with the options; the row keeps its hash.
+    const fixed=typeof rows[i].fixedText==='string'?rows[i].fixedText.trim():'';
+    const fix=fixed&&fixed!==row.text&&fixed.length<=200&&/^\[[^\]]+\]/.test(fixed)?{text:fixed,...parseMegaphone(fixed,names)}:null;
+    const merged=enrichOptions(previous.opts,row.opts)||previous.opts;
+    if(merged===previous.opts&&!fix)continue;
+    const result = fix
+      ? await env.DB.prepare('UPDATE megaphones SET opts = ?, text = ?, item = ?, intent = ?, price = ? WHERE hash = ? AND seen_at = ? AND channel IS ? AND nick = ? AND text = ? AND opts IS ?')
+        .bind(merged, fix.text, fix.item, fix.intent, fix.price, hashes[i], stamp(row.seen), row.channel ?? null, row.nick, row.text, previous.opts).run()
+      : await env.DB.prepare('UPDATE megaphones SET opts = ? WHERE hash = ? AND seen_at = ? AND channel IS ? AND nick = ? AND text = ? AND opts IS ?')
+        .bind(merged, hashes[i], stamp(row.seen), row.channel ?? null, row.nick, row.text,previous.opts).run();
     if (!result.meta.changes) continue;
     const saved = await env.DB.prepare('SELECT id, seen_at AS seen, kind, color, channel, nick, text, item, intent, price, opts FROM megaphones WHERE hash = ?').bind(hashes[i]).first();
     if (saved) enriched.push({ ...saved, opts: parseOptions(saved.opts) });
