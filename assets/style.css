@@ -6275,3 +6275,46 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 .mks-fold-t b { color: var(--accent-2); }
 .mks-fold-names { min-width: 0; overflow: hidden; color: var(--muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
 .mks-fold .mk-shops { margin: 0; padding: 12px 14px 14px; border-top: 1px solid var(--line); }
+
+/* Option conditions of a price alert, and today's asking prices as tap-to-fill chips (12/23). */
+.want-fields { width: 100%; margin: 12px 0 4px; }
+.want-title { display: block; margin-bottom: 7px; font-size: .875rem; font-weight: 600; }
+.want-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.want-row select, .want-fields .want-row input { width: auto; min-height: 40px; margin: 0; padding: 8px 10px; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 10px; }
+.want-fields .want-row input { width: 64px; }
+.want-fields .want-row input:disabled { opacity: .5; }
+.want-fields .want-row label { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0; font-size: .875rem; font-weight: 500; }
+.want-hints:not(:empty) { width: 100%; margin: 10px 0; }
+.want-now { margin: 0 0 7px; font-size: .8125rem; color: var(--muted); }
+.want-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.want-chip { min-height: 36px; padding: 6px 11px; font: inherit; font-size: .8125rem; color: var(--text); background: var(--panel); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+.want-chip:hover { border-color: var(--accent); }
+.want-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.want-warn { margin: 9px 0 0; padding: 9px 12px; font-size: .875rem; line-height: 1.6; color: #7a4a00; background: #fff3d6; border-radius: 8px; }
+:root[data-theme="dark"] .want-warn { color: #ffd98a; background: rgb(240 190 60 / .12); }
+.alert-want { margin: 6px 0 0; font-size: .9375rem; font-weight: 600; color: var(--accent); }
+
+/* Plus: the one-line bar above the market prices, and today's real deals on the visitor's Plus page (12/23). */
+.plus-teaser.is-bar { gap: 10px; margin: 10px 0; padding: 9px 12px; }
+.plus-teaser.is-bar .pt-badge { width: 30px; height: 30px; border-radius: 9px; font-size: 16px; }
+.plus-teaser.is-bar .pt-kicker, .plus-teaser.is-bar [data-pt-sub] { display: none; }
+.plus-teaser.is-bar .pt-main b { font-size: .9375rem; }
+.plus-teaser.is-bar .pt-go { padding: 7px 12px; font-size: .875rem; }
+.plus-page .plus-demo-deal { pointer-events: auto; opacity: 1; filter: none; }
+.plus-page .plus-demo-lock { display: inline-block; text-decoration: none; }
+.plus-page .plus-demo-lock:hover { background: rgb(213 164 61 / .14); }
+.plus-open-foot { padding: 22px 16px 6px; text-align: center; }
+.plus-open-foot p { display: grid; gap: 6px; margin: 0 0 6px; }
+.plus-open-foot p b { font-size: 1.35rem; letter-spacing: -.03em; }
+.plus-open-foot p span { color: var(--text-2); }
+.plus-open-foot .plus-primary { margin-top: 4px; padding: 14px 28px; }
+/* The filters work for members only; for a visitor they pushed the deals a full phone screen down. */
+.plus-page:not(.is-member) .plus-filterbar { display: none; }
+.plus-open-fine { display: block; margin-top: 10px; color: var(--muted); font-size: .8125rem; }
+.plus-first-alert { padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: .9375rem; line-height: 1.6; }
+@media (max-width: 600px) {
+  .plus-teaser.is-bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .plus-teaser.is-bar .pt-badge { display: none; }
+  .plus-teaser.is-bar .pt-go { grid-column: auto; }
+  .plus-open-foot p b { font-size: 1.12rem; }
+}

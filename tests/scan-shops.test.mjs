@@ -164,7 +164,8 @@ test('directory honors exact cutoffs, bilingual item search, seller, sign and un
   assert(!visibleShop(make(168),now));
   assert(!visibleShop({...make(23),at:'invalid'},now));
   assert.deepEqual(find('목장갑'),['Shop23','Shop24','Shop167']);
-  assert.deepEqual(find('Gloves WORK',true),['Shop23']);
+  assert.deepEqual(find('Gloves WORK',true),['Shop23','Shop24']); // three days by default
+  assert.deepEqual(searchShops([make(71),make(72)],'',true,labels,now).map(s=>s.seller),['Shop71']);
   assert.deepEqual(find('cheap Shop24'),['Shop24']);
   assert.deepEqual(find('ch3 fm8 Shop167'),['Shop167']);
   assert.deepEqual(find('뇌전'),[]);

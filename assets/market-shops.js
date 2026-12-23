@@ -1,5 +1,5 @@
 // Scanned booths show the last inventory for seven days. Item pages keep the 24-hour price window.
-import { checkedAt, recentShop, searchShops, visibleShop, scanAge } from './shop-directory.js';
+import { SHOW_DAYS, checkedAt, recentShop, shownShop, searchShops, visibleShop, scanAge } from './shop-directory.js';
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
 import { countView } from './shop-view.js';
@@ -107,10 +107,10 @@ if (box) {
     events.signal.addEventListener('abort', () => observer.disconnect(), { once:true });
   }
   const load = async () => {
-    const d = await fetch(`${box.dataset.api}/market/scan-shops${itemId ? '' : '?days=7'}`).then(r => r.ok ? r.json() : null).catch(() => null);
+    const d = await fetch(`${box.dataset.api}/market/scan-shops?days=7`).then(r => r.ok ? r.json() : null).catch(() => null);
     if (!d && !directory) return;
     shops = (d?.shops || []).filter(s => visibleShop(s)).sort((a,b) => b.at.localeCompare(a.at));
-    if (itemId) shops = shops.filter(s => recentShop(s) && priceOf(s) < Infinity).sort((a, b) => priceOf(a) - priceOf(b));
+    if (itemId) shops = shops.filter(s => shownShop(s) && priceOf(s) < Infinity).sort((a, b) => priceOf(a) - priceOf(b));
     const top = (d?.top || []).filter((r) => r.name);
     (d?.top || []).forEach((r, i) => { if (r.name && !rank.has(r.name.toLowerCase())) rank.set(r.name.toLowerCase(), i + 1); });
     window.dispatchEvent(new CustomEvent('gms-scan-shops', { detail: shops.filter(s => recentShop(s)).map((x) => `${String(x.seller).toLowerCase()}|${x.ch}|${x.room}`) }));
@@ -121,17 +121,15 @@ if (box) {
       return;
     }
     if (!shops.length && !scan && !directory) return;
-    const dayCount = shops.filter(s => recentShop(s)).length;
+    const nearCount = shops.filter(s => shownShop(s)).length;
     if (fold) {
-      // "Open now" means scanned within a day, the same rule as Discord's open-shops channel.
-      recent = dayCount > 0;
-      const list = recent ? shops.filter(s => recentShop(s)) : shops;
+      recent = nearCount > 0;
+      const list = recent ? shops.filter(s => shownShop(s)) : shops;
       const label = fold.querySelector('[data-mks-count]');
-      if (!recent) fold.querySelector('[data-mks-title]').textContent = tr('스캔 상점', 'Scanned shops');
-      if (list.length) label.textContent = recent ? tr(`${nf.format(list.length)}곳`, nf.format(list.length)) : tr(`최근 7일 ${nf.format(list.length)}곳`, `${nf.format(list.length)} in 7 days`);
+      if (list.length) label.textContent = recent ? tr(`최근 ${SHOW_DAYS}일 ${nf.format(list.length)}곳`, `${nf.format(list.length)} in ${SHOW_DAYS} days`) : tr(`최근 7일 ${nf.format(list.length)}곳`, `${nf.format(list.length)} in 7 days`);
       fold.querySelector('[data-mks-names]').textContent = list.slice(0, 5).map(s => s.seller).join(' · ');
     }
-    const sub = shops.length ? tr(`최근 7일 ${shops.length}곳 · 24시간 이내 ${dayCount}곳`, `${shops.length} in 7 days · ${dayCount} in 24h`) : tr('아직 등록된 상점이 없어요', 'No shops yet');
+    const sub = shops.length ? tr(`최근 ${SHOW_DAYS}일 ${nearCount}곳 · 7일 ${shops.length}곳`, `${nearCount} in ${SHOW_DAYS} days · ${shops.length} in 7`) : tr('아직 등록된 상점이 없어요', 'No shops yet');
     const lead = scan ? `<p class="mks-lead">${tr('내 상점을 스캔하면 7일간 보여요. 다시 스캔하면 목록 맨 위로 올라와요.', 'Scan your shop to list it for 7 days. Scan again to move it to the top.')}</p>` : '';
     const register = directory && scan ? `<a class="btn small-btn mks-add" href="${esc(scan)}" data-scan-cta="shops-market" data-discover="shops_scan" data-discover-place="market">${tr('내 상점 스캔','Scan my shop')}</a>` : '';
     if (!d) {
@@ -143,7 +141,7 @@ if (box) {
     }
     const filters = directory && shops.length ? `<div class="mks-tools">
       <input type="search" autocomplete="off" aria-label="${tr('상점 검색','Search shops')}" placeholder="${tr('아이템, 판매자, 간판 검색','Search items, sellers or signs')}">
-      <button type="button" aria-pressed="${recent}" class="mks-day">${tr('24시간 이내', 'Last 24h')}</button>
+      <button type="button" aria-pressed="${recent}" class="mks-day">${tr(`${SHOW_DAYS}일 이내`, `Last ${SHOW_DAYS} days`)}</button>
       <button type="button" class="mks-reset" hidden>${tr('초기화','Reset')}</button>
       <span class="mks-result" role="status"></span></div>` : '';
     // This week's top uploaders (home only): a small thank-you row that also says scanning is noticed.
@@ -161,7 +159,7 @@ if (box) {
       day.onclick = () => {
         recent = !recent;
         day.setAttribute('aria-pressed', String(recent));
-        window.track?.('market_shop_filter', { period: recent ? '24h' : '7d' });
+        window.track?.('market_shop_filter', { period: recent ? '3d' : '7d' });
         resetPage();
       };
       box.querySelector('.mks-reset').onclick = () => {

@@ -2640,7 +2640,7 @@ function marketBrowser(lang, fixed, placeholder) {
 <div class="mb-tabs" role="tablist" aria-label="${tr('시장 탐색','Browse market')}"><button id="mb-tab-items" role="tab" aria-selected="true" aria-controls="mb-browser" data-view="items">${tr('아이템 시세','Item prices')}</button><button id="mb-tab-listings" role="tab" aria-selected="false" tabindex="-1" aria-controls="mb-browser" data-view="listings">${tr('전체 매물','All listings')}</button></div>
 `;
   // Owner 2026-12-22: the shops sit above the prices as one closed bar; a tap opens the whole section in place.
-  const shopsFold = `<details class="mks-fold" id="mks-fold"><summary><span class="mks-fold-t">${navIcon('shop',20)} <span data-mks-title>${tr('지금 열린 상점','Open shops')}</span> <b data-mks-count></b></span><span class="mks-fold-names" data-mks-names translate="no"></span></summary><section class="mk-shops" id="mk-shops" hidden data-place="market" data-scan="${esc(href(langPath(lang, '/tools/scan/')))}" data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section></details>
+  const shopsFold = `<details class="mks-fold" id="mks-fold"><summary><span class="mks-fold-t">${navIcon('shop',20)} <span data-mks-title>${tr('스캔 상점','Scanned shops')}</span> <b data-mks-count></b></span><span class="mks-fold-names" data-mks-names translate="no"></span></summary><section class="mk-shops" id="mk-shops" hidden data-place="market" data-scan="${esc(href(langPath(lang, '/tools/scan/')))}" data-api="${esc(config.voteApi)}" data-trade="${href(langPath(lang, '/trade/'))}" aria-label="${tr('상점 스캔으로 올라온 상점','Shops from Shop Scan')}"></section></details>
 `;
   const browser = `<section class="panel mb-browser" id="mb-browser" role="tabpanel" aria-labelledby="mb-tab-items">
 <form class="mb-search" role="search"><label for="mk-q">${tr('아이템 검색','Search items')}</label><div><input type="search" id="mk-q" placeholder="${tr('아이템 검색','Find item')}" data-ai-ph="${esc(tr('머쉬AI에게 물어보세요: 노목 공5 얼마? 장공 10퍼 제일 싼 곳?', 'Ask Mushie AI: Work Gloves 5 attack price? Cheapest Gloves Attack 10%?'))}" autocomplete="off"><label class="ask-switch" title="${esc(tr('머쉬AI 켜기·끄기: 같은 옵션 시세·파는 곳·몬스터·퀘스트·사냥터', 'Turn Mushie AI on or off: option prices, sellers, monsters, quests, training'))}"><input type="checkbox" role="switch" data-mk-ask><span class="ask-switch-track" aria-hidden="true"><i></i></span><span class="ask-switch-label">${tr('머쉬AI', 'Mushie AI')}</span></label><button id="mb-clear-search" class="btn ghost small-btn" type="button">${tr('지우기','Clear')}</button><button type="submit" class="ask-send" hidden>${tr('물어보기','Ask')}</button></div></form>
@@ -2657,8 +2657,8 @@ function marketBrowser(lang, fixed, placeholder) {
   const foot = `<div class="mk-foot"><div class="mk-bar"><dl class="mk-stats">${stat('open',tr('최근 판매 매물','Recent asking listings'))}${stat('shops',tr('상점','Shops'))}${stat('items',tr('아이템 · 7일','Items · 7d'))}${stat('records',tr('매물 기록 · 7일','Listing records · 7d'))}</dl><a class="btn small-btn" href="${href(langPath(lang, '/tools/scan/'))}">${t.scan}</a></div>
 ${collectionStatus(lang)}</div>`;
   return `<div class="${fixed ? 'mk market-browser mb-single' : 'wrap mk market-browser'}">
-${fixed ? '' : shopsFold + statusTabs}<div class="mb-workspace" id="mb-workspace">${fixed ? '' : browser}<section id="mk-detail" class="panel mb-detail"${fixed ? '' : ' hidden'} aria-label="${tr('선택한 아이템','Selected item')}">${placeholder || ''}</section></div>
-${fixed ? openShopsBox(lang, 'item', true, fixed) : `<div class="hub-market-extras">${plusTeaser(lang,'market')}</div>`}
+${fixed ? '' : shopsFold + plusTeaser(lang, 'market', true) + statusTabs}<div class="mb-workspace" id="mb-workspace">${fixed ? '' : browser}<section id="mk-detail" class="panel mb-detail"${fixed ? '' : ' hidden'} aria-label="${tr('선택한 아이템','Selected item')}">${placeholder || ''}</section></div>
+${fixed ? openShopsBox(lang, 'item', true, fixed) : ''}
 <dialog id="mb-shop" class="mb-shop"><div id="mb-shop-body"></div></dialog>
 ${fixed ? '' : ct}
 ${fixed ? `<template id="mb-offstage">${statusTabs}${browser}${ct}${foot}</template>` : foot}
@@ -2668,9 +2668,11 @@ ${jsonScript('mk-data', { ...{ lang, api: config.voteApi, itemsUrl: href(`/asset
 // Plus deal-radar card on the busiest price pages (owner, 2026-12-03: "플러스 유입이 너무 없어"). The text works without
 // scripts; assets/plus-analytics.js fills the live numbers from the worker's public /plus/summary (counts only, no
 // listing detail) and counts views and clicks per place (?from= and data-plus-source, listed in plus-metrics SOURCES).
-function plusTeaser(lang, from) {
+// bar: one line above the prices. The 12/15 redesign had moved the market card under the list, and Plus views fell from
+// 1,000+ to about 90 a day.
+function plusTeaser(lang, from, bar = false) {
   const ko = lang === 'ko';
-  return `<a class="plus-teaser" href="${href(langPath(lang, '/plus/'))}?from=${from}" data-plus-teaser data-plus-view="impression" data-plus-click="click" data-plus-source="${from}"><span class="pt-badge" aria-hidden="true">⚡</span><span class="pt-main"><span class="pt-kicker">${ko ? '급매 레이더 · Plus' : 'Deal radar · Plus'}</span><b data-pt-line>${ko ? '시세보다 20% 이상 싸게 올라온 매물을 골라 줘요' : 'Listings at least 20% under the going price, picked out for you'}</b><small data-pt-sub>${ko ? '다른 판매자 최저가보다 20% 이상 낮은 매물만 5분마다 모아요' : 'Only listings 20%+ under other sellers\' lowest asks, refreshed every 5 minutes'}</small>${plusPerks(ko, 'pt-perks')}</span><span class="pt-go">${ko ? '급매 보기' : 'See deals'} →</span></a>`;
+  return `<a class="plus-teaser${bar ? ' is-bar' : ''}" href="${href(langPath(lang, '/plus/'))}?from=${from}" data-plus-teaser data-plus-view="impression" data-plus-click="click" data-plus-source="${from}"><span class="pt-badge" aria-hidden="true">⚡</span><span class="pt-main"><span class="pt-kicker">${ko ? '급매 레이더 · Plus' : 'Deal radar · Plus'}</span><b data-pt-line>${ko ? '시세보다 20% 이상 싸게 올라온 매물을 골라 줘요' : 'Listings at least 20% under the going price, picked out for you'}</b><small data-pt-sub>${ko ? '다른 판매자 최저가보다 20% 이상 낮은 매물만 모아요' : 'Only listings 20%+ under other sellers\' lowest asks'}</small>${bar ? '' : plusPerks(ko, 'pt-perks')}</span><span class="pt-go">${ko ? '급매 보기' : 'See deals'} →</span></a>`;
 }
 
 function marketBody(lang) {
