@@ -2,6 +2,19 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "mushie-sell-price",
+      "version": "0.12.15",
+      "level": "patch",
+      "date": "2026-12-23",
+      "path": "/",
+      "ko": "머쉬AI가 추천 판매가를 알려 줘요",
+      "en": "Mushie AI tells you what to list an item for",
+      "desc": {
+        "ko": "아이템을 물으면 빨리 팔 값과 기다려서 팔 값을 함께 알려 줘요. \"거기 몬스터 뭐 나와?\"처럼 이어서 물어도 앞 대화를 기억하고 답해요.",
+        "en": "Ask about an item and get a quick-sale price and a price worth waiting for. Follow-ups like \"what monsters are there?\" now use the earlier chat."
+      }
+    },
+    {
       "id": "open-shops-bar",
       "version": "0.12.14",
       "level": "patch",
