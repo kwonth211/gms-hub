@@ -6,6 +6,8 @@ import { marketSharePath } from './market-share.js';
 import { parseOptionFilter, encodeOptionFilter, matchesOptionFilter } from './option-filter.js';
 import { optionParts } from './mega-option-text.js';
 import { isEquip, priceRows, scrollState } from './price-basis.js';
+import { wantFields, readWant, mountHints } from './alert-want-ui.js';
+import { wantText } from './alert-want.js';
 import { DAY, parseUtc, newMark } from "./market-data.js";
 import { KERNING, placeLabel } from "./place.js";
 import { makeMarketIndex, catalogRows, matchingIds, refPrice, npcBetter } from "./market-catalog.js";
@@ -1718,9 +1720,10 @@ const loadMyAlerts = (fresh) => {
   return myAlerts;
 };
 function alertOnHtml(id, a, msg) {
-  return `${msg ? `<p class="note">${msg}</p>` : ""}<div class="mb-alert-form mb-alert-on"><p><span class="mb-alert-bell" aria-hidden="true">🔔</span>${tr(`<b>${kmoney(a.price)} 이하</b>로 알림 중이에요 · 그 가격 이하 매물이 뜨면 디스코드 DM`, `<b>Alert on at ${kmoney(a.price)} or less</b> · a Discord DM when it is listed at or under`)}</p>
-<form class="mb-alert-change" data-discord-alert="${id}"><input name="price" value="${kmoney(a.price)}" aria-label="${tr("알림 가격", "Alert price")}" required><button class="btn ghost small-btn" type="submit">${tr("가격 바꾸기", "Change price")}</button><button class="btn ghost small-btn" type="button" data-acct-alert-off="${id}">${tr("알림 해제", "Turn off")}</button><span class="share-status" role="status"></span></form></div>`;
+  return `${msg ? `<p class="note">${msg}</p>` : ""}<div class="mb-alert-form mb-alert-on"><p><span class="mb-alert-bell" aria-hidden="true">🔔</span>${tr(`<b>${kmoney(a.price)} 이하${a.want ? ` · ${wantText(a.want, true)}` : ''}</b>로 알림 중이에요 · 그 가격 이하 매물이 뜨면 디스코드 DM`, `<b>Alert on at ${kmoney(a.price)} or less${a.want ? ` · ${wantText(a.want, false)}` : ''}</b> · a Discord DM when it is listed at or under`)}</p>
+<form class="mb-alert-change" data-discord-alert="${id}"><input name="price" value="${kmoney(a.price)}" aria-label="${tr("알림 가격", "Alert price")}" required>${wantFields(id, a.want, ko)}<div class="want-hints"></div><button class="btn ghost small-btn" type="submit">${tr("조건 저장", "Save")}</button><button class="btn ghost small-btn" type="button" data-acct-alert-off="${id}">${tr("알림 해제", "Turn off")}</button><span class="share-status" role="status"></span></form></div>`;
 }
+const alertHints = (box, id) => { const f = box.querySelector('[data-discord-alert]'), h = f?.querySelector('.want-hints'); if (h) mountHints(h, f, { api: D.api, item: id, ko, parse: (v) => amount(v) || null }); };
 async function openAlert(id, msg = "") {
   const box = $("mb-alert");
   if (!box) return;
@@ -1735,17 +1738,18 @@ async function openAlert(id, msg = "") {
   if (acctToken() && document.body.dataset.discordUrl) {
     const list = await loadMyAlerts();
     const a = list?.find((x) => x.item === id && x.price);
-    if (a) { box.innerHTML = alertOnHtml(id, a, msg); return; }
+    if (a) { box.innerHTML = alertOnHtml(id, a, msg); alertHints(box, id); return; }
   }
   const open = (priceData?.profile || []).map((r) => r.price).filter((p) => p > 0).sort((a, b) => a - b);
   const suggest = open.length >= 4 ? quant(open, 0.25) : open[0] || "";
   // Discord DM alerts: "Log in with Discord" on the worker saves the alert, joins the GMS Hub server and DMs a confirmation,
   // then comes back here with ?dalert= (see discordResult). Works on every phone, no browser permission.
   const invite = document.body.dataset.discordUrl;
-  const viaDiscord = invite ? `${msg ? `<p class="note">${msg}</p>` : ""}<form class="mb-alert-form" data-discord-alert="${id}"><label><span class="mb-alert-bell" aria-hidden="true">🔔</span>${tr("<b>원하는 가격에 나오면 알려 드릴게요</b> · 이 가격 이하 매물이 뜨면 디스코드 DM", "<b>Get told when it is cheap</b> · a Discord DM when it is listed at or under")} <input name="price" value="${suggest ? kmoney(suggest) : ""}" placeholder="${tr("예: 300만", "e.g. 3m")}" required></label><button class="btn small-btn" type="submit" data-discover="price_alert" data-discover-place="item-detail" data-discover-id="${id}">${tr("디스코드로 알림 받기", "Get it on Discord")}</button><small class="muted">${acctToken() ? tr("디스코드로 로그인되어 있어서 바로 켜져요. 상점 매물과 확성기를 보고, 더 싼 매물이 나오면 다시 알려 드려요.", "You are logged in with Discord, so it turns on at once. Shop listings and megaphones are watched; a cheaper one alerts you again.") : tr("디스코드 승인을 한 번 누르면 끝나요. 상점 매물과 확성기를 보고, 더 싼 매물이 나오면 다시 알려 드려요.", "One tap to approve on Discord. Shop listings and megaphones are watched; a cheaper one alerts you again.")}</small><span class="share-status" role="status"></span></form>` : "";
+  const viaDiscord = invite ? `${msg ? `<p class="note">${msg}</p>` : ""}<form class="mb-alert-form" data-discord-alert="${id}"><label><span class="mb-alert-bell" aria-hidden="true">🔔</span>${tr("<b>원하는 가격에 나오면 알려 드릴게요</b> · 이 가격 이하 매물이 뜨면 디스코드 DM", "<b>Get told when it is cheap</b> · a Discord DM when it is listed at or under")} <input name="price" value="${suggest ? kmoney(suggest) : ""}" placeholder="${tr("예: 300만", "e.g. 3m")}" required></label>${wantFields(id, null, ko)}<div class="want-hints"></div><button class="btn small-btn" type="submit" data-discover="price_alert" data-discover-place="item-detail" data-discover-id="${id}">${tr("디스코드로 알림 받기", "Get it on Discord")}</button><small class="muted">${acctToken() ? tr("디스코드로 로그인되어 있어서 바로 켜져요. 상점 매물과 확성기를 보고, 더 싼 매물이 나오면 다시 알려 드려요.", "You are logged in with Discord, so it turns on at once. Shop listings and megaphones are watched; a cheaper one alerts you again.") : tr("디스코드 승인을 한 번 누르면 끝나요. 상점 매물과 확성기를 보고, 더 싼 매물이 나오면 다시 알려 드려요.", "One tap to approve on Discord. Shop listings and megaphones are watched; a cheaper one alerts you again.")}</small><span class="share-status" role="status"></span></form>` : "";
   const supported = D.alerts && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (!supported) {
     box.innerHTML = viaDiscord || `<p class="muted note">${tr("이 브라우저는 알림을 지원하지 않아요. 아이폰은 사이트를 홈 화면에 추가한 뒤 그 앱에서 켤 수 있어요.", "This browser cannot show alerts. On iPhone, add the site to your home screen and turn alerts on from there.")}</p>`;
+    alertHints(box, id);
     return;
   }
   let current = null;
@@ -1754,6 +1758,7 @@ async function openAlert(id, msg = "") {
     if (sub) current = ((await (await fetch(`${D.api}/alerts?endpoint=${encodeURIComponent(sub.endpoint)}`)).json()).alerts || []).find((a) => a.item === id) || null;
   } catch {}
   box.innerHTML = `<form class="mb-alert-form" data-alert-item="${id}"><label><span class="mb-alert-bell" aria-hidden="true">🔔</span>${tr("<b>원하는 가격에 나오면 알려 드릴게요</b> · 이 가격 이하", "<b>Get told when it is cheap</b> · at or under")} <input name="price" inputmode="numeric" value="${current?.price || suggest}" required></label><button class="btn small-btn" type="submit">${current ? tr("알림 가격 바꾸기", "Update alert") : tr("알림 켜기", "Turn on alert")}</button>${current ? `<button type="button" class="btn ghost small-btn" data-alert-off="${id}">${tr("알림 끄기", "Turn off")}</button>` : ""}<small class="muted">${tr("새 매물은 15분마다 확인해요. 한 번 울리면 6시간 동안은 다시 울리지 않아요.", "New listings are checked every 15 minutes; after an alert it rests for 6 hours.")}</small><span class="share-status" role="status"></span></form>${viaDiscord}`;
+  alertHints(box, id);
 }
 document.addEventListener("click", async (e) => {
   const offHere = e.target.closest("[data-acct-alert-off]");
@@ -1782,12 +1787,12 @@ const amount = (t) => {
   const m = String(t).toLowerCase().replace(/[,\s]|메소/g, "").match(/^(\d+(?:\.\d+)?)(억|만|천|k|m|b)?$/);
   return m ? Math.round(+m[1] * ({ 억: 1e8, 만: 1e4, 천: 1e3, k: 1e3, m: 1e6, b: 1e9 }[m[2]] || 1)) : NaN;
 };
-async function setAlertHere(form, id, price) {
+async function setAlertHere(form, id, price, want) {
   const st = form.querySelector(".share-status");
   if (st) st.textContent = tr("켜는 중…", "Turning on…");
-  const r = await fetch(`${D.api}/account/alerts`, { method: "POST", headers: { Authorization: `Bearer ${acctToken()}`, "Content-Type": "application/json" }, body: JSON.stringify({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", journey:globalThis.gmsJourney?.id() }) }).catch(() => null);
+  const r = await fetch(`${D.api}/account/alerts`, { method: "POST", headers: { Authorization: `Bearer ${acctToken()}`, "Content-Type": "application/json" }, body: JSON.stringify({ item: id, price, want, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", journey:globalThis.gmsJourney?.id() }) }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
-  if (r?.status === 401) { location.href = journeyLogin(`${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: location.pathname + location.search })}`); return; }
+  if (r?.status === 401) { location.href = journeyLogin(`${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, ...(want ? { want: JSON.stringify(want) } : {}), intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: location.pathname + location.search })}`); return; }
   if (!r?.ok) { if (st) st.innerHTML = d.error === "full" ? tr(`알림 ${Number(d.limit)||10}개를 모두 사용 중이에요. 내 알림에서 이용 현황과 Plus 혜택을 확인하세요.`, `All ${Number(d.limit)||10} alerts are in use. Open My alerts to manage your allowance or see Plus benefits.`) : tr("알림을 켜지 못했어요. 잠시 뒤 다시 시도해 주세요.", "Could not turn the alert on. Please try again."); return; }
   myAlerts = Promise.resolve(d.alerts || null);
   window.track?.("price_alert_result", { item_id: id, channel: "discord", result: d.dm ? "ok" : "nodm", logged_in: true });
@@ -1799,13 +1804,15 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const price = amount(form.price.value), id = Number(form.dataset.discordAlert);
   if (!(price > 0)) { form.querySelector(".share-status").textContent = tr("가격을 300만, 3m, 1200000 처럼 적어 주세요.", "Write the price like 3m, 500k or 1200000."); return; }
+  const want = readWant(form);
+  if (want === undefined) { form.querySelector(".share-status").textContent = tr("옵션 숫자를 적어 주세요. 예: 공격력 5", "Enter a number for the option, e.g. ATT 5."); form.elements.wmin.focus(); return; }
   const back = new URL(location.href);
   back.searchParams.set("item", id);
   back.searchParams.delete("dalert");
   window.track?.("price_alert_start", { item_id: id, channel: "discord", logged_in: !!acctToken() });
-  if (acctToken()) { setAlertHere(form, id, price); return; }
+  if (acctToken()) { setAlertHere(form, id, price, want); return; }
   window.track?.("discord_click", { place: "price-alert", item_id: id });
-  location.href = journeyLogin(`${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: back.pathname + back.search })}`);
+  location.href = journeyLogin(`${D.api}/discord/oauth/start?${new URLSearchParams({ item: id, price, ...(want ? { want: JSON.stringify(want) } : {}), intent: "sell", lang: D.lang === "ko" ? "ko" : "en", ret: back.pathname + back.search })}`);
 });
 // Back from Discord: ?dalert=ok|nodm|full|cancel|off|fail and the item, shown once in the item's alert box.
 let discordReturn = (() => {

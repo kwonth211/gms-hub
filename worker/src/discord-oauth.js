@@ -6,6 +6,7 @@ import {validJourney,markJourney,linkAlertJourney} from './journey-metrics.js';
 // Needs the DISCORD_CLIENT_SECRET secret and the redirect URI registered on the Developer Portal; without the secret
 // the start route sends the visitor back with dalert=off and the page explains the /alert command instead.
 import { addAlert, sendDm, priceLabel } from './discord-alerts.js';
+import { cleanWant, isGear, wantText } from '../../assets/alert-want.js';
 import { sameSecret } from './secure.js';
 import { rememberAccount } from './account.js';
 
@@ -70,7 +71,7 @@ export async function oauthStart(url, env, knownItem) {
   const intent = url.searchParams.get('intent') === 'buy' ? 'buy' : 'sell';
   if (!env.DISCORD_CLIENT_SECRET || !env.DISCORD_BOT_TOKEN || !env.DISCORD_APP_ID) return back(ret, { dalert: 'off', item: item || '' });
   if (!Number.isInteger(item) || !(await knownItem(item)) || !(price >= 1 && price <= 1e10)) return back(ret, { dalert: 'bad', item: item || '' });
-  const state = await signState(env.DISCORD_CLIENT_SECRET, { item, price, intent, lang, ret, journey: validJourney(url.searchParams.get('journey')) ? url.searchParams.get('journey') : null });
+  const state = await signState(env.DISCORD_CLIENT_SECRET, { item, price, intent, lang, ret, want: isGear(item) ? cleanWant(url.searchParams.get('want')) : null, journey: validJourney(url.searchParams.get('journey')) ? url.searchParams.get('journey') : null });
   const q = new URLSearchParams({ client_id: env.DISCORD_APP_ID, response_type: 'code', redirect_uri: redirectUri(url.origin), scope: 'identify guilds.join', state, prompt: 'none' });
   return Response.redirect(`https://discord.com/oauth2/authorize?${q}`, 302);
 }
@@ -91,10 +92,10 @@ export async function oauthCallback(url, env, nameOf) {
     if (!me?.id) throw new Error('no user');
     // Join the GMS Hub server (201 joined, 204 already a member); a shared server is what lets the bot DM them.
     await fetch(`${API}/guilds/${env.DISCORD_GUILD_ID}/members/${me.id}`, { method: 'PUT', headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ access_token }) }).catch(() => null);
-    const r = await addAlert(env, me.id, s.item, s.intent, s.lang, s.price);
+    const r = await addAlert(env, me.id, s.item, s.intent, s.lang, s.price, { want: s.want ?? null });
     if (r.full) return back(ret, { dalert: 'full', item: s.item });
     await linkAlertJourney(env,s.journey,me.id,s.item);
-    const ko = s.lang === 'ko', name = nameOf(s.item, s.lang) || `#${s.item}`, cond = priceLabel(s.price, s.intent, ko);
+    const ko = s.lang === 'ko', name = nameOf(s.item, s.lang) || `#${s.item}`, cond = [priceLabel(s.price, s.intent, ko), wantText(cleanWant(s.want), ko)].filter(Boolean).join(' · ');
     const ok = r.channel && await sendDm(env, r.channel, ko
       ? `🔔 **${name}** ${cond} 알림을 켰어요. ${s.intent === 'buy' ? '그 가격 이상에 사겠다는 확성기' : '그 가격 이하 상점 매물이나 확성기'}가 뜨면 여기로 알려 드려요.\n알림 목록은 \`/알림 목록\`, 끄기는 \`/알림 삭제\`예요.`
       : `🔔 Watching **${name}** at ${cond}. When ${s.intent === 'buy' ? 'a buyer offers that much' : 'a shop or megaphone sells it at that price'}, you get a message here.\nSee your alerts with \`/alert list\`, stop one with \`/alert remove\`.`);

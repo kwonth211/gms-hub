@@ -18,8 +18,10 @@ function noWorse(a,b){
   for(const k in a.stats)if(a.stats[k]<(b.stats[k]||0))return false;
   return true;
 }
-export const MIN_SAVING=10000, MIN_SELLERS=5;
-const isDeal=(price,ref)=>Math.floor((1-price/ref)*100)>=20&&ref-price>=MIN_SAVING;
+// Over 80% under every other shop is a missing digit, a bait or junk far more often than a find (12/23: 몽둥이 40 against
+// "35,000", which others list at 99; 4 of 39 deals were 89-99% off).
+export const MIN_SAVING=10000, MIN_SELLERS=5, MAX_OFF=80;
+const isDeal=(price,ref)=>{const off=Math.floor((1-price/ref)*100);return off>=20&&off<=MAX_OFF&&ref-price>=MIN_SAVING;};
 const dealOf=(r,ref,sellers)=>({id:r.id,item:r.item,price:r.price,reference:ref,discount:Math.floor((1-r.price/ref)*100),saving:ref-r.price,sellers,seller:r.seller,channel:r.channel,room:r.room,seen:r.seen,opts:r.item<2000000?JSON.parse(r.opts):null});
 const order=(a,b)=>b.saving-a.saving||b.discount-a.discount;
 // The asking prices of the last 24 h, fed in parts so a day of listings never sits in memory at once.
@@ -48,7 +50,8 @@ export function priceBook(now=Date.now()){
     const asks=[...shops.values()].sort((a,b)=>a-b);
     let ref=median(asks);
     // Sellers who do not agree set no going rate: joke asks made a 40-meso Sword "worth" 1.1 billion (12/23).
-    if(ref>asks[Math.floor((asks.length-1)/4)]*4)return null;
+    // Nor when even the second cheapest shop asks a small part of it: that item sells for less than the middle says.
+    if(ref>asks[Math.floor((asks.length-1)/4)]*4||ref>asks[1]*5)return null;
     // A deal is among the cheapest: at most one other shop in ten (always one) may ask the same or less.
     const top=asks[Math.max(1,Math.floor(asks.length/10))]-1;
     // A strictly better copy on sale for less makes a higher reference meaningless (12/22: 8-attack gloves "worth" 9.4M

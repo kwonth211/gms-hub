@@ -700,9 +700,9 @@ const api = {
     // so the 20k-row deals scan behind it runs at most once per 5 minutes per location, like /plus/dashboard's own cache.
     if (url.pathname === '/plus/summary' && req.method === 'GET') {
       const d = await loadDeals(env).catch(() => null);
-      // top: each item's best current deal (discount and mesos saved only, no seller or spot) for the "Plus로 아낄 수 있어요" cards.
+      // top: each item's best current deal (discount, mesos saved and price only, no seller or spot) for the "Plus로 아낄 수 있어요" cards.
       const best = new Map();
-      for (const x of d?.deals || []) { const b = best.get(x.item); if (!b || x.saving > b[2]) best.set(x.item, [x.item, x.discount, x.saving]); }
+      for (const x of d?.deals || []) { const b = best.get(x.item); if (!b || x.saving > b[2]) best.set(x.item, [x.item, x.discount, x.saving, x.price]); }
       return d ? json({ at: d.at, count: d.count, items: d.items, maxDiscount: d.maxDiscount, top: [...best.values()], gone: goneSummary(d.gone) }, cors, 200, 'public, max-age=300') : json({ error: 'unavailable' }, cors, 503);
     }
     if (url.pathname.startsWith('/billing/') || url.pathname === '/plus/dashboard') {
@@ -743,7 +743,8 @@ const api = {
         if (!enriched) ctx?.waitUntil?.(itemLabel()
           .then(nameOf => queueMegaAlerts(env, rows, 'game', nameOf, itemNamesMap))
           .catch(() => console.log('Game keyword queue unavailable')));
-        const p = enriched ? Promise.resolve() : itemLabel().then((nameOf) => notifyMegaphones(env, rows, nameOf)).catch(() => null);
+        // Options often arrive a moment after the text: only alerts with an option condition look again.
+        const p = itemLabel().then((nameOf) => notifyMegaphones(env, rows, nameOf, enriched)).catch(() => null);
         // Every open page gets the new megaphones at once over its presence socket (ticker and megaphone page redraw).
         const push = env.PRESENCE ? env.PRESENCE.get(env.PRESENCE.idFromName('site')).fetch('https://presence/push', { method: 'POST', body: JSON.stringify({ type: 'megaphones', rows: rows.map((x) => ({ id: x.id, seen: x.seen, kind: x.kind, color: x.color ?? null, channel: x.channel ?? null, nick: x.nick, text: x.text, item: x.item ?? null, intent: x.intent ?? null, price: x.price ?? null, ...(x.opts ? { opts: x.opts } : {}) })) }) }).catch(() => null) : null;
         if (ctx?.waitUntil) { ctx.waitUntil(p); if (push) ctx.waitUntil(push); }

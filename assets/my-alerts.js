@@ -1,5 +1,7 @@
 import { saleAlert } from './sale-alert.js';
 import { setupAlertCreate } from './alert-create.js';
+import { wantFields, readWant, mountHints } from './alert-want-ui.js';
+import { wantText } from './alert-want.js';
 import { parseAlertPrice, escapeAlertHtml as esc, alertIcon as icon } from './my-alerts-model.js';
 
 const root = document.querySelector('[data-my-alerts]');
@@ -58,12 +60,12 @@ if (root) {
     }
     body.innerHTML = alerts.map((a) => `<article class="alert-card ${a.paused?'alert-paused':''}" data-alert-item="${a.item}" aria-labelledby="alert-title-${a.item}">
       <div class="alert-card-head"><div class="alert-item"><div class="alert-item-icon"><img src="https://maplestory.io/api/MCW/1.2/item/${a.item}/icon" width="36" height="36" alt="" loading="lazy"></div><div><h3 id="alert-title-${a.item}"><a href="${esc(itemLink(a.item))}">${esc(a.name)}</a></h3><span class="alert-type ${a.intent === 'buy' ? 'buy' : a.intent === 'sell' ? 'sell' : 'any'}">${a.intent === 'buy' ? tr('삽니다 알림', 'Buy offers') : a.intent === 'sell' ? tr('팝니다 알림', 'Sale listings') : tr('전체 확성기', 'All megaphones')}</span></div></div><span class="alert-delivery-state ${a.dm_ready === false ? 'needs-setup' : ''}">${icon(a.dm_ready === false ? 'info' : 'check')}${a.paused ? tr('이용권 만료 · 일시정지','Paused · plan ended') : a.dm_ready === false ? tr('연결 필요', 'Setup needed') : tr('DM 연결됨', 'DM connected')}</span></div>
-      <div class="alert-price-block"><span class="alert-price-label">${a.price === null ? tr('알림 조건', 'Alert condition') : a.intent === 'buy' ? tr('이 가격 이상으로 삽니다', 'Buy offers at or above') : tr('이 가격 이하로 팝니다', 'Sale listings at or below')}</span><p class="alert-condition">${a.price === null ? `<strong class="alert-any-price">${tr('가격 상관없이', 'Any price')}</strong><span>${tr('확성기에 나오면', 'when mentioned')}</span>` : `<strong>${money(a.price)}</strong><span>${tr('메소', 'mesos')}</span>`}</p></div>
+      <div class="alert-price-block"><span class="alert-price-label">${a.price === null ? tr('알림 조건', 'Alert condition') : a.intent === 'buy' ? tr('이 가격 이상으로 삽니다', 'Buy offers at or above') : tr('이 가격 이하로 팝니다', 'Sale listings at or below')}</span><p class="alert-condition">${a.price === null ? `<strong class="alert-any-price">${tr('가격 상관없이', 'Any price')}</strong><span>${tr('확성기에 나오면', 'when mentioned')}</span>` : `<strong>${money(a.price)}</strong><span>${tr('메소', 'mesos')}</span>`}</p>${a.want ? `<p class="alert-want">${esc(wantText(a.want, ko))}</p>` : ''}</div>
       <p class="alert-last-sent">${icon('clock')}${a.paused ? tr('설정은 보관돼요. Plus를 다시 이용하면 알림이 켜져요.','Settings are saved. This alert resumes with Plus.') : a.dm_ready === false ? tr('아래 수신 안내에서 디스코드를 연결하세요.', 'Connect Discord using the delivery guide below.') : a.sent_at ? tr(`최근 발송 · ${date(a.sent_at)}`, `Last sent · ${date(a.sent_at)}`) : tr('조건에 맞는 새 매물을 기다리고 있어요.', 'Waiting for a matching new listing.')}</p>
-      <div class="alert-card-actions"><button class="alerts-button alert-edit-toggle" type="button" data-toggle-edit="${a.item}" aria-expanded="false" aria-controls="alert-edit-${a.item}">${icon('edit')}${tr('가격 수정', 'Edit price')}</button><a class="alert-market-link" href="${esc(itemLink(a.item))}">${tr('시세 보기', 'View prices')}</a><button class="alert-remove-button" type="button" data-remove="${a.item}">${tr('알림 해제', 'Turn off')}</button></div>
+      <div class="alert-card-actions"><button class="alerts-button alert-edit-toggle" type="button" data-toggle-edit="${a.item}" aria-expanded="false" aria-controls="alert-edit-${a.item}">${icon('edit')}${tr('조건 바꾸기', 'Edit')}</button><a class="alert-market-link" href="${esc(itemLink(a.item))}">${tr('시세 보기', 'View prices')}</a><button class="alert-remove-button" type="button" data-remove="${a.item}">${tr('알림 해제', 'Turn off')}</button></div>
       <form class="alert-edit" id="alert-edit-${a.item}" data-alert-edit="${a.item}" hidden><label for="alert-price-${a.item}">${a.intent === 'buy' ? tr('최소 가격 · 메소', 'Minimum price · mesos') : tr('최대 가격 · 메소', 'Maximum price · mesos')}</label>
       <div class="alert-edit-controls"><input id="alert-price-${a.item}" name="price" type="text" value="${a.price === null ? '' : esc(money(a.price))}" placeholder="${tr('예: 300만 또는 3m', 'e.g. 3m or 3,000,000')}" aria-describedby="alert-hint-${a.item}"><button class="alerts-button alerts-primary" type="submit">${tr('저장', 'Save')}</button></div>
-      <small id="alert-hint-${a.item}">${tr('비워 두면 가격 상관없이 확성기 알림을 받아요.', 'Leave blank for megaphone alerts at any price.')}</small></form>
+      ${wantFields(a.item, a.want, ko)}<div class="want-hints" data-edit-hints></div><small id="alert-hint-${a.item}">${tr('비워 두면 가격 상관없이 확성기 알림을 받아요.', 'Leave blank for megaphone alerts at any price.')}</small></form>
       <p class="alert-row-status" role="status" aria-live="polite"></p>
       <div class="alert-remove-confirm" hidden><p>${tr('이 아이템 알림을 해제할까요?', 'Turn off this item’s alert?')}</p><div class="alert-edit-controls"><button class="alerts-button alerts-danger" type="button" data-confirm-remove="${a.item}">${tr('해제', 'Turn off')}</button><button class="alerts-button" type="button" data-keep>${tr('유지', 'Keep alert')}</button></div></div></article>`).join('');
   }
@@ -95,19 +97,19 @@ if (root) {
       status.textContent = tr('알림을 불러오지 못했어요. 새로고침을 눌러 주세요.', 'Could not load your alerts. Press Refresh to try again.');
     } finally { if (run === generation) refresh.disabled = false; }
   }
-  function lock(on) { busy = on; refresh.disabled = on; body.querySelectorAll('button, input').forEach((el) => el.disabled = on); }
-  async function mutate(method, item, price) {
+  function lock(on) { busy = on; refresh.disabled = on; body.querySelectorAll('button, input, select').forEach((el) => el.disabled = on); if (!on) body.querySelectorAll('[name=wstat]').forEach((el) => { el.form.elements.wmin.disabled = !el.value; }); }
+  async function mutate(method, item, price, want) {
     if (busy) return;
     const card = body.querySelector(`[data-alert-item="${item}"]`), message = card.querySelector('.alert-row-status');
     const drafts = [...body.querySelectorAll('[data-alert-edit]')].filter((f) => Number(f.dataset.alertEdit) !== item).map((f) => [f.dataset.alertEdit, f.elements.price.value, !f.hidden]);
     let completed = false;
     message.textContent = tr('저장 중…', 'Saving…'); lock(true);
     try {
-      const data = await request(method, method === 'PATCH' ? { item, price } : null, method === 'DELETE' ? item : null);
+      const data = await request(method, method === 'PATCH' ? { item, price, want } : null, method === 'DELETE' ? item : null);
       if (!data.ok) throw Error('missing');
       limit=data.limit === null ? null : data.limit || limit;
       alerts = data.alerts;
-      render(); status.textContent = method === 'DELETE' ? tr('알림을 해제했어요.', 'Alert turned off.') : tr('알림 가격을 저장했어요.', 'Alert price saved.');
+      render(); status.textContent = method === 'DELETE' ? tr('알림을 해제했어요.', 'Alert turned off.') : tr('알림 조건을 저장했어요.', 'Alert saved.');
       for (const [id, value, open] of drafts) { const input = body.querySelector(`#alert-price-${id}`); if (input) { input.value = value; input.form.hidden = !open; body.querySelector(`[data-toggle-edit="${id}"]`).setAttribute('aria-expanded', String(open)); } }
       completed = true;
       globalThis.track?.(method === 'DELETE' ? 'my_alert_remove' : 'my_alert_edit', { item_id: item });
@@ -119,12 +121,14 @@ if (root) {
     const form = e.target.closest('[data-alert-edit]'); if (!form) return; e.preventDefault();
     const price = parseAlertPrice(form.elements.price.value);
     if (price === undefined) { form.closest('[data-alert-item]').querySelector('.alert-row-status').textContent = tr('1~100억 메소를 적으세요. 예: 300만, 3m', 'Enter 1–10,000,000,000 mesos, e.g. 3m.'); form.elements.price.focus(); return; }
-    mutate('PATCH', Number(form.dataset.alertEdit), price);
+    const want = readWant(form);
+    if (want === undefined) { form.closest('[data-alert-item]').querySelector('.alert-row-status').textContent = tr('옵션 숫자를 적으세요. 예: 공격력 5', 'Enter a number for the option, e.g. ATT 5.'); form.elements.wmin.focus(); return; }
+    mutate('PATCH', Number(form.dataset.alertEdit), price, want);
   });
   body.addEventListener('click', (e) => {
     const edit = e.target.closest('[data-toggle-edit]'), remove = e.target.closest('[data-remove]'), keep = e.target.closest('[data-keep]'), confirm = e.target.closest('[data-confirm-remove]');
     const card = e.target.closest('[data-alert-item]'); if (!card || busy) return;
-    if (edit) { const form = card.querySelector('[data-alert-edit]'); form.hidden = !form.hidden; edit.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) form.elements.price.focus(); }
+    if (edit) { const form = card.querySelector('[data-alert-edit]'); form.hidden = !form.hidden; edit.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) { form.elements.price.focus(); const box = form.querySelector('[data-edit-hints]'); if (!box.dataset.on) { box.dataset.on = 1; mountHints(box, form, { api, item: Number(card.dataset.alertItem), ko, parse: parseAlertPrice }); } } }
     if (remove || keep) { card.querySelector('.alert-remove-confirm').hidden = Boolean(keep); (keep ? card.querySelector('[data-remove]') : card.querySelector('[data-keep]')).focus(); }
     if (confirm) mutate('DELETE', Number(confirm.dataset.confirmRemove));
   });

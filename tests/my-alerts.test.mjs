@@ -96,3 +96,39 @@ test('concurrent create-only requests cannot overwrite an item or exceed the all
     assert.equal(e.sqlite.prepare('SELECT price FROM discord_alerts WHERE item=1').get().price,100);
   } finally {e.sqlite.close();}
 });
+
+test('an option condition: only copies that fit alert, the DM names the options, the same price waits a day (12/23)', async () => {
+  const { notifyListings, notifyMegaphones, addAlert, setWant, removeAlert } = await import('../worker/src/discord-alerts.js');
+  const { cleanWant, wantOk, wantText, askHints } = await import('../assets/alert-want.js');
+  assert.deepEqual(cleanWant({ stat: 'PAD', min: 5, slots: 0, x: 1 }), { stat: 'PAD', min: 5 });
+  assert.equal(cleanWant({ stat: '__proto__', min: 5 }), null);
+  assert.equal(cleanWant({ stat: 'PAD', min: 0 }), null);
+  assert.equal(wantOk({ stat: 'PAD', min: 5 }, null), false);
+  assert.equal(wantText({ stat: 'PAD', min: 5, slots: 2 }, true), '공격력 5 이상 · 업횟 2 이상');
+  const env = { ...alertsEnv(), DISCORD_BOT_TOKEN: 'x' }, sent = [], real = globalThis.fetch;
+  globalThis.fetch = async (url, o) => { const b = JSON.parse(o.body); if (b.content) sent.push(b.content); return Response.json({ id: 'dm' }); };
+  try {
+    await addAlert(env, 'u1', 1082056, 'sell', 'ko', 14000000, { want: { stat: 'MAD', min: 5 } });
+    const row = (price, opts, id = 1) => ({ id, item: 1082056, price, sold: 0, seller: 'shop', channel: 3, room: 4, opts });
+    const clean = JSON.stringify({ stats: { PDD: 9 }, slots: 5, used: 0, ups: 0, clean: true }), good = JSON.stringify({ stats: { PDD: 9, MAD: 6 }, slots: 0, used: 5, ups: 3 });
+    const name = () => '블루 아르텐';
+    assert.equal(await notifyListings(env, [row(11999, clean), row(12000, null)], name, 'all'), 0);
+    assert.equal(await notifyListings(env, [row(11999, clean), row(9000000, good)], name, 'all'), 1);
+    assert.match(sent[0], /마력 5 이상/); assert.match(sent[0], /📊 마력 6 · 주문서 3번 성공 · 업횟 0/); assert.match(sent[0], /ko\/alerts/);
+    // The same price seven hours later stays quiet; a lower one does not.
+    env.sqlite.exec("UPDATE discord_alerts SET sent_at = datetime('now','-7 hours')");
+    assert.equal(await notifyListings(env, [row(9000000, good)], name, 'all'), 0);
+    assert.equal(await notifyListings(env, [row(8000000, good)], name, 'all'), 1);
+    // Options that arrive after the megaphone text: only alerts with a condition look again.
+    env.sqlite.exec("UPDATE discord_alerts SET sent_price = NULL");
+    const mega = { item: 1082056, intent: 'sell', price: 7000000, nick: 'n', text: 't', channel: 1, opts: JSON.parse(good) };
+    assert.equal(await notifyMegaphones(env, [mega], name, true), 1);
+    await setWant(env, 'u1', 1082056, null);
+    env.sqlite.exec("UPDATE discord_alerts SET sent_price = NULL");
+    assert.equal(await notifyMegaphones(env, [mega], name, true), 0);
+    await setWant(env, 'u1', 1082056, { slots: 1 }); await removeAlert(env, 'u1', 1082056);
+    assert.equal(env.sqlite.prepare('SELECT COUNT(*) n FROM alert_opts').get().n, 0);
+  } finally { globalThis.fetch = real; }
+  const c = (price) => ({ price, opts: { clean: true, stats: { PDD: 9 }, ups: 0 } }), up = (price, MAD) => ({ price, opts: { stats: { PDD: 9, MAD }, ups: 2 } });
+  assert.deepEqual(askHints([c(10000), c(12000), c(15000), up(900000, 4), up(1000000, 4), up(5000000, 6), up(6000000, 6)]), { clean: 12000, stat: 'MAD', by: [{ v: 4, price: 900000, n: 2 }, { v: 6, price: 5000000, n: 2 }] });
+});

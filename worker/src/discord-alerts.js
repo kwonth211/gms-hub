@@ -1,6 +1,8 @@
 import {markAlertDelivery,unlinkAlertJourney} from './journey-metrics.js';
 import {alertLimit, LIVE_DELAY_MS} from './plus-access.js';
 import { failedOnly } from '../../assets/price-basis.js';
+import { cleanWant, isGear, wantOk, wantText } from '../../assets/alert-want.js';
+import { optText } from '../../assets/plus-filter.js';
 // What the Discord bot does with its own token (DISCORD_BOT_TOKEN, a worker secret; without it these are no-ops):
 // megaphone and price alerts by DM (/alert) and feedback relayed into the GMS Hub server's feedback channel (/feedback).
 const API = 'https://discord.com/api/v10';
@@ -39,7 +41,21 @@ export async function notifyTradeRequest(env, send, name) {
   return sendDm(env, channel, tradeRequestMessage({ ...send, name }));
 }
 
-export async function addAlert(env, userId, item, intent, locale, price = null, { createOnly = false } = {}) {
+// Option conditions live beside the alerts (one optional row each), so alerts without one stay as they were.
+const optsReady = new WeakMap();
+export function alertOptsTable(env) {
+  if (!optsReady.has(env.DB)) optsReady.set(env.DB, env.DB.prepare('CREATE TABLE IF NOT EXISTS alert_opts (user_id TEXT NOT NULL, item INTEGER NOT NULL, want TEXT NOT NULL, PRIMARY KEY (user_id, item))').run().catch((e) => { optsReady.delete(env.DB); throw e; }));
+  return optsReady.get(env.DB);
+}
+export async function setWant(env, userId, item, want) {
+  const w = isGear(item) ? cleanWant(want) : null;
+  await alertOptsTable(env);
+  if (w) await env.DB.prepare('INSERT OR REPLACE INTO alert_opts (user_id, item, want) VALUES (?, ?, ?)').bind(userId, item, JSON.stringify(w)).run();
+  else await env.DB.prepare('DELETE FROM alert_opts WHERE user_id = ? AND item = ?').bind(userId, item).run();
+  return w;
+}
+// want: undefined leaves the option condition as it is (Discord's /alert has none); null clears it.
+export async function addAlert(env, userId, item, intent, locale, price = null, { createOnly = false, want } = {}) {
   const limit = await alertLimit(env,userId);
   const have = await env.DB.prepare('SELECT item FROM discord_alerts WHERE user_id = ?').bind(userId).all();
   if (createOnly && have.results.some((r) => r.item === item)) return { exists: true };
@@ -52,12 +68,13 @@ export async function addAlert(env, userId, item, intent, locale, price = null, 
     const exists = await env.DB.prepare('SELECT item FROM discord_alerts WHERE user_id = ? AND item = ?').bind(userId, item).first();
     return exists ? { exists: true } : { full: true, limit };
   }
+  if (want !== undefined) await setWant(env, userId, item, want);
   return { channel };
 }
 export const listAlerts = async (env, userId) => (await env.DB.prepare('SELECT item, intent, price FROM discord_alerts WHERE user_id = ? ORDER BY created_at').bind(userId).all()).results;
 export const removeAlert = async (env, userId, item) => {
  const removed=(await env.DB.prepare('DELETE FROM discord_alerts WHERE user_id = ? AND item = ?').bind(userId,item).run()).meta.changes>0;
- if(removed)await unlinkAlertJourney(env,userId,item);
+ if(removed){await unlinkAlertJourney(env,userId,item);await setWant(env,userId,item,null).catch(()=>null);}
  return removed;
 };
 
@@ -87,18 +104,30 @@ export const priceLabel = (price, intent, ko) => price == null ? '' : intent ===
 // The asking price fits the alert: a seller at or below it, or (for buy alerts) a buyer offering at least it.
 const fits = (a, intent, price) => a.price == null || (price != null && (a.intent === 'buy' ? intent === 'buy' && price >= a.price : intent !== 'buy' && price <= a.price));
 // Megaphone alerts without a price: one notice per user and item in 10 minutes. Price alerts: at once when the price is lower
-// (higher for buy alerts) than the last notice, otherwise again after 6 hours, so one shop seen on every run is not repeated.
+// (higher for buy alerts) than the last notice, otherwise again after 6 hours, and the very same price only after a day (12/23: the same
+// 16,000 overall came back four times a day).
 const ago = (s) => (s ? Date.now() - Date.parse(`${String(s).replace(' ', 'T')}Z`) : Infinity);
 function due(a, price) {
   if (a.price == null) return ago(a.sent_at) >= 600000;
-  if (ago(a.sent_at) >= 6 * 3600000 || a.sent_price == null) return true;
+  if (a.sent_price == null || ago(a.sent_at) >= (price === a.sent_price ? 24 : 6) * 3600000) return true;
   return a.intent === 'buy' ? price > a.sent_price : price < a.sent_price;
 }
+const condition = (a, ko) => [priceLabel(a.price, a.intent, ko), wantText(a.want, ko)].filter(Boolean).join(' · ');
+// What the copy has, so nobody walks to a shop for the wrong roll. Unread options are said so.
+const optLine = (item, opts, ko) => {
+  if (!isGear(item)) return '';
+  let o = opts;
+  if (typeof opts === 'string') { try { o = JSON.parse(opts); } catch { o = null; } }
+  const t = optText(o, ko);
+  return t ? `📊 ${t}\n` : '';
+};
+const manage = (ko) => `\n-# ${ko ? '가격·옵션 바꾸기' : 'Change price or options'}: <https://gms-hub.com/${ko ? 'ko' : 'en'}/alerts/>`;
 const marketUrl = (a) => `https://gms-hub.com/${a.locale === 'ko' ? 'ko' : 'en'}/tools/market/?item=${a.item}&utm_source=discord&utm_medium=alert`;
 async function alertsFor(env, ids, where = '') {
+  await alertOptsTable(env);
   // plus: the owner has paid Plus now. Free accounts get only their first 10 alerts.
   const paid = "EXISTS(SELECT 1 FROM plus_orders o WHERE o.user_id=a.user_id AND o.status='paid' AND o.test=0 AND o.period_start<=?2 AND o.period_end>?2)";
-  return (await env.DB.prepare(`SELECT user_id, item, intent, locale, dm_channel, price, sent_at, sent_price, ${paid} AS plus FROM discord_alerts a WHERE item IN (SELECT value FROM json_each(?1)) AND dm_channel IS NOT NULL${where} AND (${paid} OR (SELECT COUNT(*) FROM discord_alerts b WHERE b.user_id=a.user_id AND (b.created_at<a.created_at OR (b.created_at=a.created_at AND b.item<a.item)))<10)`).bind(JSON.stringify(ids),Date.now()).all()).results;
+  return (await env.DB.prepare(`SELECT user_id, item, intent, locale, dm_channel, price, sent_at, sent_price, (SELECT want FROM alert_opts w WHERE w.user_id=a.user_id AND w.item=a.item) AS want, ${paid} AS plus FROM discord_alerts a WHERE item IN (SELECT value FROM json_each(?1)) AND dm_channel IS NOT NULL${where} AND (${paid} OR (SELECT COUNT(*) FROM discord_alerts b WHERE b.user_id=a.user_id AND (b.created_at<a.created_at OR (b.created_at=a.created_at AND b.item<a.item)))<10)`).bind(JSON.stringify(ids),Date.now()).all()).results.map((a) => ({ ...a, want: cleanWant(a.want) }));
 }
 async function deliver(env, a, content, price) {
   if (!(await sendDm(env, a.dm_channel, content))) return false;
@@ -109,20 +138,21 @@ async function deliver(env, a, content, price) {
 
 // Called with the megaphones just ingested (already parsed: item, intent, price). Reads only the alert rows of the items
 // named, so with no alerts set it costs nothing. At most 10 DMs a batch.
-export async function notifyMegaphones(env, rows, nameOf) {
+export async function notifyMegaphones(env, rows, nameOf, wantOnly = false) {
   const named = rows.filter((r) => r.item);
   if (!env.DISCORD_BOT_TOKEN || !named.length) return 0;
   const results = await alertsFor(env, [...new Set(named.map((r) => r.item))]);
   let sent = 0;
   for (const a of results) {
     if (sent >= 10) break;
-    const row = named.filter((r) => r.item === a.item && (a.intent === 'any' || r.intent === a.intent || (a.price != null && a.intent === 'sell' && r.intent !== 'buy')) && fits(a, r.intent, r.price))
+    if (wantOnly && !a.want) continue;
+    const row = named.filter((r) => r.item === a.item && (a.intent === 'any' || r.intent === a.intent || (a.price != null && a.intent === 'sell' && r.intent !== 'buy')) && fits(a, r.intent, r.price) && wantOk(a.want, r.opts))
       .sort((x, y) => (a.intent === 'buy' ? (y.price || 0) - (x.price || 0) : (x.price || Infinity) - (y.price || Infinity)))[0];
     if (!row || !due(a, row.price)) continue;
     const ko = a.locale === 'ko', name = nameOf(a.item, a.locale) || `#${a.item}`;
     const what = row.intent === 'sell' ? (ko ? '팝니다' : 'selling') : row.intent === 'buy' ? (ko ? '삽니다' : 'buying') : (ko ? '확성기' : 'megaphone');
-    const head = `🔔 **${name}** · ${what}${row.price ? ` **${short(row.price)}**` : ''}${a.price != null ? ` (${ko ? '알림' : 'alert'} ${priceLabel(a.price, a.intent, ko)})` : ''}`;
-    const content = `${head}\n${row.channel ? `CH ${row.channel} · ` : ''}**${row.nick}** ${code(row.text)}\n${ko ? '귓속말' : 'Whisper'}: ${code(`/w ${row.nick} `)}\n<${marketUrl(a)}>`;
+    const head = `🔔 **${name}** · ${what}${row.price ? ` **${short(row.price)}**` : ''}${a.price != null ? ` (${ko ? '알림' : 'alert'} ${condition(a, ko)})` : ''}`;
+    const content = `${head}\n${row.channel ? `CH ${row.channel} · ` : ''}**${row.nick}** ${code(row.text)}\n${optLine(a.item, row.opts, ko)}${ko ? '귓속말' : 'Whisper'}: ${code(`/w ${row.nick} `)}\n<${marketUrl(a)}>${manage(ko)}`;
     if (await deliver(env, a, content, row.price)) sent++;
   }
   return sent;
@@ -141,14 +171,14 @@ export async function notifyListings(env, rows, nameOf, who = 'plus') {
   let sent = 0;
   const later = new Set();
   for (const a of results) {
-    const row = priced.filter((r) => r.item === a.item && r.price <= a.price).sort((x, y) => x.price - y.price)[0];
+    const row = priced.filter((r) => r.item === a.item && r.price <= a.price && wantOk(a.want, r.opts)).sort((x, y) => x.price - y.price)[0];
     if (!row) continue;
     if (who === 'plus' && !a.plus) { later.add(a.item); continue; }
     if (who === 'free' && a.plus) continue;
     if (sent >= 10 || !due(a, row.price)) continue;
     const ko = a.locale === 'ko', name = nameOf(a.item, a.locale) || `#${a.item}`;
-    const content = `🔔 **${name}** ${ko ? '상점 매물' : 'in a shop for'} **${short(row.price)}** (${ko ? '알림' : 'alert'} ${priceLabel(a.price, a.intent, ko)})\n`
-      + `${ko ? '자유시장' : 'Free Market'} CH ${row.channel}${row.room != null ? ` · ${ko ? `${row.room}번 방` : `room ${row.room}`}` : ''} · ${ko ? '판매자' : 'seller'} **${row.seller}**\n<${marketUrl(a)}>`
+    const content = `🔔 **${name}** ${ko ? '상점 매물' : 'in a shop for'} **${short(row.price)}** (${ko ? '알림' : 'alert'} ${condition(a, ko)})\n${optLine(a.item, row.opts, ko)}`
+      + `${ko ? '자유시장' : 'Free Market'} CH ${row.channel}${row.room != null ? ` · ${ko ? `${row.room}번 방` : `room ${row.room}`}` : ''} · ${ko ? '판매자' : 'seller'} **${row.seller}**\n<${marketUrl(a)}>${manage(ko)}`
       // Free alerts leave five minutes after the listing was seen; say so, so the wait is felt (owner, 2026-12-08: Plus lacked a reason).
       + (who === 'free' ? `\n-# ${ko ? '5분 전에 올라온 매물이에요. 그사이 팔렸을 수 있어요. Plus는 올라오는 즉시 알려 드려요' : 'Listed 5 minutes ago and may be gone. Plus alerts arrive the moment it is listed'}: <https://gms-hub.com/${ko ? 'ko' : 'en'}/plus/>` : '');
     if (await deliver(env, a, content, row.price)) sent++;

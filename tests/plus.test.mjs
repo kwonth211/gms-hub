@@ -130,13 +130,13 @@ test('deals: a better copy caps the reference, near-copies fill in, and one sell
  const now=Date.now(),seen=new Date(now-60000).toISOString().slice(0,19).replace('T',' ');
  const o=(MAD,ups=0)=>JSON.stringify({stats:{MAD},slots:0,used:5,ups}),row=(id,price,seller,opts)=>({id,item:1082000,price,sold:0,seen,seller,opts,channel:1,room:1});
  const asks=[...Array(6)].map((_,i)=>row(10+i,9000000,'a'+i,o(8)));
- assert.equal(findDeals([row(1,1200000,'me',o(8)),...asks],now)[0].reference,9000000);
- // 12 attack for 1.3M: paying 1.2M for 8 attack is no deal.
- assert.equal(findDeals([row(1,1200000,'me',o(8)),...asks,row(2,1300000,'b',o(12))],now).some(d=>d.id===1),false);
+ assert.equal(findDeals([row(1,3000000,'me',o(8)),...asks],now)[0].reference,9000000);
+ // 12 attack for 3.3M: paying 3M for 8 attack is no deal.
+ assert.equal(findDeals([row(1,3000000,'me',o(8)),...asks,row(2,3300000,'b',o(12))],now).some(d=>d.id===1),false);
  // Only two identical copies, but five sellers ask more for worse ones.
  const worse=[...Array(5)].map((_,i)=>row(30+i,2000000,'w'+i,o(7,i)));
  assert.equal(findDeals([row(1,1000000,'me',o(9)),...worse],now)[0].reference,2000000);
- assert.deepEqual(findDeals([row(1,1200000,'me',o(8)),row(3,1100000,'me',o(8)),...asks],now).map(d=>d.id),[3]);
+ assert.deepEqual(findDeals([row(1,3000000,'me',o(8)),row(3,2900000,'me',o(8)),...asks],now).map(d=>d.id),[3]);
 });
 test('deals read the whole 24 h in parts; members see a new find and lose a sold one before the next cron run',async()=>{
  const {refreshDeals,liveDeals}=await import('../worker/src/plus-deals.js');
@@ -152,5 +152,7 @@ test('deals: joke asks set no going rate, and a price other shops undercut is no
  const now=Date.now(),seen=new Date(now-60000).toISOString().slice(0,19).replace('T',' ');
  const run=prices=>findDeals(prices.map((price,i)=>({id:i+1,item:2040804,price,sold:0,seen,seller:'s'+i,channel:1,room:1})),now).map(d=>d.price);
  assert.deepEqual(run([40,999,9999999,1111111111,1234567890,2000000000]),[]);
- assert.deepEqual(run([35000,10000,20000,25000,60000,60000,60000,60000,60000]),[10000,20000]);
+ assert.deepEqual(run([35000,10000,20000,25000,60000,60000,60000,60000,60000]),[20000]); // 10,000 is over 80% off: a bait or a missing digit
+ // 몽둥이 (12/23): shops at 67 and 1,999 beside 35,000s are no 35,000 item.
+ assert.deepEqual(run([40,67,1999,5000,14999,35000,35000,50000,60000,90000]),[]);
 });

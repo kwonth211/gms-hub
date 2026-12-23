@@ -11,7 +11,8 @@ import {alertLimit} from './plus-access.js';
 //   GET/POST/PATCH/DELETE /account/alerts                     → the same Discord price alerts as /alert, without leaving the page
 // The session is a signed token (no session table): Discord id, name and avatar, valid for 180 days.
 import { sameSecret } from './secure.js';
-import { addAlert, sendDm, priceLabel, removeAlert } from './discord-alerts.js';
+import { addAlert, sendDm, priceLabel, removeAlert, alertOptsTable, setWant } from './discord-alerts.js';
+import { cleanWant, isGear, wantText } from '../../assets/alert-want.js';
 
 const enc = new TextEncoder();
 const SESSION_DAYS = 180;
@@ -125,8 +126,9 @@ export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
   const lang = new URL(req.url).searchParams.get('lang') === 'ko' ? 'ko' : 'en';
   const limit = await alertLimit(env,s.u);
   const managedAlerts = async () => {
-    const { results } = await env.DB.prepare('SELECT item, intent, price, sent_at, (dm_channel IS NOT NULL) AS dm_ready FROM discord_alerts WHERE user_id = ? ORDER BY created_at, item').bind(s.u).all();
-    return results.map((a,i) => ({ ...a, paused:limit!==null && i>=limit, dm_ready: Boolean(a.dm_ready), name: nameOf(a.item, lang) || `#${a.item}` }));
+    await alertOptsTable(env);
+    const { results } = await env.DB.prepare('SELECT item, intent, price, sent_at, (dm_channel IS NOT NULL) AS dm_ready, (SELECT want FROM alert_opts w WHERE w.user_id=a.user_id AND w.item=a.item) AS want FROM discord_alerts a WHERE user_id = ? ORDER BY created_at, item').bind(s.u).all();
+    return results.map((a,i) => ({ ...a, paused:limit!==null && i>=limit, dm_ready: Boolean(a.dm_ready), want: cleanWant(a.want), name: nameOf(a.item, lang) || `#${a.item}` }));
   };
   if (req.method === 'GET') return reply({ alerts: await managedAlerts(), limit }, headers);
   if (req.method === 'DELETE') {
@@ -144,6 +146,12 @@ export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
     const previous = await env.DB.prepare('SELECT price FROM discord_alerts WHERE user_id = ? AND item = ?').bind(s.u, b.item).first();
     if (!previous) return reply({ error: 'missing' }, headers, 404);
     if (previous.price !== b.price) await env.DB.prepare('UPDATE discord_alerts SET price = ?, sent_price = NULL WHERE user_id = ? AND item = ?').bind(b.price, s.u, b.item).run();
+    if (Object.hasOwn(b, 'want')) {
+      const before = await env.DB.prepare('SELECT want FROM alert_opts WHERE user_id = ? AND item = ?').bind(s.u, b.item).first().catch(() => null);
+      const saved = await setWant(env, s.u, b.item, b.want);
+      // A new condition starts fresh: the last notice was for a copy it may not even fit.
+      if (JSON.stringify(cleanWant(before?.want)) !== JSON.stringify(saved)) await env.DB.prepare('UPDATE discord_alerts SET sent_price = NULL WHERE user_id = ? AND item = ?').bind(s.u, b.item).run();
+    }
     return reply({ ok: true, alerts: await managedAlerts(), limit }, headers);
   }
   if (req.method !== 'POST') return reply({ error: 'method' }, headers, 405);
@@ -152,11 +160,11 @@ export async function handleAccountAlerts(req, env, cors, knownItem, nameOf) {
   const item = Number(b?.item), price = Math.round(Number(b?.price)), intent = b?.intent === 'buy' ? 'buy' : 'sell';
   const alertLang = b?.lang === 'ko' ? 'ko' : 'en';
   if (!Number.isInteger(item) || !(await knownItem(item)) || !(price >= 1 && price <= 1e10)) return reply({ error: 'bad' }, headers, 400);
-  const r = await addAlert(env, s.u, item, intent, alertLang, price, { createOnly: b.createOnly === true });
+  const r = await addAlert(env, s.u, item, intent, alertLang, price, { createOnly: b.createOnly === true, ...(Object.hasOwn(b, 'want') ? { want: b.want } : {}) });
   if (r.exists) return reply({ error: 'exists' }, headers, 409);
   if (r.full) return reply({ error: 'full', limit:r.limit }, headers, 409);
   await linkAlertJourney(env,b.journey,s.u,item);
-  const ko = alertLang === 'ko', name = nameOf(item, alertLang) || `#${item}`, cond = priceLabel(price, intent, ko);
+  const ko = alertLang === 'ko', name = nameOf(item, alertLang) || `#${item}`, cond = [priceLabel(price, intent, ko), isGear(item) ? wantText(cleanWant(b.want), ko) : ''].filter(Boolean).join(' · ');
   const dm = Boolean(r.channel) && await sendDm(env, r.channel, ko
     ? `🔔 **${name}** ${cond} 알림을 켰어요. ${intent === 'buy' ? '그 가격 이상으로 사는 확성기가 뜨면' : '그 가격 이하 상점 매물이나 확성기가 뜨면'} 여기로 알려 드려요.\n끄기는 사이트의 아이템 화면이나 \`/알림 삭제\`예요.`
     : `🔔 Watching **${name}** at ${cond}. ${intent === 'buy' ? 'When a megaphone offers to buy at or above that price' : 'When a shop or megaphone sells at or below that price'}, you get a message here.\nStop it from the item on the site or with \`/alert remove\`.`);
