@@ -58,3 +58,29 @@ test('the inbox needs the owner key, other sites cannot post, and floods and emp
   assert.equal((await post(env, '/support', { kind: 'bug', text: 'hello there' }, { ip: '9.9.9.9' })).status, 200);
   assert.equal((await post(env, '/support', { kind: 'bug', text: 'hello again' }, { ip: '9.9.9.9' })).status, 429); // 5 seconds apart at least
 }));
+
+// 2026-12-24: an answer went out twice because the inbox button stayed live while the first one was being sent.
+test('pressing send twice in the owner inbox sends one answer', async () => {
+  const on = {}, sent = [];
+  const box = { value: '' };
+  const root = { innerHTML: '', querySelector: (q) => (q === 'textarea' ? box : null), addEventListener: (t, f) => { on[t] = f; } };
+  const old = { document: globalThis.document, localStorage: globalThis.localStorage, fetch: globalThis.fetch };
+  globalThis.document = { getElementById: (id) => (id === 'support-admin-config' ? { textContent: '{"api":"https://x"}' } : root) };
+  globalThis.localStorage = { getItem: () => 'k', setItem() {}, removeItem() {} };
+  globalThis.fetch = async (u, o) => {
+    const b = JSON.parse(o.body); if (b.action === 'reply') sent.push(b.text);
+    await new Promise((r) => setTimeout(r, 20));
+    return { ok: true, status: 200, json: async () => ({ ok: true, dm: true, threads: [], list: [] }) };
+  };
+  try {
+    await import('../assets/support-admin.js?twice');
+    await on.click({ target: { closest: (q) => (q === '[data-uid]' ? { dataset: { uid: '12345' } } : null) } });
+    box.value = 'hello'; box.oninput();
+    const e = { preventDefault() {}, target: { dataset: { f: 'reply' } } };
+    const first = on.submit(e);
+    assert.match(root.innerHTML, /disabled>보내는 중…/);
+    await Promise.all([first, on.submit(e)]);
+    assert.deepEqual(sent, ['hello']);
+    assert.match(root.innerHTML, /<button class="btn">답변 보내기/);
+  } finally { Object.assign(globalThis, old); }
+});
