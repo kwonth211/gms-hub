@@ -3,8 +3,9 @@ export function scanAge(shop, now = Date.now()) {
   const at = Date.parse(String(shop.at).replace(' ', 'T') + 'Z');
   return Number.isFinite(at) ? Math.max(0, now - at) : Infinity;
 }
-// Duplicate submissions can update a booth before its listing timestamp catches up.
-export const checkedAt = shop => shop.seen && shop.seen < shop.at ? shop.seen : shop.at;
+// Booths are ordered by shop.at (the last scan) and must print that same time (owner 12/26: a booth scanned a minute ago
+// stood first but read "19 h ago"). The listing time below only decides "check stock" and the 24 h price views.
+const checkedAt = shop => shop.seen && shop.seen < shop.at ? shop.seen : shop.at;
 export const recentShop = (shop, now) => scanAge({ at:checkedAt(shop) }, now) < 86400000;
 // Booths stand in every list for seven days by default (owner 12/24: "7일로하자"; do not shorten it). After 24 h they
 // carry the last scan time and "check stock". NEAR_DAYS is only the optional filter button, off at first.

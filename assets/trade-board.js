@@ -8,7 +8,7 @@ import { uniqueListings, sellCurve, bandAt, sellAdvice, rankAmong, medianPrice }
 import { ko, tr, esc, nf, icon, money, mesos, pct, pips, track, getJson, moneyInput, picker, priceSlider, versus, ago } from './trade-ui.js';
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
-import { checkedAt, recentShop, visibleShop } from './shop-directory.js';
+import { recentShop, visibleShop } from './shop-directory.js';
 import { countView } from './shop-view.js';
 import { priceRows, inPriceBasis } from './price-basis.js';
 
@@ -249,13 +249,13 @@ function drawShops() {
     const title = s.title || (items.length > 1 ? tr(`${first} 외 ${nf.format(items.length - 1)}개`, `${first} +${nf.format(items.length - 1)} more`) : first);
     // Built like the game's hired-merchant booth: thatched roof, the sign board with the shop's goods, the bar with a coin,
     // the owner between two posts behind the counter, and the black name tag under it.
-    return `<button type="button" class="trd-shop ${wood(s)}" data-shop="${shops.indexOf(s)}" aria-label="${esc(old ? tr(`${s.seller}의 상점, ${ago(checkedAt(s))} 스캔, 재고 확인 필요`, `${s.seller}'s shop, scanned ${ago(checkedAt(s))}, check stock`) : open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
+    return `<button type="button" class="trd-shop ${wood(s)}" data-shop="${shops.indexOf(s)}" aria-label="${esc(old ? tr(`${s.seller}의 상점, ${ago(s.at)} 스캔, 재고 확인 필요`, `${s.seller}'s shop, scanned ${ago(s.at)}, check stock`) : open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0], 18)).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face(s, 96)}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name">${esc(s.seller)}</span>${rankBadge(s)}
 <span class="trd-shop-where">${esc(where(s))}${s.face?.level ? ` · Lv.${s.face.level}` : ''}</span>
-<span class="trd-shop-foot">${old && open.length ? tr('재고 확인', 'Check stock') : open.length ? tr(`${nf.format(open.length)}개 판매 중`, `${nf.format(open.length)} on sale`) : tr('다 팔림', 'Sold out')} · ${tr(`${ago(checkedAt(s))} 확인`, `seen ${ago(checkedAt(s))}`)}</span></button>`;
+<span class="trd-shop-foot">${old && open.length ? tr('재고 확인', 'Check stock') : open.length ? tr(`${nf.format(open.length)}개 판매 중`, `${nf.format(open.length)} on sale`) : tr('다 팔림', 'Sold out')} · ${tr(`${ago(s.at)} 확인`, `seen ${ago(s.at)}`)}</span></button>`;
   }).join('');
   const rest = shops.length - SHOW_SHOPS;
   $('tb-shops-more').hidden = rest <= 0;
@@ -284,7 +284,7 @@ async function openShop(s) {
     }).join('');
     dlg.className = `trd-shopdlg ${wood(s)}`;
     body.innerHTML = `<div class="trd-shopdlg-head">${face(s, 56)}<div><h2 id="tb-shopdlg-h">${esc(tr(`${s.seller}의 상점`, `${s.seller}'s shop`))}</h2>
-${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>${esc(where(s))}${s.face?.job ? ` · ${esc(s.face.job)}` : ''}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(checkedAt(s))}`, `last seen ${ago(checkedAt(s))}`)}</p></div>
+${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>${esc(where(s))}${s.face?.job ? ` · ${esc(s.face.job)}` : ''}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(s.at)}`, `last seen ${ago(s.at)}`)}</p></div>
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
 ${old ? `<p class="mks-warning">${tr('마지막 스캔 뒤 하루가 지났어요. 이동하기 전에 귓말로 재고와 위치를 물어보세요.', 'Scanned over a day ago. Whisper the seller to check stock and location before you travel.')}</p>` : ''}
 <ul class="trd-silist">${rows}</ul>

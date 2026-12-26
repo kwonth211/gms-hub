@@ -1,5 +1,5 @@
 // Scanned booths show the last inventory for seven days, on the market fold and on item pages alike.
-import { NEAR_DAYS, checkedAt, recentShop, nearShop, searchShops, visibleShop, scanAge } from './shop-directory.js';
+import { NEAR_DAYS, recentShop, nearShop, searchShops, visibleShop, scanAge } from './shop-directory.js';
 import { optionSummary } from './mega-option-text.js';
 import { itemAttrs } from './item-attrs.js';
 import { countView } from './shop-view.js';
@@ -63,13 +63,13 @@ if (box) {
     const face = s.face?.photo
       ? `<img class="trd-shop-face" src="${esc(s.face.photo)}" alt="" width="96" height="96" loading="lazy" referrerpolicy="no-referrer">`
       : `<img class="trd-shop-face dflt" src="${FACE}" alt="" width="96" height="96">`;
-    return `<a class="trd-shop ${wood(s)}${isNew(checkedAt(s)) ? ' mks-new' : ''}" href="${esc(linkFor(s))}" data-mks aria-label="${esc(old ? tr(`${s.seller}의 상점, ${ago(checkedAt(s))} 스캔, 재고 확인 필요`, `${s.seller}'s shop, scanned ${ago(checkedAt(s))}, check stock`) : open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
+    return `<a class="trd-shop ${wood(s)}${isNew(s.at) ? ' mks-new' : ''}" href="${esc(linkFor(s))}" data-mks aria-label="${esc(old ? tr(`${s.seller}의 상점, ${ago(s.at)} 스캔, 재고 확인 필요`, `${s.seller}'s shop, scanned ${ago(s.at)}, check stock`) : open.length ? tr(`${s.seller}의 상점, ${open.length}개 판매 중`, `${s.seller}'s shop, ${open.length} on sale`) : tr(`${s.seller}의 상점, 다 팔림`, `${s.seller}'s shop, sold out`))}">
 <span class="trd-booth"><span class="trd-booth-roof" aria-hidden="true"></span><span class="trd-booth-board"${s.title ? ' translate="no"' : ''}>${esc(title)}</span>
 <span class="trd-booth-bar"><img class="trd-booth-coin" src="${COIN}" width="16" height="16" alt=""><span class="trd-shop-icons">${items.slice(0, 3).map((i) => icon(i[0])).join('')}${more > 0 ? `<em>+${more}</em>` : ''}</span></span>
 <span class="trd-booth-body">${face}<span class="trd-booth-counter" aria-hidden="true"></span></span></span>
 <span class="trd-booth-name" translate="no">${esc(s.seller)}</span>${badge(s)}
 <span class="trd-shop-where">CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}</span>
-<span class="trd-shop-foot">${old ? `<b class="mks-old">${open.length ? tr('재고 확인', 'Check stock') : tr('다 팔림','Sold out')}</b>` : itemId && priceOf(s) < Infinity ? `<b class="mks-price">${nf.format(priceOf(s))}</b>` : open.length ? tr(`${open.length}개`, `${open.length} ${open.length === 1 ? 'item' : 'items'}`) : tr('다 팔림', 'Sold out')} · ${ago(checkedAt(s))}</span></a>`;
+<span class="trd-shop-foot">${old ? `<b class="mks-old">${open.length ? tr('재고 확인', 'Check stock') : tr('다 팔림','Sold out')}</b>` : itemId && priceOf(s) < Infinity ? `<b class="mks-price">${nf.format(priceOf(s))}</b>` : open.length ? tr(`${open.length}개`, `${open.length} ${open.length === 1 ? 'item' : 'items'}`) : tr('다 팔림', 'Sold out')} · ${ago(s.at)}</span></a>`;
   };
   // How many booths fit in one row of the grid right now (matches the CSS minmax width).
   const perRow = () => { const grid = box.querySelector('.mks-grid'); const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0; return Math.max(2, cols || Math.floor(((grid?.clientWidth || 360) + 8) / 132)); };
@@ -209,7 +209,7 @@ if (box) {
     const face = s.face?.photo ? `<img class="trd-shop-face" src="${esc(s.face.photo)}" alt="" width="56" height="56" referrerpolicy="no-referrer">` : `<img class="trd-shop-face dflt" src="${FACE}" alt="" width="56" height="56">`;
     dlg.className = `trd-shopdlg ${wood(s)}`;
     dlg.innerHTML = `<div class="trd-shopdlg-head">${face}<div><h2 id="mks-dlg-h">${esc(tr(`${s.seller}의 상점`, `${s.seller}'s shop`))} ${badge(s)}</h2>
-${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(checkedAt(s))}`, `last seen ${ago(checkedAt(s))}`)}</p></div>
+${s.title ? `<p class="trd-shopdlg-sign" translate="no">“${esc(s.title)}”</p>` : ''}<p>CH ${s.ch} · ${tr('자유시장', 'FM')} ${s.room}${s.face?.level ? ` · Lv.${s.face.level}` : ''} · ${tr(`마지막 확인 ${ago(s.at)}`, `last seen ${ago(s.at)}`)}</p></div>
 <button type="button" class="trd-shopdlg-x" data-close aria-label="${tr('닫기', 'Close')}">×</button></div>
 ${old ? `<p class="mks-warning">${tr('마지막 스캔 뒤 하루가 지났어요. 이동하기 전에 귓말로 재고와 위치를 물어보세요.', 'Scanned over a day ago. Whisper the seller to check stock and location before you travel.')}</p>` : ''}
 <ul class="trd-silist">${rows}</ul>

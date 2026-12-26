@@ -183,3 +183,12 @@ test('the shop lists start with all seven days', async () => {
   assert.match(src, /query = '', recent = false;/);
   assert.doesNotMatch(src, /recent = nearCount/);
 });
+
+// Owner 2026-12-26: the booths looked unsorted because the order used the scan time and the label the listing time.
+test('booths print the same time they are ordered by', () => {
+  for (const f of ['market-shops.js', 'trade-board.js']) {
+    const src = fs.readFileSync(new URL('../assets/' + f, import.meta.url), 'utf8');
+    assert.match(src, /ago\(s\.at\)/);
+    assert.doesNotMatch(src, /checkedAt|ago\(s\.seen\)/);
+  }
+});
