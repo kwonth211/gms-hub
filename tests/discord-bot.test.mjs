@@ -29,6 +29,22 @@ test('requests without a valid Discord signature are refused; a signed ping is a
   assert.deepEqual(await (await discordInteractions(req(sig), { DISCORD_PUBLIC_KEY: pub }, deps)).json(), { type: 1 });
 });
 
+test('Korean typed in an English Discord app gets a Korean answer, typed out or picked from the list', async () => {
+  const price = (value, extra = {}) => run({ type: 2, locale: 'en-US', data: { name: 'price', options: [{ name: 'item', value }] }, ...extra }).then((r) => r.data.embeds[0]);
+  const typed = await price('뇌전');
+  assert.equal(typed.title, '뇌전 수리검 (Steely Throwing Knives)'); assert.equal(typed.fields[0].name, '가격'); assert.match(typed.url, /\/ko\/tools\/market\//);
+  const suggest = (value) => run({ type: 4, locale: 'en-US', data: { name: 'price', options: [{ name: 'item', value, focused: true }] } }).then((r) => r.data.choices[0]);
+  const ko = await suggest('뇌전'), en = await suggest('steely');
+  assert.match(ko.name, /^뇌전 수리검/); assert.equal(en.name, 'Steely Throwing Knives');
+  const korean = { channel: { name: '한국어-수다' } };
+  assert.equal((await price(ko.value)).fields[0].name, '가격');
+  assert.equal((await price(en.value, korean)).fields[0].name, 'Price', 'English typed stays English, even in a Korean channel');
+  // Nothing typed: a Korean-only channel answers in Korean, a bilingual or English one in English.
+  const none = (name) => handleInteraction({ type: 2, locale: 'en-US', channel: { name }, data: { name: 'maintenance' } }, { ...deps, get: async () => ({ items: [] }) }).then((r) => r.json()).then((r) => r.data.embeds[0].title);
+  assert.match(await none('한국어-수다'), /점검/);
+  for (const c of ['시세-거래-market', 'english-chat', undefined]) assert.match(await none(c), /No maintenance/);
+});
+
 test('item suggestions understand Korean short names, and /price answers with the price and a site link', async () => {
   const ac = await run({ type: 4, locale: 'ko', data: { name: 'price', options: [{ name: 'item', value: '장공', focused: true }] } });
   assert.equal(ac.type, 8); assert.equal(ac.data.choices[0].value, '2040804'); assert.match(ac.data.choices[0].name, /장갑 공격력/);

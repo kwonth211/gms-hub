@@ -682,7 +682,19 @@ const zenithText = (ko, price) => (ko
   : [price ? '💱 GMS Hub prices, listings and megaphones are from the **Windia** world. **Zenith** prices are not collected yet.' : '🌐 **Zenith** is the second world, opened on November 18 with 10 official channels.',
     price ? 'For Windia prices, ask with an item name, e.g. "Work Gloves 5 attack price?"' : 'GMS Hub prices, listings and megaphones are from Windia; Zenith prices are not collected yet.',
     'Characters in both worlds: <https://gms-hub.com/en/population/>']).join('\n');
+// "이 사이트에서 취급하는 물품은 다 윈디아 써버 꺼야?", "시세 어느 서버 기준이야?" (12/27 log: not found).
+const siteWorld = (q) => (/윈디아|windia|제니스|zenith/i.test(q) && /사이트|취급|gms\s?hub|\bsite\b/i.test(q))
+  || (/[서써]버|월드|\bserver|\bworld/i.test(q) && /어느|어떤|무슨|which|what/i.test(q) && /사이트|취급|시세|매물|가격|\bsite\b|price|listing/i.test(q));
+// "스틸슬레인 드랍확률" (12/27 log) got only the monsters: say first that the game does not publish the rate.
+const DROP_RATE = /(드[랍롭]|떨[어구궈]\S*|나올|나오는)\s*(확률|률|율)|확률.{0,8}(드[랍롭]|떨[어구궈])|drop\s*(rate|chance|odds)/i;
+const rateNote = (ko) => (ko
+  ? '🎲 드랍 확률은 게임에서 공개하지 않아요. 몇 마리 잡아야 나올지는 여기서 계산해요: <https://gms-hub.com/ko/tools/drop-rate/>'
+  : '🎲 The game does not publish drop rates. Work out how many kills a drop takes here: <https://gms-hub.com/en/tools/drop-rate/>');
 export async function askPrice(env, q, lang, items, call, prev = null) {
+  const out = await answerQuestion(env, q, lang, items, call, prev);
+  return out.ok && DROP_RATE.test(String(q || '')) && !/계산|calculat/i.test(q) && !/공개하지 않|나오지 않아요|not publish|not available/i.test(out.text) ? { ...out, text: `${rateNote(lang !== 'en')}\n${out.text}` } : out;
+}
+async function answerQuestion(env, q, lang, items, call, prev) {
   const ko = lang !== 'en';
   q = String(q || '').trim().slice(0, 200);
   if (q.length < 2) return { error: 'empty' };
@@ -700,6 +712,7 @@ export async function askPrice(env, q, lang, items, call, prev = null) {
     : 'There is no menu for other sites right now. Search "MapleStory Classic World" for the official site.\nOfficial notices are on the GMS Hub home page: <https://gms-hub.com/en/>' };
   // Zenith (the second world, opened 11/18): the site's prices, listings and megaphones are Windia only (12/22 log:
   // "제니스" and "제니스서버 시세" got a Forgotten Hollow notice and a quest).
+  if (siteWorld(typed) || siteWorld(q)) return { ok: true, parsed: p, text: zenithText(ko, true) };
   const zenith = ZENITH.test(q);
   if (zenith && !p.item_query && !p.item_ko && !p.item_en) return { ok: true, parsed: p, text: zenithText(ko, p.intent === 'price' || PRICE_ASK.test(q)) };
   // Everything but a price: the rule-based answer, then the model rewrites it with the site's passages (ask-rag.js).

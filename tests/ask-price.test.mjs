@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sellPrice, sellText, cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev } from '../worker/src/ask-price.js';
+import { sellPrice, sellText, cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev, setKbLoader } from '../worker/src/ask-price.js';
+import { setDocsLoader } from '../worker/src/ask-rag.js';
 
 const items = [{ id: 1082000, ko: '노가다 목장갑', en: 'Work Gloves', cat: 'Equip' }, { id: 1302000, ko: '검', en: 'Sword', cat: 'Equip' }, { id: 1092003, ko: '냄비 뚜껑', en: 'Pan Lid', cat: 'Equip' }];
 const g = (stats, ups, slots, price, sold = 0, clean = false) => ({ price, sold, seen: '2026-12-15 01:00:00', opts: { stats, ups, slots, clean } });
@@ -49,6 +50,19 @@ test('the second model is tried when the first one is out of free calls; no key 
   assert.equal((await askPrice({}, '노목 공5', 'ko', async () => items)).error, 'off');
   const r = await askPrice({ GEMINI_KEY: 'k' }, '정옵메바 초벌 얼마 2', 'ko', async () => items, fetcher);
   assert.equal(r.error, 'item'); assert.match(r.text, /못 찾았어요/);
+});
+
+test('which world the site covers is answered at once, and a drop-rate question hears that rates are not published', async () => {
+  setDocsLoader(async () => []); // no site passages, and the model only reads the question: the rule-based answer stands
+  const say = (o) => { let n = 0; return async () => (n++ ? new Response('{}', { status: 500 }) : Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ stats: {}, focus: [], keywords: [], ...o }) }] } }] })); };
+  const ask = (q, lang, o) => askPrice({ GEMINI_KEY: 'k' }, q, lang, async () => items, say(o));
+  for (const q of ['이 사이트에서 취급하는 물품은 다 윈디아 써버 꺼야?', '여기 시세 어느 서버 기준이야?']) assert.match((await ask(q, 'ko', { intent: 'page' })).text, /윈디아\*\* 월드 기준/);
+  assert.match((await ask('which world are the prices on this site from?', 'en', { intent: 'page' })).text, /\*\*Windia\*\* world/);
+  setKbLoader(async () => ({ quests: [], mobs: [{ id: 48, ko: '스톤골렘', en: 'Stone Golem', lv: 56, hp: 1, exp: 1, locs: [], drops: [[1, '스틸 슬레인', 'Steel Slain']] }] }));
+  const rate = await ask('스틸슬레인 드랍확률', 'ko', { intent: 'monster', item_ko: '스틸 슬레인', item_en: 'Steel Slain' });
+  assert.match(rate.text, /^🎲 드랍 확률은 게임에서 공개하지 않아요/); assert.match(rate.text, /스톤골렘/);
+  const who = await ask('스틸슬레인 누가 떨궈', 'ko', { intent: 'monster', item_ko: '스틸 슬레인', item_en: 'Steel Slain' });
+  assert.doesNotMatch(who.text, /공개하지 않아요/);
 });
 
 test('daily questions: 5 with a Discord login, 50 with Plus; unread questions are not counted', async () => {

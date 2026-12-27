@@ -2,8 +2,8 @@ import {alertLimit} from './plus-access.js';
 // GMS Hub Bot slash commands, served as a Discord "interactions endpoint" (POST /discord/interactions), so no bot process
 // has to stay online. Discord signs every request (Ed25519, DISCORD_PUBLIC_KEY in wrangler.toml). Commands answer from the
 // site's own data: assets/bot.json (item search index, monsters, training routes; written by scripts/build.mjs) and the
-// price summary of this worker. Replies are Korean for Korean Discord clients and English otherwise, and link back to the
-// site. /alert and /feedback act through the bot token (discord-alerts.js). Commands are registered by
+// price summary of this worker. Replies are Korean for Korean Discord clients and for anyone who types Korean (speaksKorean),
+// English otherwise, and link back to the site. /alert and /feedback act through the bot token (discord-alerts.js). Commands are registered by
 // scripts/discord-commands.mjs.
 import { searchEntries, indexEntry } from '../../assets/search-index.js';
 import { addAlert, listAlerts, removeAlert, sendDm, relayFeedback, parseAmount, priceLabel } from './discord-alerts.js';
@@ -137,17 +137,34 @@ export const COMMANDS = [
   { name: 'gmshub', description: 'About GMS Hub and its Discord', description_localizations: { ko: 'GMS Hub 사이트와 디스코드 안내' } },
 ].map((c) => ({ type: 1, integration_types: [0, 1], contexts: [0, 1, 2], ...c }));
 
-function choices(d, name, q, ko) {
+// The Discord app's language is not always the player's: many Koreans run it in English and still type Korean item names
+// (owner 2026-12-27, "/시세 파란색가운" answered in English). So Korean typed anywhere means a Korean answer. A suggestion
+// picked from the list carries the language it was typed in ("1050018:ko"). With nothing typed, a channel with a
+// Korean-only name decides.
+const HANGUL = /[ㄱ-ㆎ가-힣]/, PICKED = /^(\d+):(ko|en)$/;
+const WORDS = new Set(['item', 'name', 'question', 'search', 'message', 'note', 'text']);
+export function speaksKorean(i, options) {
+  if (String(i.locale || '').startsWith('ko')) return true;
+  const typed = options.filter((o) => typeof o.value === 'string');
+  if (typed.some((o) => HANGUL.test(o.value))) return true;
+  const picked = typed.map((o) => PICKED.exec(o.value)?.[2]).find(Boolean);
+  if (picked) return picked === 'ko';
+  if (typed.some((o) => WORDS.has(o.name) && /[a-z]/i.test(o.value))) return false;
+  const channel = String(i.channel?.name || '');
+  return HANGUL.test(channel) && !/[a-z]/i.test(channel);
+}
+
+function choices(d, name, q, ko, tag) {
   const list = name === 'mob' ? d.mobEntries : d.items;
   return searchEntries(list, q).slice(0, 20).map((e) => {
     const src = name === 'mob' ? d.mobById.get(e.id) : e;
     const label = ko && src.ko ? `${src.ko} (${src.en || e.title})` : src.en || e.title;
-    return { name: label.slice(0, 100), value: String(e.id) };
+    return { name: label.slice(0, 100), value: `${e.id}${tag}` };
   });
 }
 // The option holds an id when it was picked from the suggestions, or free text when it was typed and sent.
 function pick(d, name, value) {
-  const byId = name === 'mob' ? d.mobById : d.itemById, id = Number(value);
+  const byId = name === 'mob' ? d.mobById : d.itemById, id = Number(PICKED.exec(value)?.[1] ?? value);
   if (Number.isInteger(id) && byId.has(id)) return byId.get(id);
   const hit = searchEntries(name === 'mob' ? d.mobEntries : d.items, String(value))[0];
   return hit ? byId.get(hit.id) : null;
@@ -155,16 +172,16 @@ function pick(d, name, value) {
 
 export async function handleInteraction(i, { prices, get, discord, fetcher, env, ask, later }) {
   if (i.type === 1) return Response.json({ type: 1 });
-  const ko = String(i.locale || '').startsWith('ko'), lang = ko ? 'ko' : 'en';
-  const tr = (k, e) => (ko ? k : e);
   // A subcommand (/alert add …) nests its options one level down.
   const top = i.data?.options || [], sub = top[0]?.type === 1 ? top[0] : null, options = sub ? sub.options || [] : top;
+  const ko = speaksKorean(i, options), lang = ko ? 'ko' : 'en';
+  const tr = (k, e) => (ko ? k : e);
   const name = i.data?.name, opt = Object.fromEntries(options.map((o) => [o.name, o]));
   const user = i.member?.user || i.user || {};
   const d = await load(fetcher);
   if (i.type === 4) {
     const q = String(options.find((o) => o.focused)?.value || '').trim();
-    return Response.json({ type: 8, data: { choices: q ? choices(d, name, q, ko) : [] } });
+    return Response.json({ type: 8, data: { choices: q ? choices(d, name, q, ko, String(i.locale || '').startsWith('ko') ? '' : `:${lang}`) : [] } });
   }
   if (i.type !== 2) return Response.json({ type: 1 });
 
