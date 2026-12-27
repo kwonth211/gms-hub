@@ -10,7 +10,8 @@
   globalThis.gmsHideAds = () => { document.documentElement.dataset.noads = '1'; hideAll(); };
   if (document.documentElement.dataset.noads) { hideAll(); return; }
   const candidates = [...document.querySelectorAll('ins.kakao_ad_area[data-min]')];
-  const placements = [...document.querySelectorAll('[data-ad-placement]')];
+  // Coupang's own slot (data-cp-place) holds no AdFit unit and must stay.
+  const placements = [...document.querySelectorAll('[data-ad-placement]:not([data-cp-place])')];
   const width = document.documentElement.clientWidth;
   // Live market opened on an item: on a wide screen the list shares the row with the item panel and is about half as wide,
   // so the 728px banner would not fit and would drop below the whole list. The list's ad takes the 320px unit there.

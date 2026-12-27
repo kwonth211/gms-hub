@@ -6169,20 +6169,22 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
 /* Reserve both gutters on the actual main column, including the home illustration. The body's
    available width already accounts for the sidebar, its resize animation and the scrollbar. */
 @media (min-width: 1340px) {
-  html:not([data-noads]) body[data-rails] main:has(> .cp-rails) {
+  html:not([data-noads]) body[data-rails] main:has(> .side-rails) {
     position: relative; display: flow-root; max-width: min(1200px, 100% - 408px); margin-inline: auto; min-height: 730px;
   }
   /* The hero background grows with the AI conversation, beyond the hero's own width. */
-  main:has(> .cp-rails) .hero.hero-search::before { max-width: 100%; }
-  .cp-rails {
+  main:has(> .side-rails) .hero.hero-search::before { max-width: 100%; }
+  .side-rails {
     position: absolute; inset: 16px -188px; height: auto; display: flex; align-items: flex-start;
     justify-content: space-between; pointer-events: none;
   }
-  .cp-rails .ad-rail { position: static; flex: 0 0 160px; pointer-events: auto; }
+  .side-rails .ad-rail { position: static; flex: 0 0 160px; pointer-events: auto; }
+  /* An unfilled left unit is removed; the right one stays on its side. */
+  .side-rails .ad-rail-right { margin-left: auto; }
 }
 /* Owner 12/22: rails keep a 28px gap from the content and follow the scroll when the screen is tall enough. */
 @media (min-width: 1340px) and (min-height: 890px) {
-  .cp-rails .ad-rail { position: sticky; inset: calc(76px + var(--tk-h, 0px)) auto auto; }
+  .side-rails .ad-rail { position: sticky; inset: calc(76px + var(--tk-h, 0px)) auto auto; }
 }
 .cp-frame { display: block; max-width: 100%; margin: 0 auto; border: 0; }
 .cp-slot { container: cp / inline-size; width: 100%; min-width: 0; }
@@ -6195,13 +6197,13 @@ body[data-rails] main > .wrap.prose { max-width: var(--content); }
   .cp-slot:has(.cp-small) .cp-mobile { display: none; }
   .cp-slot .cp-small { display: block; }
 }
-.cp-slot .cp-note, .cp-rails .cp-note, .cp-action .cp-note { margin: 6px auto 0; color: var(--muted); font-size: .72rem; line-height: 1.45; text-align: center; }
+.cp-slot .cp-note, .side-rails .cp-note, .cp-action .cp-note { margin: 6px auto 0; color: var(--muted); font-size: .72rem; line-height: 1.45; text-align: center; }
 .cp-slot[data-cp-place="feed"] { margin: 16px auto; }
 /* A wide table scrolls inside the split market panel. Fit the banner to its visible window. */
 #mb-results .mb-table-wrap:has(.cp-slot) { container-type: inline-size; }
 .mb-ad-gap .cp-slot { width: 100cqw; margin-inline: 0; position: sticky; left: 0; }
 @media (min-width: 1340px) {
-  .cp-rails ~ .market-browser { container: market / inline-size; }
+  .side-rails ~ .market-browser { container: market / inline-size; }
 }
 @container market (width < 760px) {
   #mb-workspace.has-selection { grid-template-columns: minmax(0, 1fr); }

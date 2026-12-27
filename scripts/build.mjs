@@ -1249,9 +1249,9 @@ function partnerRails(lang) {
   const label = `<span class="ad-label">${lang === 'ko' ? '광고' : 'ADVERTISEMENT'}</span>`;
   const rail = (unit, side) => (unit ? `<div class="ad-rail ad-rail-${side}" data-ad-placement>${label}${adfitIns(unit, 160, 600, RAIL_MIN)}</div>` : '');
   const html = rail(railLeft, 'left') + rail(railRight, 'right');
-  return html ? `<aside class="ad-rails partner-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${html}</aside>` : '';
+  return html ? `<aside class="ad-rails partner-rails side-rails" aria-label="${lang === 'ko' ? '광고' : 'Advertisement'}">${html}</aside>` : '';
 }
-// Coupang Partners fills Korean ad pages while AdFit is off. Keep all widget URLs and disclosures here,
+// Coupang Partners fills Korean ad pages while AdFit is off; with AdFit on it keeps only the end slot (12/27). Keep all widget URLs and disclosures here,
 // including the inert templates used by the results lists and the optional post-action card.
 const CP_NOTE = '<p class="cp-note">쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>';
 // Two product groups (owner 12/22: the left and right rails must not show the same products): `banner` = gaming gear,
@@ -1266,7 +1266,7 @@ const cpOn = (lang, ads) => lang === 'ko' && ads && !!config.coupang?.banner;
 const CP_LABEL = '<span class="ad-label">광고 · 쿠팡</span>';
 function coupangRail() {
   const rail = (side) => `<div class="ad-rail ad-rail-${side}" data-ad-placement data-cp-place="rail-${side}">${CP_LABEL}${cpFrame(`rail-${side}`, 160, 600, 'cp-frame')}${CP_NOTE}</div>`;
-  return `<aside class="ad-rails cp-rails" data-ad-placement aria-label="광고">${rail('left')}${rail('right')}</aside>`;
+  return `<aside class="ad-rails side-rails" data-ad-placement aria-label="광고">${rail('left')}${rail('right')}</aside>`;
 }
 function coupangSlot(place) {
   const top = place === 'top' ? ' ad-slot-top' : '';
@@ -1293,10 +1293,12 @@ const CP_BREAKS = {
 };
 function withMidAd(body, ads, cpAds, key) {
   // Item pages reuse the market list in an invisible template. Only the actual market should get its list slot.
-  const slot = ads ? adfitSlot('mid') : cpAds && key !== 'item' && body.includes(AD_MID) ? coupangSlot('mid') : '';
-  const out = body.split(AD_MID).join(slot);
-  const marker = cpAds && CP_BREAKS[key];
-  return marker ? out.replace(marker, () => coupangSlot('mid') + marker) : out;
+  const make = () => (ads ? adfitSlot('mid') : cpAds ? coupangSlot('mid') : '');
+  const own = key !== 'item' && body.includes(AD_MID);
+  const out = body.split(AD_MID).join(own ? make() : '');
+  const marker = CP_BREAKS[key];
+  // One middle slot a page: an AdFit unit may not repeat.
+  return marker && !(ads && own) ? out.replace(marker, () => make() + marker) : out;
 }
 // The scam report page names players, so it carries no ad of any kind (2026-11-24).
 const ADS_WHEN_NOINDEX = new Set(['item', 'monster', 'map']);
@@ -1304,7 +1306,8 @@ const NO_AD_PAGES = new Set(['about', 'bot', 'contact', 'scam', 'plus', 'subscri
 // Pages written by the build from game or price data (item and monster detail pages, the look-up-elsewhere page) carry no
 // AdSense tag: Google's approval help says ad code must not sit on automatically generated pages or pages with little
 // content of their own (2026-11-23, after four rejections for "insufficient or low-quality content").
-// AdFit off 2026-11-26→11-28 and again from 2026-12-11 for the AdSense review (owner). To switch it back on: rename adfitOff to adfit in site.config.json.
+// AdFit was off 2026-11-26→11-28 and 12-11→12-27 for the AdSense review; back on 12-27 (owner: AdSense keeps refusing, and
+// Coupang's banners sold nothing). To switch it off again: rename adfit to adfitOff in site.config.json.
 const NO_ADSENSE_PAGES = new Set(['item', 'monster', 'price', 'scam', 'marketToday', 'myAlerts', 'plus', 'subscribe', 'party', 'guild']);
 function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], modules = [], ld = [], only, noindex }) {
   // Indexed pages carry ads, except About, the Discord bot page and Contact/sponsorship. Pages kept out of search
@@ -1314,15 +1317,17 @@ function page({ lang, pageKey, pagePath, title, desc, body, scripts = [], module
   const eligible = (!noindex || ADS_WHEN_NOINDEX.has(pageKey)) && !NO_AD_PAGES.has(pageKey);
   const ads = eligible && Object.values(config.adfit || {}).some(Boolean);
   const cpAds = !ads && cpOn(lang, eligible);
-  // Owner 12/22 ("상단 광고는 하나 빼자"): no Coupang banner at the top of the page; rails, mid and end stay.
-  const top = ads ? adfitSlot('top') : '';
-  const content = withTopAd(withDownload(body, lang, pageKey, pagePath), top);
+  // Owner 12/22 ("상단 광고는 하나 빼자"): no banner at the top of the page, whichever network; rails, mid and end stay.
+  const content = withMidAd(withTopAd(withDownload(body, lang, pageKey, pagePath), ''), ads, cpAds, pageKey);
+  // The end slot: Coupang on Korean pages, or AdFit's middle unit when the page has no middle break of its own.
+  const hasMid = ads && content.includes(config.adfit.midMobile || config.adfit.midPc);
+  const end = cpAds ? coupangSlot('end') : !ads ? '' : !hasMid ? adfitSlot('mid') : cpOn(lang, eligible) ? coupangSlot('end') : '';
   const rails = (ads && (config.adfit?.railLeft || config.adfit?.railRight)) || cpAds;
   return `${head({ lang, title, desc, pagePath, ld, only, noindex, adsenseTag: !NO_ADSENSE_PAGES.has(pageKey) })}
 <body data-page="${pageKey}"${rails ? ' data-rails' : ''} data-price-api="${esc(config.voteApi)}"${config.discord ? ` data-discord-url="${esc(dcInvite(lang))}"` : ''} data-tips="${esc(href('/assets/item-tips.json'))}" data-sprites="${esc(href('/assets/monsters/'))}">
 ${sidebar(lang, pagePath)}
 ${header(lang, pagePath, only)}
-<main>${ads && pageKey !== 'home' ? partnerRails(lang) : ''}${cpAds ? coupangRail() : ''}${withMidAd(content, ads, cpAds, pageKey)}${ads && !body.includes(AD_MID) ? adfitSlot() : ''}${cpAds ? coupangSlot('end') : ''}</main>
+<main>${ads ? partnerRails(lang) : ''}${cpAds ? coupangRail() : ''}${content}${end}</main>
 ${cpAds ? coupangTemplates(pageKey) : ''}
 ${footer(lang)}
 <nav class="hub-dock" aria-label="${lang === 'ko' ? '주요 메뉴' : 'Quick navigation'}">
@@ -1769,7 +1774,6 @@ ${[['all', lang === 'ko' ? '전체' : 'All'], ['item', lang === 'ko' ? '아이�
 </nav>
 <a class="home-plus" href="${href(langPath(lang, '/plus/'))}" data-plus-only hidden><span class="home-plus-badge">✦ PLUS</span><span class="home-plus-text"><b>${lang === 'ko' ? '<span data-plus-name></span>님은 Plus 회원이에요' : 'You are a Plus member, <span data-plus-name></span>'}</b><small>${lang === 'ko' ? '지금 시세보다 20% 이상 싼 매물 <span data-plus-count>–</span>개 ' : '<span data-plus-count>–</span> listings 20%+ under market right now'}</small>${plusPerks(lang === 'ko', 'on')}</span><span class="home-plus-go">${lang === 'ko' ? '급매 보기' : 'See deals'} →</span></a>
 </div>
-${partnerRails(lang)}
 ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.title[lang], monsters: r.monsters[lang], min: r.level.min, max: r.level.max,
   level: r.level, jobs: r.jobs, party: r.party, costTier: r.costTier, advanced: r.advanced,
   mobs: r.mobs.flatMap((m) => [m.ko, m.en]), href: href(langPath(lang, `/tools/training/?lv=${r.level.min}#route-${r.id}`)) })))}
@@ -3238,17 +3242,6 @@ function adfitSlot(where = 'end') {
   const maxWidth = where === 'end' && (railLeft || railRight) ? RAIL_MIN - 1 : 99999;
   return `<aside class="ad-slot${where === 'top' ? ' ad-slot-top' : ''}" data-ad-placement aria-label="Advertisement"><span class="ad-label">ADVERTISEMENT</span>
 ${adfitIns(mobile, 320, 100, 320, pc ? 759 : maxWidth)}${adfitIns(pc, 728, 90, 760, maxWidth)}</aside>`;
-}
-
-// Skyscrapers in the empty gutters beside the 1200px layout, pinned next to the purpose section (not following the scroll);
-// only screens wide enough to fit them without covering content get them.
-function adfitRails() {
-  const { railLeft, railRight } = config.adfit || {};
-  if (!railLeft && !railRight) return '';
-  const rail = (unit, side) =>
-    unit ? `<div class="ad-rail ad-rail-${side}" data-ad-placement><span class="ad-label">ADVERTISEMENT</span>${adfitIns(unit, 160, 600, RAIL_MIN)}</div>` : '';
-  return `<aside class="ad-rails partner-rails" aria-label="Advertisement">${rail(railLeft, 'left')}${rail(railRight, 'right')}
-</aside>`;
 }
 
 // Class guides carry their level-by-level spots in guides.json ("spots": "35 map → 40 map → …"). Players ask "35 표도
