@@ -389,8 +389,10 @@ export function answerText(item, p, a, ko = true, link = '') {
   else lines.push(a.exact ? (ko ? `같은 옵션 매물 ${a.near}개를 찾았어요.` : `${a.near} listings with the same options.`)
     : (ko ? `똑같은 옵션은 없어서 가장 가까운 매물 ${a.near}개로 봤어요.` : `No exact match; the ${a.near} closest listings.`));
   // Split by stat value: one mixed number (노작 2,000 with 공9 2,000만) would mislead, the value line says it all.
-  if (a.sold && !(a.auto && a.groups.length)) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
-  if (a.ask && !(a.auto && a.groups.length)) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
+  // "인트 16" with only 14 and 18 on sale (12/27): 600만 between them is nobody's price.
+  const split = a.groups.length && (a.auto || !a.exact);
+  if (a.sold && !split) lines.push(ko ? `💰 팔린 가격: **${man(a.sold.mid, ko)}** (${man(a.sold.min, ko)}~${man(a.sold.max, ko)}, ${a.sold.n}건)` : `💰 Sold: **${nf(a.sold.mid)}** (${nf(a.sold.min)}–${nf(a.sold.max)}, ${a.sold.n})`);
+  if (a.ask && !split) lines.push(ko ? `🏷️ 판매 중: **${man(a.ask.mid, ko)}** (${man(a.ask.min, ko)}~${man(a.ask.max, ko)}, ${a.ask.n}건)` : `🏷️ Asking: **${nf(a.ask.mid)}** (${nf(a.ask.min)}–${nf(a.ask.max)}, ${a.ask.n})`);
   if (a.bonus) lines.push(ko ? `✨ 크리 보너스 붙은 노작(크리 ${a.bonus.base + 1} 이상)은 따로 거래돼요: **${man(a.bonus.mid, ko)}** (${a.bonus.sold ? '팔린 가격' : '판매 중'}, ${a.bonus.n}건)` : `✨ Clean copies with bonus crit (${a.bonus.base + 1}+) sell apart: **${nf(a.bonus.mid)}** (${a.bonus.sold ? 'sold' : 'asking'}, ${a.bonus.n})`);
   if (a.groups.length) lines.push((ko ? `${KO_STAT[a.key]} 값별: ` : `By ${STAT_EN[a.key] || a.key}: `) + (a.clean ? `${ko ? '노작' : 'clean'} ${man(a.clean.mid, ko)} · ` : '') + a.groups.map((g) => `${ko ? KO_STAT[a.key] : STAT_EN[a.key] || a.key}${g.v} ${man(g.mid, ko)}`).join(' · '));
   // Buyers with a ceiling get no selling price; gear with unread options mixes every roll, so it gets none either.
@@ -447,6 +449,7 @@ function questCard(x, ko, base) {
     pay ? `🎁 ${ko ? '보상' : 'Reward'}: ${pay}` : '',
     `${x.guide ? (ko ? '단계별 공략' : 'Step-by-step guide') : (ko ? '퀘스트 도감' : 'Quest list')}: <${questLink(x, base)}>`].filter(Boolean).join('\n') };
 }
+const PLACE_WORDS = /^(맵|지도|길|길찾기|가는 ?(법|길|방법)|위치|이동|입구|포탈|maps?|location|route|directions?|way|portal|entrance|where|how to get( there| to)?)$/i;
 export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
   // A knowledge file from before 12/16 lists quests as [id, name, area, lv] (the cached copy can outlive a deploy).
   if (Array.isArray(kb.quests?.[0])) kb.quests = kb.quests.map(([id, en, area, lv]) => ({ id, en, ko: null, area: [area, area], lv, npc: null, end: null, bring: [], hunt: [], exp: 0, meso: 0, gets: [], guide: null }));
@@ -480,6 +483,8 @@ export function kbAnswer(kb, p, ko, site = 'https://gms-hub.com') {
       `${ko ? '자세히' : 'Details'}: <${base}/monsters/${mob.id}/>`].filter(Boolean).join('\n') };
   }
   if (p.intent === 'quest') {
+    // "맵" as a keyword picked the quest "Zelya's Map" for "원숭이의 늪지대 어떻게 가" (12/27).
+    for (let i = qs.length - 1; i >= 0; i--) if (PLACE_WORDS.test(String(qs[i]).trim())) qs.splice(i, 1);
     const g = nameHit(kb.guides.map((x) => [x, [x.title.ko, x.title.en, ...(x.aka || [])].filter(Boolean).map((s) => s.replace(/ ?공략.*$/, '').replace(/:.*$/, ''))]), qs)
       || nameHit(kb.guides.map((x) => [x, [x.h1?.ko, x.h1?.en].filter(Boolean).map((s) => s.replace(/:.*$/, ''))]), qs)
       // "커파" sits in brackets: "동료의 증명 공략 (커파 귀고리 60%)".
@@ -617,26 +622,56 @@ const JOB_KO = { 100: '전사', 110: '파이터', 120: '페이지', 130: '스피
 const JOB_ID = { warrior: 100, fighter: 110, page: 120, spearman: 130, mage: 200, fire: 210, ice: 220, cleric: 230, archer: 300, hunter: 310, crossbow: 320, thief: 400, assassin: 410, bandit: 420 };
 // Every non-price question: item facts, monsters, quests, training, skills, then any page. null = answer as a price question.
 // "추락주의 가는법", "개미굴 광장 어디야": a map named in the question (spaces ignored, longest name wins) gets its own card.
-const MAP_ASK = /가는\s*(법|길|방법)|어디|위치|어떻게 가|입구|how (do i )?(get|go)|where|location|way to/i;
+const MAP_ASK = /가는\s*(법|길|방법)|어디|위치|(어떻게|어케|어떡해)\s*(가|들어가)|입구|how (do i |to )?(get|go)|where|location|way to/i;
+// Asked for the way there (not "where does X spawn"): only then may a misspelled name pick a map.
+const MAP_GO = /가는\s*(법|길|방법)|(어떻게|어케|어떡해)\s*(가|들어가)|how (do i |to )?(get|go)\b|way to/gi;
+// "원숭이늪1", "원숭이 늪 I" and "monkey swamp 1" are one name.
+const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v'];
+const mapKey = (s) => norm(s).replace(/([가-힣a-z])([1-5])(?!\d)/g, (_, c, n) => c + ROMAN[n]);
+// "원수이늪1 어떻게가" (12/27 log: not found): the name without its number goes to the site's typo matcher, then the number picks
+// the map. "원숭이의 늪지대" is how players say 원숭이 늪.
+function mapByTypo(kb, q) {
+  let w = String(q).replace(/^\S+에서\s+/, '').replace(MAP_GO, ' ').replace(/[?!.~]+/g, ' ').replace(/(가요|가나요|가야\S*|하나요|해요|알려\S*|맵|좀|\bto\b|\bthe\b|\bmap\b|\bi\b(?=\s+\w))/gi, ' ').trim();
+  const num = (w.match(/([1-5])\s*(?:에|로|으로)?$/) || [])[1] || String(ROMAN.indexOf(((w.match(/\s(i{1,3}|iv|v)$/i) || [])[1] || '').toLowerCase()) || '');
+  w = w.replace(/\s*[1-5]\s*(?:에|로|으로)?$/, '').replace(/\s(i{1,3}|iv|v)$/i, '').trim();
+  if (norm(w).length < 3 || (kb.mobs || []).some((m) => [m.ko, m.en, ...(m.aka || [])].some((x) => norm(x) === norm(w)))) return null;
+  kb._mapIndex ||= kb.maps.map((m) => indexEntry({ type: 'map', id: m.id, title: m.ko || m.en, names: [m.ko, m.en] }));
+  for (const t of [w, w.replace(/의(?=\s|$)/g, '').replace(/(지대|지역)$/, '').trim()]) {
+    // A few letters inside a long name prove nothing: the typed name covers most of the map's name (numbers aside).
+    const hits = norm(t).length < 3 ? [] : searchEntries(kb._mapIndex, t).map((h) => kb.maps.find((m) => m.id === h.id))
+      .filter((m) => [m.ko, m.en].some((n) => { const k = norm(String(n || '').replace(/\s(i{1,3}|iv|v)$/i, '')); return Math.abs(k.length - norm(t).length) <= Math.max(1, k.length * 0.3); }));
+    if (hits.length) return hits.find((m) => num > 0 && mapKey(m.en).endsWith(ROMAN[num]) && new RegExp(`\\s${ROMAN[num]}$`, 'i').test(m.en)) || hits.sort((x, y) => x.id - y.id)[0];
+  }
+  return null;
+}
 export function mapAnswer(kb, p, ko, site = 'https://gms-hub.com') {
   if (!kb?.maps) return null;
-  const q = norm(p.q || ''), names = [p.topic, p.topic_ko, p.topic_en, ...(p.keywords || [])].map(norm).filter(Boolean);
-  let hit = null, len = 0;
-  for (const m of kb.maps) for (const n of [norm(m.ko), norm(m.en), norm(m.en).replace(/^the/, '')]) {
-    if (n.length < 3 || n.length <= len) continue;
-    if (q.includes(n) || names.some((x) => x === n)) { hit = m; len = n.length; }
-  }
+  const q = mapKey(p.q || ''), names = [p.topic, p.topic_ko, p.topic_en, ...(p.keywords || [])].map(mapKey).filter(Boolean);
+  const go = new RegExp(MAP_GO.source, 'i').test(p.q || '');
+  const find = (ok, base) => {
+    let hit = null, len = 0;
+    for (const m of [...kb.maps].sort((x, y) => x.id - y.id)) for (const s of [m.ko, m.en, String(m.en || '').replace(/^the /i, '')]) {
+      const n = mapKey(base ? String(s || '').replace(/\s(i{1,3}|iv|v)$/i, '') : s);
+      if (n.length >= 3 && n.length > len && ok(n)) { hit = m; len = n.length; }
+    }
+    return hit;
+  };
+  // The asker's own letters first, whole, then without the number ("골렘의 사원"), then one slip; the model's guess last: it read
+  // "원수이늪1" as "Swamp of Despair I".
+  const hit = find((n) => q.includes(n)) || (go && (find((n) => n.length >= 4 && q.includes(n), true) || mapByTypo(kb, p.q))) || find((n) => names.includes(n));
   if (!hit) return null;
   const L = (pair) => (ko ? pair[0] : pair[1]), h = ko ? hit.hint?.ko : hit.hint?.en, base = `${site}/${ko ? 'ko' : 'en'}`;
-  return { text: [`🗺️ **${ko ? hit.ko : hit.en}**${ko && hit.en ? ` (${hit.en})` : ''} · ${L(hit.r)} · ${ko ? '몬스터' : 'Monsters'} Lv ${hit.lv[0]}–${hit.lv[1]}`,
-    h ? `📍 ${h[2]}` : '',
+  return { way: !!(go && hit.way), text: [`🗺️ **${ko ? hit.ko : hit.en}**${ko && hit.en ? ` (${hit.en})` : ''} · ${L(hit.r)} · ${ko ? '몬스터' : 'Monsters'} Lv ${hit.lv[0]}–${hit.lv[1]}`,
+    // The way there from the game's own portals; a guide's sentence only when it is about this very map.
+    hit.way ? `🚶 ${ko ? '가는 길' : 'Way there'}: ${ko ? hit.way.ko : hit.way.en}` : '',
+    h && !(hit.way && go) ? `📍 ${h[2]}` : '',
     hit.mobs.length ? `👾 ${hit.mobs.map(L).join(' · ')}` : '',
     h ? `${ko ? '이어서 읽기' : 'Read more'}: <${base}${h[0]}>` : '',
     `${ko ? '맵 지도·몬스터' : 'Map and monsters'}: <${base}/maps/${hit.id}/>`].filter(Boolean).join('\n') };
 }
 export function kbRoute(kb, p, ko, list) {
   // A bare map name read as a training question with no level ("또 다른길", 12/22 answered "tell me your level"): the map card.
-  if (kb && (MAP_ASK.test(p.q || '') || ['page', 'other'].includes(p.intent) || (p.intent === 'training' && !p.level))) { const m = mapAnswer(kb, p, ko); if (m) return { ok: true, parsed: p, text: m.text }; }
+  if (kb && (MAP_ASK.test(p.q || '') || ['page', 'other'].includes(p.intent) || (p.intent === 'training' && !p.level))) { const m = mapAnswer(kb, p, ko); if (m) return { ok: true, parsed: p, text: m.text, way: m.way }; }
   if (p.intent === 'item') {
     const it = list && findItem(list, p);
     // Etc and Use items (실타래, 주문서) are asked for their price; gear gets its stats card.
@@ -734,6 +769,8 @@ async function answerQuestion(env, q, lang, items, call, prev) {
   if (p.intent !== 'price') {
     const r = kbRoute(await kbLoad().catch(() => null), p, ko, await items());
     if (r) {
+      // Two entrances in a row became "this one or that one" when the model reworded them (12/27): a way there is sent as written.
+      if (r.way) return { ok: true, parsed: p, text: r.text };
       const out = (p.intent === 'other' && r.text === OTHER(ko) ? null : await rag(r)) || r;
       const names = [p.item_ko, p.item_en].filter(Boolean).map(norm);
       const it = out.ok && names.length && ['item', 'gear', 'monster'].includes(p.intent) ? (await items()).find((i) => names.includes(norm(i.ko)) || names.includes(norm(i.en))) : null;
@@ -770,6 +807,19 @@ async function answerQuestion(env, q, lang, items, call, prev) {
   // 115만, owner 2026-12-15): a clean question also reads the 100 cheapest of the last 7 days.
   let rows = res.rows || [];
   if (p.clean === true) rows = await withCheap(env, item, rows);
+  rows = await withRare(env, item, rows, p);
+  // "인트 16 가운" (12/27 log) names no colour, and robes come in two: the colour with the closest listing leads, the rest follow.
+  const colours = [];
+  for (const s of colourSiblings(list, item, q)) {
+    const r = await listings(env, new URLSearchParams({ item: String(s.id), state: 'all', days: '30', limit: '100' })).catch(() => ({ rows: [] }));
+    const rs = await withRare(env, s, r.rows || [], p);
+    if (rs.length) colours.push({ item: s, rows: rs, off: rollGap(rs, p) });
+  }
+  if (colours.length) {
+    colours.push({ item, rows, off: rollGap(rows, p) });
+    colours.sort((x, y) => x.off - y.off);
+    ({ item, rows } = colours.shift());
+  }
   // "장갑 공격력 주문서 10퍼 퀘스트" (12/16, answered with the scroll's price): the quests that give or need that item.
   if (/퀘스트|퀘(?![가-힣])|quest/i.test(q)) {
     const kb = await kbLoad().catch(() => null);
@@ -800,9 +850,33 @@ async function answerQuestion(env, q, lang, items, call, prev) {
     if (parts.length) grades = `\n📜 ${ko ? '다른 등급' : 'Other grades'}: ${parts.join(' · ')}`;
   }
   const worldNote = zenith ? `\n${ko ? '⚠️ 위 시세는 윈디아 월드 기준이에요. 제니스 시세는 아직 모으지 않아요.' : '⚠️ These prices are from Windia. Zenith prices are not collected yet.'}` : /윈디아|windia/i.test(q) ? `\n${ko ? '🌐 모두 윈디아 월드 매물이에요.' : '🌐 All of these are Windia listings.'}` : '';
-  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + worldNote };
+  const other = colours.map((c) => {
+    const x = priceAnswer(c.rows, p), m = x && (x.sold || x.ask), k = Object.keys(p.stats)[0];
+    const near = k && x?.rows?.[0] && !x.exact ? ` (${ko ? KO_STAT[k] || k : STAT_EN[k] || k} ${x.rows[0].stats?.[k] || 0})` : '';
+    return m ? `${ko ? c.item.ko : c.item.en} ${near ? man(x.rows[0].price, ko) + near : man(m.mid, ko)}` : '';
+  }).filter(Boolean);
+  const colourNote = other.length ? `\n🎨 ${ko ? '다른 색' : 'Other colours'}: ${other.join(' · ')}` : '';
+  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + colourNote + worldNote };
 }
 
+// A strong roll ("인트 16") is rare: the newest 100 of a busy item miss it, so listings from just below that value up are read too.
+async function withRare(env, item, rows, p) {
+  const [k, v] = Object.entries(p.stats || {})[0] || [];
+  if (!k || !(v >= 5) || rows.length < 100 || rows.filter((r) => r.opts?.stats?.[k] === v).length >= 3) return rows;
+  const more = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100', gte: `${k}:${Math.max(1, v - 3)}` })).catch(() => ({ rows: [] }));
+  const seen = new Set(rows.map((r) => r.id));
+  return [...rows, ...(more.rows || []).filter((r) => !seen.has(r.id))];
+}
+const rollGap = (rows, p) => { const e = Object.entries(p.stats || {}); return Math.min(...rows.filter((r) => r.opts).map((r) => e.reduce((s, [k, v]) => s + Math.abs((r.opts.stats?.[k] || 0) - v), 0)), Infinity); };
+// Same gear in other colours, when the question names no colour (up to 4). "빨가운" and "파가운" name one.
+const COLOUR_KO = /^(빨간색?|파란색?|푸른색|붉은색|초록색?|녹색|노란색?|검은색?|검정색?|흰색?|하얀색?|갈색|회색|보라색|분홍색|주황색|하늘색|연두색|남색|은색)\s+/;
+const COLOUR_IN = /빨|파란|파랑|파랭|푸른|붉은|초록|녹색|노란|노랑|검은|검정|흰|하얀|갈색|회색|보라|분홍|주황|하늘색|연두|남색|은색|\b(red|blue|green|yellow|black|white|brown|gr[ae]y|purple|pink|orange|navy|silver)\b/i;
+export function colourSiblings(list, item, q) {
+  if (item.cat !== 'Equip' || !COLOUR_KO.test(item.ko || '') || COLOUR_IN.test(q)) return [];
+  const stem = item.ko.replace(COLOUR_KO, '');
+  if (new RegExp(`(파|노|검|초|흰|갈|회)${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*')}`).test(q)) return [];
+  return list.filter((i) => i.id !== item.id && i.cat === 'Equip' && i.sub === item.sub && COLOUR_KO.test(i.ko || '') && i.ko.replace(COLOUR_KO, '') === stem).slice(0, 4);
+}
 async function withCheap(env, item, rows) {
   const cheap = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '7', limit: '100', sort: 'price' })).catch(() => ({ rows: [] }));
   const seen = new Set(rows.map((r) => r.id));

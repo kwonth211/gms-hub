@@ -3113,6 +3113,11 @@ html:not(:lang(ko)) .tool-caret { display: none; }
 .map-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; align-items: start; }
 .map-figs figure { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
 .map-figs figcaption { margin-top: 6px; font-size: 0.76rem; color: var(--muted); }
+.map-way { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0; padding: 0; }
+.map-way li { display: flex; align-items: center; }
+.map-way li + li::before { content: "→"; margin: 0 8px; color: var(--muted); }
+.map-way-door { margin: 14px 0 6px; }
+.map-way-doors { margin: 0; padding-left: 20px; }
 .map-pic img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: contain; border-radius: 8px; background: #11131a; }
 .map-diagram svg { display: block; width: 100%; height: auto; max-height: 520px; }
 .map-diagram .fh line { stroke: var(--text-2); stroke-linecap: round; }

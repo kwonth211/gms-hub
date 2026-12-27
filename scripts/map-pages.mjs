@@ -66,7 +66,18 @@ ${legend ? `<ul class="map-legend">${legend}</ul>` : ''}
 </section>`;
 }
 
-export function mapDetail({ lang, l, maps, url, itemUrl, routes, accuracy, notes, layout }) {
+// "가는 길": the walk from the nearest town, each hunting map linked, and where the unmarked entrances stand.
+function wayPanel({ lang, l, way, maps, link }) {
+  if (!way) return '';
+  const ko = lang === 'ko', name = mapName(l, lang), byId = new Map(maps.map((m) => [m.id, m]));
+  const steps = way.ids.map((id, i) => {
+    const m = byId.get(id), t = esc(way.names[i][lang]);
+    return `<li>${id === l.id ? `<b aria-current="page">${t}</b>` : m?.availability === 'open' ? `<a href="${link(mapPath(m))}">${t}</a>` : `<span>${t}</span>`}</li>`;
+  }).join('');
+  const hidden = way.hidden.length ? `<p class="map-way-door">${ko ? '포탈 표시가 없는 입구가 있어요. 아래 자리에 서서 ↑를 눌러요.' : 'Some entrances have no visible portal. Stand here and press ↑.'}</p><ul class="map-way-doors">${way.hidden.map((h) => `<li>${ko ? `<b>${esc(h.in.ko)}</b> ${h.ko} → ${esc(h.to.ko)}` : `<b>${esc(h.in.en)}</b>, ${h.en} → ${esc(h.to.en)}`}</li>`).join('')}</ul>` : '';
+  return `<section class="panel" id="map-way"><h2>${ko ? `${esc(name)} 가는 길` : `How to get to ${esc(name)}`}</h2><ol class="map-way">${steps}</ol>${hidden}</section>`;
+}
+export function mapDetail({ lang, l, maps, url, itemUrl, routes, accuracy, notes, layout, way }) {
   const ko = lang === 'ko';
   const link = (p) => url(`/${lang}${p}`);
   const name = mapName(l, lang);
@@ -99,6 +110,7 @@ ${statusTag(l, ko)}
 </section>
 <div class="wrap map-page">
 <nav class="section-links" aria-label="${ko ? '상세 정보' : 'On this page'}">
+${way ? `<a href="#map-way">${ko ? '가는 길' : 'How to get there'}</a>` : ''}
 ${layout ? `<a href="#map-view">${ko ? '맵 지도' : 'Map'}</a>` : ''}
 <a href="#map-mobs">${ko ? '몬스터' : 'Monsters'}</a><a href="#map-drops">${ko ? '드랍 아이템' : 'Drops'}</a>
 ${routeList ? `<a href="#map-routes">${ko ? '사냥 경로' : 'Training routes'}</a>` : ''}
@@ -110,6 +122,7 @@ ${nearby.length ? `<a href="#map-nearby">${ko ? '주변 맵' : 'Nearby maps'}</a
 <div><dt>${ko ? '몬스터 종류' : 'Monster types'}</dt><dd>${l.mobs.length}</dd></div>
 <div><dt>${ko ? '한 바퀴 EXP' : 'EXP per full clear'}</dt><dd>${nf(l.clearExp)}</dd><small>${ko ? '모든 출현 지점을 한 번씩 잡았을 때, 파티·버프 제외' : 'Every spawn point killed once, before party or buff bonuses'}</small></div>
 </dl>
+${wayPanel({ lang, l, way, maps, link })}
 ${mapView({ lang, l, lay: layout, url })}
 <section class="panel" id="map-mobs"><h2>${ko ? '나오는 몬스터' : 'Monsters on this map'}</h2>
 <div class="table-wrap"><table class="data"><thead><tr><th>${ko ? '몬스터' : 'Monster'}</th><th>${ko ? '레벨' : 'Level'}</th><th>HP</th><th>EXP</th><th>${ko ? '출현 지점' : 'Spawns'}</th><th>${ko ? '확정 명중' : 'Sure-hit accuracy'}</th></tr></thead><tbody>${rows}</tbody></table></div>

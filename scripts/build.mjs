@@ -8,6 +8,7 @@ import { spriteSvg, heroScene, spriteDataPng } from './sprites.mjs';
 import { monsterIndex, monsterDetail, monsterPath, monsterName, mapPath, bossIndex } from './monster-pages.mjs';
 import { buildWorkbooks } from './workbooks.mjs';
 import { collectMaps, mapDetail, mapIndex, mapName, regionName } from './map-pages.mjs';
+import { mapRoutes, routeText } from './map-routes.mjs';
 import { buildAskDocs } from './build-ask-docs.mjs';
 import { NEWBIE_HUB, NEWBIE_PAGES, newbiePath, newbieHubBody, newbiePageBody, newbieTermsLd, newbieRoadmap } from './newbie-pages.mjs';
 import { collectQuests, questIndex, questBestBody, questMoneyBody, questPath, questName, setQuestGuides, areaName as questArea } from './quest-pages.mjs';
@@ -622,6 +623,7 @@ for (const r of training.routes) r.rates = publicRates(r, editorialEvidence);
 for (const r of training.routes) r.mobs = r.mobIds.map((id) => { const m = MOB_BY_ID.get(id); return { id, ko: m.ko || m.en, en: m.en, lv: m.lv, hp: m.hp, acc: dmgAccNeed(r.level.min, m) }; });
 // Which monsters drop an item, for the item pages.
 const MAPS = collectMaps(MONSTERS.monsters);
+const MAP_WAYS = mapRoutes(readJson('data/map-portals.json').maps, (id) => { const l = MAPS.find((x) => x.id === id); return l && { ko: l.ko || l.en, en: l.en }; });
 // Map pictures and coordinates (scripts/fetch-map-layouts.py); a map without them simply has no map section.
 const MAP_LAYOUTS = fs.existsSync(path.join(root, 'data/map-layouts.json')) ? readJson('data/map-layouts.json').maps : {};
 const QUEST_RAW = readJson('data/quests-raw.json');
@@ -4262,7 +4264,7 @@ ${nextSteps({ lang, place: 'shop', title: ko ? '이 상점을 본 다음에' : '
       lang, pageKey: 'map', pagePath: mapPath(l),
       title: lang === 'ko' ? `글클메 ${name}: 몬스터·레벨·드랍 | GMS Hub` : `${name}: MapleStory Classic World map, monsters & drops | GMS Hub`,
       desc: lang === 'ko' ? `${name} (Lv. ${l.minLv}~${l.maxLv}): 나오는 몬스터 ${l.mobs.length}종, 출현 지점 ${l.total}곳, 한 바퀴 EXP, 확정 명중과 드랍 아이템을 정리했어요.` : `${name} (levels ${l.minLv}–${l.maxLv}): ${l.mobs.length} monster types, ${l.total} spawn points, EXP per full clear, sure-hit accuracy and drops.`,
-      body: mapDetail({ lang, l, maps: MAPS, url: href, itemUrl: monsterItemUrl, notes: MONSTER_NOTES.notes, layout: MAP_LAYOUTS[l.id], accuracy: (lv, m) => dmgAccNeed(lv, m),
+      body: mapDetail({ lang, l, maps: MAPS, url: href, itemUrl: monsterItemUrl, notes: MONSTER_NOTES.notes, layout: MAP_LAYOUTS[l.id], way: MAP_WAYS.get(l.id), accuracy: (lv, m) => dmgAccNeed(lv, m),
         routes: training.routes.filter((r) => r.mobIds.some((id) => l.mobs.some(({ m }) => m.id === id))) }),
       // Map pages are templates of game data (28 days: 4 clicks over 384 pages); kept for visitors, out of search.
       noindex: true,
@@ -5141,7 +5143,8 @@ const mapHint = (name, lang) => {
 };
 write('assets/ask-kb.json', JSON.stringify({
   maps: MAPS.filter((l) => l.availability === 'open').map((l) => ({ id: l.id, ko: l.ko || l.en, en: l.en, r: [regionName(l.region, 'ko'), regionName(l.region, 'en')], lv: [l.minLv, l.maxLv],
-    mobs: l.mobs.slice(0, 4).map(({ m }) => [m.ko || m.en, m.en]), hint: { ko: mapHint(l.ko, 'ko'), en: mapHint(l.en, 'en') } })),
+    mobs: l.mobs.slice(0, 4).map(({ m }) => [m.ko || m.en, m.en]), hint: { ko: mapHint(l.ko, 'ko'), en: mapHint(l.en, 'en') },
+    way: MAP_WAYS.has(l.id) ? { ko: routeText(MAP_WAYS.get(l.id), 'ko'), en: routeText(MAP_WAYS.get(l.id), 'en') } : null })),
   skills: readJson('data/skill-builds.json').classes.flatMap((c) => [
     ...[...new Set(c.builds.flatMap((b) => b.for))].map((job) => ({ job, ko: c.ko, en: c.en, anchor: c.id, first: true, core: c.core, stat: c.stat,
       builds: c.builds.filter((b) => b.for.includes(job)).map((b) => ({ ko: b.ko, en: b.en, note: { ko: b.noteKo, en: b.noteEn }, steps: skillSteps(b.steps) })) })),
