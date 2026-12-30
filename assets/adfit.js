@@ -38,6 +38,8 @@
   if (!active.length) return;
 
   active.forEach((unit, index) => {
+    // Room for the taller banner from the start, so nothing below jumps when it arrives.
+    if (unit.dataset.adHeight === '200') unit.closest('.ad-slot').style.minHeight = '222px';
     // AdFit requires a distinct NO-AD callback name for each unit on a page.
     const name = `gmsAdfitNoAd${index}`;
     window[name] = () => { unit.remove(); clean(); };
@@ -48,7 +50,15 @@
   sdk.async = true;
   sdk.charset = 'utf-8';
   sdk.onerror = () => { for (const unit of active) unit.remove(); clean(); };
-  document.body.append(sdk);
+  // Ads load on the visitor's first mouse move, touch or key. Since late December about 900 one-page visits a day (China,
+  // desktop, November: under 10) look automated, and each one asked for three ads.
+  const signs = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown'];
+  const start = event => {
+    if (!event.isTrusted) return;
+    for (const sign of signs) window.removeEventListener(sign, start, true);
+    if (active.some(unit => unit.isConnected)) document.body.append(sdk);
+  };
+  for (const sign of signs) window.addEventListener(sign, start, { capture: true, passive: true });
 
   // A resized window must not keep an off-screen or oversized ad. A new layout loads on the next navigation.
   window.addEventListener('resize', () => {

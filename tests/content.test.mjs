@@ -525,6 +525,7 @@ test('AdFit runs in both languages with one Coupang banner at the end of Korean 
     if (path !== 'skills/') assert.match(read(`dist/ko/${path}index.html`), /data-cp-place="end"[\s\S]*광고 · 쿠팡[\s\S]*일정액의 수수료/);
     assert.doesNotMatch(read(`dist/en/${path}index.html`), /coupang|cp-frame|쿠팡/i);
   }
+  assert.match(read('assets/adfit.js'), /isTrusted[\s\S]*append\(sdk\)/, 'ads wait for a real mouse, touch or key');
   assert.equal(read('dist/ko/tools/training/index.html').split(`data-ad-unit="${adfit.midMobileTall}"`).length, 2, 'phones get the 320x200 unit in half the page views');
   // The middle banner sits before the page's first list, never at the end of it (2026-12-30: the item list's was 117,000px down).
   for (const lang of ['ko', 'en']) for (const [path, first] of [['tools/training/', '<section id="tr-result"'], ['quests/', 'id="guides"'], ['quests/best-meso/', 'id="top"'], ['monsters/', 'id="monster-grid"'],
