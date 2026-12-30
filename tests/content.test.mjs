@@ -513,17 +513,24 @@ test('Mushie AI has submit buttons on mobile and loads the same chat module from
 
 test('AdFit runs in both languages with one Coupang banner at the end of Korean pages, and nothing at the top', () => {
   const { adfit } = JSON.parse(read('site.config.json'));
-  for (const path of ['', 'tools/market/', 'tools/training/', 'quests/', 'monsters/8/', 'items/1002000-brown-skullcap/', 'rank/']) {
+  for (const path of ['', 'tools/market/', 'tools/training/', 'quests/', 'monsters/8/', 'items/1002000-brown-skullcap/', 'skills/']) {
     for (const lang of ['ko', 'en']) {
       const html = read(`dist/${lang}/${path}index.html`), at = `${lang}/${path}`;
       for (const unit of ['railLeft', 'railRight', 'midMobile', 'midPc']) assert.equal(html.split(`data-ad-unit="${adfit[unit]}"`).length, 2, `${at} ${unit} once`);
       for (const unit of ['topMobile', 'topPc']) assert.ok(!html.includes(adfit[unit]), `${at} no top banner (owner 12/22)`);
       assert.match(html, /adfit\.js/);
-      assert.equal(html.split('data-cp-place=').length - 1, lang === 'ko' && path !== 'rank/' ? 1 : 0, `${at} Coupang`);
+      assert.equal(html.split('data-cp-place=').length - 1, lang === 'ko' && path !== 'skills/' ? 1 : 0, `${at} Coupang`);
       assert.doesNotMatch(html, /cp-action|cp-feed|coupang\.js/);
     }
-    if (path !== 'rank/') assert.match(read(`dist/ko/${path}index.html`), /data-cp-place="end"[\s\S]*광고 · 쿠팡[\s\S]*일정액의 수수료/);
+    if (path !== 'skills/') assert.match(read(`dist/ko/${path}index.html`), /data-cp-place="end"[\s\S]*광고 · 쿠팡[\s\S]*일정액의 수수료/);
     assert.doesNotMatch(read(`dist/en/${path}index.html`), /coupang|cp-frame|쿠팡/i);
+  }
+  assert.equal(read('dist/ko/tools/training/index.html').split(`data-ad-unit="${adfit.midMobileTall}"`).length, 2, 'phones get the 320x200 unit in half the page views');
+  // The middle banner sits before the page's first list, never at the end of it (2026-12-30: the item list's was 117,000px down).
+  for (const lang of ['ko', 'en']) for (const [path, first] of [['tools/training/', '<section id="tr-result"'], ['quests/', 'id="guides"'], ['quests/best-meso/', 'id="top"'], ['monsters/', 'id="monster-grid"'],
+    ['monsters/8/', 'id="monster-stats"'], ['items/', 'class="item-links"'], ['rank/', 'rank-table-panel'], ['equipment/', 'class="eq-group"'], ['guides/', 'class="guide-list"'], ['guides/leveling-30-70/', 'id="section-2"'], ['tools/market/today/', 'mt-listed']]) {
+    const html = read(`dist/${lang}/${path}index.html`), ad = html.indexOf(adfit.midPc);
+    assert.ok(ad > 0 && ad < html.indexOf(first), `${lang}/${path}: the banner comes before ${first}`);
   }
   assert.match(read('assets/adfit.js'), /\[data-ad-placement\]:not\(\[data-cp-place\]\)/, 'the AdFit clean-up leaves the Coupang slot');
   for (const path of ['plus', 'contact', 'scam', 'alerts']) for (const lang of ['ko', 'en']) assert.doesNotMatch(read(`dist/${lang}/${path}/index.html`), /cp-frame|coupang\.js|kakao_ad_area/);

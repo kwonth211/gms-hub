@@ -16,9 +16,17 @@
   // Live market opened on an item: on a wide screen the list shares the row with the item panel and is about half as wide,
   // so the 728px banner would not fit and would drop below the whole list. The list's ad takes the 320px unit there.
   const marketSplit = width > 1050 && /[?&]item=/.test(location.search);
-  const room = unit => (marketSplit && unit.closest('#mb-ad-mid') ? Math.min(width, 700) : width);
+  // Same on a small laptop: between the two rails the list is narrower than 728px.
+  const room = unit => {
+    const box = unit.closest('.mb-ad-mid')?.parentElement;
+    return box && (marketSplit || box.clientWidth < 728) ? Math.min(width, 700) : width;
+  };
+  // 320x100 against the 320x200 AdFit added on 2026-12-28: half the phone page views each, picked before the SDK loads.
+  // Compare revenue per 1,000 views in the AdFit report after two weeks, then keep one. Wide windows keep the low one.
+  const tall = width < 760 && Math.random() < 0.5;
   const active = candidates.filter(unit => {
-    const fits = room(unit) >= Number(unit.dataset.min) && room(unit) <= Number(unit.dataset.max);
+    const pair = unit.dataset.adWidth === '320' && unit.parentElement.querySelector('ins[data-ad-height="200"]');
+    const fits = (!pair || (unit.dataset.adHeight === '200') === tall) && room(unit) >= Number(unit.dataset.min) && room(unit) <= Number(unit.dataset.max);
     if (!fits) unit.remove();
     return fits;
   });

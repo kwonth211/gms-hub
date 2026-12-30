@@ -1941,40 +1941,50 @@ document.addEventListener("visibilitychange", refresh);
 renderMine();
 initialize();
 
-// One ad inside the list, after the 5th row, where people actually look (the old end-of-page slot was seen ~10% of the time).
-// The ad never moves in the DOM (moving its iframe would reload it, which counts as a refresh); a spacer row reserves
-// room in whatever table is showing and the ad sits over it. Until then (or when the list is narrower than the ad) it stays
-// below the list, as the old end slot did.
+// One ad where people actually look: after the 2nd row of the list, or, when an item's panel fills the width (phones,
+// narrow windows, the item's own page), right under its price summary. The 5th row was still below most screens and the
+// list sat under the whole item panel, so AdFit counted 15-22% as seen (2026-12-29).
+// The ad never moves in the DOM (moving its iframe would reload it, which counts as a refresh); a spacer reserves room and
+// the ad sits over it. Until then (or when the space is narrower than the ad) it stays where the page put it.
 (() => {
-  const box = $("mb-ad-mid"), results = $("mb-results"), panel = $("mb-browser");
-  if (!box || !results || !panel || !box.querySelector(".kakao_ad_area")) return;
-  const AFTER = 5; // was 10: two screens down, seen 8% of the time on phones and 17% on PC (AdFit, 2026-11-16)
+  const box = [$("mk-ad-item"), $("mb-ad-mid")].find((el) => el?.querySelector(".kakao_ad_area"));
+  const results = $("mb-results"), detail = $("mk-detail");
+  if (!box || !detail) return;
+  const inPanel = () => !detail.hidden && detail.dataset.ready !== "0" && detail.querySelector("#mb-history") && (FIXED || getComputedStyle(detail).position === "static");
   const place = () => {
     const ad = box.querySelector("ins.kakao_ad_area");
-    const body = results.querySelector("tbody");
-    let gap = results.querySelector(".mb-ad-gap");
-    if (!ad || !body?.rows.length || panel.clientWidth < Number(ad.dataset.adWidth)) {
-      gap?.remove();
+    const panel = inPanel(), tabs = panel && detail.querySelector(".mb-tabs"), body = !panel && results?.querySelector("tbody");
+    const room = (panel ? detail : box.parentElement).clientWidth;
+    const fits = ad && room >= Number(ad.dataset.adWidth) && (panel ? tabs : body?.rows.length);
+    for (const old of document.querySelectorAll(".mb-ad-gap")) if (!fits || Boolean(panel) !== old.matches("div")) old.remove();
+    if (!fits) {
       box.classList.remove("on");
       box.style.top = "";
       return;
     }
+    let gap = document.querySelector(".mb-ad-gap");
     if (!gap) {
-      gap = document.createElement("tr");
+      gap = document.createElement(panel ? "div" : "tr");
       gap.className = "mb-ad-gap";
       gap.setAttribute("aria-hidden", "true");
-      gap.innerHTML = '<td colspan="99"></td>';
-      body.insertBefore(gap, body.rows[AFTER] || null);
+      if (panel) tabs.before(gap);
+      else {
+        gap.innerHTML = '<td colspan="99"></td>';
+        // Beside an open item the list is a sticky column with its own scroll: only its first rows stay in view.
+        body.insertBefore(gap, body.rows[detail.hidden ? 2 : 0] || null);
+      }
     }
+    const cell = panel ? gap : gap.firstChild;
     const h = `${box.querySelector(".ad-slot")?.offsetHeight + 28}px`;
-    if (gap.firstChild.style.height !== h) gap.firstChild.style.height = h;
-    const top = `${Math.round(gap.getBoundingClientRect().top - panel.getBoundingClientRect().top + 14)}px`;
+    if (cell.style.height !== h) cell.style.height = h;
+    const top = `${Math.round(gap.getBoundingClientRect().top - box.offsetParent.getBoundingClientRect().top + box.offsetParent.scrollTop + 14)}px`;
     if (box.style.top !== top) box.style.top = top;
     box.classList.add("on");
   };
-  new MutationObserver(place).observe(results, { childList: true });
+  for (const el of [results, detail]) if (el) new MutationObserver(place).observe(el, { childList: true });
   new MutationObserver(place).observe(box, { childList: true, subtree: true });
-  new ResizeObserver(place).observe(panel);
+  const size = new ResizeObserver(place);
+  for (const el of [detail, box.parentElement]) size.observe(el);
   place();
 })();
 

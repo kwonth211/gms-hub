@@ -3156,8 +3156,8 @@ html:not(:lang(ko)) .tool-caret { display: none; }
 /* "N초 전 갱신됨" beside the just-listed title. */
 .recent-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
 .recent-ago { color: var(--muted); font-size: 0.72rem; white-space: nowrap; }
-/* Market: the in-list ad sits over a spacer row after the 10th result (see market.js). */
-#mb-browser { position: relative; }
+/* Market: the in-list ad sits over a spacer row after the 2nd result, or in the item panel (see market.js). */
+#mb-browser, .mb-single { position: relative; }
 /* Never hidden while the SDK loads (AdFit skips units it cannot see): it starts below the list, then moves over the spacer. */
 .mb-ad-mid { position: static; }
 .mb-ad-mid .ad-slot { margin: 24px auto 0; }

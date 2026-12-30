@@ -1279,28 +1279,49 @@ function coupangTemplates(key) {
   return `${feed}<template id="cp-action"><aside class="cp-action" data-ad-placement data-cp-place="action" aria-label="광고">
 ${CP_LABEL}<button type="button" aria-label="광고 닫기">×</button>${cpFrame('action', 320, 100, 'cp-frame')}${CP_NOTE}</aside></template>`;
 }
-// Extra breaks between complete sections. Keep these separate from AdFit's assigned units.
+// Where the one middle banner sits: right before the page's first list or table, so it is on or near the first screen.
+// Until 2026-12-30 pages without an entry fell back to the end of the page (the item list: 117,000px down; training:
+// 11,000px) and AdFit counted 15-22% of the middle banners as seen. The market and item pages place theirs in market.js.
+// A list holds the choices for one page type; the first one the page has is used.
 const CP_BREAKS = {
-  training: '<section class="panel tr-rate-table-wrap"',
-  quests: '<section class="panel qc-sec" id="area-Henesys"',
-  questBest: '<section class="panel qc-sec" id="lv-21"',
-  questGuide: '<section class="panel gq-mats"',
-  guide: '<h2 id="section-4">',
-  monster: '<section id="monster-locations"',
-  map: '<section class="panel" id="map-drops"',
-  item: '<section class="panel item-info"',
-  damage: '<section class="wrap prose guide">',
-  forgottenHollow: '<section class="fh-sec wrap" id="monsters">',
-  'meso-farm': '<section class="wrap prose lab-static">'
+  training: ['<section id="tr-result"'],
+  quests: ['<section class="panel" id="guides"'],
+  questBest: ['<section class="panel qc-sec" id="top"'],
+  questGuide: ['<section class="panel gq-mats"'],
+  guide: ['<h2 id="section-1">', '<h2 id="section-2">'],
+  guides: ['<ul class="guide-list"'],
+  monsters: ['<ul class="monster-grid"'],
+  bosses: ['<section class="panel boss-notes"'],
+  monster: ['<section id="monster-stats"', '<section id="monster-locations"'],
+  maps: [/<\/section>\s*(?=<section class="panel")/],
+  map: ['<section class="panel map-view"', '<section class="panel" id="map-mobs"', '<section class="panel" id="map-drops"'],
+  items: ['<section class="panel"'],
+  item: ['<!--ad-item-->'],
+  rank: ['<section class="panel rank-table-panel"'],
+  equipment: ['<section class="eq-group"'],
+  equipmentClass: ['<section class="eq-group"'],
+  scroll: ['<section class="panel sc-compare"'],
+  drop: ['<section class="drop-where"'],
+  megaphone: ['<section class="panel mg-guide"'],
+  exp: ['<section class="panel exp-board"'],
+  damage: ['<section class="wrap prose guide">'],
+  forgottenHollow: ['<section class="fh-sec wrap" id="town"', '<section class="fh-sec wrap" id="monsters">'],
+  'meso-farm': ['<section class="wrap prose lab-static">']
 };
 function withMidAd(body, ads, cpAds, key) {
   // Item pages reuse the market list in an invisible template. Only the actual market should get its list slot.
   const make = () => (ads ? adfitSlot('mid') : cpAds ? coupangSlot('mid') : '');
   const own = key !== 'item' && body.includes(AD_MID);
   const out = body.split(AD_MID).join(own ? make() : '');
-  const marker = CP_BREAKS[key];
   // One middle slot a page: an AdFit unit may not repeat.
-  return marker && !(ads && own) ? out.replace(marker, () => make() + marker) : out;
+  if (ads && own) return out;
+  for (const marker of CP_BREAKS[key] || []) {
+    const at = typeof marker === 'string' ? out.indexOf(marker) : out.search(marker);
+    if (at < 0) continue;
+    const cut = typeof marker === 'string' ? at : at + out.slice(at).match(marker)[0].length;
+    return out.slice(0, cut) + make() + out.slice(cut);
+  }
+  return out;
 }
 // The scam report page names players, so it carries no ad of any kind (2026-11-24).
 const ADS_WHEN_NOINDEX = new Set(['item', 'monster', 'map']);
@@ -1397,9 +1418,9 @@ function marketTodayBody(lang) {
 <div class="wrap market-today">
 ${plusTeaser(lang, 'today')}
 <dl class="mt-stats">${[[tr('판매 중 매물', 'Open listings'), stats.listings], [tr('아이템 종류', 'Items'), stats.items], [tr('상점', 'Shops'), stats.shops]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${nf(v)}</dd></div>`).join('')}</dl>
+${AD_MID}
 <section class="panel mt-listed"><h2>${tr('매물이 가장 많은 아이템', 'Most listed items')}</h2>
 <ol class="mt-rank">${(() => { const top = Math.max(1, ...listed.map((r) => r.open)); return listed.map((r, n) => `<li${n < 3 ? ` class="mt-top mt-top-${n + 1}"` : ''}><a href="${itemUrl(r.i)}"><b class="mt-no" translate="no">${n + 1}</b>${icon(r.i.id)}<span class="mt-name">${esc(name(r.i))}<small>${tr('중앙값', 'Median')} ${mesos(r.median)}${r.low ? ` · ${tr('최저', 'Low')} ${mesos(r.low)}` : ''}</small></span><strong class="mt-open"><span translate="no">${nf(r.open)}</span><small>${tr('매물', 'listings')}</small></strong><span class="mt-track"><i style="--w:${Math.max(4, Math.round((r.open / top) * 100))}%;--d:${n * 40}ms"></i></span></a></li>`).join(''); })()}</ol></section>
-${AD_MID}
 ${said.length ? `<section class="panel"><h2>${tr('최근 고확에 많이 나온 아이템', 'Most named in recent megaphones')}</h2>
 <ul class="mt-said">${said.map((r) => `<li>${link(r.i)}<small>${tr(`고확 ${r.n}번`, `${r.n} megaphones`)}${median.has(r.i.id) ? ` · ${tr('시세', 'market')} ${mesos(median.get(r.i.id))}` : ''}</small></li>`).join('')}</ul>
 <p class="muted small">${tr('최근 고확 200개 기준이에요.', 'Based on the latest 200 megaphones.')} <a href="${href(langPath(lang, '/megaphone/'))}">${tr('실시간 확성기 보기', 'Open live megaphones')}</a></p></section>` : ''}
@@ -1782,9 +1803,9 @@ ${jsonScript('home-routes', training.routes.map((r) => ({ id: r.id, title: r.tit
 ${jsonScript('home-classes', TR_CLASSES.map((c) => ({ slug: c.slug, job: c.job, title: lang === 'ko' ? `${c.ko} 사냥터` : `${c.en} training routes`, n: classRoutes(c).length,
   href: href(langPath(lang, classFinder(c))), keywords: `${c.ko} ${c.en} ${jobNames.ko[c.job]} ${jobNames.en[c.job]}` })))}
 ${body[0]}
+${AD_MID}
 <div class="wrap hub-updates">${heroNew(lang)}</div>
 ${hhPromo(lang) ? `<div class="wrap home-fh">${hhPromo(lang)}</div>` : ''}
-${AD_MID}
 <div class="wrap home-news-row">
 ${gameNews(lang)}
 ${updatesSection(lang)}
@@ -2664,6 +2685,7 @@ function marketBrowser(lang, fixed, placeholder) {
 ${collectionStatus(lang)}</div>`;
   return `<div class="${fixed ? 'mk market-browser mb-single' : 'wrap mk market-browser'}">
 ${fixed ? '' : shopsFold + plusTeaser(lang, 'market', true) + statusTabs}<div class="mb-workspace" id="mb-workspace">${fixed ? '' : browser}<section id="mk-detail" class="panel mb-detail"${fixed ? '' : ' hidden'} aria-label="${tr('선택한 아이템','Selected item')}">${placeholder || ''}</section></div>
+${fixed ? '<div class="mb-ad-mid" id="mk-ad-item"><!--ad-item--></div>' : ''}
 ${fixed ? openShopsBox(lang, 'item', true, fixed) : ''}
 <dialog id="mb-shop" class="mb-shop"><div id="mb-shop-body"></div></dialog>
 ${fixed ? '' : ct}
@@ -3243,7 +3265,7 @@ function adfitSlot(where = 'end') {
   if (!mobile && !pc) return '';
   const maxWidth = where === 'end' && (railLeft || railRight) ? RAIL_MIN - 1 : 99999;
   return `<aside class="ad-slot${where === 'top' ? ' ad-slot-top' : ''}" data-ad-placement aria-label="Advertisement"><span class="ad-label">ADVERTISEMENT</span>
-${adfitIns(mobile, 320, 100, 320, pc ? 759 : maxWidth)}${adfitIns(pc, 728, 90, 760, maxWidth)}</aside>`;
+${adfitIns(mobile, 320, 100, 320, pc ? 759 : maxWidth)}${where === 'mid' ? adfitIns(config.adfit?.midMobileTall, 320, 200, 320, 759) : ''}${adfitIns(pc, 728, 90, 760, maxWidth)}</aside>`;
 }
 
 // Class guides carry their level-by-level spots in guides.json ("spots": "35 map → 40 map → …"). Players ask "35 표도
