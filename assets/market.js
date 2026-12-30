@@ -152,7 +152,7 @@ async function fillPlusSave(id) {
   const d = top.get(id), href = `/${D.lang === "ko" ? "ko" : "en"}/plus/?from=market`;
   el.innerHTML = d
     ? `<span class="mb-ps-ico" aria-hidden="true">💰</span><div><b>${tr(`지금 이 아이템, 시세보다 ${d.discount}% 싼 매물이 있어요`, `This item has a listing ${d.discount}% under the going price right now`)}</b><span>${tr(`사면 ${money(d.saving)} 메소를 아껴요`, `Buying it saves ${money(d.saving)} mesos`)}${id < 2000000 ? tr(" · 같은 옵션 기준", " · same options") : ""} · ${tr("Plus는 그 상점 위치를 바로 보여 줘요", "Plus shows you the shop")}</span></div><a href="${href}" data-plus-click="click" data-plus-source="market">${tr("Plus로 보기", "See with Plus")} →</a>`
-    : `<span class="mb-ps-ico" aria-hidden="true">⚡</span><div><b>${tr("새 매물은 Plus에 5분 먼저 보여요", "Plus shows new listings 5 minutes sooner")}</b><span>${tr("싸게 올라온 매물을 남보다 먼저 잡으세요 · 월 2,900원", "Catch the cheap ones first · ₩2,900/month")}</span></div><a href="${href}" data-plus-click="click" data-plus-source="market">${tr("Plus 보기", "See Plus")} →</a>`;
+    : `<span class="mb-ps-ico" aria-hidden="true">⚡</span><div><b>${tr("새 매물은 Plus에 5분 먼저 보여요", "Plus shows new listings 5 minutes sooner")}</b><span>${tr("싸게 올라온 매물을 남보다 먼저 잡으세요 · 월 2,900원", "Catch the cheap ones first · US$2/month")}</span></div><a href="${href}" data-plus-click="click" data-plus-source="market">${tr("Plus 보기", "See Plus")} →</a>`;
   el.classList.toggle("is-deal", !!d);
   el.hidden = false;
 }
