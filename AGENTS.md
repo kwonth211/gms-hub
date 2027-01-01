@@ -11,7 +11,7 @@ Claude, Codex, 그 밖의 어떤 에이전트든 이 저장소에서 작업할 �
 
 ## 올리기 전
 
-- `node scripts/build.mjs` 후 `node --test tests/*.test.mjs`가 fail 0이어야 한다 (알려진 예외: pngjs가 없을 때의 mega-native 테스트 1건).
+- `node scripts/build.mjs` 후 `node --test tests/*.test.mjs`가 fail 0이어야 한다. 예외는 없다. `scripts/scan-tools/node_modules`가 없으면 이미지 테스트는 건너뛴다.
 - 한국어(/ko/)와 영어(/en/) 둘 다 확인한다.
 - 유저가 보는 변화는 `data/updates.json`에 적는다.
 
