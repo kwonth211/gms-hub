@@ -98,7 +98,8 @@ async function visitorHash(ip, site, salt) {
 const KINDS = ['sold', 'selling', 'buying'];
 export const SOLD_HEADLINE_MIN = 3;
 const WINDOW = "datetime('now', '-14 days')";
-const ITEMS_URL = 'https://gms-hub.com/assets/items.json';
+// The version after ? is the game version of the list: raise it with data/items.json, or the hour-long cache keeps the old one.
+const ITEMS_URL = 'https://gms-hub.com/assets/items.json?v=3.1';
 
 // Tradeable item ids, loaded from the site's own item index once per worker instance, so a forged scan cannot invent items.
 let itemIds = null, itemNamesMap = null, itemCats = null, itemLabels = null, itemKo = null;
