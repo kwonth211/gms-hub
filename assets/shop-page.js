@@ -93,7 +93,7 @@ async function show(name) {
     // The card opens the item's price page; an ask well over the market gets a second link to the cheaper listings.
     const more = diff != null && diff >= 10 ? `<a class="shop-more" href="${market}" data-discover="next_step" data-discover-place="shop-item" data-discover-id="cheaper">${tr('더 싼 매물 보기', 'See cheaper listings')} →</a>` : '';
     return `<li class="shop-item${r.goneN ? ' is-gone' : ''}${more ? ' has-more' : ''}"><a href="${itemPage(r.item) || market}" ${itemAttrs(r.item, r.opts || null, 'listing')}>
-<img src="https://maplestory.io/api/MCW/1.2/item/${r.item}/icon" width="36" height="36" alt="" loading="lazy">
+<img src="https://maplestory.io/api/MCW/3.1/item/${r.item}/icon" width="36" height="36" alt="" loading="lazy">
 <span class="shop-name"><strong>${esc(nameOf(r.item))}</strong>${opt ? `<em class="${esc(opt.cls)}">${esc(opt.text)}</em>` : ''}<small>${elsewhere ? `${place(r.channel, r.room)} · ` : ''}${ago(r.seen)}${r.goneN ? ` · ${tr('팔렸다는 신고 있음', 'reported sold')}` : ''}</small></span>
 <span class="shop-price"><strong>${won(r.price)}</strong>${r.qty > 1 ? `<small>×${nf.format(r.qty)}</small>` : ''}${m ? `<small>${tr('시세', 'market')} ${won(m)}</small>` : ''}${tag}</span></a>${more}</li>`;
   };

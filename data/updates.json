@@ -2,6 +2,19 @@
   "note": "Patch notes (/updates/) and the home \"업데이트 소식\" (newest first). Each entry: id (anchor), date (KST), path (the feature), ko/en (title — summary), desc ko/en (what it does, one or two sentences). Only player-facing features and content. version/level: the site is pre-1.0, so versions are 0.x.y: a major update (a new pillar) bumps x, every minor feature or patch bumps y; level (major|minor|patch) is still shown as a tag. A new entry takes the next number after the newest. highlight: true marks a key update (badge + tinted row on the home list and /updates/).",
   "updates": [
     {
+      "id": "items-3-1",
+      "version": "0.12.21",
+      "level": "patch",
+      "date": "2027-01-01",
+      "path": "/tools/market/",
+      "ko": "12월 업데이트 아이템 90여 개가 검색돼요 · 머쉬AI가 고확 가격도 알려 줘요",
+      "en": "90+ items from the December update are searchable, and Mushie AI reads megaphone prices",
+      "desc": {
+        "ko": "수수께끼의 러브레터, 맨홀 뚜껑, 바르디슈, 스노우보드 3종처럼 12월에 나온 아이템을 이름으로 찾을 수 있어요. 상점 매물이 없는 아이템은 머쉬AI가 최근 이틀 고확에서 부른 가격으로 답해요. ‘캐시무기’라고만 물어도 오늘 많이 나온 것과 가격이 나와요.",
+        "en": "Mysterious Love Letter, Manhole Cover, Bardiche, the three snowboards and the other December items can be found by name. When no shop lists an item, Mushie AI answers with the prices called out in megaphones over the last two days. Asking just “cash weapon” shows today's most listed ones and their prices."
+      }
+    },
+    {
       "id": "map-way",
       "version": "0.12.20",
       "level": "minor",

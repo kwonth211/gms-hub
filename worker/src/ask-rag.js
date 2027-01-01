@@ -23,6 +23,16 @@ function prepare(docs) {
   out._ready = true;
   return out;
 }
+// What the site says about one item by name: the passage whose own heading is exactly that name (an event card, a guide
+// section). First two sentences and its page, for items a price alone does not explain.
+export async function passageNamed(names, ko) {
+  const docs = await docsLoad().catch(() => null), want = names.filter(Boolean).map(squash);
+  const d = docs?.find((x) => x.lang === (ko ? 'ko' : 'en') && x.title.includes(' · ') && want.includes(squash(x.title.split(' · ').pop())));
+  if (!d) return null;
+  const head = d.title.split(' · ').pop(), body = d.text.startsWith(head) ? d.text.slice(head.length).trim() : d.text;
+  const text = (body.match(/[^.!?]+[.!?]+(?=\s|$)/g) || [body]).slice(0, 2).join('').trim();
+  return text && text.length <= 220 ? { text, url: SITE + d.url } : null;
+}
 // Question words that say what kind of answer is wanted, not what it is about.
 const FILLER = /어떻게|어디서|어디|뭐야|뭔가요|뭐예요|알려\s*줘|알려주세요|가르쳐\s*줘|하는\s*법|하는\s*방법|가는\s*법|가는\s*길|가는\s*방법|방법|있어\??|있나요|인가요|줘요?|주나요|나와요?|나오나요|해요?|하나요|\bhow\b|\bwhere\b|\bwhat\b|\bwhich\b|\bdoes\b|\bdo\b|\bis\b|\bare\b|\bthe\b|\bto\b|\ba\b|\ban\b|\bi\b|\bmy\b|\bme\b|\bfor\b|\bof\b|\bin\b|\bget\b|\bcan\b|\bshould\b/gi;
 // Korean words become 2-letter pieces (특수 조사 안 떼도 "나무심기" 와 "나무 심기" 가 같은 조각), English words stay whole.

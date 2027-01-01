@@ -9,7 +9,7 @@ if (box) {
   const ko = document.documentElement.lang === 'ko', tr = (k, e) => (ko ? k : e);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const nf = new Intl.NumberFormat(ko ? 'ko-KR' : 'en-US');
-  const icon = (id) => `<img src="https://maplestory.io/api/MCW/1.2/item/${id}/icon" alt="" width="18" height="18" loading="lazy">`;
+  const icon = (id) => `<img src="https://maplestory.io/api/MCW/3.1/item/${id}/icon" alt="" width="18" height="18" loading="lazy">`;
   const FACE = new URL('nav/mushroom.webp?v=n1', import.meta.url).href;
   const COIN = new URL('nav/coin.webp?v=n1', import.meta.url).href;
   const ago = (at) => {

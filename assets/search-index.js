@@ -18,6 +18,8 @@ const synonyms = [
   ['아대', '클로'], ['공격려', 'attack'], ['방어려', 'def'], ['글로브', '장갑'], ['글러브', '장갑'], ['귀걸이', '귀고리'], ['귀골', '귀고리'], ['전갑', '전신갑옷'], ['전신갑옷', '전신갑옷'], ['너크', '너클'],
   // Spellings from failed market searches (2026-11-23).
   ['이어링', '귀고리'], ['상의갑옷', '상의'], ['하의갑옷', '하의'], ['스피드', 'speed'], ['weaponattack', 'attack'], ['귀거리', '귀고리'], ['귀걸', '귀고리'], ['스테프', '스태프'], ['무지게', '무지개'], ['레인보우', '무지개'], ['luck', 'luk'], ['럭키', '럭키'],
+  // Mushie AI log (12/30): the English gem name in Korean letters, once with a syllable missing.
+  ['아메티스트', '자수정'], ['아메시스트', '자수정'], ['아메스트', '자수정'],
 ].sort((a, b) => b[0].length - a[0].length);
 
 // Players type scrolls as gear + stat in two or three syllables (귀힘, 창공, 폴공, 망럭, 신이속). A query made only of such a
@@ -43,7 +45,7 @@ function expandPair(query) {
 }
 const aliasPattern = new RegExp(synonyms.map(([key]) => key).join('|'), 'g');
 const aliasMap = new Map(synonyms);
-const canonical = (s) => normalize(s).replace(aliasPattern, (key) => aliasMap.get(key));
+export const canonical = (s) => normalize(s).replace(aliasPattern, (key) => aliasMap.get(key));
 const initials = (s) => [...s].map((ch) => {
   const code = ch.charCodeAt(0) - 0xac00;
   return code >= 0 && code <= 11171 ? String.fromCharCode(0x1100 + Math.floor(code / 588)) : ch;
@@ -96,7 +98,7 @@ function searchCore(entries, query) {
   const flat = normalize(query);
   if (!flat) return [];
   const words = String(query).trim().split(/\s+/u).map(normalize).filter(Boolean);
-  const expanded = expandPair(query) || query;
+  const pair = expandPair(query), expanded = pair || query;
   const alias = canonical(expanded);
   const aliasWords = String(expanded).trim().split(/\s+/u).map(canonical).filter(Boolean);
   const initialQuery = /^[\u1100-\u1112]+$/.test(flat);
@@ -120,7 +122,8 @@ function searchCore(entries, query) {
     // A short Latin query inside another word ("mp" in Stump, "ore" in Sporewood) is a weak hit, not a name match.
     else if (names.some((name) => name.includes(flat))) score = latin && !entry.wordNames.some((name) => name.includes(` ${words[0]}`)) ? 45 : 85;
     else if (names.some((name) => words.every((word) => name.includes(word)))) score = 75;
-    else if (aliasNames.some((name) => name.includes(alias))) score = 70;
+    // "창 공" is the spear attack scroll, not a name that happens to hold both letters apart (천공창, the 3.0 spear).
+    else if (aliasNames.some((name) => name.includes(alias))) score = pair ? 78 : 70;
     else if (aliasNames.some((name) => aliasWords.every((word) => name.includes(word)))) score = 65;
     else if (initialQuery && entry.initials.some((name) => name.includes(flat))) score = 60;
     else if (text.includes(flat) || words.every((word) => text.includes(word))) score = 40;

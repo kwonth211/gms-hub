@@ -3,7 +3,7 @@
 // the MCW region is used. Run by hand after a game patch: node scripts/fetch-items.mjs
 import { writeFileSync } from 'node:fs';
 
-const VERSION = process.argv[2] || '1';
+const VERSION = process.argv[2] || '3.1';
 const res = await fetch(`https://maplestory.io/api/MCW/${VERSION}/item?count=50000`);
 if (!res.ok) throw new Error(`maplestory.io ${res.status}`);
 const raw = await res.json();

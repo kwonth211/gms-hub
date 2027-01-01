@@ -17,13 +17,13 @@ export function hhFaq(lang) {
     ['글클메 길드는 어떻게 만들어요?', '25레벨 이상 캐릭터로 리스항구 길드 본부에 있는 마리엘에게 말을 걸면 만들어요. 등록비는 50만 메소이고, 창고가 아니라 가방에 있어야 해요. 20명으로 시작해 최대 200명까지 늘려요.'],
     ['루돌프의 빨간 코는 어떻게 얻어요?', '해피빌의 토르를 도와 잃어버린 뿔을 찾아 주면 루돌프의 빨간 코와 트리 장식 1개를 줘요. 길 잃은 루돌프를 데려다주면 받는 건 루돌프의 뿔이에요.'],
     ['포가튼 할로우 파티 퀘스트 조건은?', '3명 이상 파티이고, 파티원 모두 41레벨 이상에 Light for the Road 퀘스트를 끝내야 해요. 제한 시간은 45분이에요. Light for the Road는 업데이트 때 같이 들어와요.'],
-    ['새해 버프는 뭐예요?', '새해 언덕 특별 상점에서 메소로 사는 Happy New Year! 버프예요. 10분 동안 공격력과 마력이 27 올라요. 같은 상점의 의문의 러브레터는 인기도를 27 올려 줘요.']
+    ['새해 버프는 뭐예요?', '새해 언덕 특별 상점에서 메소로 사는 Happy New Year! 버프예요. 10분 동안 공격력과 마력이 27 올라요. 2,000 메소에 10개까지 사요. 같은 상점의 수수께끼의 러브레터는 10만 메소이고 인기도를 27 올려 줘요.']
   ] : [
     ['When is the MapleStory Classic World December update?', 'With the December 9 maintenance, 7–11 AM PST (December 10, 00:00–04:00 in Korea). The client becomes v.3.0.0, and the Discounted Regular Store Permit stops selling when maintenance starts.'],
     ['How do I make a guild in MapleStory Classic World?', 'At level 25 or higher, talk to Mariel in the new Guild Headquarters in Lith Harbor. The fee is 500,000 mesos, carried in your inventory (storage does not count). Guilds start with 20 slots and grow to 200.'],
     ['How do I get Rudolph\'s Red Nose?', 'Help Torr in Happyville get his antlers back. He gives Rudolph\'s Red Nose plus one random tree decoration. Bringing the lost Rudolph home gives Rudolph\'s Horn instead.'],
     ['What do I need for the Forgotten Hollow party quest?', 'A party of 3 or more, everyone level 41+ with Light for the Road done. There is a 45-minute time limit. Light for the Road arrives with the update.'],
-    ['What is the New Year buff?', 'The Happy New Year! buff from the New Year Hill special shop, bought with mesos: +27 attack and magic attack for 10 minutes. The same shop sells the Mysterious Loveletter, +27 fame.']
+    ['What is the New Year buff?', 'The Happy New Year! buff from the New Year Hill special shop, bought with mesos: +27 attack and magic attack for 10 minutes. It costs 2,000 mesos, up to 10. The same shop sells the Mysterious Love Letter for 100,000 mesos, +27 fame.']
   ];
 }
 
@@ -213,11 +213,10 @@ ${route}
 <figure class="hh-fig hh-wide">${pic('new-year-hill.webp', tr('새해 언덕', 'New Year Hill'), 1100, 486)}</figure>
 <div class="hh-two">
 <article class="hh-card hh-buy">${icon('happy-new-year-buff.png')}<div><h3 translate="no">Happy New Year! ${tr('버프', 'Buff')}</h3>
-<p>${tr('<b>10분 동안 공격력·마력 +27.</b> 공격력 60% 무기 주문서(+2)를 13장 넘게 성공한 만큼이에요. 보스 잡기 직전, 사냥 효율이 안 나오는 맵에서 쓰면 좋아요.', '<b>+27 attack and magic attack for 10 minutes.</b> That is more than 13 passed 60% weapon attack scrolls (+2 each). Pop it right before a boss.')}</p></div></article>
-<article class="hh-card hh-buy">${icon('mysterious-loveletter.png')}<div><h3>${tr('의문의 러브레터', 'Mysterious Loveletter')}</h3>
-<p>${tr('<b>쓰면 인기도 +27.</b> 하루 한 번 올리던 인기도를 한 번에 27 올려요. 인기도 조건이 붙은 장비를 노린다면 이걸로 채우면 돼요.', '<b>Fame +27 on use.</b> Twenty-seven days of fame in one go, handy for gear with a fame requirement.')}</p></div></article>
+<p>${tr('<b>10분 동안 공격력·마력 +27.</b> 공격력 60% 무기 주문서(+2)를 13장 넘게 성공한 만큼이에요. 새해 언덕 상점에서 2,000 메소에 10개까지 사요. 보스 잡기 직전에 쓰면 좋아요.', '<b>+27 attack and magic attack for 10 minutes.</b> That is more than 13 passed 60% weapon attack scrolls (+2 each). 2,000 mesos each at the New Year Hill shop, up to 10. Pop it right before a boss.')}</p></div></article>
+<article class="hh-card hh-buy">${icon('mysterious-loveletter.png')}<div><h3>${tr('수수께끼의 러브레터', 'Mysterious Love Letter')}</h3>
+<p>${tr('<b>쓰면 인기도 +27.</b> 새해 언덕 상점에서 10만 메소에 1장 사고, 다른 사람과 거래도 돼요. 하루 한 번 올리던 인기도를 한 번에 27 올려요. 인기도 조건이 붙은 장비를 노린다면 이걸로 채우면 돼요.', '<b>Fame +27 on use.</b> The New Year Hill shop sells one for 100,000 mesos, and players can trade it. Twenty-seven days of fame in one go, handy for gear with a fame requirement.')}</p></div></article>
 </div>
-<p class="hh-note">${tr('두 아이템 가격과 상점의 나머지 목록은 패치 노트에서 나와요.', 'Prices and the rest of the shop come with the patch notes.')} ${tag('pending')}</p>
 </section>`;
 
   const winter = `<section class="hh-sec wrap" id="winter-box">

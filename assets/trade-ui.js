@@ -6,7 +6,7 @@ export const ko = document.documentElement.lang === 'ko';
 export const tr = (k, e) => (ko ? k : e);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const nf = new Intl.NumberFormat(ko ? 'ko-KR' : 'en-US');
-export const icon = (id, size = 32) => `<img src="https://maplestory.io/api/MCW/1.2/item/${id}/icon" alt="" width="${size}" height="${size}" loading="lazy">`;
+export const icon = (id, size = 32) => `<img src="https://maplestory.io/api/MCW/3.1/item/${id}/icon" alt="" width="${size}" height="${size}" loading="lazy">`;
 const trim = (n, d) => n.toFixed(d).replace(/\.?0+$/, '');
 // Short money the way players write it: 1.45억, 145만, 1.4만, 8,800 (English: 145m, 1.45m, 14.4k).
 export function money(n) {

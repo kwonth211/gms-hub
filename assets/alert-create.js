@@ -26,7 +26,7 @@ export function setupAlertCreate({root, token, request, getAlerts, getLimit=()=>
     note.textContent = hits.length ? tr('아이템을 선택하세요. 등록한 아이템은 목록에서 조건을 바꾸세요.', 'Choose an item. Edit existing alerts from your watchlist.') : tr('검색 결과가 없어요. 다른 이름으로 찾아보세요.', 'No matching items. Try another name.');
     results.innerHTML = hits.map((item) => {
       const exists = getAlerts().some(a => a.item === item.id);
-      return `<li><button type="button" data-pick-alert="${item.id}" ${exists ? 'disabled' : ''}><img src="https://maplestory.io/api/MCW/1.2/item/${item.id}/icon" width="32" height="32" alt=""><span><b>${esc(item.title)}</b><small>${esc(item.sub)}</small></span>${exists ? `<em>${tr('등록됨','Added')}</em>` : ''}</button></li>`;
+      return `<li><button type="button" data-pick-alert="${item.id}" ${exists ? 'disabled' : ''}><img src="https://maplestory.io/api/MCW/3.1/item/${item.id}/icon" width="32" height="32" alt=""><span><b>${esc(item.title)}</b><small>${esc(item.sub)}</small></span>${exists ? `<em>${tr('등록됨','Added')}</em>` : ''}</button></li>`;
     }).join('');
   }
   async function loadItems() {
@@ -47,7 +47,7 @@ export function setupAlertCreate({root, token, request, getAlerts, getLimit=()=>
     selected = entries.find(e => e.id === id);
     if (!selected || getAlerts().some(a => a.item === id)) return;
     form.querySelector('.alert-create-search').hidden = true;
-    selectedBox.innerHTML = `<div class="alert-item-icon"><img src="https://maplestory.io/api/MCW/1.2/item/${id}/icon" width="36" height="36" alt=""></div><span><b>${esc(selected.title)}</b><small>${esc(selected.sub)}</small></span><button type="button" class="alerts-button" data-change-item>${tr('변경','Change')}</button>`;
+    selectedBox.innerHTML = `<div class="alert-item-icon"><img src="https://maplestory.io/api/MCW/3.1/item/${id}/icon" width="36" height="36" alt=""></div><span><b>${esc(selected.title)}</b><small>${esc(selected.sub)}</small></span><button type="button" class="alerts-button" data-change-item>${tr('변경','Change')}</button>`;
     selectedBox.hidden = fields.hidden = false;
     fields.querySelector('[data-create-want]').innerHTML = wantFields(id, null, ko);
     const hints = document.createElement('div'); hints.className = 'want-hints'; fields.querySelector('[data-create-hints]').replaceChildren(hints);

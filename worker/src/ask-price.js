@@ -5,8 +5,8 @@
 //   Discord: /머쉬 질문:<text> (discord-bot.js)
 import { browseListings } from './market-browser.js';
 import { entitlement } from './plus-access.js';
-import { indexEntry, searchEntries, koreanScrollQuery } from '../../assets/search-index.js';
-import { ragAnswer } from './ask-rag.js';
+import { indexEntry, searchEntries, koreanScrollQuery, canonical } from '../../assets/search-index.js';
+import { ragAnswer, passageNamed } from './ask-rag.js';
 
 // Daily questions by plan (owner 2026-12-15: "무료는 0번 디스코드 5번 2900원 50번"). Counted per Discord account per KST day.
 export const ASK_LOGIN = 5, ASK_PLUS = 50;
@@ -241,6 +241,18 @@ export function bareItem(items, q, kb = null) {
   const hits = items.filter((i) => { const w = plainName(i.en).split(' '); return words.every((x) => w.includes(x)); });
   if (!hits.length || new Set(hits.map((i) => String(i.en).split(':')[0])).size > 1) return null;
   return hits.find((i) => /intermediate/i.test(i.en)) || hits[0];
+}
+// Another spelling of one item's whole name (12/30 log: "아메티스트" = 자수정), by the site search's word table.
+export const spelledItem = (items, q) => { const c = canonical(q); return c.length >= 2 && c !== plainName(q).replace(/ /g, '') ? items.find((i) => i.ko && canonical(i.ko) === c) || null : null; };
+// Words taken for small talk that are an item after all (12/31 "love letters" = Mysterious Love Letter): a long piece of
+// only a few names, shortest first.
+export function looseItem(items, q, kb = null) {
+  const n = plainName(q).replace(/([a-z]{3})s$/, '$1');
+  if (n.length < (/[가-힣]/.test(n) ? 3 : 6) || n.length > 40) return null;
+  if ((kb?.mobs || []).some((m) => [m.ko, m.en, ...(m.aka || [])].some((x) => plainName(x) === n))) return null;
+  const has = (s) => { const w = plainName(s); return /[가-힣]/.test(n) ? w.replace(/ /g, '').includes(n.replace(/ /g, '')) : ` ${w} `.includes(` ${n} `); };
+  const hits = items.filter((i) => has(i.ko) || has(i.en));
+  return hits.length && hits.length <= 6 ? hits.sort((a, b) => String(a.en).length - String(b.en).length)[0] : null;
 }
 // items: [{ id, ko, en, cat }]. Partial names only when most of the name matches (Maple Sword never becomes plain Sword).
 function findItemByName(items, p) {
@@ -707,6 +719,63 @@ export const setKbLoader = (fn) => { kbLoad = fn; };
 // The local test server (scripts/ask-local.mjs) reads listings from the live worker instead of D1.
 let listings = browseListings;
 export const setListings = (fn) => { listings = fn; };
+// Megaphones of the last two days that sell or buy one item, by its id or by the [name] the game puts in front (an item new
+// in this patch has no id on older rows). Newest first.
+let megas = async (env, item) => {
+  if (!env.DB) return [];
+  const like = `[${String(item.en).replace(/[\\%_]/g, '\\$&')}]%`;
+  const { results } = await env.DB.prepare(`SELECT intent, price, seen_at AS seen, channel, nick FROM megaphones
+    WHERE seen_at >= datetime('now', '-2 days') AND price > 0 AND intent IN ('sell', 'buy') AND (item = ? OR text LIKE ? ESCAPE '\\') ORDER BY id DESC LIMIT 200`).bind(item.id || -1, like).all();
+  return results || [];
+};
+export const setMegas = (fn) => { megas = fn; };
+// No shop listing for it (event items, things sold by shout only; 1/1 log: "러브레터 시세" said the name was unknown while 30
+// megaphones a day sold it): what sellers and buyers call out. One price per caller, far-off ones dropped.
+export function megaAnswer(item, rows, ko) {
+  const side = (intent) => {
+    const seen = new Set(), xs = rows.filter((r) => r.intent === intent && !seen.has(r.nick) && seen.add(r.nick));
+    if (!xs.length) return null;
+    const m = med(xs.map((r) => r.price)), ok = xs.filter((r) => r.price <= m * 4 && r.price >= m / 4), ps = ok.map((r) => r.price);
+    // One caller alone is often a shout about something else ("[Small Firework] B> ... 1.9m").
+    return ps.length >= 2 ? { mid: med(ps), min: Math.min(...ps), max: Math.max(...ps), n: ps.length, rows: ok } : null;
+  };
+  const sell = side('sell'); let buy = side('buy');
+  if (sell && buy && buy.mid > sell.mid * 2) buy = null;
+  if (!sell && !buy) return null;
+  const name = ko ? item.ko || item.en : item.en, v = (x) => (ko ? man(x, ko) : nf(x));
+  const line = (label, a) => `- ${label}: **${v(a.mid)}** (${a.min === a.max ? '' : `${v(a.min)}~${v(a.max)}, `}${ko ? `${a.n}명` : `${a.n} players`})`;
+  const gear = item.cat === 'Equip' && !String(item.id).startsWith('17');
+  const quick = sell?.n >= 3 && buy?.n >= 3 && buy.mid <= sell.mid ? [tidy(buy.mid), tidy(sell.mid)] : null;
+  return [`🔎 **${name}**${ko && item.ko && item.en ? ` (${item.en})` : ''}`,
+    ko ? '📣 최근 2일 고확에서 부른 가격' : '📣 Megaphone prices, last 2 days',
+    sell ? line(ko ? '팔아요' : 'Selling', sell) : '', buy ? line(ko ? '사요' : 'Buying', buy) : '',
+    gear ? (ko ? '⚠️ 장비라서 옵션에 따라 값이 크게 갈려요.' : '⚠️ It is gear: the price depends on its stats.') : '',
+    quick && !gear ? (ko ? `💡 추천 판매가: 빨리 팔려면 **${v(quick[0])}**, 기다려도 되면 **${v(quick[1])}**` : `💡 List it for: **${v(quick[0])}** to sell fast, **${v(quick[1])}** if you can wait`) : '',
+    ...(sell?.rows || []).slice(0, 2).map((r) => `- ${nf(r.price, ko)} ${ko ? '판매 고확' : 'selling'} · ${r.nick}${r.channel != null ? ` · CH ${r.channel}` : ''}`)].filter(Boolean).join('\n');
+}
+// "캐시무기" alone (1/1 log: answered with a sentence about effect settings): what it is, and what the most listed ones cost.
+const CASH_KIND = [[/무기|weapon/i, '1702', '무기', 'weapons'], [/모자|hat/i, '1007', '모자', 'hats'], [/망토|cape/i, '1107', '망토', 'capes'], [/신발|shoe/i, '1077', '신발', 'shoes'],
+  [/장갑|glove/i, '1087', '장갑', 'gloves'], [/옷|전신|의상|코디|overall|outfit|clothes/i, '1057', '한벌옷', 'overalls']];
+const CASH_ASK = /^(?:캐시|캐쉬|cash)\s*(무기|모자|망토|신발|장갑|한벌옷|옷|전신|의상|코디|템|아이템|weapons?|hats?|capes?|shoes?|gloves?|overalls?|outfits?|clothes|items?)$/i;
+export function cashKind(q) {
+  const m = String(q).replace(/시세|가격|얼마\S*|추천\S*|종류|알려\S*|뭐\s*있\S*|뭐\S*|어디서|사\S*|\bprices?\b|\blist\b|\bhow much\b|\bare\b|\bis\b|\bthe\b|[?!.~]+/gi, ' ').replace(/\s+/g, ' ').trim().replace(/(은|는|이|가|을|를)$/, '').match(CASH_ASK);
+  return m ? CASH_KIND.find(([re]) => re.test(m[1])) || ['', '', '아이템', 'items'] : null;
+}
+async function cashAnswer(env, list, kind, ko) {
+  const [, prefix, k, e] = kind, base = `https://gms-hub.com/${ko ? 'ko' : 'en'}`;
+  const ids = prefix ? list.filter((i) => String(i.id).startsWith(prefix)).map((i) => i.id) : [];
+  const by = new Map();
+  await Promise.all(Array.from({ length: Math.ceil(ids.length / 200) }, (_, i) => ids.slice(i * 200, i * 200 + 200)).map(async (part) => {
+    const r = await listings(env, new URLSearchParams({ ids: part.join(','), state: 'all', days: '1', limit: '100' })).catch(() => null);
+    for (const x of r?.rows || []) (by.get(x.item) || by.set(x.item, []).get(x.item)).push(x.price);
+  }));
+  const top = [...by].filter(([, ps]) => ps.length >= 3).sort((a, b) => b[1].length - a[1].length).slice(0, 5)
+    .map(([id, ps]) => { const it = list.find((i) => i.id === Number(id)); return `- ${ko ? it.ko || it.en : it.en}: **${ko ? man(med(ps), ko) : nf(med(ps))}**`; });
+  return [ko ? `🎭 **캐시 ${k}**${prefix === '1702' ? '는 들고 있는 무기의 겉모습만 바꿔요. 공격력은 원래 무기 그대로예요.' : `${/[가-힣]/.test(k) && (k.charCodeAt(k.length - 1) - 0xac00) % 28 ? '은' : '는'} 겉모습만 바꾸는 꾸미기 아이템이에요.`}`
+    : `🎭 **Cash ${e}** only change how you look${prefix === '1702' ? '; attack stays that of the weapon you wear' : ''}.`,
+    top.length ? (ko ? '🏷️ 오늘 자유시장에 많이 나온 것:' : '🏷️ Most listed in the Free Market today:') : '', ...top,
+    ko ? `이름을 말하면 그 아이템 시세를 알려 줘요. 캐시 아이템 매물: <${base}/tools/market/?cat=cash>` : `Ask with a name for its price. Cash item listings: <${base}/tools/market/?cat=cash>`].filter(Boolean).join('\n');
+}
 const PRICE_WORDS = /^(시세|가격|얼마|매물|시장|price[s]?|cost|market|value|제니스|zenith|윈디아|windia|서버|server|월드|world)$/i;
 const PRICE_ASK = /시세|가격|얼마|매물|price|cost|worth/i;
 const ZENITH = /제니스|zenith/i;
@@ -758,7 +827,10 @@ async function answerQuestion(env, q, lang, items, call, prev) {
   };
   // An item's exact name as the whole question is that item's price, whatever the model made of it (12/22: "rower", a level 50
   // crossbow, was taken for small talk; "earring crit damage" for a page question).
-  const kb0 = await kbLoad().catch(() => null), bare = bareItem(await items(), typed, kb0) || bareItem(await items(), q, kb0);
+  const kb0 = await kbLoad().catch(() => null);
+  const cash = cashKind(typed) || cashKind(q);
+  if (cash) return { ok: true, parsed: p, text: await cashAnswer(env, await items(), cash, ko) };
+  const bare = bareItem(await items(), typed, kb0) || bareItem(await items(), q, kb0) || spelledItem(await items(), typed) || (p.intent === 'other' ? looseItem(await items(), typed, kb0) : null);
   if (bare) Object.assign(p, { intent: 'price', item_query: null, item_ko: bare.ko || null, item_en: bare.en, gear_type: null });
   // "일비 어디서 구해?": who drops it comes first, not its price (gear keeps its own card, which names the droppers).
   if (p.intent === 'item' && /구해|구하|얻|떨[어구궈]|드[랍롭]|where.*(get|find|farm)|drops?\b/i.test(q)) {
@@ -801,6 +873,13 @@ async function answerQuestion(env, q, lang, items, call, prev) {
     // An unknown item in a price question stays "item not found" (no guessing from pages); a monster or quest answer is reworded.
     if (a) return (await rag({ ok: true, text: a.text })) || { ok: true, parsed: p, text: a.text };
   }
+  // A name our item list does not have yet (items of a patch that just landed) can still be on sale by megaphone.
+  if (!item && p.intent === 'price') {
+    for (const en of new Set([p.item_en, typed, p.item_query].filter((n) => n && /^[\x20-\x7e]{4,40}$/.test(n)).map((n) => n.trim()))) {
+      const t = megaAnswer({ id: 0, en }, await megas(env, { id: 0, en }).catch(() => []), ko);
+      if (t) return { ok: true, parsed: p, text: t };
+    }
+  }
   if (!item) return { error: 'item', parsed: p, text: ko ? `아이템 이름을 못 찾았어요${p.item_ko ? ` (${p.item_ko})` : ''}. 게임 속 정식 이름으로 다시 물어봐 주세요. 예: 노가다 목장갑 공5 얼마?` : `Could not find that item${p.item_en ? ` (${p.item_en})` : ''}. Ask with the in-game name, e.g. "Work Gloves 5 attack price?"` };
   const res = await listings(env, new URLSearchParams({ item: String(item.id), state: 'all', days: '30', limit: '100' }));
   // The newest 100 of a busy item cover a few hours and can miss the cheap plain copies (노작 노목 2,000 among 크리+1 at
@@ -819,6 +898,12 @@ async function answerQuestion(env, q, lang, items, call, prev) {
     colours.push({ item, rows, off: rollGap(rows, p) });
     colours.sort((x, y) => x.off - y.off);
     ({ item, rows } = colours.shift());
+  }
+  const about = item.cat === 'Equip' ? null : await passageNamed([item.ko, item.en], ko).catch(() => null);
+  const aboutText = about ? `\n📌 ${about.text}\n${ko ? '자세히' : 'Details'}: <${about.url}>` : '';
+  if (!rows.length) {
+    const t = megaAnswer(item, await megas(env, item).catch(() => []), ko);
+    if (t || aboutText) return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, text: (t || `🔎 **${ko ? item.ko || item.en : item.en}**\n${ko ? '최근 30일 동안 자유시장 매물이 없어요.' : 'No Free Market listings in the last 30 days.'}`) + aboutText };
   }
   // "장갑 공격력 주문서 10퍼 퀘스트" (12/16, answered with the scroll's price): the quests that give or need that item.
   if (/퀘스트|퀘(?![가-힣])|quest/i.test(q)) {
@@ -856,7 +941,7 @@ async function answerQuestion(env, q, lang, items, call, prev) {
     return m ? `${ko ? c.item.ko : c.item.en} ${near ? man(x.rows[0].price, ko) + near : man(m.mid, ko)}` : '';
   }).filter(Boolean);
   const colourNote = other.length ? `\n🎨 ${ko ? '다른 색' : 'Other colours'}: ${other.join(' · ')}` : '';
-  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + colourNote + worldNote };
+  return { ok: true, parsed: p, item: { id: item.id, ko: item.ko, en: item.en }, answer: a, text: answerText(item, p, a, ko, link) + capNote + grades + colourNote + worldNote + aboutText };
 }
 
 // A strong roll ("인트 16") is rare: the newest 100 of a busy item miss it, so listings from just below that value up are read too.

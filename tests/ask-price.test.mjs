@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sellPrice, sellText, cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev, setKbLoader } from '../worker/src/ask-price.js';
+import { sellPrice, sellText, cleanParse, findItem, priceAnswer, answerText, parseQuestion, askPrice, bareItem, withTurn, cleanPrev, setKbLoader, setListings, setMegas, megaAnswer, looseItem, spelledItem, cashKind } from '../worker/src/ask-price.js';
 import { setDocsLoader } from '../worker/src/ask-rag.js';
 
 const items = [{ id: 1082000, ko: '노가다 목장갑', en: 'Work Gloves', cat: 'Equip' }, { id: 1302000, ko: '검', en: 'Sword', cat: 'Equip' }, { id: 1092003, ko: '냄비 뚜껑', en: 'Pan Lid', cat: 'Equip' }];
@@ -177,4 +177,39 @@ test('a bare gear name: unscrolled copies never form a value group of their own'
   const a = priceAnswer(rows, { stats: {}, focus: [], successes: null, slots_left: null, clean: null });
   assert.deepEqual(a.groups.map((x) => x.v), [5, 6]);
   assert.match(sellText({ ...a, clean: { mid: 1220, sell: { quick: 1220, wait: 1220, bySold: true, n: 53 } } }, true), /노작: \*\*1,220\*\*/);
+});
+
+test('an item no shop lists is priced from megaphones, and a patch-new name is found there too (1/1 log: love letter)', async () => {
+  const rows = [['sell', 250000, 'A'], ['sell', 250000, 'A'], ['sell', 230000, 'B'], ['sell', 270000, 'C'], ['sell', 9000000, 'Joke'], ['buy', 200000, 'D'], ['buy', 220000, 'E'], ['buy', 210000, 'F']]
+    .map(([intent, price, nick]) => ({ intent, price, nick, channel: 4 }));
+  const item = { id: 2430072, ko: '수수께끼의 러브레터', en: 'Mysterious Love Letter', cat: 'Use' };
+  const t = megaAnswer(item, rows, true);
+  assert.match(t, /팔아요: \*\*25만\*\* \(23만~27만, 3명\)/);
+  assert.match(t, /사요: \*\*21만\*\*/);
+  assert.match(t, /빨리 팔려면 \*\*21만\*\*, 기다려도 되면 \*\*25만\*\*/);
+  assert.equal(megaAnswer(item, [], true), null);
+  assert.equal(megaAnswer(item, [{ intent: 'buy', price: 1900000, nick: 'One' }], true), null);
+  const reply = (p) => async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(p) }] } }] }));
+  setKbLoader(async () => ({ mobs: [], quests: [], guides: [], maps: [], pages: [], routes: [], skills: [], gear: [], items: {} }));
+  setDocsLoader(async () => [['ko', '/ko/hearth-and-hollow/', '12월 업데이트 · 수수께끼의 러브레터', '수수께끼의 러브레터 쓰면 인기도 +27. 상점에서 10만 메소에 사요. 셋째 문장.']]);
+  setListings(async () => ({ rows: [] })); setMegas(async (env, it) => (/love letter/i.test(it.en) ? rows : []));
+  const known = await askPrice({ GEMINI_KEY: 'k' }, '러브레터 시세알려줘 a', 'ko', async () => [item], reply({ intent: 'price', item_ko: '러브레터' }));
+  assert.match(known.text, /25만[\s\S]*📌 쓰면 인기도 \+27\. 상점에서 10만 메소에 사요\.\n자세히: <https:\/\/gms-hub\.com\/ko\/hearth-and-hollow\/>/);
+  const unknown = await askPrice({ GEMINI_KEY: 'k' }, '러브레터 시세알려줘 b', 'ko', async () => [], reply({ intent: 'price', item_ko: '러브레터', item_en: 'Mysterious Love Letter' }));
+  assert.match(unknown.text, /Mysterious Love Letter[\s\S]*25만/);
+  const none = await askPrice({ GEMINI_KEY: 'k' }, '없는물건 시세', 'ko', async () => [], reply({ intent: 'price', item_ko: '없는물건', item_en: 'Nothing Here' }));
+  assert.equal(none.error, 'item');
+});
+
+test('other spellings, pieces of a name and bare cash gear words reach the item (12/30 to 1/1 log)', () => {
+  const items = [{ id: 4020101, ko: '자수정', en: 'Amethyst' }, { id: 1032001, ko: '자수정 귀고리', en: 'Amethyst Earrings' }, { id: 2430072, ko: '수수께끼의 러브레터', en: 'Mysterious Love Letter' }];
+  assert.equal(spelledItem(items, '아메티스트').id, 4020101);
+  assert.equal(spelledItem(items, '자수정'), null);
+  assert.equal(looseItem(items, 'love letters').id, 2430072);
+  for (const w of ['안녕', 'hello', '고마워', 'thank you', '너 누구야']) assert.equal(looseItem(items, w), null, w);
+  assert.equal(cashKind('캐시무기')[1], '1702');
+  assert.equal(cashKind('캐시 무기 시세 알려줘')[1], '1702');
+  assert.equal(cashKind('cash weapons')[1], '1702');
+  assert.equal(cashKind('캐시 모자 추천해줘')[1], '1007');
+  for (const w of ['캐시샵 점검 언제야', '무기 추천', '캐시 무기 효과 끄는 법']) assert.equal(cashKind(w), null, w);
 });
